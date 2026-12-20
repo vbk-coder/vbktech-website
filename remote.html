@@ -171,6 +171,9 @@
   <script>
     const qp = new URLSearchParams(location.search || '');
     const pairId = (qp.get('vbk_extcam') || '').trim();
+    const pairPin = (qp.get('pin') || '').trim();
+    const pairExp = Number(qp.get('exp') || 0);
+    const isExpiredQr = pairExp > 0 && Date.now() > pairExp;
     const initMode = ['photo', 'voice'].includes(qp.get('mode')) ? qp.get('mode') : 'barcode';
     let curMode = initMode, sentCount = 0, stream = null, bcTimer = null, photoTimer = null, connTimer = null;
     let h5Scanner = null, h5Running = false, lastBcCode = '', lastBcAt = 0;
@@ -251,6 +254,10 @@
         if (curMode === 'voice') $('voiceFeedback').textContent = p.msg;
         if (curMode === 'barcode') $('bcLastMsg').textContent = p.msg;
         if (curMode === 'photo') $('photoTray').textContent = p.msg;
+      } else if (p.type === 'rejected' && p.msg) {
+        $('statusLine').textContent = '⛔ ' + p.msg;
+        $('statusLine').className = 'text-[10.5px] font-bold text-rose-300 truncate';
+        if (connTimer) { clearInterval(connTimer); connTimer = null; }
       } else if (p.type === 'disconnect') {
         $('statusLine').textContent = 'Host disconnected session.';
         $('syncBridgeFill').style.width = '15%';
@@ -272,12 +279,12 @@
         sbChannel.subscribe((s) => {
           if (s === 'SUBSCRIBED') {
             $('syncBridgeFill').style.width = '55%';
-            sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
+            sendPayload({ type: 'connected', mode: curMode, pin: pairPin, ts: Date.now() });
             if (!connTimer) {
               let n = 0;
               connTimer = setInterval(() => {
                 if (hostAcked || ++n > 15) { clearInterval(connTimer); connTimer = null; return; }
-                sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
+                sendPayload({ type: 'connected', mode: curMode, pin: pairPin, ts: Date.now() });
               }, 1200);
             }
           }
@@ -285,7 +292,7 @@
       };
       bindSb();
       window.addEventListener('vbk:rem-sb-ready', bindSb, { once: true });
-      sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
+      sendPayload({ type: 'connected', mode: curMode, pin: pairPin, ts: Date.now() });
     }
 
     async function stopHtml5Qr() {
@@ -559,6 +566,9 @@
 
     if (!pairId) {
       $('noPairScreen').classList.remove('hidden');
+    } else if (isExpiredQr) {
+      $('noPairScreen').classList.remove('hidden');
+      $('noPairScreen').querySelector('p').innerHTML = 'This QR code has <b>expired (15-min security limit)</b>. Open <b>Ext</b> on your main VSmart Store app and scan the fresh QR code.';
     } else {
       boot();
     }
