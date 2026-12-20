@@ -1497,6 +1497,16 @@
         `);
         return;
       }
+      if (/^https?:\/\//i.test(pl.fileUrl || '')) {
+        const a = document.createElement('a');
+        a.href = pl.fileUrl;
+        if (pl.fileName) a.download = pl.fileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
+      }
       try {
         const res = await fetch(pl.fileUrl, { method: 'HEAD' });
         if (res.ok) {
