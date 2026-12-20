@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>VSmart Store — External Device Connect</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./logo-512.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #04060b; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    button, input, label { touch-action: manipulation; }
+    @keyframes scanLaser { 0%, 100% { top: 10%; opacity: .5; } 50% { top: 86%; opacity: 1; } }
+    .vbk-laser { position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 99px; background: linear-gradient(90deg, transparent, #22d3ee, #fff4cc, #22d3ee, transparent); box-shadow: 0 0 14px #22d3ee; animation: scanLaser 2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="flex flex-col" style="height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);">
+
+  <!-- Connected Success Celebration Banner -->
+  <div id="connSuccessBanner" class="hidden fixed inset-x-4 top-16 z-50 rounded-2xl bg-emerald-500 text-slate-950 px-4 py-3 shadow-2xl border-2 border-emerald-200 flex items-center gap-3">
+    <span class="text-2xl">✅</span>
+    <div class="min-w-0">
+      <div class="font-black text-sm leading-tight">Connected Successfully!</div>
+      <div id="connSuccessSub" class="text-[11px] font-bold opacity-90 truncate">Live synced to Main Bill Cart</div>
+    </div>
+  </div>
+
+  <!-- Missing Pairing ID Fallback -->
+  <div id="noPairScreen" class="hidden fixed inset-0 z-40 bg-[#04060b] flex flex-col items-center justify-center p-6 text-center gap-4">
+    <img src="./logo-512.png" alt="VSmart Store" class="w-20 h-20 rounded-2xl shadow-xl" />
+    <h1 class="text-xl font-black text-[#fff4cc]">VSmart External Device</h1>
+    <p class="text-xs text-slate-300 max-w-xs leading-relaxed">Scan the QR code from your main <b>VSmart Store</b> app (Barcode, Photo AI, or Voice AI → <b>Ext</b> button) to pair this phone automatically.</p>
+    <a href="https://vbktech.in/" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5b942] to-[#14b8a6] text-slate-950 font-black text-xs">← Open vbktech.in</a>
+  </div>
+
+  <!-- Top Header -->
+  <header class="px-3.5 py-2.5 bg-[#0a101d] border-b border-cyan-400/35 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <img src="./logo-512.png" alt="VSmart" class="w-8 h-8 rounded-lg shrink-0" />
+      <div class="min-w-0">
+        <div id="hdrTitle" class="font-black text-xs sm:text-sm text-cyan-200 truncate">VSmart External Device</div>
+        <div id="statusLine" class="text-[10.5px] font-bold text-amber-300 truncate">Connecting to Main POS...</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span id="sentBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[10px] font-black">Sent: 0</span>
+      <button type="button" onclick="exitRemote()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[10.5px]">✕ Exit</button>
+    </div>
+  </header>
+
+  <!-- 3-Mode Switcher (Rear Camera Auto-Default — Zero Flip Clutter!) -->
+  <div class="px-3 py-2 bg-[#080f1d] border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" id="modeBtn_barcode" onclick="setMode('barcode')" class="px-2.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-[11px]">📊 Barcode</button>
+      <button type="button" id="modeBtn_photo" onclick="setMode('photo')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">📸 Photo AI</button>
+      <button type="button" id="modeBtn_voice" onclick="setMode('voice')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">🎙️ Voice AI</button>
+    </div>
+    <div id="camTools" class="flex items-center gap-1 shrink-0">
+      <button type="button" id="boostBtn" onclick="toggleBoost()" class="px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-amber-200 font-bold text-[10.5px]" title="Low-light boost">🌙</button>
+      <button type="button" id="torchBtn" onclick="toggleTorch()" class="px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-amber-200 font-bold text-[10.5px]" title="Flash">🔦</button>
+    </div>
+  </div>
+
+  <!-- Camera Viewport (Barcode + Photo AI) -->
+  <div id="camStage" class="relative flex-1 min-h-[220px] w-full overflow-hidden bg-black">
+    <video id="camVideo" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover block"></video>
+    <div class="pointer-events-none absolute inset-5 rounded-3xl border-2 border-cyan-400/60 overflow-hidden">
+      <div class="vbk-laser"></div>
+    </div>
+  </div>
+
+  <!-- Voice Billing AI Stage -->
+  <div id="panel_voice" class="hidden flex-1 flex flex-col justify-between p-4 bg-gradient-to-b from-[#07101f] via-[#04060b] to-[#08101c] overflow-y-auto gap-3">
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <button type="button" data-lang="auto" onclick="setVoiceLang('auto')" class="px-2.5 py-1 rounded-xl bg-amber-300 text-slate-950 font-black text-[11px]">🌐 Auto</button>
+        <button type="button" data-lang="en-IN" onclick="setVoiceLang('en-IN')" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">EN</button>
+        <button type="button" data-lang="ta-IN" onclick="setVoiceLang('ta-IN')" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">தமிழ்</button>
+        <button type="button" data-lang="hi-IN" onclick="setVoiceLang('hi-IN')" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">हिन्दी</button>
+        <button type="button" data-lang="ml-IN" onclick="setVoiceLang('ml-IN')" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">മലയാളം</button>
+        <button type="button" data-lang="kn-IN" onclick="setVoiceLang('kn-IN')" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">ಕನ್ನಡ</button>
+      </div>
+      <div class="flex flex-col items-center justify-center py-4 gap-3">
+        <button type="button" id="voiceMicBtn" onclick="toggleVoice()" class="w-28 h-28 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 shadow-[0_0_40px_rgba(20,184,166,0.45)] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span class="text-4xl">🎙️</span>
+          <span id="voiceMicLbl" class="text-[11px] font-black uppercase">Start Mic</span>
+        </button>
+        <div id="voiceBadge" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-black text-slate-200">Tap Mic to speak items live</div>
+      </div>
+      <div id="voiceLiveText" class="w-full min-h-[58px] p-3 rounded-2xl bg-black/60 border border-amber-300/35 text-sm font-extrabold text-[#fff4cc] text-center flex items-center justify-center">
+        Speak: "Milk 7", "Venkayam 200", "Vendam", "Bill"...
+      </div>
+      <div id="voiceFeedback" class="text-center text-xs font-bold text-emerald-300 min-h-[20px]"></div>
+    </div>
+    <form onsubmit="event.preventDefault(); sendTypedVoice();" class="flex gap-2 shrink-0 pt-2">
+      <input id="voiceCmdInp" type="text" placeholder="Type voice command (e.g. Milk 2, bill)..." class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-black/60 border border-white/20 text-white text-xs font-bold outline-none focus:border-teal-300" />
+      <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-400 text-slate-950 font-black text-xs shrink-0">Send</button>
+    </form>
+  </div>
+
+  <!-- Barcode Controls -->
+  <div id="panel_barcode" class="p-3 bg-[#080d18] border-t border-white/10 space-y-2 shrink-0">
+    <div class="flex gap-2">
+      <input id="bcManualInp" type="text" placeholder="Type / paste barcode number..." class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-black/60 border border-white/20 text-white text-xs font-mono outline-none focus:border-cyan-400" />
+      <button type="button" onclick="sendManualBc()" class="px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs shrink-0">Send</button>
+    </div>
+    <div id="bcLastMsg" class="text-[10.5px] font-bold text-slate-300 truncate text-center">Auto-detecting EAN / UPC / Code-128 / QR barcodes live...</div>
+  </div>
+
+  <!-- Photo AI Controls -->
+  <div id="panel_photo" class="hidden p-3 bg-[#080d18] border-t border-white/10 space-y-2 shrink-0">
+    <div class="grid grid-cols-4 gap-1.5">
+      <button type="button" onclick="sendPhotoFrame()" class="py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-[#fff1be] to-[#e5c168] text-slate-950 font-black text-[11px] active:scale-95 transition">📸 Snap</button>
+      <button type="button" id="liveAutoBtn" onclick="toggleLivePhoto()" class="py-2.5 px-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-black text-[11px] active:scale-95 transition">▶ Auto</button>
+      <label class="py-2.5 px-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 font-black text-[11px] text-center cursor-pointer active:scale-95 transition">
+        🖼️ Upload
+        <input id="photoUploadInp" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+      </label>
+      <button type="button" onclick="nextProduct()" class="py-2.5 px-1.5 rounded-xl bg-white/10 border border-white/20 text-white font-black text-[11px] active:scale-95 transition">→ Next</button>
+    </div>
+    <div id="photoTray" class="text-[10.5px] font-bold text-amber-200 truncate text-center">Snap, Live Auto, or Upload Photo to add straight into Main Bill Cart!</div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const sbUrl = 'https://zcwzdwnwxnpimqpcggxn.supabase.co';
+    const sbPubKey = 'sb_publishable_Gzt-BOxcGM9xGI4Oj5407g_buVMB8ys';
+    window._sbClient = createClient(sbUrl, sbPubKey, { realtime: { params: { eventsPerSecond: 10 } } });
+    window.dispatchEvent(new Event('vbk:rem-sb-ready'));
+  </script>
+
+  <script>
+    const qp = new URLSearchParams(location.search || '');
+    const pairId = (qp.get('vbk_extcam') || '').trim();
+    const initMode = ['photo', 'voice'].includes(qp.get('mode')) ? qp.get('mode') : 'barcode';
+    let curMode = initMode, sentCount = 0, stream = null, bcTimer = null, photoTimer = null, connTimer = null;
+    let hostAcked = false, boostOn = false, torchOn = false, sbChannel = null, bcChannel = null;
+    let voiceRec = null, voiceActive = false, voiceLang = 'auto';
+    const $ = (id) => document.getElementById(id);
+
+    function bumpSent() { sentCount++; $('sentBadge').textContent = 'Sent: ' + sentCount; }
+    function sendPayload(payload) {
+      try { if (bcChannel) bcChannel.postMessage(payload); } catch (_) {}
+      try { if (sbChannel) sbChannel.send({ type: 'broadcast', event: 'ext_scan', payload }); } catch (_) {}
+    }
+
+    function onHostReply(msg) {
+      const p = msg && msg.payload ? msg.payload : msg;
+      if (!p || !p.type) return;
+      if (p.type === 'ack') {
+        const first = !hostAcked;
+        hostAcked = true;
+        if (connTimer) { clearInterval(connTimer); connTimer = null; }
+        const shop = p.shopName || 'VSmart Store';
+        $('statusLine').textContent = '✅ Connected to ' + shop + ' — Live!';
+        $('statusLine').className = 'text-[10.5px] font-bold text-emerald-300 truncate';
+        if (first) {
+          $('connSuccessSub').textContent = 'Paired with ' + shop + ' · Live to Main Bill Cart';
+          $('connSuccessBanner').classList.remove('hidden');
+          setTimeout(() => $('connSuccessBanner').classList.add('hidden'), 2600);
+        }
+      } else if (p.type === 'feedback' && p.msg) {
+        $('statusLine').textContent = p.msg;
+        if (curMode === 'voice') $('voiceFeedback').textContent = p.msg;
+        if (curMode === 'barcode') $('bcLastMsg').textContent = p.msg;
+        if (curMode === 'photo') $('photoTray').textContent = p.msg;
+      } else if (p.type === 'disconnect') {
+        $('statusLine').textContent = 'Host disconnected session.';
+        stopVoice();
+      }
+    }
+
+    function setupChannels() {
+      try {
+        if ('BroadcastChannel' in window) {
+          bcChannel = new BroadcastChannel('vbk_extcam_' + pairId);
+          bcChannel.onmessage = (e) => onHostReply(e.data);
+        }
+      } catch (_) {}
+      const bindSb = () => {
+        if (!window._sbClient || sbChannel) return;
+        sbChannel = window._sbClient.channel('vbk-extcam-' + pairId, { config: { broadcast: { self: false } } });
+        sbChannel.on('broadcast', { event: 'ext_host_reply' }, onHostReply);
+        sbChannel.subscribe((s) => {
+          if (s === 'SUBSCRIBED') {
+            sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
+            if (!connTimer) {
+              let n = 0;
+              connTimer = setInterval(() => {
+                if (hostAcked || ++n > 15) { clearInterval(connTimer); connTimer = null; return; }
+                sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
+              }, 1200);
+            }
+          }
+        });
+      };
+      bindSb();
+      window.addEventListener('vbk:rem-sb-ready', bindSb, { once: true });
+      // Also fire BroadcastChannel ping right away for same-device / local test tabs
+      sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
+    }
+
+    async function startCam() {
+      if (curMode === 'voice') return;
+      try {
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+        const tries = [
+          { video: { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+          { video: { facingMode: { ideal: 'environment' } }, audio: false },
+          { video: true, audio: false }
+        ];
+        for (const c of tries) { try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch (_) {} }
+        if (!stream) throw new Error('cam');
+        const v = $('camVideo');
+        v.srcObject = stream;
+        await v.play().catch(() => {});
+        startBarcodeLoop();
+      } catch (_) {
+        $('statusLine').textContent = '⚠️ Allow Camera permission or use Upload / Manual input below.';
+      }
+    }
+
+    function startBarcodeLoop() {
+      if (bcTimer) return;
+      const v = $('camVideo');
+      if ('BarcodeDetector' in window) {
+        const bd = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
+        let last = '', lastAt = 0;
+        bcTimer = setInterval(async () => {
+          if (curMode !== 'barcode' || !v || v.readyState < 2) return;
+          try {
+            const res = await bd.detect(v);
+            if (res && res[0] && res[0].rawValue) {
+              const code = String(res[0].rawValue).trim();
+              if (code && (code !== last || Date.now() - lastAt > 1800)) {
+                last = code; lastAt = Date.now();
+                sendPayload({ type: 'barcode', code });
+                bumpSent();
+                $('bcLastMsg').textContent = '✅ Sent: ' + code;
+              }
+            }
+          } catch (_) {}
+        }, 300);
+      }
+    }
+
+    window.setMode = function (m) {
+      curMode = m === 'photo' ? 'photo' : (m === 'voice' ? 'voice' : 'barcode');
+      const cls = { barcode: 'bg-cyan-400 text-slate-950 font-black', photo: 'bg-amber-300 text-slate-950 font-black', voice: 'bg-emerald-400 text-slate-950 font-black' };
+      ['barcode', 'photo', 'voice'].forEach(k => {
+        $('modeBtn_' + k).className = 'px-2.5 py-1.5 rounded-xl text-[11px] ' + (k === curMode ? cls[k] : 'bg-white/10 text-slate-200 font-bold');
+        $('panel_' + k).classList.toggle('hidden', k !== curMode);
+      });
+      $('hdrTitle').textContent = curMode === 'voice' ? 'VSmart External Voice AI' : (curMode === 'photo' ? 'VSmart External Photo AI' : 'VSmart External Barcode');
+      $('camStage').classList.toggle('hidden', curMode === 'voice');
+      $('camTools').classList.toggle('hidden', curMode === 'voice');
+      if (curMode !== 'photo' && photoTimer) { clearInterval(photoTimer); photoTimer = null; $('liveAutoBtn').textContent = '▶ Auto'; }
+      if (curMode === 'voice') { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+      else { stopVoice(); if (!stream) startCam(); }
+    };
+
+    window.toggleBoost = function () {
+      boostOn = !boostOn;
+      $('camVideo').style.filter = boostOn ? 'contrast(1.45) brightness(1.32)' : '';
+      $('boostBtn').className = boostOn ? 'px-2 py-1 rounded-xl bg-amber-300 text-slate-950 font-black text-[10.5px]' : 'px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-amber-200 font-bold text-[10.5px]';
+    };
+    window.toggleTorch = async function () {
+      try {
+        const tr = stream?.getVideoTracks?.()[0];
+        if (!tr?.getCapabilities?.().torch) return;
+        torchOn = !torchOn;
+        await tr.applyConstraints({ advanced: [{ torch: torchOn }] });
+      } catch (_) {}
+    };
+    window.sendManualBc = function () {
+      const code = $('bcManualInp').value.trim();
+      if (!code) return;
+      sendPayload({ type: 'barcode', code });
+      bumpSent();
+      $('bcLastMsg').textContent = '✅ Sent: ' + code;
+      $('bcManualInp').value = '';
+    };
+    window.sendPhotoFrame = function () {
+      const v = $('camVideo');
+      if (!v || v.readyState < 2) return;
+      const cvs = document.createElement('canvas');
+      const sc = Math.min(1, 560 / Math.max(v.videoWidth || 640, v.videoHeight || 480, 1));
+      cvs.width = Math.max(1, Math.round((v.videoWidth || 640) * sc));
+      cvs.height = Math.max(1, Math.round((v.videoHeight || 480) * sc));
+      cvs.getContext('2d').drawImage(v, 0, 0, cvs.width, cvs.height);
+      sendPayload({ type: 'photo', dataUrl: cvs.toDataURL('image/jpeg', 0.62) });
+      bumpSent();
+      $('photoTray').textContent = '✅ Frame #' + sentCount + ' sent — aim at next item!';
+    };
+    window.toggleLivePhoto = function () {
+      if (photoTimer) { clearInterval(photoTimer); photoTimer = null; $('liveAutoBtn').textContent = '▶ Auto'; return; }
+      $('liveAutoBtn').textContent = '⏸ Stop';
+      window.sendPhotoFrame();
+      photoTimer = setInterval(() => { if (curMode === 'photo') window.sendPhotoFrame(); }, 2500);
+    };
+    window.handlePhotoUpload = function (e) {
+      const f = e.target?.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const cvs = document.createElement('canvas');
+          const sc = Math.min(1, 560 / Math.max(im.naturalWidth || 640, im.naturalHeight || 480, 1));
+          cvs.width = Math.max(1, Math.round((im.naturalWidth || 640) * sc));
+          cvs.height = Math.max(1, Math.round((im.naturalHeight || 480) * sc));
+          cvs.getContext('2d').drawImage(im, 0, 0, cvs.width, cvs.height);
+          sendPayload({ type: 'photo', dataUrl: cvs.toDataURL('image/jpeg', 0.65) });
+          bumpSent();
+          $('photoTray').textContent = '✅ Uploaded photo #' + sentCount + ' sent!';
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+      try { e.target.value = ''; } catch (_) {}
+    };
+    window.nextProduct = () => { $('photoTray').textContent = 'Ready for next product — aim & tap Snap!'; };
+
+    window.setVoiceLang = function (l) {
+      voiceLang = l || 'auto';
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        const on = el.getAttribute('data-lang') === voiceLang;
+        el.className = 'px-2.5 py-1 rounded-xl text-[11px] ' + (on ? 'bg-amber-300 text-slate-950 font-black' : 'bg-white/10 text-slate-200 font-bold');
+      });
+      if (voiceActive) { stopVoice(); setTimeout(startVoice, 150); }
+    };
+    function stopVoice() {
+      voiceActive = false;
+      try { if (voiceRec) { voiceRec.onend = null; voiceRec.stop(); } } catch (_) {}
+      voiceRec = null;
+      $('voiceMicLbl').textContent = 'Start Mic';
+      $('voiceBadge').textContent = 'Paused — tap Mic to speak live';
+      $('voiceMicBtn').classList.remove('animate-pulse');
+    }
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { $('voiceBadge').textContent = 'Voice mic unavailable — use type box below!'; return; }
+      voiceActive = true;
+      $('voiceMicLbl').textContent = 'Listening';
+      $('voiceBadge').textContent = '🟢 Live — Speak items nonstop!';
+      $('voiceMicBtn').classList.add('animate-pulse');
+      try {
+        const r = new SR();
+        voiceRec = r;
+        r.continuous = true;
+        r.interimResults = true;
+        r.lang = voiceLang === 'auto' ? (navigator.language || 'en-IN') : voiceLang;
+        r.onresult = (ev) => {
+          let inter = '', fin = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const t = ev.results[i][0]?.transcript || '';
+            if (ev.results[i].isFinal) fin += t + ' '; else inter += t + ' ';
+          }
+          $('voiceLiveText').textContent = (fin || inter || '').trim() || 'Listening...';
+          if (fin.trim()) {
+            sendPayload({ type: 'voice', text: fin.trim(), lang: r.lang, ts: Date.now() });
+            bumpSent();
+          }
+        };
+        r.onerror = () => {};
+        r.onend = () => { if (voiceActive && curMode === 'voice') setTimeout(() => { if (voiceActive) startVoice(); }, 250); };
+        r.start();
+      } catch (_) { stopVoice(); $('voiceBadge').textContent = '⚠️ Allow Microphone permission & retry'; }
+    }
+    window.toggleVoice = () => voiceActive ? stopVoice() : startVoice();
+    window.sendTypedVoice = () => {
+      const txt = $('voiceCmdInp').value.trim();
+      if (!txt) return;
+      sendPayload({ type: 'voice', text: txt, lang: voiceLang, ts: Date.now() });
+      bumpSent();
+      $('voiceLiveText').textContent = 'Sent: "' + txt + '"';
+      $('voiceCmdInp').value = '';
+    };
+    window.exitRemote = () => {
+      stopVoice();
+      if (bcTimer) clearInterval(bcTimer);
+      if (photoTimer) clearInterval(photoTimer);
+      if (connTimer) clearInterval(connTimer);
+      sendPayload({ type: 'disconnect', ts: Date.now() });
+      try { stream?.getTracks?.().forEach(t => t.stop()); } catch (_) {}
+      location.href = 'https://vbktech.in/';
+    };
+
+    function boot() {
+      setupChannels();
+      window.setMode(initMode);
+      if (initMode !== 'voice') startCam();
+    }
+
+    if (!pairId) {
+      $('noPairScreen').classList.remove('hidden');
+    } else {
+      boot();
+    }
+  </script>
+</body>
+</html>
