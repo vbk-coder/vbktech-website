@@ -13,14 +13,23 @@
     html, body { margin: 0; padding: 0; height: 100%; background: #04060b; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     button, input, label { touch-action: manipulation; }
-    @keyframes scanLaser { 0%, 100% { top: 10%; opacity: .5; } 50% { top: 86%; opacity: 1; } }
-    .vbk-laser { position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 99px; background: linear-gradient(90deg, transparent, #22d3ee, #fff4cc, #22d3ee, transparent); box-shadow: 0 0 14px #22d3ee; animation: scanLaser 2s ease-in-out infinite; }
+    @keyframes scanLaser { 0%, 100% { top: 10%; opacity: .55; } 50% { top: 86%; opacity: 1; } }
+    @keyframes packetShoot { 0% { left: 4%; opacity: 0; transform: scale(.7); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 92%; opacity: 0; transform: scale(1.1); } }
+    @keyframes micRing { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.55); opacity: 0; } }
+    @keyframes flashGreen { 0% { opacity: .65; } 100% { opacity: 0; } }
+    .vbk-laser { position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 99px; background: linear-gradient(90deg, transparent, #22d3ee, #fff4cc, #22d3ee, transparent); box-shadow: 0 0 14px #22d3ee; animation: scanLaser 1.8s ease-in-out infinite; }
+    .vbk-packet { position: absolute; top: 50%; margin-top: -4px; width: 10px; height: 8px; border-radius: 99px; background: #34d399; box-shadow: 0 0 12px #34d399; animation: packetShoot .65s ease-out forwards; }
+    .vbk-mic-ring { position: absolute; inset: 0; border-radius: 9999px; border: 3px solid #2dd4bf; animation: micRing 1.25s ease-out infinite; pointer-events: none; }
+    .vbk-scan-flash { position: absolute; inset: 0; background: #10b981; pointer-events: none; animation: flashGreen .4s ease-out forwards; }
+    #h5QrReader { width: 100% !important; height: 100% !important; border: 0 !important; }
+    #h5QrReader video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+    #h5QrReader__scan_region img, #h5QrReader__dashboard { display: none !important; }
   </style>
 </head>
 <body class="flex flex-col" style="height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);">
 
   <!-- Connected Success Celebration Banner -->
-  <div id="connSuccessBanner" class="hidden fixed inset-x-4 top-16 z-50 rounded-2xl bg-emerald-500 text-slate-950 px-4 py-3 shadow-2xl border-2 border-emerald-200 flex items-center gap-3">
+  <div id="connSuccessBanner" class="hidden fixed inset-x-4 top-20 z-50 rounded-2xl bg-emerald-500 text-slate-950 px-4 py-3 shadow-2xl border-2 border-emerald-200 flex items-center gap-3">
     <span class="text-2xl">✅</span>
     <div class="min-w-0">
       <div class="font-black text-sm leading-tight">Connected Successfully!</div>
@@ -32,22 +41,32 @@
   <div id="noPairScreen" class="hidden fixed inset-0 z-40 bg-[#04060b] flex flex-col items-center justify-center p-6 text-center gap-4">
     <img src="./logo-512.png" alt="VSmart Store" class="w-20 h-20 rounded-2xl shadow-xl" />
     <h1 class="text-xl font-black text-[#fff4cc]">VSmart External Device</h1>
-    <p class="text-xs text-slate-300 max-w-xs leading-relaxed">Scan the QR code from your main <b>VSmart Store</b> app (Barcode, Photo AI, or Voice AI → <b>Ext</b> button) to pair this phone automatically.</p>
+    <p class="text-xs text-slate-300 max-w-xs leading-relaxed">Scan the QR code from your main <b>VSmart Store</b> app (Barcode, Photo AI, or Voice AI → <b>Ext</b>) to connect this phone live.</p>
     <a href="https://vbktech.in/" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5b942] to-[#14b8a6] text-slate-950 font-black text-xs">← Open vbktech.in</a>
   </div>
 
   <!-- Top Header -->
-  <header class="px-3.5 py-2.5 bg-[#0a101d] border-b border-cyan-400/35 flex items-center justify-between gap-2 shrink-0">
-    <div class="flex items-center gap-2 min-w-0">
-      <img src="./logo-512.png" alt="VSmart" class="w-8 h-8 rounded-lg shrink-0" />
-      <div class="min-w-0">
-        <div id="hdrTitle" class="font-black text-xs sm:text-sm text-cyan-200 truncate">VSmart External Device</div>
-        <div id="statusLine" class="text-[10.5px] font-bold text-amber-300 truncate">Connecting to Main POS...</div>
+  <header class="px-3.5 py-2 bg-[#0a101d] border-b border-cyan-400/35 shrink-0 space-y-1.5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <img src="./logo-512.png" alt="VSmart" class="w-8 h-8 rounded-lg shrink-0" />
+        <div class="min-w-0">
+          <div id="hdrTitle" class="font-black text-xs sm:text-sm text-cyan-200 truncate">VSmart External Device</div>
+          <div id="statusLine" class="text-[10.5px] font-bold text-amber-300 truncate">Connecting to Main POS...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="sentBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[10px] font-black">Sent: 0</span>
+        <button type="button" onclick="exitRemote()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[10.5px]">✕ Exit</button>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <span id="sentBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[10px] font-black">Sent: 0</span>
-      <button type="button" onclick="exitRemote()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[10.5px]">✕ Exit</button>
+    <!-- Animated Live Communication Bridge (External Phone <-> Main POS) -->
+    <div class="flex items-center gap-2 text-[9.5px] font-black text-slate-300">
+      <span class="shrink-0">📱 This Phone</span>
+      <div id="syncBridgeTrack" class="relative flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+        <div id="syncBridgeFill" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 transition-all duration-300" style="width:18%;"></div>
+      </div>
+      <span class="shrink-0" id="syncHostLbl">🖥️ Main Cart</span>
     </div>
   </header>
 
@@ -64,10 +83,12 @@
     </div>
   </div>
 
-  <!-- Camera Viewport (Barcode + Photo AI) -->
-  <div id="camStage" class="relative flex-1 min-h-[220px] w-full overflow-hidden bg-black">
+  <!-- Camera Viewport (Barcode + Photo AI with Universal Multi-Engine Scan!) -->
+  <div id="camStage" class="relative flex-1 min-h-[210px] w-full overflow-hidden bg-black">
     <video id="camVideo" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover block"></video>
-    <div class="pointer-events-none absolute inset-5 rounded-3xl border-2 border-cyan-400/60 overflow-hidden">
+    <div id="h5QrReader" class="hidden absolute inset-0 w-full h-full"></div>
+    <div id="camFlashHost"></div>
+    <div class="pointer-events-none absolute inset-5 rounded-3xl border-2 border-cyan-400/65 overflow-hidden">
       <div class="vbk-laser"></div>
     </div>
   </div>
@@ -83,19 +104,31 @@
         <button type="button" data-lang="ml-IN" onclick="setVoiceLang('ml-IN')" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">മലയാളം</button>
         <button type="button" data-lang="kn-IN" onclick="setVoiceLang('kn-IN')" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">ಕನ್ನಡ</button>
       </div>
-      <div class="flex flex-col items-center justify-center py-4 gap-3">
-        <button type="button" id="voiceMicBtn" onclick="toggleVoice()" class="w-28 h-28 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 shadow-[0_0_40px_rgba(20,184,166,0.45)] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
-          <span class="text-4xl">🎙️</span>
-          <span id="voiceMicLbl" class="text-[11px] font-black uppercase">Start Mic</span>
-        </button>
-        <div id="voiceBadge" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-black text-slate-200">Tap Mic to speak items live</div>
+      <div class="flex flex-col items-center justify-center py-3 gap-3">
+        <div class="relative w-32 h-32 flex items-center justify-center">
+          <div id="micRingHost" class="hidden">
+            <span class="vbk-mic-ring"></span>
+            <span class="vbk-mic-ring" style="animation-delay:.45s"></span>
+          </div>
+          <button type="button" id="voiceMicBtn" onclick="toggleVoice()" class="relative z-10 w-28 h-28 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 shadow-[0_0_40px_rgba(20,184,166,0.45)] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+            <span class="text-4xl">🎙️</span>
+            <span id="voiceMicLbl" class="text-[11px] font-black uppercase">Start Mic</span>
+          </button>
+        </div>
+        <div id="voiceBadge" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-black text-slate-200 text-center">Tap Mic to allow &amp; speak live</div>
       </div>
-      <div id="voiceLiveText" class="w-full min-h-[58px] p-3 rounded-2xl bg-black/60 border border-amber-300/35 text-sm font-extrabold text-[#fff4cc] text-center flex items-center justify-center">
+      <div id="voiceLiveText" class="w-full min-h-[54px] p-3 rounded-2xl bg-black/60 border border-amber-300/35 text-sm font-extrabold text-[#fff4cc] text-center flex items-center justify-center">
         Speak: "Milk 7", "Venkayam 200", "Vendam", "Bill"...
       </div>
       <div id="voiceFeedback" class="text-center text-xs font-bold text-emerald-300 min-h-[20px]"></div>
+      <!-- Quick 1-tap test/speed chips -->
+      <div class="flex flex-wrap justify-center gap-1.5">
+        <button type="button" onclick="quickSendVoice('Milk 1')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[10.5px] font-bold text-cyan-200">Milk 1</button>
+        <button type="button" onclick="quickSendVoice('Egg 5')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[10.5px] font-bold text-cyan-200">Egg 5</button>
+        <button type="button" onclick="quickSendVoice('Bill')" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-[10.5px] font-black text-emerald-200">🧾 Bill</button>
+      </div>
     </div>
-    <form onsubmit="event.preventDefault(); sendTypedVoice();" class="flex gap-2 shrink-0 pt-2">
+    <form onsubmit="event.preventDefault(); sendTypedVoice();" class="flex gap-2 shrink-0 pt-1">
       <input id="voiceCmdInp" type="text" placeholder="Type voice command (e.g. Milk 2, bill)..." class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-black/60 border border-white/20 text-white text-xs font-bold outline-none focus:border-teal-300" />
       <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-400 text-slate-950 font-black text-xs shrink-0">Send</button>
     </form>
@@ -104,31 +137,34 @@
   <!-- Barcode Controls -->
   <div id="panel_barcode" class="p-3 bg-[#080d18] border-t border-white/10 space-y-2 shrink-0">
     <div class="flex gap-2">
-      <input id="bcManualInp" type="text" placeholder="Type / paste barcode number..." class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-black/60 border border-white/20 text-white text-xs font-mono outline-none focus:border-cyan-400" />
-      <button type="button" onclick="sendManualBc()" class="px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs shrink-0">Send</button>
+      <button type="button" onclick="snapAndScanBarcodeNow()" class="px-3 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs shrink-0 active:scale-95 transition">⚡ Scan Now</button>
+      <input id="bcManualInp" type="text" placeholder="Type / paste barcode..." class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-black/60 border border-white/20 text-white text-xs font-mono outline-none focus:border-cyan-400" />
+      <button type="button" onclick="sendManualBc()" class="px-3.5 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs shrink-0">Send</button>
     </div>
-    <div id="bcLastMsg" class="text-[10.5px] font-bold text-slate-300 truncate text-center">Auto-detecting EAN / UPC / Code-128 / QR barcodes live...</div>
+    <div id="bcLastMsg" class="text-[10.5px] font-bold text-slate-300 truncate text-center">Multi-Engine Barcode Scanner Live — Hold barcode steady!</div>
   </div>
 
-  <!-- Photo AI Controls -->
+  <!-- Photo AI Controls (Clear Take Photo & Scan + Live Scan + Upload + Next!) -->
   <div id="panel_photo" class="hidden p-3 bg-[#080d18] border-t border-white/10 space-y-2 shrink-0">
-    <div class="grid grid-cols-4 gap-1.5">
-      <button type="button" onclick="sendPhotoFrame()" class="py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-[#fff1be] to-[#e5c168] text-slate-950 font-black text-[11px] active:scale-95 transition">📸 Snap</button>
-      <button type="button" id="liveAutoBtn" onclick="toggleLivePhoto()" class="py-2.5 px-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-black text-[11px] active:scale-95 transition">▶ Auto</button>
-      <label class="py-2.5 px-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 font-black text-[11px] text-center cursor-pointer active:scale-95 transition">
-        🖼️ Upload
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="sendPhotoFrame()" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-[#fff1be] via-[#f5b942] to-[#e5c168] text-slate-950 font-black text-xs shadow active:scale-95 transition">📸 Take Photo &amp; Scan</button>
+      <button type="button" id="liveAutoBtn" onclick="toggleLivePhoto()" class="py-2.5 px-2 rounded-xl bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 font-black text-xs active:scale-95 transition">▶ Live Scan</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <label class="py-2 px-2 rounded-xl bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 font-black text-[11px] text-center cursor-pointer active:scale-95 transition">
+        🖼️ Upload &amp; Scan
         <input id="photoUploadInp" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
       </label>
-      <button type="button" onclick="nextProduct()" class="py-2.5 px-1.5 rounded-xl bg-white/10 border border-white/20 text-white font-black text-[11px] active:scale-95 transition">→ Next</button>
+      <button type="button" onclick="nextProduct()" class="py-2 px-2 rounded-xl bg-white/10 border border-white/20 text-white font-black text-[11px] active:scale-95 transition">→ Next Product</button>
     </div>
-    <div id="photoTray" class="text-[10.5px] font-bold text-amber-200 truncate text-center">Snap, Live Auto, or Upload Photo to add straight into Main Bill Cart!</div>
+    <div id="photoTray" class="text-[10.5px] font-bold text-amber-200 truncate text-center">Fast 448px AI Scan — adds straight into Main Bill Cart!</div>
   </div>
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const sbUrl = 'https://zcwzdwnwxnpimqpcggxn.supabase.co';
     const sbPubKey = 'sb_publishable_Gzt-BOxcGM9xGI4Oj5407g_buVMB8ys';
-    window._sbClient = createClient(sbUrl, sbPubKey, { realtime: { params: { eventsPerSecond: 10 } } });
+    window._sbClient = createClient(sbUrl, sbPubKey, { realtime: { params: { eventsPerSecond: 12 } } });
     window.dispatchEvent(new Event('vbk:rem-sb-ready'));
   </script>
 
@@ -137,11 +173,56 @@
     const pairId = (qp.get('vbk_extcam') || '').trim();
     const initMode = ['photo', 'voice'].includes(qp.get('mode')) ? qp.get('mode') : 'barcode';
     let curMode = initMode, sentCount = 0, stream = null, bcTimer = null, photoTimer = null, connTimer = null;
+    let h5Scanner = null, h5Running = false, lastBcCode = '', lastBcAt = 0;
     let hostAcked = false, boostOn = false, torchOn = false, sbChannel = null, bcChannel = null;
     let voiceRec = null, voiceActive = false, voiceLang = 'auto';
     const $ = (id) => document.getElementById(id);
 
-    function bumpSent() { sentCount++; $('sentBadge').textContent = 'Sent: ' + sentCount; }
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 1180; g.gain.value = 0.08;
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 95);
+      } catch (_) {}
+      try { if (navigator.vibrate) navigator.vibrate(45); } catch (_) {}
+    }
+
+    function flashGreenCam() {
+      const h = $('camFlashHost');
+      if (!h) return;
+      h.innerHTML = '<div class="vbk-scan-flash"></div>';
+      setTimeout(() => { h.innerHTML = ''; }, 420);
+    }
+
+    function animatePacket() {
+      const track = $('syncBridgeTrack');
+      if (!track) return;
+      const dot = document.createElement('span');
+      dot.className = 'vbk-packet';
+      track.appendChild(dot);
+      setTimeout(() => dot.remove(), 700);
+    }
+
+    function bumpSent() {
+      sentCount++;
+      $('sentBadge').textContent = 'Sent: ' + sentCount;
+      animatePacket();
+      playBeep();
+    }
+
+    function emitBarcode(code) {
+      const clean = String(code || '').trim();
+      if (!clean) return;
+      if (clean === lastBcCode && Date.now() - lastBcAt < 1800) return;
+      lastBcCode = clean; lastBcAt = Date.now();
+      flashGreenCam();
+      sendPayload({ type: 'barcode', code: clean });
+      bumpSent();
+      $('bcLastMsg').textContent = '✅ Scanned & Sent: ' + clean;
+    }
+
     function sendPayload(payload) {
       try { if (bcChannel) bcChannel.postMessage(payload); } catch (_) {}
       try { if (sbChannel) sbChannel.send({ type: 'broadcast', event: 'ext_scan', payload }); } catch (_) {}
@@ -157,18 +238,22 @@
         const shop = p.shopName || 'VSmart Store';
         $('statusLine').textContent = '✅ Connected to ' + shop + ' — Live!';
         $('statusLine').className = 'text-[10.5px] font-bold text-emerald-300 truncate';
+        $('syncBridgeFill').style.width = '100%';
+        $('syncHostLbl').textContent = '🟢 ' + shop;
         if (first) {
           $('connSuccessSub').textContent = 'Paired with ' + shop + ' · Live to Main Bill Cart';
           $('connSuccessBanner').classList.remove('hidden');
           setTimeout(() => $('connSuccessBanner').classList.add('hidden'), 2600);
         }
       } else if (p.type === 'feedback' && p.msg) {
+        animatePacket();
         $('statusLine').textContent = p.msg;
         if (curMode === 'voice') $('voiceFeedback').textContent = p.msg;
         if (curMode === 'barcode') $('bcLastMsg').textContent = p.msg;
         if (curMode === 'photo') $('photoTray').textContent = p.msg;
       } else if (p.type === 'disconnect') {
         $('statusLine').textContent = 'Host disconnected session.';
+        $('syncBridgeFill').style.width = '15%';
         stopVoice();
       }
     }
@@ -186,6 +271,7 @@
         sbChannel.on('broadcast', { event: 'ext_host_reply' }, onHostReply);
         sbChannel.subscribe((s) => {
           if (s === 'SUBSCRIBED') {
+            $('syncBridgeFill').style.width = '55%';
             sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
             if (!connTimer) {
               let n = 0;
@@ -199,12 +285,49 @@
       };
       bindSb();
       window.addEventListener('vbk:rem-sb-ready', bindSb, { once: true });
-      // Also fire BroadcastChannel ping right away for same-device / local test tabs
       sendPayload({ type: 'connected', mode: curMode, ts: Date.now() });
+    }
+
+    async function stopHtml5Qr() {
+      if (h5Scanner && h5Running) {
+        try { await h5Scanner.stop(); } catch (_) {}
+        h5Running = false;
+      }
+      $('h5QrReader').classList.add('hidden');
+      $('camVideo').classList.remove('hidden');
+    }
+
+    async function startHtml5QrFallback() {
+      if (curMode !== 'barcode' || !window.Html5Qrcode || h5Running) return;
+      try {
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+        $('camVideo').classList.add('hidden');
+        $('h5QrReader').classList.remove('hidden');
+        if (!h5Scanner) h5Scanner = new Html5Qrcode('h5QrReader');
+        h5Running = true;
+        await h5Scanner.start(
+          { facingMode: 'environment' },
+          { fps: 12, qrbox: { width: 250, height: 180 } },
+          (decoded) => emitBarcode(decoded),
+          () => {}
+        );
+        $('bcLastMsg').textContent = '🟢 Universal Camera Scanner Live (All Devices)!';
+      } catch (_) {
+        h5Running = false;
+        $('h5QrReader').classList.add('hidden');
+        $('camVideo').classList.remove('hidden');
+        $('bcLastMsg').textContent = '⚠️ Allow Camera permission or use manual barcode input.';
+      }
     }
 
     async function startCam() {
       if (curMode === 'voice') return;
+      await stopHtml5Qr();
+      // For barcode mode on browsers WITHOUT native BarcodeDetector (iPhone Safari, older WebView), use Html5Qrcode directly!
+      if (curMode === 'barcode' && !('BarcodeDetector' in window) && window.Html5Qrcode) {
+        await startHtml5QrFallback();
+        return;
+      }
       try {
         if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
         const tries = [
@@ -219,7 +342,8 @@
         await v.play().catch(() => {});
         startBarcodeLoop();
       } catch (_) {
-        $('statusLine').textContent = '⚠️ Allow Camera permission or use Upload / Manual input below.';
+        if (curMode === 'barcode' && window.Html5Qrcode) await startHtml5QrFallback();
+        else $('statusLine').textContent = '⚠️ Allow Camera permission or use Upload / Manual input.';
       }
     }
 
@@ -228,26 +352,29 @@
       const v = $('camVideo');
       if ('BarcodeDetector' in window) {
         const bd = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
-        let last = '', lastAt = 0;
         bcTimer = setInterval(async () => {
-          if (curMode !== 'barcode' || !v || v.readyState < 2) return;
+          if (curMode !== 'barcode' || !v || v.readyState < 2 || h5Running) return;
           try {
             const res = await bd.detect(v);
-            if (res && res[0] && res[0].rawValue) {
-              const code = String(res[0].rawValue).trim();
-              if (code && (code !== last || Date.now() - lastAt > 1800)) {
-                last = code; lastAt = Date.now();
-                sendPayload({ type: 'barcode', code });
-                bumpSent();
-                $('bcLastMsg').textContent = '✅ Sent: ' + code;
-              }
-            }
+            if (res && res[0] && res[0].rawValue) emitBarcode(res[0].rawValue);
           } catch (_) {}
-        }, 300);
+        }, 250);
       }
     }
 
-    window.setMode = function (m) {
+    window.snapAndScanBarcodeNow = async function () {
+      const v = $('camVideo');
+      if (v && v.readyState >= 2 && 'BarcodeDetector' in window) {
+        try {
+          const bd = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
+          const res = await bd.detect(v);
+          if (res && res[0] && res[0].rawValue) { emitBarcode(res[0].rawValue); return; }
+        } catch (_) {}
+      }
+      $('bcLastMsg').textContent = 'Hold barcode inside box & tap Scan Now again (or type below).';
+    };
+
+    window.setMode = async function (m) {
       curMode = m === 'photo' ? 'photo' : (m === 'voice' ? 'voice' : 'barcode');
       const cls = { barcode: 'bg-cyan-400 text-slate-950 font-black', photo: 'bg-amber-300 text-slate-950 font-black', voice: 'bg-emerald-400 text-slate-950 font-black' };
       ['barcode', 'photo', 'voice'].forEach(k => {
@@ -257,9 +384,14 @@
       $('hdrTitle').textContent = curMode === 'voice' ? 'VSmart External Voice AI' : (curMode === 'photo' ? 'VSmart External Photo AI' : 'VSmart External Barcode');
       $('camStage').classList.toggle('hidden', curMode === 'voice');
       $('camTools').classList.toggle('hidden', curMode === 'voice');
-      if (curMode !== 'photo' && photoTimer) { clearInterval(photoTimer); photoTimer = null; $('liveAutoBtn').textContent = '▶ Auto'; }
-      if (curMode === 'voice') { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
-      else { stopVoice(); if (!stream) startCam(); }
+      if (curMode !== 'photo' && photoTimer) { clearInterval(photoTimer); photoTimer = null; $('liveAutoBtn').textContent = '▶ Live Scan'; }
+      if (curMode === 'voice') {
+        await stopHtml5Qr();
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      } else {
+        stopVoice();
+        await startCam();
+      }
     };
 
     window.toggleBoost = function () {
@@ -278,28 +410,28 @@
     window.sendManualBc = function () {
       const code = $('bcManualInp').value.trim();
       if (!code) return;
-      sendPayload({ type: 'barcode', code });
-      bumpSent();
-      $('bcLastMsg').textContent = '✅ Sent: ' + code;
+      emitBarcode(code);
       $('bcManualInp').value = '';
     };
     window.sendPhotoFrame = function () {
       const v = $('camVideo');
-      if (!v || v.readyState < 2) return;
+      if (!v || v.readyState < 2) { $('photoTray').textContent = '⚠️ Camera warming up — tap again or Upload Photo!'; return; }
       const cvs = document.createElement('canvas');
-      const sc = Math.min(1, 560 / Math.max(v.videoWidth || 640, v.videoHeight || 480, 1));
+      const sc = Math.min(1, 448 / Math.max(v.videoWidth || 640, v.videoHeight || 480, 1));
       cvs.width = Math.max(1, Math.round((v.videoWidth || 640) * sc));
       cvs.height = Math.max(1, Math.round((v.videoHeight || 480) * sc));
       cvs.getContext('2d').drawImage(v, 0, 0, cvs.width, cvs.height);
-      sendPayload({ type: 'photo', dataUrl: cvs.toDataURL('image/jpeg', 0.62) });
+      flashGreenCam();
+      sendPayload({ type: 'photo', dataUrl: cvs.toDataURL('image/jpeg', 0.55) });
       bumpSent();
-      $('photoTray').textContent = '✅ Frame #' + sentCount + ' sent — aim at next item!';
+      $('photoTray').textContent = '⚡ Frame #' + sentCount + ' sent to Main Bill Cart!';
     };
     window.toggleLivePhoto = function () {
-      if (photoTimer) { clearInterval(photoTimer); photoTimer = null; $('liveAutoBtn').textContent = '▶ Auto'; return; }
-      $('liveAutoBtn').textContent = '⏸ Stop';
+      if (photoTimer) { clearInterval(photoTimer); photoTimer = null; $('liveAutoBtn').textContent = '▶ Live Scan'; $('photoTray').textContent = 'Live Scan paused.'; return; }
+      $('liveAutoBtn').textContent = '⏸ Stop Live';
+      $('photoTray').textContent = '🟢 Live Scan ON — scanning every 2.0s!';
       window.sendPhotoFrame();
-      photoTimer = setInterval(() => { if (curMode === 'photo') window.sendPhotoFrame(); }, 2500);
+      photoTimer = setInterval(() => { if (curMode === 'photo') window.sendPhotoFrame(); }, 2000);
     };
     window.handlePhotoUpload = function (e) {
       const f = e.target?.files?.[0];
@@ -309,11 +441,11 @@
         const im = new Image();
         im.onload = () => {
           const cvs = document.createElement('canvas');
-          const sc = Math.min(1, 560 / Math.max(im.naturalWidth || 640, im.naturalHeight || 480, 1));
+          const sc = Math.min(1, 448 / Math.max(im.naturalWidth || 640, im.naturalHeight || 480, 1));
           cvs.width = Math.max(1, Math.round((im.naturalWidth || 640) * sc));
           cvs.height = Math.max(1, Math.round((im.naturalHeight || 480) * sc));
           cvs.getContext('2d').drawImage(im, 0, 0, cvs.width, cvs.height);
-          sendPayload({ type: 'photo', dataUrl: cvs.toDataURL('image/jpeg', 0.65) });
+          sendPayload({ type: 'photo', dataUrl: cvs.toDataURL('image/jpeg', 0.58) });
           bumpSent();
           $('photoTray').textContent = '✅ Uploaded photo #' + sentCount + ' sent!';
         };
@@ -322,7 +454,7 @@
       r.readAsDataURL(f);
       try { e.target.value = ''; } catch (_) {}
     };
-    window.nextProduct = () => { $('photoTray').textContent = 'Ready for next product — aim & tap Snap!'; };
+    window.nextProduct = () => { $('photoTray').textContent = 'Ready for next product — aim & tap Take Photo & Scan!'; };
 
     window.setVoiceLang = function (l) {
       voiceLang = l || 'auto';
@@ -338,21 +470,35 @@
       voiceRec = null;
       $('voiceMicLbl').textContent = 'Start Mic';
       $('voiceBadge').textContent = 'Paused — tap Mic to speak live';
-      $('voiceMicBtn').classList.remove('animate-pulse');
+      $('micRingHost').classList.add('hidden');
     }
-    function startVoice() {
+    async function startVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { $('voiceBadge').textContent = 'Voice mic unavailable — use type box below!'; return; }
+      if (!SR) {
+        $('voiceBadge').textContent = '⚠️ Open this QR link in Google Chrome for live mic — or use quick chips / type below!';
+        return;
+      }
+      // Prime real OS microphone permission first so Android/Chrome unlocks SpeechRecognition cleanly!
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const pStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          pStream.getTracks().forEach(t => t.stop());
+        }
+      } catch (err) {
+        $('voiceBadge').textContent = '⚠️ Allow Microphone permission in browser address bar 🔒 → retry!';
+        return;
+      }
       voiceActive = true;
       $('voiceMicLbl').textContent = 'Listening';
-      $('voiceBadge').textContent = '🟢 Live — Speak items nonstop!';
-      $('voiceMicBtn').classList.add('animate-pulse');
+      $('voiceBadge').textContent = '🟢 Starting Mic...';
+      $('micRingHost').classList.remove('hidden');
       try {
         const r = new SR();
         voiceRec = r;
         r.continuous = true;
         r.interimResults = true;
         r.lang = voiceLang === 'auto' ? (navigator.language || 'en-IN') : voiceLang;
+        r.onstart = () => { $('voiceBadge').textContent = '🟢 Mic ON — Speak items nonstop!'; };
         r.onresult = (ev) => {
           let inter = '', fin = '';
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -365,25 +511,42 @@
             bumpSent();
           }
         };
-        r.onerror = () => {};
-        r.onend = () => { if (voiceActive && curMode === 'voice') setTimeout(() => { if (voiceActive) startVoice(); }, 250); };
+        r.onerror = (ev) => {
+          const e = ev && ev.error ? ev.error : '';
+          if (e === 'not-allowed' || e === 'service-not-allowed') {
+            $('voiceBadge').textContent = '⚠️ Mic blocked — tap 🔒 in Chrome bar → Allow Microphone!';
+            stopVoice();
+          } else if (e === 'network') {
+            $('voiceBadge').textContent = '⚠️ Internet needed for live Speech — check mobile data/Wi-Fi!';
+          }
+        };
+        r.onend = () => {
+          if (voiceActive && curMode === 'voice') setTimeout(() => { if (voiceActive) startVoice(); }, 250);
+        };
         r.start();
-      } catch (_) { stopVoice(); $('voiceBadge').textContent = '⚠️ Allow Microphone permission & retry'; }
+      } catch (_) {
+        stopVoice();
+        $('voiceBadge').textContent = '⚠️ Mic error — tap Start Mic again or open in Chrome.';
+      }
     }
     window.toggleVoice = () => voiceActive ? stopVoice() : startVoice();
-    window.sendTypedVoice = () => {
-      const txt = $('voiceCmdInp').value.trim();
-      if (!txt) return;
+    window.quickSendVoice = (txt) => {
       sendPayload({ type: 'voice', text: txt, lang: voiceLang, ts: Date.now() });
       bumpSent();
       $('voiceLiveText').textContent = 'Sent: "' + txt + '"';
+    };
+    window.sendTypedVoice = () => {
+      const txt = $('voiceCmdInp').value.trim();
+      if (!txt) return;
+      window.quickSendVoice(txt);
       $('voiceCmdInp').value = '';
     };
-    window.exitRemote = () => {
+    window.exitRemote = async () => {
       stopVoice();
       if (bcTimer) clearInterval(bcTimer);
       if (photoTimer) clearInterval(photoTimer);
       if (connTimer) clearInterval(connTimer);
+      await stopHtml5Qr();
       sendPayload({ type: 'disconnect', ts: Date.now() });
       try { stream?.getTracks?.().forEach(t => t.stop()); } catch (_) {}
       location.href = 'https://vbktech.in/';
@@ -392,7 +555,6 @@
     function boot() {
       setupChannels();
       window.setMode(initMode);
-      if (initMode !== 'voice') startCam();
     }
 
     if (!pairId) {
