@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VBK Technology and Automation — Smart Home, B2B, AI &amp; VSmart Store</title>
+  <meta name="description" content="VBK Technology and Automation — Founded by V. Bharath Kumar. Smart Home Automation, Specified B2B Market, AI Installments, Software Development, Service &amp; Product-Based Solutions, Technology Improvement, and VSmart Store Official Software Releases." />
+  <link rel="canonical" href="https://vbktech.in/" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./logo-512.png" />
+  <meta property="og:url" content="https://vbktech.in/" />
+  <meta property="og:title" content="VBK Technology and Automation — Smart Home, B2B, AI &amp; VSmart Store" />
+  <meta property="og:description" content="Founded by V. Bharath Kumar. Download VSmart Store APK (Android) &amp; Windows Setup directly from VBK Software Store." />
+  <meta property="og:image" content="https://vbktech.in/logo-512.png" />
+  <meta name="theme-color" content="#04060d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --vbk-bg: #04060d;
+      --vbk-surface: #0a0f1d;
+      --vbk-card: #101729;
+      --vbk-gold: #f5d076;
+      --vbk-gold-soft: #fff4cc;
+      --vbk-teal: #14b8a6;
+      --vbk-border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; max-width: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--vbk-bg);
+      color: #f8fafc;
+      min-height: 100vh;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .hidden { display: none; }
+    @media (min-width: 1024px) {
+      nav.hidden.lg\:flex { display: flex !important; }
+      div.flex.lg\:hidden { display: none !important; }
+    }
+    /* Full-screen edge-to-edge fluid layout across Laptop, Tablet & Phone (zero left/right letterbox gaps!) */
+    .max-w-7xl {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding-left: clamp(1rem, 3.5vw, 3.75rem) !important;
+      padding-right: clamp(1rem, 3.5vw, 3.75rem) !important;
+    }
+    @media (max-width: 767px) {
+      .max-w-7xl {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+      }
+    }
+    .vbk-marquee-wrap { overflow: hidden !important; max-width: 100%; position: relative; }
+    .vbk-orb-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(960px 480px at 12% 3%, rgba(212, 175, 55, 0.13), transparent 68%),
+        radial-gradient(900px 480px at 88% 8%, rgba(20, 184, 166, 0.12), transparent 70%),
+        radial-gradient(840px 480px at 50% 95%, rgba(56, 189, 248, 0.08), transparent 72%);
+    }
+    .vbk-grid-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.22;
+      background-image:
+        linear-gradient(rgba(245, 208, 118, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 208, 118, 0.06) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse at 50% 35%, black 34%, transparent 88%);
+    }
+    .vbk-glass {
+      background: linear-gradient(168deg, rgba(18, 22, 35, 0.92), rgba(9, 12, 22, 0.97));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 44px -22px rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(18px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .vbk-gold-border { border: 1px solid rgba(245, 208, 118, 0.38); }
+    .vbk-card-lift:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245, 208, 118, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 52px -18px rgba(212, 175, 55, 0.22);
+    }
+    @keyframes vbkFadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes vbkPulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.32), 0 16px 38px -12px rgba(212, 175, 55, 0.38); }
+      50% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0), 0 22px 48px -10px rgba(20, 184, 166, 0.45); }
+    }
+    @keyframes vbkFloatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes vbkLaserScan { 0% { top: 10%; opacity: 0.35; } 50% { top: 86%; opacity: 0.96; } 100% { top: 10%; opacity: 0.35; } }
+    @keyframes vbkBarWave { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+    @keyframes vbkSlideIn { 0% { opacity: 0; transform: translateY(10px) scale(0.99); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes vbkCardPop { 0% { opacity: 0; transform: translateX(12px) scale(0.97); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes vbkPacketFlow { 0% { transform: translateX(-100%); opacity: 0; } 25%, 75% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+    @keyframes vbkDetectBox { 0%, 15% { opacity: 0.45; transform: scale(0.97); } 38%, 85% { opacity: 1; transform: scale(1); box-shadow: 0 0 16px rgba(52, 211, 153, 0.28); } 100% { opacity: 0.45; transform: scale(0.97); } }
+    @keyframes vbkMarqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .vbk-anim-in { animation: vbkFadeSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .vbk-cta-glow { animation: vbkPulseGlow 2.6s ease-in-out infinite; }
+    .vbk-float { animation: vbkFloatSlow 5.6s ease-in-out infinite; }
+    .vbk-slide-anim { animation: vbkSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .vbk-pop-item { animation: vbkCardPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .vbk-detect-pulse { animation: vbkDetectBox 2.8s ease-in-out infinite; }
+    .vbk-wave-bar { width: 4px; border-radius: 99px; background: linear-gradient(180deg, #f5d076, #10b981); animation: vbkBarWave 0.9s ease-in-out infinite; }
+    .vbk-marquee-track { display: flex; width: max-content; animation: vbkMarqueeScroll 34s linear infinite; }
+    .vbk-marquee-wrap:hover .vbk-marquee-track { animation-play-state: paused; }
+    .vbk-no-scroll::-webkit-scrollbar { display: none; }
+    .vbk-no-scroll { scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300 selection:text-slate-950">
+  <div class="vbk-orb-bg"></div>
+  <div class="vbk-grid-bg"></div>
+
+  <!-- STICKY EXECUTIVE NAVIGATION -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#050811]/92 backdrop-blur-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" onclick="showCompanySection('home')" class="flex items-center gap-3 min-w-0 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#1e2538] to-[#0a0e18] border border-[#f5d076]/60 flex flex-col items-center justify-center shadow-lg shrink-0 group-hover:scale-105 transition">
+          <svg class="w-4 h-2.5 -mb-0.5" viewBox="0 0 96 64" fill="none"><path d="M12 48L6 18L29 33L48 10L67 33L90 18L84 48H12Z" fill="#f5d076" /></svg>
+          <span class="font-black text-[10px] tracking-wider bg-gradient-to-b from-[#fff7db] to-[#cfa234] bg-clip-text text-transparent">VBK</span>
+        </div>
+        <div class="min-w-0">
+          <div id="companyBrandTitle" class="font-extrabold text-xs sm:text-sm tracking-tight bg-gradient-to-r from-[#fffdf7] via-[#f8e7be] to-[#d4af37] bg-clip-text text-transparent truncate">
+            VBK TECHNOLOGY AND AUTOMATION
+          </div>
+          <div class="text-[9.5px] font-bold text-teal-300 tracking-[0.18em] uppercase truncate">
+            Innovate · Automate · Elevate
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav aria-label="Company Navigation" class="hidden lg:flex items-center gap-1 text-xs font-bold text-slate-300">
+        <button type="button" id="topTab_home" onclick="showCompanySection('home')" class="px-3 py-2 rounded-xl bg-white/10 text-white transition">Company Home</button>
+        <button type="button" onclick="showCompanySection('home', 'servicesSec')" class="px-3 py-2 rounded-xl hover:bg-white/10 hover:text-white transition">Services &amp; AI</button>
+        <button type="button" onclick="showCompanySection('home', 'founderSec')" class="px-3 py-2 rounded-xl hover:bg-white/10 hover:text-white transition">Founder</button>
+        <button type="button" id="navOurProductsBtn" onclick="showCompanySection('products')"
+          class="vbk-cta-glow px-4 py-2 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#14b8a6] text-slate-950 font-black hover:brightness-105 transition">
+          ✨ Our Products (VSmart Store)
+        </button>
+        <button type="button" onclick="showCompanySection('home', 'contactSec')" class="px-3 py-2 rounded-xl hover:bg-white/10 hover:text-white transition">Contact</button>
+      </nav>
+
+      <!-- Mobile Quick Actions -->
+      <div class="flex lg:hidden items-center gap-2 shrink-0">
+        <button type="button" onclick="showCompanySection('products')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#14b8a6] text-slate-950 font-black text-[11px] shadow">
+          ✨ VSmart Store
+        </button>
+        <button type="button" onclick="toggleMobileNav()" aria-label="Toggle Menu" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-black">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileNavDrawer" class="hidden lg:hidden border-t border-white/10 bg-[#070b15] px-4 py-3 grid grid-cols-2 gap-2 text-xs font-bold">
+      <button type="button" onclick="showCompanySection('home'); toggleMobileNav(false)" class="py-2 px-3 rounded-xl bg-white/5 text-left">🏢 Company Home</button>
+      <button type="button" onclick="showCompanySection('home', 'servicesSec'); toggleMobileNav(false)" class="py-2 px-3 rounded-xl bg-white/5 text-left">⚙️ Services &amp; AI</button>
+      <button type="button" onclick="showCompanySection('home', 'founderSec'); toggleMobileNav(false)" class="py-2 px-3 rounded-xl bg-white/5 text-left">👤 Founder</button>
+      <button type="button" onclick="showCompanySection('products'); toggleMobileNav(false)" class="py-2 px-3 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-200 text-left font-black">✨ Our Products (VSmart Store)</button>
+      <button type="button" onclick="showCompanySection('home', 'contactSec'); toggleMobileNav(false)" class="col-span-2 py-2 px-3 rounded-xl bg-white/5 text-left">📩 Contact Us</button>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 1: CORPORATE MAIN WEBSITE — VBK TECHNOLOGY AND AUTOMATION         -->
+  <!-- ====================================================================== -->
+  <main id="companyHomeView" class="relative z-10 vbk-anim-in">
+
+    <!-- EXECUTIVE CORPORATE HERO -->
+    <section id="top" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-14 pb-10">
+      <div class="vbk-glass vbk-gold-border rounded-[2rem] p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-200 text-[11px] font-extrabold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>Welcome to VBK World of Technology &amp; Automation</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-[3.1rem] font-extrabold leading-[1.09] tracking-tight text-white">
+              Engineering Smart Homes, AI Platforms, B2B Trade &amp; <span class="bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#2dd4bf] bg-clip-text text-transparent">Next-Gen Software</span>
+            </h1>
+
+            <p class="text-sm sm:text-[15.5px] text-slate-300 leading-relaxed max-w-2xl">
+              <strong class="text-white">VBK Technology and Automation</strong> is a dual-engine <strong class="text-amber-200">Service-Based &amp; Product-Based</strong> technology firm founded by <strong class="text-teal-300">V. Bharath Kumar</strong>—delivering Smart Home Automation, Specified B2B Market systems, AI Installments, Custom Software Developing, Technology Improvement, and real-world AI Automation.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" id="heroOurProductsBtn" onclick="showCompanySection('products')"
+                class="vbk-cta-glow px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#14b8a6] text-slate-950 font-black text-xs sm:text-sm hover:brightness-105 active:scale-[0.98] transition">
+                🚀 Open New Release Product: VSmart Store &amp; Downloads →
+              </button>
+              <a href="#servicesSec"
+                class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs sm:text-sm transition">
+                Explore Divisions
+              </a>
+              <a href="#contactSec"
+                class="px-4 py-3.5 rounded-2xl border border-teal-400/40 text-teal-200 hover:bg-teal-500/10 font-extrabold text-xs sm:text-sm transition">
+                Book Consultation
+              </a>
+            </div>
+
+            <!-- Corporate Proof Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10">
+              <div class="p-3 rounded-xl bg-black/35 border border-white/10">
+                <div class="text-lg font-black text-[#f5d076]">7+</div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Tech Divisions</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/35 border border-white/10">
+                <div class="text-lg font-black text-emerald-300">4 OS</div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Android · iOS · Win · Linux</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/35 border border-white/10">
+                <div class="text-lg font-black text-cyan-300">2 Models</div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Service + Product</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/35 border border-white/10">
+                <div class="text-lg font-black text-white">4.9 ★</div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">42+ Active Counters</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Live Company Ecosystem Card -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="p-5 rounded-3xl bg-[#060a14] border border-[#f5d076]/30 shadow-2xl space-y-3.5 vbk-float">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">VBK Command Architecture</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black">● LIVE SUITE</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3.5 rounded-2xl bg-[#0d1425] border border-white/10 space-y-1">
+                  <div class="text-xl">🏠</div>
+                  <div class="font-black text-amber-200">Smart Home Automation</div>
+                  <div class="text-[11px] text-slate-400">IoT relays, security scenes &amp; voice control.</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#0d1425] border border-white/10 space-y-1">
+                  <div class="text-xl">🏢</div>
+                  <div class="font-black text-teal-300">Specified B2B Market</div>
+                  <div class="text-[11px] text-slate-400">MOQ catalogs &amp; private dealer routing.</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#0d1425] border border-white/10 space-y-1">
+                  <div class="text-xl">💳</div>
+                  <div class="font-black text-cyan-300">AI Installments</div>
+                  <div class="text-[11px] text-slate-400">Smart credit ledger, EMI &amp; POS alerts.</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#0d1425] border border-white/10 space-y-1">
+                  <div class="text-xl">🤖</div>
+                  <div class="font-black text-emerald-300">AI &amp; Automation</div>
+                  <div class="text-[11px] text-slate-400">Multilingual Voice AI &amp; Photo Vision OCR.</div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-400/15 via-teal-500/15 to-cyan-500/10 border border-amber-300/35 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-black uppercase text-amber-200">Featured Release · v1.11.0</div>
+                  <div class="text-xs font-extrabold text-white truncate">VSmart Store — AI POS &amp; B2B App</div>
+                </div>
+                <button type="button" onclick="showCompanySection('products')"
+                  class="px-3.5 py-2 rounded-xl bg-amber-300 text-slate-950 font-black text-[11px] shrink-0 hover:brightness-105 transition">
+                  View &amp; Download →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW RELEASE SPOTLIGHT BANNER (PRESS TO OPEN FULL VSmart Store SHOWCASE + DOWNLOADS) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+      <div class="vbk-glass rounded-3xl p-6 sm:p-8 border border-emerald-400/35 relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10.5px] font-black uppercase tracking-wider">
+              ★ Our New Release Product · Live Showcase &amp; Software Store
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+              VSmart Store v1.11 — Multilingual Voice Billing, Photo Vision AI &amp; B2B Suite
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Experience the interactive VSmart Store product tour—complete with our Daily Time-Saver ROI slider, 6 animated feature films, Shopkeeper 1-Day Story, 42 verified shop reviews, and direct Multi-Platform installers (<strong class="text-amber-200">Android .apk, iPhone iOS, Windows .exe &amp; Linux .AppImage</strong>).
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <button type="button" onclick="showCompanySection('products')"
+              class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#14b8a6] text-slate-950 font-black text-xs sm:text-sm shadow-xl hover:scale-[1.02] active:scale-95 transition">
+              📦 Explore VSmart Store Full Page &amp; Download →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT COMPANY: DUAL SERVICE-BASED & PRODUCT-BASED MODEL -->
+    <section id="aboutSec" class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="vbk-glass rounded-3xl p-6 sm:p-8 space-y-3 vbk-card-lift">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-300/35 text-amber-200 text-[10.5px] font-black uppercase">Service-Based Engineering</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Custom Software Developing &amp; Technology Improvement</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            We partner with enterprises, retailers, and modern homes to architect bespoke software, upgrade slow legacy applications into offline-ready cloud suites, build Smart Home Automation controls, and integrate intelligent workflow automation.
+          </p>
+          <ul class="space-y-1.5 text-xs text-slate-300 pt-1">
+            <li>✓ End-to-end Android, iOS, Windows, Linux &amp; Cloud Web systems</li>
+            <li>✓ Speed optimization, Supabase RLS security &amp; hardware bridges</li>
+            <li>✓ Bespoke IoT Smart Home &amp; industrial automation engineering</li>
+          </ul>
+        </div>
+
+        <div class="vbk-glass rounded-3xl p-6 sm:p-8 space-y-3 vbk-card-lift border-teal-400/30">
+          <span class="px-2.5 py-1 rounded-lg bg-teal-400/15 border border-teal-300/35 text-teal-200 text-[10.5px] font-black uppercase">Product-Based Software Store</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Ready-to-Deploy VBK Commercial Products</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Alongside client services, VBK creates turnkey commercial products available straight from our Software Store—led by <strong class="text-amber-200">VSmart Store</strong>, built with isolated app-only boot (Intro → Login directly inside the installed APK).
+          </p>
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button type="button" onclick="showCompanySection('products')"
+              class="px-5 py-2.5 rounded-xl bg-teal-400 text-slate-950 font-black text-xs shadow active:scale-95 transition">
+              Open Our Products Page →
+            </button>
+            <button type="button" onclick="showCompanySection('products', 'vstoreDownloadSection')"
+              class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-amber-200 font-black text-xs transition">
+              ⬇️ Jump to APK Downloads
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 CORE COMPANY CAPABILITIES & DIVISIONS -->
+    <section id="servicesSec" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-black uppercase tracking-widest text-teal-300">What VBK Builds &amp; Delivers</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Company Capabilities &amp; Technology Pillars</h2>
+        </div>
+        <div id="serviceFilterBar" class="flex flex-wrap gap-1.5 text-[11px] font-black">
+          <button type="button" onclick="renderCompanyServices('all')" id="srvFilt_all" class="px-3 py-1.5 rounded-xl bg-amber-300 text-slate-950">All Divisions</button>
+          <button type="button" onclick="renderCompanyServices('automation')" id="srvFilt_automation" class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200">Automation &amp; AI</button>
+          <button type="button" onclick="renderCompanyServices('software')" id="srvFilt_software" class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200">Software &amp; B2B</button>
+        </div>
+      </div>
+
+      <div id="companyServicesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- FOUNDER SECTION -->
+    <section id="founderSec" class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="vbk-glass vbk-gold-border rounded-3xl p-6 sm:p-10 grid md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-4 flex flex-col items-center text-center space-y-3">
+          <div class="w-28 h-28 rounded-3xl bg-gradient-to-br from-[#fff4cc] via-[#f5d076] to-[#14b8a6] p-1 shadow-2xl">
+            <div class="w-full h-full rounded-[20px] bg-[#070b15] flex items-center justify-center">
+              <span class="text-3xl font-black bg-gradient-to-b from-[#fff4cc] to-[#f5d076] bg-clip-text text-transparent">VBK</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-black uppercase tracking-widest text-teal-300">Founder &amp; Chief Architect</div>
+            <h3 id="founderNameHeading" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">V. Bharath Kumar</h3>
+            <p class="text-[11px] font-bold text-amber-200 mt-0.5">VBK Technology and Automation</p>
+          </div>
+        </div>
+        <div class="md:col-span-8 space-y-3">
+          <div class="text-xs font-black uppercase tracking-widest text-amber-300">Founder's Mission</div>
+          <blockquote class="text-base sm:text-lg font-bold text-slate-100 leading-relaxed">
+            “At VBK Technology and Automation, we design practical AI, smart home automation, B2B supply ecosystems, and reliable software products that empower everyday businesses and homes with enterprise speed and zero complexity.”
+          </blockquote>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Founded by <strong class="text-white">V. Bharath Kumar</strong>, VBK combines service-based engineering craftsmanship with scalable product suites spanning multilingual Voice/Vision billing, hardware scanner &amp; scale bridges, AI installments, and real-time cloud governance.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-200">🤖 AI Development &amp; Automation</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-200">🏠 Smart Home Systems</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-200">🏢 B2B &amp; Product Architecture</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT & PROJECT INQUIRY -->
+    <section id="contactSec" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-16">
+      <div class="vbk-glass rounded-3xl p-6 sm:p-8 grid md:grid-cols-12 gap-6">
+        <div class="md:col-span-5 space-y-3">
+          <div class="text-[11px] font-black uppercase tracking-widest text-amber-300">Work With Us</div>
+          <h2 class="text-2xl font-extrabold text-white">Contact VBK Technology and Automation</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Need custom software developing, smart home automation, technology improvement, AI installments, B2B platform setup, or commercial licenses for VSmart Store?
+          </p>
+          <div class="space-y-2 pt-2 text-xs">
+            <div class="p-3 rounded-2xl bg-black/40 border border-white/10">
+              <div class="text-slate-400 text-[10px] font-bold uppercase">Founder</div>
+              <div class="font-extrabold text-white mt-0.5">V. Bharath Kumar</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-black/40 border border-white/10">
+              <div class="text-slate-400 text-[10px] font-bold uppercase">Official Email</div>
+              <a href="mailto:vbktechautomations@gmail.com" class="font-extrabold text-amber-200 underline mt-0.5 inline-block">vbktechautomations@gmail.com</a>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="submitCompanyInquiry(event)" class="md:col-span-7 space-y-3 text-xs">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input id="inqName" type="text" required placeholder="Your Name / Company Name *"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-white font-semibold outline-none focus:border-amber-300" />
+            <input id="inqContact" type="text" required placeholder="Phone or Email *"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-white font-semibold outline-none focus:border-amber-300" />
+          </div>
+          <select id="inqTopic"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-amber-100 font-bold outline-none focus:border-amber-300">
+            <option value="VSmart Store Product / APK Licensing">VSmart Store Product / APK Licensing</option>
+            <option value="Software Development (Service-Based)">Software Development (Service-Based)</option>
+            <option value="Smart Home Automation">Smart Home Automation</option>
+            <option value="Specified B2B Market Platform">Specified B2B Market Platform</option>
+            <option value="AI Installments &amp; Smart Billing">AI Installments &amp; Smart Billing</option>
+            <option value="AI Development &amp; Workflow Automation">AI Development &amp; Workflow Automation</option>
+            <option value="Technology Improvement / Modernization">Technology Improvement / Modernization</option>
+          </select>
+          <textarea id="inqMsg" rows="4" required placeholder="Describe your requirements, project scope, or product query..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-white font-semibold outline-none focus:border-amber-300"></textarea>
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#14b8a6] text-slate-950 font-black text-xs sm:text-sm shadow-lg active:scale-[0.99] transition">
+            📩 Send Inquiry to VBK Technology and Automation
+          </button>
+          <div id="inqStatus" class="hidden text-[11px] font-bold text-emerald-300 text-center"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 2: OUR NEW RELEASE PRODUCT — FULL VSmart Store WEBSITE & STORE DOWNLOADS -->
+  <!-- ====================================================================== -->
+  <section id="productsStoreView" class="hidden relative z-10 vbk-anim-in">
+    <!-- SUB-NAVBAR FOR VSmart Store PRODUCT PAGE -->
+    <div class="border-b border-white/10 bg-[#070b15]/90 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="showCompanySection('home')"
+            class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-slate-200 transition">
+            ← Back to Company Site
+          </button>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-black uppercase">
+            New Release · VSmart Store v1.11
+          </span>
+        </div>
+
+        <nav class="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10 overflow-x-auto vbk-no-scroll max-w-full">
+          <button type="button" id="vsNav_downloads" onclick="selectVStoreTab('downloads')" class="px-3 py-1.5 rounded-lg bg-amber-300 text-slate-950 text-[11.5px] font-black whitespace-nowrap transition">⬇️ Downloads (APK / OS)</button>
+          <button type="button" id="vsNav_showcase" onclick="selectVStoreTab('showcase')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-[11.5px] font-bold whitespace-nowrap transition">▶ Product Films</button>
+          <button type="button" id="vsNav_projects" onclick="selectVStoreTab('projects')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-[11.5px] font-bold whitespace-nowrap transition">Core Modules</button>
+          <button type="button" id="vsNav_features" onclick="selectVStoreTab('features')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-[11.5px] font-bold whitespace-nowrap transition">Features &amp; Compare</button>
+          <button type="button" id="vsNav_ratings" onclick="selectVStoreTab('ratings')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-[11.5px] font-bold whitespace-nowrap transition">42 Reviews ★</button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-16 space-y-20">
+
+      <!-- BAND 1: VSmart Store HERO + BEFORE-VS-AFTER + ROI TIME-SAVER -->
+      <section id="webSec_hero" class="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
+        <div class="lg:col-span-6 xl:col-span-5 space-y-5 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/10 border border-[#f5d076]/30 text-[10.5px] sm:text-xs font-extrabold text-[#f7e1aa]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>VBK Technology and Automation · Flagship Product</span>
+          </div>
+
+          <h1 style="letter-spacing:-0.03em;"
+            class="font-black text-3xl sm:text-4xl lg:text-5xl leading-[1.07] bg-gradient-to-b from-[#ffffff] via-[#faf4e4] to-[#cfa442] bg-clip-text text-transparent">
+            VSmart Store — Speak, Snap, Weigh &amp; Bill Customers 3× Faster.
+          </h1>
+
+          <p class="text-sm sm:text-[15px] text-slate-300 leading-relaxed font-medium">
+            Built for Indian retail counters &amp; wholesale shops — combine <b class="text-amber-200">Any-Language Continuous Voice AI</b>, <b class="text-emerald-300">1–100 Photo Vision Checkout</b>, <b class="text-cyan-300">Barcode &amp; USB Gun</b>, <b class="text-amber-200">1 kg Digital Scale Sync</b>, Offline Billing, and <b class="text-teal-300">B2B Wholesale</b>.
+          </p>
+
+          <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+            <button type="button" onclick="triggerPlatformDownload('v-store', 0)"
+              class="vbk-cta-glow px-6 py-4 rounded-xl bg-gradient-to-r from-[#fff6d8] via-[#f5d076] to-[#14b8a6] text-[#050609] font-black text-sm tracking-wide flex items-center justify-center gap-2.5 hover:scale-[1.02] active:scale-95 transition">
+              <span>🤖 Download Android APK</span>
+              <span class="px-2 py-0.5 rounded-lg bg-black/15 text-xs font-black">v1.11</span>
+            </button>
+            <button type="button" onclick="selectVStoreTab('downloads')"
+              class="px-5 py-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-extrabold text-xs sm:text-sm transition text-center">
+              All Platforms (iOS · Win · Linux)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10 text-left">
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+              <div class="text-lg sm:text-xl font-black text-[#f5d076]">3×</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Faster Checkout</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+              <div class="text-lg sm:text-xl font-black text-emerald-300">1–100</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Photo Vision AI</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+              <div class="text-lg sm:text-xl font-black text-white">4.9 ★</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">42 Shop Reviews</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+              <div class="text-lg sm:text-xl font-black text-cyan-300">App-Only</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Intro → Login Boot</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERO RIGHT: BEFORE VS AFTER COUNTER + INTERACTIVE ROI CALCULATOR -->
+        <div class="lg:col-span-6 xl:col-span-7">
+          <div id="vbkHeroImpactStage" class="vbk-glass rounded-[1.75rem] p-4 sm:p-6 space-y-5 vbk-gold-border relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-[0.2em] text-[#f5d076]">Real Counter Transformation · Live Speed Comparison</div>
+                <div class="text-xs font-bold text-slate-300">Why shopkeepers upgrade from manual counters to VSmart Store AI</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-black">● Queue Killer Mode</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="p-4 rounded-2xl bg-[#0b070a] border border-rose-500/30 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase">BEFORE · OLD COUNTER</span>
+                  <span class="text-xs font-mono text-rose-300 font-bold">~75 sec/bill</span>
+                </div>
+                <div class="space-y-1.5 text-[11px] text-slate-300">
+                  <div>❌ Type product names &amp; rates one by one</div>
+                  <div>❌ Manual calculator errors on 250g / 500g spices</div>
+                  <div>❌ Paper Kadan ledger lost &amp; queue waits outside</div>
+                </div>
+                <div class="space-y-1 pt-1">
+                  <div class="flex justify-between text-[10px] text-rose-300 font-bold"><span>Checkout Queue Delay</span><span>Slow (75s)</span></div>
+                  <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-4/5 bg-gradient-to-r from-rose-500 to-amber-500"></div></div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#06110e] border border-emerald-400/40 space-y-2.5 shadow-[0_0_28px_rgba(16,185,129,0.12)]">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase">WITH VSmart Store · SMART AI</span>
+                  <span class="text-xs font-mono text-emerald-300 font-bold">0.4s Match ✓</span>
+                </div>
+                <div class="space-y-1.5 text-[11px] text-slate-200 font-medium">
+                  <div>✓ Speak: &quot;10 Mutta, Garlic 500g&quot; in ANY language</div>
+                  <div>✓ Snap Photo AI (1–100 items) or USB Gun Scan</div>
+                  <div>✓ Digital Scale + GST Thermal Print + Offline Sync</div>
+                </div>
+                <div class="space-y-1 pt-1">
+                  <div class="flex justify-between text-[10px] text-emerald-300 font-bold"><span>AI Voice + Photo + Gun Speed</span><span>3× Instant</span></div>
+                  <div class="h-2 rounded-full bg-white/10 overflow-hidden relative">
+                    <div class="h-full w-full bg-gradient-to-r from-[#f5d076] to-emerald-400"></div>
+                    <div class="absolute inset-y-0 w-1/3 bg-white/40" style="animation: vbkPacketFlow 1.8s linear infinite;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Daily Shop Time-Saver ROI Slider -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#050811] border border-[#f5d076]/25 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10.5px] font-black uppercase tracking-wider text-[#f5d076]">Daily Shop Time-Saver Calculator</div>
+                  <div class="text-xs font-bold text-slate-300">Slide your daily customer count: <b id="vbkRoiCustLabel" class="text-white text-sm">150 customers / day</b></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-[#f5d076]/30 text-[10.5px] font-black text-[#fff4cc]">Live Estimate</span>
+              </div>
+              <input id="vbkHeroCustSlider" type="range" min="50" max="500" step="25" value="150" oninput="updateVbkHeroRoi(this.value)"
+                class="w-full accent-[#f5d076] cursor-pointer h-2 rounded-lg bg-white/10" />
+              <div class="grid grid-cols-3 gap-2.5 pt-1 text-center">
+                <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                  <div id="vbkRoiHoursSaved" class="text-lg sm:text-xl font-black text-emerald-300">2.1 hrs</div>
+                  <div class="text-[9.5px] text-slate-400 font-bold uppercase">Saved Every Day</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                  <div id="vbkRoiMonthlySaved" class="text-lg sm:text-xl font-black text-[#f5d076]">63 hrs</div>
+                  <div class="text-[9.5px] text-slate-400 font-bold uppercase">Saved Per Month</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                  <div class="text-lg sm:text-xl font-black text-cyan-300">100%</div>
+                  <div class="text-[9.5px] text-slate-400 font-bold uppercase">Gram &amp; Kadan Accuracy</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 2: VBK SOFTWARE STORE — MULTI-PLATFORM DOWNLOAD CENTER (APK / iOS / WINDOWS / LINUX) -->
+      <section id="vstoreDownloadSection" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
+          <div class="space-y-1">
+            <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-teal-300">Official Product Software Store · Multi-Platform Builds</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Download VSmart Store &amp; VBK Software Releases</h2>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Verified installers with exact CPU architecture (bit), file size, and OS requirements. Downloaded APK launches straight to <strong class="text-amber-200">VBK Intro → Login Screen</strong> (no website inside the app).
+            </p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="storeProductSearch" type="search" oninput="renderSoftwareStore()" placeholder="🔍 Filter VBK software..."
+              class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-black/55 border border-white/15 text-xs font-bold text-white outline-none focus:border-teal-300" />
+          </div>
+        </div>
+
+        <div id="storeCategoryBar" class="flex flex-wrap gap-2 text-xs font-black">
+          <button type="button" onclick="setStoreCategory('all')" id="storeCat_all" class="px-3.5 py-1.5 rounded-xl bg-amber-300 text-slate-950">All Products</button>
+          <button type="button" onclick="setStoreCategory('retail')" id="storeCat_retail" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-slate-200">Retail POS &amp; B2B</button>
+          <button type="button" onclick="setStoreCategory('ai')" id="storeCat_ai" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-slate-200">AI &amp; Automation</button>
+          <button type="button" onclick="setStoreCategory('upcoming')" id="storeCat_upcoming" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-slate-200">Upcoming Releases</button>
+        </div>
+
+        <div id="softwareStoreProductsHost" class="space-y-6"></div>
+      </section>
+
+      <!-- BAND 3: A DAY WITH VSmart Store (SHOPKEEPER LIFECYCLE) -->
+      <section id="webSec_dayStory" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-emerald-300">A Day With VSmart Store · Shopkeeper Journey</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">One App Running Your Counter From Morning Open to Night Close</h2>
+          </div>
+          <span class="text-xs font-bold text-[#f5d076]">Morning → Peak Crowd → Loose Sale → Night Sync</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 space-y-3 border border-amber-300/20">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-lg bg-amber-400/15 text-[#f5d076] text-[10px] font-black">08:00 AM · MORNING</span><span class="text-lg">☀️</span></div>
+            <h3 class="font-black text-base text-white">Voice Stock Update</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">New stock arrived? Speak item names, 1 kg prices &amp; shelf counts aloud or scan barcodes once—saved permanently across all devices.</p>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-2/3 bg-[#f5d076]"></div></div>
+          </div>
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 space-y-3 border border-emerald-400/20">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-black">01:00 PM · PEAK RUSH</span><span class="text-lg">⚡</span></div>
+            <h3 class="font-black text-base text-white">Photo AI + Gun + C1/C2/C3</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Snap baskets of 1–100 packed items, blast barcodes via USB Gun, and hold 3 customer carts simultaneously without blocking anyone.</p>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-full bg-emerald-400"></div></div>
+          </div>
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 space-y-3 border border-cyan-400/20">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-[10px] font-black">05:30 PM · LOOSE COUNTER</span><span class="text-lg">⚖️</span></div>
+            <h3 class="font-black text-base text-white">Weighing Scale &amp; Any Language</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Speak weights in Tamil, Hindi, Malayalam, Kannada or English—or read directly from Bluetooth/USB digital scale for instant ₹ total.</p>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-5/6 bg-cyan-400"></div></div>
+          </div>
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 space-y-3 border border-indigo-400/20">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 text-[10px] font-black">09:30 PM · CLOSING</span><span class="text-lg">🌙</span></div>
+            <h3 class="font-black text-base text-white">B2B Restock &amp; JSON Backup</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Spot low-stock items highlighted in B2B Wholesale, place restock orders, check Kadan balances &amp; save 1-click local JSON backups.</p>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-full bg-indigo-400"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 4: 6 INTERACTIVE VIRTUAL PRODUCT FILMS -->
+      <section id="webSec_showcase" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-[#f5d076]">Virtual App Films &amp; Live Simulations</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Every Core VSmart Store Feature Clearly Animated</h2>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap" id="vbkWebSlidePills">
+            <button type="button" onclick="setVbkWebSlide(0)" data-wslide-pill="0" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 font-black text-xs transition">01 · Voice AI</button>
+            <button type="button" onclick="setVbkWebSlide(1)" data-wslide-pill="1" class="px-3 py-2 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-xs transition">02 · Photo AI</button>
+            <button type="button" onclick="setVbkWebSlide(2)" data-wslide-pill="2" class="px-3 py-2 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-xs transition">03 · Barcode &amp; Gun</button>
+            <button type="button" onclick="setVbkWebSlide(3)" data-wslide-pill="3" class="px-3 py-2 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-xs transition">04 · Loose &amp; Scale</button>
+            <button type="button" onclick="setVbkWebSlide(4)" data-wslide-pill="4" class="px-3 py-2 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-xs transition">05 · Stock &amp; Vault</button>
+            <button type="button" onclick="setVbkWebSlide(5)" data-wslide-pill="5" class="px-3 py-2 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-xs transition">06 · B2B &amp; Admin</button>
+          </div>
+        </div>
+
+        <div class="vbk-glass rounded-[1.85rem] p-5 sm:p-8 lg:p-10 relative overflow-hidden border border-white/12">
+          <div id="vbkWebSlideViewport" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="lg:col-span-5 space-y-5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span id="vbkWebSlideBadge" class="inline-flex px-3 py-1 rounded-full bg-amber-400/15 border border-[#f5d076]/40 text-[#fff4cc] text-[10.5px] font-black uppercase tracking-wider">VOICE BILLING AI</span>
+                <span id="vbkWebVideoTimer" class="text-[11px] font-mono text-slate-400 font-bold">FILM 01 / 06 · PLAYING</span>
+              </div>
+              <h3 id="vbkWebSlideTitle" class="text-2xl sm:text-3xl font-black text-white leading-tight">Continuous Non-Stop Voice Billing Across All Languages</h3>
+              <p id="vbkWebSlideDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+              <div id="vbkWebSlideBullets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-bold text-slate-200"></div>
+              <div class="flex flex-wrap items-center gap-2 pt-2">
+                <button type="button" onclick="prevVbkWebSlide()" class="px-4 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.15] text-xs font-black transition">← Prev</button>
+                <button type="button" id="vbkWebPlayPauseBtn" onclick="toggleVbkWebVideoPlay()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/30 text-xs font-black transition">⏸ Playing</button>
+                <button type="button" onclick="nextVbkWebSlide()" class="px-4 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.15] text-xs font-black transition">Next →</button>
+                <button type="button" onclick="selectVStoreTab('downloads')" class="ml-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#fff4cc] to-[#cfa234] text-[#050609] font-black text-xs shadow transition hover:brightness-105">Download APK →</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl bg-[#04060d] border border-white/15 shadow-2xl overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-white/[0.03] border-b border-white/10 flex items-center justify-between text-[10.5px] font-mono">
+                  <span class="flex items-center gap-2 text-[#f5d076] font-bold"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>PRODUCT DEMO FILM · INTERACTIVE SCREEN</span>
+                  <span id="vbkWebVideoCaption" class="text-slate-300 truncate max-w-[55%]">Real App Screen Simulation</span>
+                </div>
+                <div id="vbkWebSlideVisual" class="p-4 sm:p-6 min-h-[320px] sm:min-h-[350px] flex flex-col justify-between relative overflow-hidden"></div>
+                <div class="px-4 py-2.5 bg-[#020308] border-t border-white/10 flex items-center gap-3">
+                  <span class="text-[10px] font-mono text-emerald-300 font-bold shrink-0">AUTOPLAY</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div id="vbkWebVideoProgress" class="h-full bg-gradient-to-r from-[#f5d076] to-emerald-400 transition-all duration-300" style="width:17%"></div>
+                  </div>
+                  <span class="text-[10px] font-mono text-slate-400 shrink-0">APP SCREEN VIEW</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 5: BUILT-IN TOOLKIT & 4 CORE MODULES -->
+      <section id="webSec_projects" class="space-y-6 scroll-mt-24">
+        <div class="space-y-1.5">
+          <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-[#f5d076]">VSmart Store Architecture · Four Core Engines</div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Extra Powerhouse Tools Built Directly Inside VSmart Store</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-black uppercase">01 · Retail POS</span><span class="text-[11px] font-mono text-slate-400">C1 · C2 · C3</span></div>
+            <div class="p-3 rounded-xl bg-[#04070f] border border-white/10 space-y-1.5 text-[10.5px]">
+              <div class="flex justify-between text-slate-400 font-mono"><span>BILLING RECEIPT</span><span class="text-emerald-300">● GST</span></div>
+              <div class="flex justify-between text-white"><span>Egg × 10</span><b>₹70</b></div>
+              <div class="flex justify-between text-white"><span>Oil 1L × 1</span><b>₹175</b></div>
+              <div class="border-t border-white/10 pt-1 flex justify-between font-black text-[#f5d076]"><span>Total</span><span>₹245</span></div>
+            </div>
+            <h3 class="text-lg font-black text-white">AI Voice &amp; Photo Checkout</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Continuous non-stop Voice AI, 1–100 Photo Vision, Hold/Recall parallel customer carts, Kadan ledger &amp; GST thermal printing.</p>
+          </div>
+
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-md bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[10px] font-black uppercase">02 · B2B Hub</span><span class="text-[11px] font-mono text-slate-400">WHOLESALE</span></div>
+            <div class="p-3 rounded-xl bg-[#04070f] border border-white/10 space-y-1.5 text-[10.5px]">
+              <div class="flex justify-between text-slate-400 font-mono"><span>DEAL BOARD</span><span class="text-amber-300">MOQ 5+</span></div>
+              <div class="flex justify-between text-white"><span>Ponni Rice 25kg</span><b>₹1,320</b></div>
+              <div class="flex justify-between text-emerald-300"><span>Low-Stock Alert</span><b>Restock ✓</b></div>
+              <div class="border-t border-white/10 pt-1 flex justify-between font-black text-cyan-300"><span>Order #B2B-104</span><span>Dispatched</span></div>
+            </div>
+            <h3 class="text-lg font-black text-white">Specified B2B Market</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Managed wholesale marketplace with MOQ enforcement, automatic low-stock highlights, VBK coin ledger &amp; courier tracking.</p>
+          </div>
+
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[10px] font-black uppercase">03 · Hardware</span><span class="text-[11px] font-mono text-slate-400">HID · COM</span></div>
+            <div class="p-3 rounded-xl bg-[#04070f] border border-white/10 space-y-1.5 text-[10.5px]">
+              <div class="flex justify-between text-slate-400 font-mono"><span>DEVICE BRIDGE</span><span class="text-emerald-300">READY</span></div>
+              <div class="flex justify-between text-white"><span>🔫 USB / BT Gun</span><b class="text-emerald-300">Active</b></div>
+              <div class="flex justify-between text-white"><span>⚖️ Digital Scale</span><b class="text-cyan-300">0.500 kg</b></div>
+              <div class="border-t border-white/10 pt-1 flex justify-between font-mono text-amber-200"><span>RS-232 COM</span><span>9600 Baud</span></div>
+            </div>
+            <h3 class="text-lg font-black text-white">Scanner &amp; Weighing Bridge</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Multi-engine camera scanner (ZBar, ZXing, Quagga2) paired with USB/Bluetooth Barcode Guns, Serial COM scanners &amp; digital scales.</p>
+          </div>
+
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-[10px] font-black uppercase">04 · Governance</span><span class="text-[11px] font-mono text-slate-400">RLS + SYNC</span></div>
+            <div class="p-3 rounded-xl bg-[#04070f] border border-white/10 space-y-1.5 text-[10.5px]">
+              <div class="flex justify-between text-slate-400 font-mono"><span>OFFLINE + CLOUD</span><span class="text-indigo-300">SECURITY</span></div>
+              <div class="flex justify-between text-white"><span>Employee Links</span><b class="text-emerald-300">1h / 3h / 5h</b></div>
+              <div class="flex justify-between text-white"><span>Single-Device Lock</span><b class="text-amber-300">Enforced</b></div>
+              <div class="border-t border-white/10 pt-1 flex justify-between text-slate-300"><span>JSON Backup</span><b class="text-emerald-300">1-Click ✓</b></div>
+            </div>
+            <h3 class="text-lg font-black text-white">Offline Queue &amp; Admin Lock</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Bill offline anytime with instant Supabase auto-sync on reconnect, Barcode Maker, Offer Poster Maker, Z-Report &amp; Kadan CRM.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 6: FEATURES & HARDWARE COMPARISON -->
+      <section id="webSec_features" class="space-y-8 scroll-mt-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-7 vbk-glass rounded-[1.85rem] p-6 sm:p-8 space-y-5 border border-white/12">
+            <div class="space-y-1">
+              <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-[#f5d076]">Hardware Cost vs Smart POS</div>
+              <h2 class="text-2xl sm:text-3xl font-black text-white">Why Shop Owners Replace Heavy POS Machines With VSmart Store</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 text-slate-400 uppercase text-[10px] font-black">
+                    <th class="py-2.5 pr-3">Capability</th>
+                    <th class="py-2.5 px-3 text-rose-300">Old Billing Machine</th>
+                    <th class="py-2.5 pl-3 text-emerald-300">VSmart Store AI Suite</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.06] text-slate-200 font-semibold">
+                  <tr><td class="py-3 pr-3">Upfront Device Cost</td><td class="py-3 px-3 text-rose-300">₹25,000+ bulky POS</td><td class="py-3 pl-3 text-emerald-300">Runs on your Phone / Tablet / Laptop</td></tr>
+                  <tr><td class="py-3 pr-3">All-Language Voice AI</td><td class="py-3 px-3 text-slate-400">Not Supported</td><td class="py-3 pl-3 text-[#f5d076]">Continuous Multi-Device Voice Billing ✓</td></tr>
+                  <tr><td class="py-3 pr-3">1–100 Photo AI Checkout</td><td class="py-3 px-3 text-slate-400">Not Supported</td><td class="py-3 pl-3 text-emerald-300">Instant Multi-Item Vision + Offline Store ✓</td></tr>
+                  <tr><td class="py-3 pr-3">Barcode Gun &amp; Scale COM</td><td class="py-3 px-3 text-amber-200">Limited drivers</td><td class="py-3 pl-3 text-cyan-300">Camera + USB HID Gun + Serial COM ✓</td></tr>
+                  <tr><td class="py-3 pr-3">B2B Wholesale &amp; Cloud Sync</td><td class="py-3 px-3 text-slate-400">Offline / Single PC</td><td class="py-3 pl-3 text-emerald-300">Realtime Cloud + Low-Stock Reorder ✓</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 vbk-glass rounded-[1.85rem] p-6 sm:p-8 space-y-5 border border-emerald-400/25 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="space-y-1">
+                <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-emerald-300">3 Simple Steps to Install</div>
+                <h3 class="text-2xl font-black text-white">Start Your Smart Counter Today</h3>
+              </div>
+              <div class="space-y-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
+                  <span class="w-7 h-7 shrink-0 rounded-full bg-[#f5d076] text-[#050609] font-black flex items-center justify-center">1</span>
+                  <div><b class="text-white block">Download Installer (APK / Win / Linux)</b><span class="text-slate-300">Grab VSmart-Store.apk on Android or desktop setup from above.</span></div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
+                  <span class="w-7 h-7 shrink-0 rounded-full bg-emerald-400 text-[#050609] font-black flex items-center justify-center">2</span>
+                  <div><b class="text-white block">Intro → Login / Sign Up Directly</b><span class="text-slate-300">Inside the installed app, opens straight to VBK Intro &amp; Login (no website clutter).</span></div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
+                  <span class="w-7 h-7 shrink-0 rounded-full bg-cyan-400 text-[#050609] font-black flex items-center justify-center">3</span>
+                  <div><b class="text-white block">Speak, Snap &amp; Bill Non-Stop</b><span class="text-slate-300">Row-level isolation + Single-device lock + Offline Sync included.</span></div>
+                </div>
+              </div>
+            </div>
+            <button type="button" onclick="triggerPlatformDownload('v-store', 0)"
+              class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#fff6d8] via-[#f5d076] to-[#cfa234] text-[#050609] font-black text-xs shadow-lg hover:brightness-105 active:scale-95 transition">
+              ⬇️ Download VSmart Store APK Now
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 7: TRUST MARQUEE + 42 AUTHENTIC MERCHANT REVIEWS -->
+      <section id="webSec_ratings" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-[#f5d076]">Ratings &amp; Customers · Verified Feedback</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Trusted by 42+ Active Retail Shops &amp; Wholesale Traders</h2>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-black">★ 4.9 / 5.0 Average (42 Verified Reviews)</span>
+            <span id="vbkWebReviewsCountLabel" class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-slate-300 text-[11px] font-bold">Showing 9 of 42 Reviews</span>
+          </div>
+        </div>
+
+        <div class="vbk-marquee-wrap overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] py-3">
+          <div class="vbk-marquee-track gap-6 px-4 text-xs font-bold text-slate-300 whitespace-nowrap">
+            <span>★ 5.0 · Sri Murugan Supermart (Madurai)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Lakshmi Provision &amp; Traders (Coimbatore)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Anbu Departmental Store (Chennai)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Kaveri Spice &amp; Grain Mart (Salem)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Vetri Velan Wholesale (Erode)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Saraswathi Medicals (Trichy)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Surya Fresh Mart (Bengaluru)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Kochi Spice Hub (Kochi)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Sri Murugan Supermart (Madurai)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Lakshmi Provision &amp; Traders (Coimbatore)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Anbu Departmental Store (Chennai)</span><span class="text-[#f5d076]">•</span>
+            <span>★ 5.0 · Kaveri Spice &amp; Grain Mart (Salem)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div class="xl:col-span-4 vbk-glass rounded-2xl p-6 space-y-5 border border-amber-300/20">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <div class="text-4xl sm:text-5xl font-black bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-emerald-300 bg-clip-text text-transparent">4.9</div>
+                <div class="text-amber-300 text-sm tracking-widest mt-1">★★★★★</div>
+                <div class="text-[11px] text-slate-400 font-bold mt-1">Based on 42 live retail counters</div>
+              </div>
+              <div class="text-right space-y-1">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-black">98% Recommend</span>
+                <div class="text-[10.5px] text-slate-400">Tamil Nadu · Karnataka · Kerala</div>
+              </div>
+            </div>
+            <div class="space-y-2 text-[11px] font-bold">
+              <div class="flex items-center gap-2"><span class="w-8 text-amber-300">5 ★</span><div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-300 to-emerald-400" style="width:90%"></div></div><span class="w-7 text-right text-slate-300">38</span></div>
+              <div class="flex items-center gap-2"><span class="w-8 text-cyan-300">4 ★</span><div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-cyan-400" style="width:10%"></div></div><span class="w-7 text-right text-slate-300">4</span></div>
+            </div>
+            <div class="pt-3 border-t border-white/10 space-y-2">
+              <div class="text-[10.5px] uppercase tracking-wider text-slate-400 font-black">Filter Reviews by Feature</div>
+              <div id="vbkWebReviewFilters" class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="filterVbkWebReviews('all')" data-rfilter="all" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px] transition">All (42)</button>
+                <button type="button" onclick="filterVbkWebReviews('5star')" data-rfilter="5star" class="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-[11px] transition">5★ (38)</button>
+                <button type="button" onclick="filterVbkWebReviews('4star')" data-rfilter="4star" class="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-[11px] transition">4★ (4)</button>
+                <button type="button" onclick="filterVbkWebReviews('Voice AI')" data-rfilter="Voice AI" class="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-[11px] transition">Voice AI</button>
+                <button type="button" onclick="filterVbkWebReviews('Photo AI')" data-rfilter="Photo AI" class="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-[11px] transition">Photo AI</button>
+                <button type="button" onclick="filterVbkWebReviews('Barcode & Gun')" data-rfilter="Barcode & Gun" class="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-[11px] transition">Barcode &amp; Gun</button>
+                <button type="button" onclick="filterVbkWebReviews('Loose Scale')" data-rfilter="Loose Scale" class="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-[11px] transition">Loose Scale</button>
+                <button type="button" onclick="filterVbkWebReviews('B2B & Admin')" data-rfilter="B2B & Admin" class="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 font-bold text-[11px] transition">B2B &amp; Admin</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-8 space-y-4">
+            <div id="vbkWebReviewsGrid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button type="button" id="vbkWebToggleAllReviewsBtn" onclick="toggleVbkWebAllReviews()"
+                class="px-6 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-[#fff4cc] font-black text-xs transition">
+                Show All 42 Verified Reviews ↓
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- APK / INSTALLER HELPER MODAL -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center" onclick="if(event.target===this) closeInstallGuideModal()">
+    <div class="w-full max-w-md vbk-glass vbk-gold-border rounded-3xl p-5 space-y-3 text-xs text-slate-200 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+        <h3 id="igModalTitle" class="font-black text-sm text-amber-200">Install Instructions</h3>
+        <button type="button" onclick="closeInstallGuideModal()" class="px-2.5 py-1 rounded-lg bg-white/10 font-black">✕</button>
+      </div>
+      <div id="igModalBody" class="space-y-2 leading-relaxed"></div>
+      <div class="pt-1 flex justify-end gap-2">
+        <button type="button" onclick="closeInstallGuideModal()" class="px-4 py-2 rounded-xl bg-amber-300 text-slate-950 font-black">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="relative z-10 border-t border-white/10 bg-[#03050b] py-7 px-4 text-center text-[11px] text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>© <span id="footerYear">2026</span> <strong class="text-amber-200">VBK TECHNOLOGY AND AUTOMATION</strong> · Founded by <strong class="text-white">V. Bharath Kumar</strong></div>
+      <div class="flex items-center gap-4 flex-wrap justify-center font-bold">
+        <button type="button" onclick="showCompanySection('home')" class="hover:text-white transition">Company Home</button>
+        <button type="button" onclick="showCompanySection('products')" class="text-amber-200 hover:underline transition">Our Products (VSmart Store)</button>
+        <a href="mailto:vbktechautomations@gmail.com" class="text-teal-300 underline">vbktechautomations@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. MODULAR COMPANY DATA — EASY TO ADD / EXPAND SERVICES & PRODUCTS
+    // =========================================================================
+    const VBK_SERVICES = [
+      { id: 'smart-home', group: 'automation', icon: '🏠', tag: 'IoT & Home Systems', title: 'Smart Home Automation', desc: 'Automated lighting, climate control, smart locks, CCTV alerts, and voice-driven home orchestration built for reliability and energy savings.' },
+      { id: 'b2b-market', group: 'software', icon: '🏢', tag: 'Wholesale Commerce', title: 'Specified B2B Market', desc: 'Dedicated B2B trade infrastructure linking manufacturers, dealers, and retail shops with MOQ controls, private supplier routing, and live tracking.' },
+      { id: 'ai-installments', group: 'automation', icon: '💳', tag: 'FinTech & Billing', title: 'AI Installments & Smart Credit', desc: 'Automated installment tracking, Kadan/credit ledgers, smart due alerts, and instant POS reconciliation powered by intelligent workflows.' },
+      { id: 'software-dev', group: 'software', icon: '💻', tag: 'Custom Engineering', title: 'Software Developing', desc: 'Full-cycle software development across Android, iOS, Windows, Linux, and high-speed cloud web portals tailored to your operational rules.' },
+      { id: 'service-product', group: 'software', icon: '🧩', tag: 'Dual Delivery Model', title: 'Service-Based & Product-Based', desc: 'Custom client engineering services delivered alongside ready-to-install VBK commercial software products built for instant rollout.' },
+      { id: 'tech-improvement', group: 'software', icon: '⚡', tag: 'Modernization', title: 'Technology Improvement', desc: 'Upgrading slow legacy systems into real-time offline-capable architectures with stricter database security, speed tuning, and cleaner UI/UX.' },
+      { id: 'ai-dev-auto', group: 'automation', icon: '🤖', tag: 'Applied AI', title: 'AI Development & Automation', desc: 'Any-language continuous Voice AI, Photo Vision scanning, handwriting OCR, and automated inventory/billing agents built for daily speed.' }
+    ];
+
+    const VBK_PRODUCTS = [
+      {
+        id: 'v-store',
+        category: 'retail',
+        badge: 'FLAGSHIP NEW RELEASE · LIVE SOFTWARE STORE',
+        name: 'VSmart Store — Retail POS, Voice AI & B2B Suite',
+        version: 'v1.11.0',
+        tagline: 'Continuous multilingual Voice Billing (any spoken language), 1–100 Photo Vision Scanner, Multi-Engine Barcode + USB Gun, 1 kg Loose Weight & Scale Sync, and B2B Wholesale Market.',
+        highlights: [
+          'Continuous Non-Stop Voice Billing across Tamil, English, Hindi, Malayalam & Kannada',
+          'Serial No billing, Photo Vision & USB/BT Barcode Gun + Serial COM Bridge',
+          'Offline Billing Queue + Automatic Supabase Cloud Sync & JSON Backup',
+          'App-Only Launch: Opens straight to VBK Intro → Login Screen inside APK'
+        ],
+        platforms: [
+          { os: 'Android (.apk)', icon: '🤖', arch: '64-bit / 32-bit Universal (ARM64 + ARMv7)', size: '3.9 MB', req: 'Android 5.1+ (SDK 22+) · Camera & Mic Permission · 30 MB Storage', fileUrl: './downloads/VSmart-Store.apk', fileName: 'VSmart-Store.apk', primary: true, status: 'ready', notes: 'Signed Release APK: Download → Open file → Allow Install Unknown Apps → Install.' },
+          { os: 'iPhone / iPad (iOS)', icon: '🍎', arch: '64-bit ARM64 (Apple Silicon)', size: '~12 MB (Web App / IPA)', req: 'iOS 15.0+ · Safari (Add to Home Screen) or TestFlight', fileUrl: '#ios-install', fileName: '', primary: false, status: 'pwa', notes: 'Apple blocks website .apk sideloads; install cleanly via Safari Share → Add to Home Screen.' },
+          { os: 'Windows Desktop (.exe)', icon: '🪟', arch: '64-bit (x64) Setup Installer', size: '84.3 MB', req: 'Windows 10 / 11 (64-bit) · 4 GB RAM · USB/BT Scale & Scanner', fileUrl: 'https://github.com/vbk-coder/vbktech-website/releases/download/v1.0.0/VSmart-Store-Setup-x64.exe', fileName: 'VSmart-Store-Setup-x64.exe', primary: false, status: 'ready', notes: 'NSIS Setup Wizard: Installs VSmart Store to Start Menu & Installed Apps; supports USB HID barcode guns, thermal printers & RS-232 COM scales.' },
+          { os: 'Linux Desktop (.AppImage)', icon: '🐧', arch: '64-bit (x86_64)', size: '~98 MB', req: 'Ubuntu 20.04+ / Debian 11+ / Fedora · 64-bit · 4 GB RAM', fileUrl: './downloads/V-Store-x86_64.AppImage', fileName: 'V-Store-x86_64.AppImage', primary: false, status: 'ready', notes: 'chmod +x V-Store-x86_64.AppImage && ./V-Store-x86_64.AppImage' }
+        ]
+      },
+      {
+        id: 'vbk-smart-home-suite',
+        category: 'ai',
+        badge: 'AI & AUTOMATION · CUSTOMIZABLE',
+        name: 'VBK Smart Home & AI Automation Console',
+        version: 'v1.0.0-preview',
+        tagline: 'Unified control dashboard for smart lighting, security sensors, energy automation, and voice-triggered routines.',
+        highlights: [
+          'IoT Relay & Wi-Fi / BLE Device Automation',
+          'Smart Schedule & Energy Usage Analytics',
+          'Modular slot ready for upcoming APK / Desktop installer releases'
+        ],
+        platforms: [
+          { os: 'Android (.apk)', icon: '🤖', arch: '64-bit ARM64', size: '~16 MB (Planned)', req: 'Android 9.0+ · Wi-Fi / Bluetooth', fileUrl: '', fileName: '', primary: false, status: 'upcoming', notes: 'Upcoming release — request early access via Contact Inquiry.' },
+          { os: 'Linux / Windows Hub', icon: '🖥️', arch: '64-bit (x64 / ARM64)', size: '~75 MB (Planned)', req: '64-bit OS · 2 GB RAM', fileUrl: '', fileName: '', primary: false, status: 'upcoming', notes: 'Dedicated local gateway controller for home & office automation.' }
+        ]
+      }
+    ];
+
+    const VBK_WEB_SLIDES = [
+      {
+        badge: 'VOICE BILLING AI · NON-STOP',
+        caption: 'Virtual Demo 01: Continuous Multilingual Counter Billing',
+        title: 'Continuous Non-Stop Voice Billing Across All Languages',
+        desc: 'Speak continuously in English, Tamil, Hindi, Malayalam, Kannada, or mixed Tanglish—even without switching modes. VSmart Store matches stock items phonetically & semantically, handles fractions like "Arai Kilo", supports Serial No billing, and stays awake non-stop.',
+        bullets: ['✓ Any-Language Product Understanding', '✓ Zero-Stall Auto-Reconnect Mic Loop', '✓ Serial No & Custom Price Overrides', '✓ Instant Qty Merge & Remove Commands'],
+        visualHtml: `
+          <div class="space-y-3 vbk-slide-anim">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-emerald-300">
+              <span>🎙️ Spoken: &quot;10 Mutta, Garlic Arai Kilo, Serial 109&quot;</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40">0.4s Match</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#07111e] border border-emerald-400/30 flex items-center justify-between gap-4">
+              <div>
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Cross-Language Phonetic Engine</div>
+                <div class="text-sm font-black text-white mt-0.5">Live Continuous Speech Stream</div>
+              </div>
+              <div class="flex items-center gap-1 h-8">
+                <span class="vbk-wave-bar h-3" style="animation-delay:0ms"></span>
+                <span class="vbk-wave-bar h-7" style="animation-delay:90ms"></span>
+                <span class="vbk-wave-bar h-4" style="animation-delay:180ms"></span>
+                <span class="vbk-wave-bar h-6" style="animation-delay:270ms"></span>
+                <span class="vbk-wave-bar h-5" style="animation-delay:360ms"></span>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="vbk-pop-item p-2.5 rounded-xl bg-emerald-500/12 border border-emerald-400/35 flex justify-between" style="animation-delay:100ms"><span>🥚 Egg × 10 pcs</span><b class="text-emerald-300">₹70.00</b></div>
+              <div class="vbk-pop-item p-2.5 rounded-xl bg-amber-400/12 border border-amber-300/35 flex justify-between" style="animation-delay:220ms"><span>🌶️ Garlic Masala (500g @ ₹250/kg)</span><b class="text-amber-300">₹125.00</b></div>
+              <div class="vbk-pop-item p-2.5 rounded-xl bg-cyan-400/12 border border-cyan-300/35 flex justify-between" style="animation-delay:340ms"><span>📦 Serial #109 · Cooking Oil 1L</span><b class="text-cyan-300">₹175.00</b></div>
+            </div>
+            <div class="pt-2 border-t border-white/10 flex justify-between items-center text-xs"><span class="text-slate-400 font-bold">Auto-Computed Live Cart</span><span class="text-xl font-black text-[#fff4cc]">₹370.00</span></div>
+          </div>`
+      },
+      {
+        badge: 'AI PHOTO VISION · 1–100 PRODUCTS',
+        caption: 'Virtual Demo 02: Multi-Object Countertop Vision Detection',
+        title: 'Snap Multiple Products Together & Bill in One Tap',
+        desc: 'Hold your camera over a basket of retail items. Gemini Vision + local Hybrid Visual & Barcode matching isolate 1–100 real products while cleanly ignoring hands, mats, tables, and shadows.',
+        bullets: ['✓ Bounding Boxes & Stacked Editable Cards', '✓ Works Online via Edge & BYOK Gemini Key', '✓ Offline Local Visual + Barcode Fallback', '✓ Zero Duplicates with Confirm Guard'],
+        visualHtml: `
+          <div class="space-y-3 vbk-slide-anim">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-teal-300">
+              <span>📸 Countertop Vision Frame</span>
+              <span class="px-2 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/40">4 Products Locked · Background Ignored</span>
+            </div>
+            <div class="relative h-40 rounded-2xl bg-[#07131c] border border-teal-400/40 overflow-hidden p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
+              <div class="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-teal-400 to-transparent z-10" style="animation: vbkLaserScan 2s ease-in-out infinite;"></div>
+              <div class="vbk-detect-pulse p-2.5 rounded-xl border border-emerald-400 bg-emerald-500/15 text-[10.5px] font-black text-emerald-200 text-center"><div>#1 Masala Pack</div><div class="text-[9px] text-emerald-300/80 mt-0.5">98% · ₹65</div></div>
+              <div class="vbk-detect-pulse p-2.5 rounded-xl border border-amber-300 bg-amber-400/15 text-[10.5px] font-black text-amber-200 text-center" style="animation-delay:350ms"><div>#2 Cooking Oil</div><div class="text-[9px] text-amber-200/80 mt-0.5">96% · ₹175</div></div>
+              <div class="vbk-detect-pulse p-2.5 rounded-xl border border-cyan-300 bg-cyan-400/15 text-[10.5px] font-black text-cyan-200 text-center" style="animation-delay:700ms"><div>#3 Milk Biscuits</div><div class="text-[9px] text-cyan-200/80 mt-0.5">95% · ₹40</div></div>
+              <div class="p-2.5 rounded-xl border border-dashed border-slate-600 bg-slate-900/40 text-[10px] font-bold text-slate-400 text-center"><div>Table Surface</div><div class="text-[9px] text-rose-300 mt-0.5">Ignored ✓</div></div>
+            </div>
+            <div class="flex justify-between items-center text-[11px] font-bold text-slate-300"><span>Stacked Editable Match Cards Ready</span><b class="text-emerald-300">Cart +3 Items → ₹280.00</b></div>
+          </div>`
+      },
+      {
+        badge: 'MULTI-ENGINE BARCODE & MACHINE BRIDGE',
+        caption: 'Virtual Demo 03: Webcam Laser + USB/BT Gun + Serial COM',
+        title: 'Live Camera + USB/Bluetooth Gun + Serial COM Scanner',
+        desc: 'Decodes EAN-13, UPC-A, Code-128 & QR labels reliably across iPhone, Android, and Windows laptops—plus connect external USB HID guns or RS-232 COM scanners in one click.',
+        bullets: ['✓ ZBar WASM + ZXing + Quagga2 + Native', '✓ Dedicated 🔫 USB / BT Gun Mode', '✓ Windows USB Serial (COM) Bridge', '✓ Multi-Webcam Selector'],
+        visualHtml: `
+          <div class="space-y-3 vbk-slide-anim">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-200">
+              <span>🔫 Hybrid Barcode Scanner Console</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/50">Machine Active</span>
+            </div>
+            <div class="p-5 rounded-2xl bg-[#090d19] border border-amber-300/35 relative overflow-hidden flex flex-col items-center justify-center gap-2.5">
+              <div class="absolute inset-x-4 h-0.5 bg-emerald-400 shadow-[0_0_14px_#34d399]" style="animation: vbkLaserScan 1.45s ease-in-out infinite;"></div>
+              <div class="flex items-center gap-1 h-14">
+                <span class="w-1 h-full bg-white"></span><span class="w-2 h-full bg-white"></span><span class="w-0.5 h-full bg-white"></span>
+                <span class="w-1.5 h-full bg-white"></span><span class="w-2.5 h-full bg-white"></span><span class="w-1 h-full bg-white"></span>
+                <span class="w-1.5 h-full bg-white"></span><span class="w-0.5 h-full bg-white"></span><span class="w-2 h-full bg-white"></span>
+                <span class="w-1 h-full bg-white"></span><span class="w-1.5 h-full bg-white"></span>
+              </div>
+              <div class="font-mono text-xs sm:text-sm tracking-[0.26em] text-emerald-300 font-black">8901058851234 · LOCKED</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-[10.5px] font-black">
+              <div class="py-2 rounded-xl bg-white/10 text-emerald-200">📷 Webcam AI</div>
+              <div class="py-2 rounded-xl bg-indigo-500/25 text-indigo-200">🔫 HID Gun Ready</div>
+              <div class="py-2 rounded-xl bg-cyan-500/20 text-cyan-200">🔌 Serial COM</div>
+            </div>
+          </div>`
+      },
+      {
+        badge: 'LOOSE ITEMS · WEIGHING SCALE SYNC',
+        caption: 'Virtual Demo 04: Digital Scale Live Feed & 1 Kg Rate Auto-Math',
+        title: '1 Kg Base Rate Engine + Live Digital Scale Connection',
+        desc: 'Built for groceries, spice shops, and produce stalls. Speak fractions like "Arai Kilo" or connect a Web Bluetooth / USB Serial digital weighing machine for real-time gram-to-rupee billing.',
+        bullets: ['✓ 1 Kg Rate Auto-Lookup from Stock', '✓ Fraction Voice Parsing ("Arai / Kaal Kilo")', '✓ Live Web Bluetooth & Serial Scale Sync', '✓ Category-Filtered Manual Picker'],
+        visualHtml: `
+          <div class="space-y-3 vbk-slide-anim">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-cyan-300">
+              <span>⚖️ Weighing Machine Live Stream</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40">🟢 USB / BT Connected</span>
+            </div>
+            <div class="p-5 rounded-2xl bg-[#07111c] border border-cyan-400/35 grid grid-cols-2 gap-4 items-center">
+              <div>
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Live Scale Readout</div>
+                <div class="text-2xl sm:text-3xl font-black font-mono text-white">0.500 kg</div>
+                <div class="text-[11px] text-amber-200 font-bold mt-1">Garlic Masala @ ₹250/kg</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Computed Total</div>
+                <div class="text-3xl sm:text-4xl font-black text-emerald-300">₹125</div>
+                <div class="text-[10px] text-cyan-300 font-bold mt-1">Override Ready</div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-slate-200 font-bold flex justify-between">
+              <span>Spoken / Scale Input: &quot;500 Grams&quot;</span>
+              <span class="text-emerald-300">Auto-Added to Cart ✓</span>
+            </div>
+          </div>`
+      },
+      {
+        badge: 'VOICE STOCK UPDATE & PHOTO VAULT',
+        caption: 'Virtual Demo 05: Voice-to-Stock Entry & Persistent Offline Vault',
+        title: 'Speak New Products into Stock + Permanent Barcode Vault',
+        desc: 'Add inventory effortlessly by voice ("Garlic Masala 1 kg ₹250 stock 40"), save barcodes permanently across logouts, and index product thumbnails for offline visual checkout.',
+        bullets: ['✓ Voice Stock Add + Optional Photo Prompt', '✓ Barcodes Stored Permanently per Row', '✓ Offline Hybrid Photo Store Synced', '✓ Low-Stock Threshold B2B Alerting'],
+        visualHtml: `
+          <div class="space-y-3 vbk-slide-anim">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-emerald-300">
+              <span>📦 Stock Inventory Manager</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40">Voice Added ✓</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="p-3 rounded-xl bg-[#07111c] border border-emerald-400/30 flex items-center justify-between">
+                <div><div class="font-black text-white">🌶️ Garlic Masala (1 kg Rate)</div><div class="text-[10px] text-slate-400 font-mono">BARCODE: 8901425008112 · Photo Indexed ✓</div></div>
+                <div class="text-right"><b class="text-[#f5d076]">₹250/kg</b><div class="text-[10px] text-emerald-300">Stock: 42</div></div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#07111c] border border-amber-400/30 flex items-center justify-between">
+                <div><div class="font-black text-white">🍪 Butter Cookies Pack</div><div class="text-[10px] text-rose-300 font-bold">Low Stock (3 Left) → Restock in B2B!</div></div>
+                <div class="text-right"><b class="text-white">₹35</b><div class="text-[10px] text-amber-300">1-Tap Order</div></div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-300 font-bold flex justify-between"><span>Supabase + Local JSON Backup Sync</span><b class="text-[#f5d076]">0 Duplicates</b></div>
+          </div>`
+      },
+      {
+        badge: 'B2B WHOLESALE HUB & CLOUD ADMIN',
+        caption: 'Virtual Demo 06: B2B Orders, Trial Scheduler & Access Lock',
+        title: 'Wholesale Marketplace, Trial Control & Real-Time Sync',
+        desc: 'Run B2B wholesale order boards, schedule trials visually, enforce single-device sessions, issue 1h/3h/5h employee shift links, and export clean JSON backups anytime.',
+        bullets: ['✓ Dedicated Wholesale & Support Admin', '✓ Low-Stock B2B Market Restock Alerts', '✓ Single-Device Session Lock Protection', '✓ Instant Local JSON Export & Restore'],
+        visualHtml: `
+          <div class="space-y-3 vbk-slide-anim">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-[#f5d076]">
+              <span>🏭 VBK Multi-Portal Cloud Topology</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40">Supabase RLS</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3.5 rounded-2xl bg-white/[0.05] border border-emerald-400/25"><div class="font-black text-emerald-300">🛒 Store POS</div><div class="text-[10.5px] text-slate-300 mt-1">C1/C2/C3 carts + Kadan + JSON Backup</div></div>
+              <div class="p-3.5 rounded-2xl bg-white/[0.05] border border-amber-300/25"><div class="font-black text-amber-300">🚚 Wholesale Hub</div><div class="text-[10.5px] text-slate-300 mt-1">MOQ deals &amp; live delivery tracking</div></div>
+              <div class="p-3.5 rounded-2xl bg-white/[0.05] border border-cyan-400/25"><div class="font-black text-cyan-300">🛡️ Support Admin</div><div class="text-[10.5px] text-slate-300 mt-1">Date-time trial picker &amp; force logout</div></div>
+              <div class="p-3.5 rounded-2xl bg-white/[0.05] border border-pink-400/25"><div class="font-black text-pink-300">🔗 Employee Links</div><div class="text-[10.5px] text-slate-300 mt-1">Timed direct-access shift tokens</div></div>
+            </div>
+            <div class="relative h-2 rounded-full bg-white/10 overflow-hidden"><div class="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-emerald-400 to-transparent" style="animation: vbkPacketFlow 2s linear infinite;"></div></div>
+          </div>`
+      }
+    ];
+
+    const VBK_WEB_REVIEWS = [
+      { store: 'Sri Murugan Supermart', city: 'Madurai, TN', tag: 'Voice AI', rating: 5, text: 'Tamil Voice Billing and Loose Kg math cut our evening counter rush in half. New staff learned it on day one.' },
+      { store: 'Lakshmi Provision & Traders', city: 'Coimbatore, TN', tag: 'Barcode & Gun', rating: 5, text: 'Plugged in our USB barcode gun on Windows Chrome and every single item scanned instantaneously without driver headaches.' },
+      { store: 'Anbu Departmental Store', city: 'Chennai, TN', tag: 'Photo AI', rating: 5, text: 'Photo AI picks up 8 to 12 packaged snacks in one snap and skips the table surface cleanly. Huge time saver!' },
+      { store: 'Kaveri Spice & Grain Mart', city: 'Salem, TN', tag: 'Loose Scale', rating: 5, text: '1 kg base price + digital weighing scale connection removed manual calculator mistakes on loose masalas and dals.' },
+      { store: 'Vetri Velan Wholesale Depot', city: 'Erode, TN', tag: 'B2B & Admin', rating: 5, text: 'Low-stock alerts highlight items right inside VBK Wholesale so we restock before shelves ever go empty.' },
+      { store: 'Saraswathi Medicals & General', city: 'Trichy, TN', tag: 'Photo AI', rating: 5, text: 'Parallel carts C1, C2, and C3 let us hold a prescription customer while billing quick walk-ins seamlessly.' },
+      { store: 'Annai Grocery & Vegetables', city: 'Tirunelveli, TN', tag: 'Voice AI', rating: 5, text: 'Works smoothly even on my iPhone Safari! Speaking "Arai kilo thakkali, 10 mutta" adds everything in seconds.' },
+      { store: 'Balaji Super Bazaar', city: 'Vellore, TN', tag: 'Barcode & Gun', rating: 5, text: 'Multi-engine camera barcode reader reads faded biscuit packets that older scanner apps completely missed.' },
+      { store: 'Meenakshi Fancy & Stationery', city: 'Thanjavur, TN', tag: 'B2B & Admin', rating: 4, text: 'Single-device login lock plus timed Employee access links gave us full peace of mind across shift staff.' },
+      { store: 'Green Valley Mini Mart', city: 'Hosur, TN', tag: 'Voice AI', rating: 5, text: 'Pure Tamil mode and Tanglish speech both work without changing settings back and forth. Really well built.' },
+      { store: 'Sakthi Departmental Store', city: 'Karur, TN', tag: 'Photo AI', rating: 5, text: 'Offline Photo Store fallback keeps billing running cleanly even when shop Wi-Fi drops in the afternoon.' },
+      { store: 'Arunachalam Traders', city: 'Tiruvannamalai, TN', tag: 'Loose Scale', rating: 5, text: 'Direct price override for custom pack requests ("Sakthi Masala 250g 250") is super practical at the counter.' },
+      { store: 'Nandhini Agro & Grains', city: 'Dindigul, TN', tag: 'Loose Scale', rating: 5, text: 'Serial weighing machine reading syncs straight into Loose Items tab. Zero typing errors.' },
+      { store: 'Raja Provision Center', city: 'Nagercoil, TN', tag: 'Voice AI', rating: 5, text: 'JSON Backup export & restore let us back up 900+ products locally in one click with zero duplicates.' },
+      { store: 'Karpagam Home Needs', city: 'Kanchipuram, TN', tag: 'Barcode & Gun', rating: 5, text: 'Switching between laptop webcam and USB gun is effortless. Best lightweight POS we have tried.' },
+      { store: 'Jaya Surya Supermarket', city: 'Thoothukudi, TN', tag: 'Photo AI', rating: 5, text: 'Duplicate confirm prompt in Live Cam prevents accidental double billing when moving items on counter.' },
+      { store: 'Vigneshwara General Stores', city: 'Cuddalore, TN', tag: 'B2B & Admin', rating: 5, text: 'B2B order tracking with courier updates and shop rating modal keeps wholesale deliveries transparent.' },
+      { store: 'Surya Fresh Mart', city: 'Bengaluru, KA', tag: 'Voice AI', rating: 5, text: 'Mixed English and Tamil billing works smoothly on Windows Edge as well as Android tablets.' },
+      { store: 'Pazhaniappan Rice Mundy', city: 'Pollachi, TN', tag: 'Loose Scale', rating: 5, text: 'Bulk rice bags and 250g spice packs both bill accurately from a single 1 kg base rate.' },
+      { store: 'Kumaran Medical & Baby Care', city: 'Namakkal, TN', tag: 'Barcode & Gun', rating: 4, text: 'Serial COM scanner option works great on our desktop counter PC. Thermal print output looks crisp.' },
+      { store: 'Thirumalai Cash & Carry', city: 'Villupuram, TN', tag: 'B2B & Admin', rating: 5, text: 'Trial timer & instant access management from Support Admin portal makes managing multi-branch logins simple.' },
+      { store: 'Amman Oils & Groceries', city: 'Krishnagiri, TN', tag: 'Photo AI', rating: 5, text: 'Bottle and pouch detection accurately spots cooking oil 1L and 500ml packs right on our counter.' },
+      { store: 'Royal Bakery & Sweet House', city: 'Coimbatore, TN', tag: 'Loose Scale', rating: 5, text: 'Weighing sweets and savouries using voice + scale preset weights boosted our festival billing speed.' },
+      { store: 'Selvam Stores & Kadan Mart', city: 'Sivakasi, TN', tag: 'Voice AI', rating: 5, text: 'Voice Stock Update lets me add incoming supplier cartons by speaking item name and price instead of typing.' },
+      { store: 'Muthu Organic & Millets', city: 'Puducherry', tag: 'Loose Scale', rating: 5, text: 'Fractional gram calculations (100g, 250g, 750g) for millets are 100% accurate every time.' },
+      { store: 'Vasantham Mart', city: 'Theni, TN', tag: 'Barcode & Gun', rating: 5, text: 'Keeping Manual Product Select OFF by default with Category Pills keeps the billing screen super neat.' },
+      { store: 'Natraj Provisions', city: 'Kumbakonam, TN', tag: 'Voice AI', rating: 5, text: 'Even fast Tanglish numbers like "Anju Soap, Moonu Paste" get parsed accurately without pauses.' },
+      { store: 'Sri Devi Supermart', city: 'Avadi, Chennai', tag: 'Photo AI', rating: 5, text: 'Quick edit inside Photo AI cards lets our cashier adjust quantity or price on the spot before adding to bill.' },
+      { store: 'Senthil Murugan Hardware', city: 'Tiruppur, TN', tag: 'Barcode & Gun', rating: 5, text: 'QR and Code-128 sticker barcodes on electrical fittings scan cleanly under warm shop lights.' },
+      { store: 'Kochi Spice & Provision Hub', city: 'Kochi, KL', tag: 'B2B & Admin', rating: 5, text: 'Supabase cloud sync keeps our tablet counter and mobile phone inventory synchronized in real time.' },
+      { store: 'Bharathi Mini Superstore', city: 'Perambalur, TN', tag: 'Voice AI', rating: 4, text: 'iPhone mic clip capture improved drastically—now responds fast and cleanly without getting stuck.' },
+      { store: 'Venkateswara Grains & Oil', city: 'Pudukkottai, TN', tag: 'Loose Scale', rating: 5, text: 'Separated Loose Items tab keeps weighing clean and uncluttered during peak morning hours.' },
+      { store: 'Alankar Fancy Bazaar', city: 'Ranipet, TN', tag: 'Photo AI', rating: 5, text: 'Great layout across both laptop and Android phone—nothing overlaps or overflows on smaller screens.' },
+      { store: 'Om Sakthi Provision Mart', city: 'Mayiladuthurai, TN', tag: 'Barcode & Gun', rating: 5, text: 'Barcode persistence across logouts works rock solid—scanned 400 items last month, all still saved.' },
+      { store: 'Nallaiah Vegetable & Fruit Mart', city: 'Tuticorin, TN', tag: 'Loose Scale', rating: 5, text: 'Customers love seeing clear weight breakdown and grand total immediately on counter display.' },
+      { store: 'Ganesha Enterprises', city: 'Kallakurichi, TN', tag: 'B2B & Admin', rating: 5, text: 'One-click JSON backup before tax filing gave our accountant clean product and sales records.' },
+      { store: 'Madras Spice & Masala Co.', city: 'T. Nagar, Chennai', tag: 'Voice AI', rating: 5, text: 'Speech confirmation tone + auto cart total readout builds real confidence while multitasking.' },
+      { store: 'Star Hyper Mini Mart', city: 'Ooty, TN', tag: 'Photo AI', rating: 4, text: 'Fast image compression speeds up multi-product Vision scanning even on moderate 4G mobile data.' },
+      { store: 'Siva Sakthi Daily Needs', city: 'Virudhunagar, TN', tag: 'Barcode & Gun', rating: 5, text: 'BT wireless scanner gun pairs in 2 seconds with Gun Mode—billed 65 customers in one busy hour.' },
+      { store: 'Prabhu Super Store', city: 'Dharmapuri, TN', tag: 'Voice AI', rating: 5, text: 'Best POS UI feel—dark luxury theme reduces eye strain during late-night stock reconciliation.' },
+      { store: 'Cholan Mart & Bakery', city: 'Ariyalur, TN', tag: 'B2B & Admin', rating: 5, text: 'MOQ enforcement in B2B Wholesale stops wrong order quantities cleanly before checkout.' },
+      { store: 'Karthikeyan Stores', city: 'Gobichettipalayam, TN', tag: 'Loose Scale', rating: 5, text: 'VBK Technology and Automation built a genuinely practical retail suite—covers Voice, Photo, Gun, and Scale together!' }
+    ];
+
+    let activeServiceFilter = 'all';
+    let activeStoreCategory = 'all';
+    let curSlide = 0;
+    let slideTimer = null;
+    let isVideoPlaying = true;
+    let curReviewFilter = 'all';
+    let showAllReviews = false;
+
+    const escHtml = (str) => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    function renderCompanyServices(filter) {
+      activeServiceFilter = filter || 'all';
+      ['all', 'automation', 'software'].forEach(k => {
+        const b = document.getElementById('srvFilt_' + k);
+        if (!b) return;
+        b.className = (k === activeServiceFilter)
+          ? 'px-3 py-1.5 rounded-xl bg-amber-300 text-slate-950 font-black transition'
+          : 'px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/15 transition';
+      });
+      const grid = document.getElementById('companyServicesGrid');
+      if (!grid) return;
+      const items = VBK_SERVICES.filter(s => activeServiceFilter === 'all' || s.group === activeServiceFilter);
+      grid.innerHTML = items.map(s => `
+        <article class="vbk-glass vbk-card-lift rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-2xl">${s.icon}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-black text-teal-300 uppercase">${s.tag}</span>
+          </div>
+          <h3 class="text-base font-extrabold text-white">${s.title}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">${s.desc}</p>
+        </article>
+      `).join('');
+    }
+
+    function showCompanySection(view, scrollId) {
+      const home = document.getElementById('companyHomeView');
+      const store = document.getElementById('productsStoreView');
+      const topHome = document.getElementById('topTab_home');
+      if (view === 'products') {
+        home.classList.add('hidden');
+        store.classList.remove('hidden');
+        if (topHome) topHome.className = 'px-3 py-2 rounded-xl hover:bg-white/10 hover:text-white transition';
+        renderSoftwareStore();
+        setVbkWebSlide(curSlide);
+        renderVbkWebReviews();
+        startVbkWebAutoSlide();
+        if (scrollId) {
+          setTimeout(() => document.getElementById(scrollId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        store.classList.add('hidden');
+        home.classList.remove('hidden');
+        if (topHome) topHome.className = 'px-3 py-2 rounded-xl bg-white/10 text-white transition';
+        clearInterval(slideTimer); slideTimer = null;
+        if (scrollId) {
+          setTimeout(() => document.getElementById(scrollId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
+    function selectVStoreTab(key) {
+      ['downloads', 'showcase', 'projects', 'features', 'ratings'].forEach(k => {
+        const b = document.getElementById('vsNav_' + k);
+        if (!b) return;
+        b.className = (k === key)
+          ? 'px-3 py-1.5 rounded-lg bg-amber-300 text-slate-950 text-[11.5px] font-black whitespace-nowrap transition'
+          : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-[11.5px] font-bold whitespace-nowrap transition';
+      });
+      const targetId = key === 'downloads' ? 'vstoreDownloadSection' : ('webSec_' + key);
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleMobileNav(force) {
+      const m = document.getElementById('mobileNavDrawer');
+      if (!m) return;
+      if (typeof force === 'boolean') m.classList.toggle('hidden', !force);
+      else m.classList.toggle('hidden');
+    }
+
+    function updateVbkHeroRoi(val) {
+      const cust = Math.max(50, Math.min(500, Number(val) || 150));
+      const hrsPerDay = ((cust * 50) / 3600);
+      const monthlyHrs = Math.round(hrsPerDay * 30);
+      const lbl = document.getElementById('vbkRoiCustLabel');
+      const dEl = document.getElementById('vbkRoiHoursSaved');
+      const mEl = document.getElementById('vbkRoiMonthlySaved');
+      if (lbl) lbl.textContent = `${cust} customers / day`;
+      if (dEl) dEl.textContent = `${hrsPerDay.toFixed(1)} hrs`;
+      if (mEl) mEl.textContent = `${monthlyHrs} hrs`;
+    }
+
+    function setVbkWebSlide(idx) {
+      curSlide = ((Number(idx) || 0) % VBK_WEB_SLIDES.length + VBK_WEB_SLIDES.length) % VBK_WEB_SLIDES.length;
+      const s = VBK_WEB_SLIDES[curSlide];
+      const badgeEl = document.getElementById('vbkWebSlideBadge');
+      const titleEl = document.getElementById('vbkWebSlideTitle');
+      const descEl = document.getElementById('vbkWebSlideDesc');
+      const bulEl = document.getElementById('vbkWebSlideBullets');
+      const visEl = document.getElementById('vbkWebSlideVisual');
+      const capEl = document.getElementById('vbkWebVideoCaption');
+      const timEl = document.getElementById('vbkWebVideoTimer');
+      const progEl = document.getElementById('vbkWebVideoProgress');
+      if (badgeEl) badgeEl.textContent = s.badge;
+      if (titleEl) titleEl.textContent = s.title;
+      if (descEl) descEl.textContent = s.desc;
+      if (capEl) capEl.textContent = s.caption || s.title;
+      if (timEl) timEl.textContent = `FILM 0${curSlide + 1} / 0${VBK_WEB_SLIDES.length} · ${isVideoPlaying ? 'PLAYING' : 'PAUSED'}`;
+      if (progEl) progEl.style.width = `${Math.round(((curSlide + 1) / VBK_WEB_SLIDES.length) * 100)}%`;
+      if (bulEl) bulEl.innerHTML = s.bullets.map(b => `<div class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10">${b}</div>`).join('');
+      if (visEl) visEl.innerHTML = s.visualHtml;
+      document.querySelectorAll('#vbkWebSlidePills [data-wslide-pill]').forEach((btn, i) => {
+        btn.className = (i === curSlide)
+          ? 'px-3 py-2 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shadow transition'
+          : 'px-3 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-slate-200 font-bold text-xs transition';
+      });
+    }
+    function nextVbkWebSlide() { setVbkWebSlide(curSlide + 1); }
+    function prevVbkWebSlide() { setVbkWebSlide(curSlide - 1); }
+    function startVbkWebAutoSlide() {
+      clearInterval(slideTimer);
+      if (!isVideoPlaying) return;
+      slideTimer = setInterval(() => {
+        const st = document.getElementById('productsStoreView');
+        if (!st || st.classList.contains('hidden')) { clearInterval(slideTimer); slideTimer = null; return; }
+        nextVbkWebSlide();
+      }, 4600);
+    }
+    function toggleVbkWebVideoPlay() {
+      isVideoPlaying = !isVideoPlaying;
+      const btn = document.getElementById('vbkWebPlayPauseBtn');
+      const timEl = document.getElementById('vbkWebVideoTimer');
+      if (btn) btn.textContent = isVideoPlaying ? '⏸ Playing' : '▶ Play Demo';
+      if (timEl) timEl.textContent = `FILM 0${curSlide + 1} / 0${VBK_WEB_SLIDES.length} · ${isVideoPlaying ? 'PLAYING' : 'PAUSED'}`;
+      if (isVideoPlaying) startVbkWebAutoSlide();
+      else { clearInterval(slideTimer); slideTimer = null; }
+    }
+
+    function renderVbkWebReviews() {
+      const grid = document.getElementById('vbkWebReviewsGrid');
+      const countLbl = document.getElementById('vbkWebReviewsCountLabel');
+      const toggleBtn = document.getElementById('vbkWebToggleAllReviewsBtn');
+      if (!grid) return;
+
+      const filtered = VBK_WEB_REVIEWS.filter(r => {
+        if (curReviewFilter === 'all') return true;
+        if (curReviewFilter === '5star') return r.rating === 5;
+        if (curReviewFilter === '4star') return r.rating === 4;
+        return r.tag === curReviewFilter;
+      });
+      const limit = (showAllReviews || curReviewFilter !== 'all') ? filtered.length : Math.min(9, filtered.length);
+      const visible = filtered.slice(0, limit);
+
+      const palette = [
+        { badge: 'bg-emerald-500/20 border-emerald-400/35 text-emerald-300', sub: 'text-emerald-300' },
+        { badge: 'bg-cyan-500/20 border-cyan-400/35 text-cyan-300', sub: 'text-cyan-300' },
+        { badge: 'bg-amber-400/20 border-amber-300/35 text-amber-300', sub: 'text-amber-300' },
+        { badge: 'bg-indigo-500/20 border-indigo-400/35 text-indigo-300', sub: 'text-indigo-300' },
+        { badge: 'bg-pink-500/20 border-pink-400/35 text-pink-300', sub: 'text-pink-300' },
+        { badge: 'bg-teal-500/20 border-teal-400/35 text-teal-300', sub: 'text-teal-300' }
+      ];
+      grid.innerHTML = visible.map((r, idx) => {
+        const initials = r.store.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+        const tone = palette[idx % palette.length];
+        const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+        return `
+          <div class="vbk-glass vbk-card-lift rounded-2xl p-4 sm:p-5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 shrink-0 rounded-full border ${tone.badge} font-black text-xs flex items-center justify-center">${escHtml(initials)}</span>
+                  <div class="min-w-0">
+                    <div class="font-black text-xs text-white truncate">${escHtml(r.store)}</div>
+                    <div class="text-[10px] ${tone.sub} font-bold truncate">${escHtml(r.city)} · ${escHtml(r.tag)}</div>
+                  </div>
+                </div>
+                <span class="text-amber-300 text-[11px] font-black shrink-0">${stars}</span>
+              </div>
+              <p class="text-[11.5px] text-slate-300 leading-relaxed">&quot;${escHtml(r.text)}&quot;</p>
+            </div>
+            <div class="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[9.5px] text-slate-400 font-bold">
+              <span class="text-emerald-300">✓ Verified Merchant</span>
+              <span>${r.rating}.0 / 5.0</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (countLbl) countLbl.textContent = `Showing ${visible.length} of ${filtered.length} Reviews` + (curReviewFilter === 'all' ? ' (42 Total)' : '');
+      if (toggleBtn) {
+        if (curReviewFilter !== 'all' || filtered.length <= 9) toggleBtn.classList.add('hidden');
+        else {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.textContent = showAllReviews ? 'Show Top 9 Reviews ↑' : `Show All ${filtered.length} Verified Reviews ↓`;
+        }
+      }
+      document.querySelectorAll('#vbkWebReviewFilters [data-rfilter]').forEach(btn => {
+        const active = btn.getAttribute('data-rfilter') === curReviewFilter;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px] transition'
+          : 'px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-slate-200 font-bold text-[11px] transition';
+      });
+    }
+    function filterVbkWebReviews(filterKey) { curReviewFilter = filterKey || 'all'; renderVbkWebReviews(); }
+    function toggleVbkWebAllReviews() { showAllReviews = !showAllReviews; renderVbkWebReviews(); }
+
+    function setStoreCategory(cat) {
+      activeStoreCategory = cat || 'all';
+      ['all', 'retail', 'ai', 'upcoming'].forEach(k => {
+        const b = document.getElementById('storeCat_' + k);
+        if (!b) return;
+        b.className = (k === activeStoreCategory)
+          ? 'px-3.5 py-1.5 rounded-xl bg-amber-300 text-slate-950 font-black transition'
+          : 'px-3.5 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/15 transition';
+      });
+      renderSoftwareStore();
+    }
+
+    function renderSoftwareStore() {
+      const host = document.getElementById('softwareStoreProductsHost');
+      if (!host) return;
+      const q = (document.getElementById('storeProductSearch')?.value || '').trim().toLowerCase();
+      const filtered = VBK_PRODUCTS.filter(p => {
+        if (activeStoreCategory === 'upcoming') {
+          if (!p.platforms.some(pl => pl.status === 'upcoming')) return false;
+        } else if (activeStoreCategory !== 'all' && p.category !== activeStoreCategory) {
+          return false;
+        }
+        if (!q) return true;
+        return p.name.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        host.innerHTML = `<div class="vbk-glass rounded-3xl p-8 text-center text-xs text-slate-400">No software products match your search.</div>`;
+        return;
+      }
+
+      host.innerHTML = filtered.map(prod => `
+        <article class="vbk-glass vbk-gold-border rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1.5 max-w-3xl">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 text-[10px] font-black uppercase">${prod.badge}</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white">${prod.name} <span class="text-xs font-mono text-amber-300 ml-1">${prod.version}</span></h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${prod.tagline}</p>
+            </div>
+            <button type="button" onclick="openInstallSteps('${prod.id}')"
+              class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-amber-200 text-xs font-black shrink-0">
+              📖 How to Install APK
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-2 text-xs text-slate-200">
+            ${prod.highlights.map(h => `<div class="px-3 py-2 rounded-xl bg-black/35 border border-white/10">✓ ${h}</div>`).join('')}
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+            ${prod.platforms.map((pl, idx) => {
+              const btnCls = pl.primary
+                ? 'bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#14b8a6] text-slate-950 font-black shadow-lg'
+                : (pl.status === 'upcoming'
+                    ? 'bg-white/5 text-slate-400 border border-white/10 cursor-not-allowed'
+                    : 'bg-white/10 hover:bg-white/15 text-white border border-white/15 font-extrabold');
+              const btnLabel = pl.status === 'upcoming'
+                ? 'Coming Soon'
+                : (pl.status === 'pwa' ? '📱 iOS Install Guide' : `⬇️ Download ${pl.fileName || pl.os}`);
+              return `
+                <div class="rounded-2xl bg-[#070b15] border border-white/10 p-4 flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xl">${pl.icon}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-mono font-bold text-amber-200">${pl.size}</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-white">${pl.os}</div>
+                    <div class="text-[11px] text-teal-300 font-bold">Architecture: ${pl.arch}</div>
+                    <div class="text-[10.5px] text-slate-400 leading-snug"><strong class="text-slate-300">Requirements:</strong> ${pl.req}</div>
+                    <div class="text-[10px] text-slate-400 leading-snug">${pl.notes}</div>
+                  </div>
+                  <button type="button" onclick="triggerPlatformDownload('${prod.id}', ${idx})"
+                    class="w-full py-2.5 px-3 rounded-xl text-[11.5px] transition active:scale-[0.98] ${btnCls}">
+                    ${btnLabel}
+                  </button>
+                </div>`;
+            }).join('')}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    async function triggerPlatformDownload(prodId, platIdx) {
+      const prod = VBK_PRODUCTS.find(p => p.id === prodId);
+      const pl = prod && prod.platforms[platIdx];
+      if (!pl) return;
+      if (pl.status === 'upcoming') {
+        openInstallGuideModal(prod.name + ' — ' + pl.os, `
+          <p>This build is scheduled for a future release.</p>
+          <p class="text-amber-200 font-bold">Need early access? Contact V. Bharath Kumar via the Contact form on the company page.</p>
+        `);
+        return;
+      }
+      if (pl.status === 'pwa') {
+        openInstallGuideModal('Install on iPhone / iPad (iOS)', `
+          <p>Apple iOS blocks direct <code>.apk</code> sideloading from websites.</p>
+          <ol class="list-decimal pl-5 space-y-1 text-slate-200">
+            <li>Open the live <strong>VSmart Store</strong> web link in <strong>Safari</strong> on iPhone.</li>
+            <li>Tap the <strong>Share (□↑)</strong> button at the bottom of Safari.</li>
+            <li>Tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+          </ol>
+          <p class="text-teal-300 font-bold pt-1">VSmart Store launches directly to the VBK intro and Login screen like a native app.</p>
+        `);
+        return;
+      }
+      try {
+        const res = await fetch(pl.fileUrl, { method: 'HEAD' });
+        if (res.ok) {
+          const a = document.createElement('a');
+          a.href = pl.fileUrl;
+          a.download = pl.fileName || '';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          return;
+        }
+      } catch (_) { }
+      openInstallGuideModal(`Installer File Not Placed Yet (${pl.fileName})`, `
+        <p>The build slot <code>${pl.fileUrl}</code> is ready on this website.</p>
+        <p>To activate instant download for customers:</p>
+        <ol class="list-decimal pl-5 space-y-1 text-slate-200">
+          <li>Build your signed file (e.g. <code>${pl.fileName}</code>) using GitHub Actions (<code>build-all-platforms.yml</code>).</li>
+          <li>Drop the file inside <code>vbk-company-website/downloads/${pl.fileName}</code> and re-deploy.</li>
+        </ol>
+      `);
+    }
+
+    function openInstallSteps(prodId) {
+      const prod = VBK_PRODUCTS.find(p => p.id === prodId);
+      openInstallGuideModal(`How to Install ${prod ? prod.name : 'APK'} on Android`, `
+        <ol class="list-decimal pl-5 space-y-1.5 text-slate-200">
+          <li>Tap <strong>Download VSmart-Store.apk</strong> on your Android phone.</li>
+          <li>Once downloaded, tap the <code>VSmart-Store.apk</code> notification or open your <strong>Files / Downloads</strong> app.</li>
+          <li>If Android prompts for permission, tap <strong>Settings → Allow from this source</strong>.</li>
+          <li>Tap <strong>Install</strong> → <strong>Open</strong>.</li>
+        </ol>
+        <p class="text-teal-300 font-bold pt-1">Inside the installed app, VSmart Store boots directly to the VBK Intro → Login screen (no website theme inside the app).</p>
+      `);
+    }
+
+    function openInstallGuideModal(title, html) {
+      const m = document.getElementById('installGuideModal');
+      const t = document.getElementById('igModalTitle');
+      const b = document.getElementById('igModalBody');
+      if (t) t.textContent = title || 'Guide';
+      if (b) b.innerHTML = html || '';
+      if (m) m.classList.remove('hidden');
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('installGuideModal')?.classList.add('hidden');
+    }
+
+    function submitCompanyInquiry(ev) {
+      ev.preventDefault();
+      const name = document.getElementById('inqName')?.value.trim() || '';
+      const contact = document.getElementById('inqContact')?.value.trim() || '';
+      const topic = document.getElementById('inqTopic')?.value || 'Inquiry';
+      const msg = document.getElementById('inqMsg')?.value.trim() || '';
+      const status = document.getElementById('inqStatus');
+      const subject = encodeURIComponent(`[VBK Website] ${topic} — ${name}`);
+      const body = encodeURIComponent(`Name/Company: ${name}\nContact: ${contact}\nTopic: ${topic}\n\nMessage:\n${msg}`);
+      if (status) {
+        status.textContent = '✅ Inquiry prepared! Opening email draft to vbktechautomations@gmail.com...';
+        status.classList.remove('hidden');
+      }
+      window.location.href = `mailto:vbktechautomations@gmail.com?subject=${subject}&body=${body}`;
+    }
+
+    renderCompanyServices('all');
+    renderSoftwareStore();
+    setVbkWebSlide(0);
+    renderVbkWebReviews();
+    document.getElementById('footerYear').textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>
