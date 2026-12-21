@@ -53412,6 +53412,31 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
 .vbk-mini-items .vbk-mini-value{color:#6ee7b7}
 .vbk-mini-alert{border-color:rgba(251,113,133,.75)!important;animation:vbkTabIn .55s cubic-bezier(.22,1,.36,1) both,vbkAlertPulse 1.6s ease-in-out .6s infinite}
 @keyframes vbkAlertPulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 24px -4px rgba(244,63,94,.85)}}
+/* Running car drops low-stock names (replaces bottom Voice/Barcode/Photo/Stocks buttons) */
+.vbk-car-lane{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,rgba(14,42,67,.85),rgba(7,18,32,.95) 62%,rgba(20,16,6,.98));border:1px solid rgba(245,208,118,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 28px -18px rgba(0,0,0,.95)}
+.vbk-car-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 0;font-size:10.5px;font-weight:1000;letter-spacing:.07em;text-transform:uppercase;color:#fde68a}
+.vbk-car-head span:last-child{color:#fda4af;letter-spacing:0;text-transform:none}
+.vbk-car-stage{position:relative;height:74px;overflow:hidden}
+.vbk-car-stage::before{content:"";position:absolute;left:0;right:0;bottom:17px;height:22px;background:linear-gradient(180deg,rgba(51,65,85,.0),rgba(30,41,59,.95));border-top:2px solid rgba(245,208,118,.55)}
+.vbk-car-road{position:absolute;left:0;right:0;bottom:24px;height:4px;background:repeating-linear-gradient(90deg,#f5d076 0 26px,transparent 26px 48px);opacity:.85;animation:vbkRoadMove .45s linear infinite}
+@keyframes vbkRoadMove{to{background-position-x:-48px}}
+.vbk-car-speed{position:absolute;left:0;right:0;top:12px;height:26px;background:repeating-linear-gradient(90deg,transparent 0 54px,rgba(45,212,191,.35) 54px 86px,transparent 86px 140px);animation:vbkSpeedMove .7s linear infinite;opacity:.7}
+@keyframes vbkSpeedMove{to{background-position-x:-140px}}
+.vbk-car-run{position:absolute;bottom:25px;left:0;width:118px;height:52px;animation:vbkCarRun 5.2s linear infinite;will-change:transform;filter:drop-shadow(0 10px 10px rgba(0,0,0,.65))}
+@keyframes vbkCarRun{0%{transform:translateX(-135px) translateY(0)}25%{transform:translateX(20cqw) translateY(-1px)}50%{transform:translateX(45cqw) translateY(0)}75%{transform:translateX(70cqw) translateY(-2px)}100%{transform:translateX(calc(100cqw + 20px)) translateY(-1px)}}
+.vbk-car-lane{container-type:inline-size}
+.vbk-car-bob{animation:vbkCarBob .32s ease-in-out infinite alternate;transform-origin:50% 80%}
+@keyframes vbkCarBob{from{transform:translateY(0) rotate(-.4deg)}to{transform:translateY(-2px) rotate(.5deg)}}
+.vbk-car-wheel{transform-origin:center;transform-box:fill-box;animation:vbkWheelSpin .38s linear infinite}
+@keyframes vbkWheelSpin{to{transform:rotate(360deg)}}
+.vbk-car-puff{position:absolute;left:-8px;bottom:8px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,rgba(226,232,240,.9),rgba(148,163,184,0) 70%);animation:vbkPuff .8s ease-out infinite}
+.vbk-car-puff:nth-child(2){animation-delay:.27s}.vbk-car-puff:nth-child(3){animation-delay:.54s}
+@keyframes vbkPuff{0%{transform:translate(0,0) scale(.5);opacity:.9}100%{transform:translate(-34px,-16px) scale(1.7);opacity:0}}
+.vbk-drop-zone{position:relative;min-height:42px;padding:7px 10px 10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.38));border-top:1px dashed rgba(253,164,175,.35)}
+.vbk-drop-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:1000;color:#fff1f2;background:linear-gradient(135deg,rgba(190,24,93,.92),rgba(217,119,6,.92));border:1px solid rgba(253,164,175,.65);box-shadow:0 8px 16px -10px rgba(244,63,94,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:vbkChipDrop .65s cubic-bezier(.22,1.4,.36,1) both}
+.vbk-drop-chip b{color:#fde68a}
+.vbk-drop-chip.vbk-drop-ok{background:linear-gradient(135deg,rgba(5,150,105,.95),rgba(13,148,136,.95));border-color:rgba(110,231,183,.7);color:#ecfdf5}
+@keyframes vbkChipDrop{0%{opacity:0;transform:translateY(-26px) rotate(-4deg) scale(.85)}60%{opacity:1;transform:translateY(3px) rotate(2deg) scale(1.04)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 @media(min-width:1024px){
  html body #simSec_billing>#vbkMiniDashboard{grid-column:2!important;grid-row:3!important;align-self:start!important;margin-top:132px!important;width:100%!important}
  html body #simSec_billing>*:nth-child(n+7){grid-column:1/-1!important}
@@ -53421,7 +53446,7 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
  html body #simSec_billing>*:nth-child(n+7){order:7!important}
  .vbk-mini-value{font-size:22px}
 }
-@media(prefers-reduced-motion:reduce){#vbkMiniDashboard,#vbkMiniDashboard::before,#vbkMiniDashboard::after,.vbk-mini-live i,.vbk-mini-card,.vbk-mini-ic{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#vbkMiniDashboard,#vbkMiniDashboard::before,#vbkMiniDashboard::after,.vbk-mini-live i,.vbk-mini-card,.vbk-mini-ic,.vbk-car-run,.vbk-car-bob,.vbk-car-wheel,.vbk-car-road,.vbk-car-speed,.vbk-car-puff,.vbk-drop-chip{animation:none!important}.vbk-car-run{transform:translateX(38cqw)}}
 </style>
 <script id="vbk-mini-dashboard-js">
 (function(){
@@ -53443,6 +53468,23 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   +'<button type="button" class="vbk-mini-card vbk-mini-kadan" data-act="kadan"><span class="vbk-mini-ic">📒</span><div class="vbk-mini-label">Kadan</div><div class="vbk-mini-value" data-k="kadan">₹0</div><div class="vbk-mini-sub" data-k="kadansub">No pending kadan</div></button>'
   +'<button type="button" class="vbk-mini-card vbk-mini-hold" data-act="hold"><span class="vbk-mini-ic">⏸️</span><div class="vbk-mini-label">Hold Bills</div><div class="vbk-mini-value" data-k="hold">0</div><div class="vbk-mini-sub" data-k="holdsub">No held bills</div></button>'
   +'<button type="button" class="vbk-mini-card vbk-mini-items" data-act="items"><span class="vbk-mini-ic">🧺</span><div class="vbk-mini-label">Stock Items</div><div class="vbk-mini-value" data-k="items">0</div><div class="vbk-mini-sub" data-k="itemssub">Total products</div></button>'
+  +'</div>'
+  +'<div class="vbk-car-lane" data-act="low" role="button" tabindex="0" aria-label="Open low stock items" title="Tap to open low stock">'
+  +'<div class="vbk-car-head"><span>🚗 Low Stock Drop</span><span data-k="carcount">Checking…</span></div>'
+  +'<div class="vbk-car-stage"><div class="vbk-car-speed"></div><div class="vbk-car-road"></div>'
+  +'<div class="vbk-car-run"><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span>'
+  +'<svg class="vbk-car-bob" viewBox="0 0 118 52" width="118" height="52" aria-hidden="true"><defs><linearGradient id="vbkCarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>'
+  +'<polygon points="106,27 118,21 118,36" fill="#fde68a" opacity=".38"/>'
+  +'<path d="M34 18 L46 7 Q49 3 56 3 L76 3 Q82 3 87 8 L96 18 Z" fill="#115e59" stroke="#f5d076" stroke-width="1.6"/>'
+  +'<path d="M49 8 L56 8 L56 15 L42 15 Z" fill="#bae6fd" opacity=".92"/><path d="M60 8 L75 8 Q79 8 83 12 L87 15 L60 15 Z" fill="#bae6fd" opacity=".92"/>'
+  +'<rect x="6" y="19" width="106" height="19" rx="8" fill="url(#vbkCarBody)" stroke="#f5d076" stroke-width="1.6"/>'
+  +'<rect x="8" y="29" width="102" height="4" rx="2" fill="#f5d076" opacity=".9"/>'
+  +'<path d="M58 19 L58 36 M88 19 L88 36" stroke="rgba(6,40,34,.45)" stroke-width="2"/><rect x="63" y="23" width="10" height="3" rx="1.5" fill="#fef3c7"/>'
+  +'<circle cx="108" cy="26" r="3.2" fill="#fef08a"/><circle cx="10" cy="26" r="2.6" fill="#fb7185"/>'
+  +'<g class="vbk-car-wheel"><circle cx="30" cy="39" r="10" fill="#111827" stroke="#e2e8f0" stroke-width="2"/><path d="M30 30 L30 48 M21 39 L39 39 M24 33 L36 45 M36 33 L24 45" stroke="#94a3b8" stroke-width="2"/><circle cx="30" cy="39" r="3" fill="#f5d076"/></g>'
+  +'<g class="vbk-car-wheel"><circle cx="88" cy="39" r="10" fill="#111827" stroke="#e2e8f0" stroke-width="2"/><path d="M88 30 L88 48 M79 39 L97 39 M82 33 L94 45 M94 33 L82 45" stroke="#94a3b8" stroke-width="2"/><circle cx="88" cy="39" r="3" fill="#f5d076"/></g>'
+  +'</svg></div></div>'
+  +'<div class="vbk-drop-zone" data-k="dropzone"><span class="vbk-drop-chip vbk-drop-ok">Loading stock…</span></div>'
   +'</div>';
   d.addEventListener('click',function(e){
    var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
@@ -53460,8 +53502,12 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
     }
    }
   });
+  d.addEventListener('keydown',function(e){
+   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('vbk-car-lane')){e.preventDefault();openStocks('low');}
+  });
   return d;
  }
+ function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function update(d){
   var u=window.currentUser||{};
   var products=Array.isArray(u.products)?u.products:[];
@@ -53486,12 +53532,36 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   set('itemssub',(Math.round(totalQty*100)/100).toLocaleString('en-IN')+' qty in stock'+(empty.length?' • '+empty.length+' empty':''));
   var lowCard=d.querySelector('[data-act="low"]');
   if(lowCard)lowCard.classList.toggle('vbk-mini-alert',low.length>0||empty.length>0);
+  /* Car drops real low/empty stock names below as it runs */
+  set('carcount',(low.length||empty.length)?(low.length+' low'+(empty.length?' • '+empty.length+' empty':'')):'All healthy ✅');
+  var zone=d.querySelector('[data-k="dropzone"]');
+  if(zone){
+   var drops=empty.concat(low).slice(0,8);
+   var sig=drops.map(function(p){return p.name+':'+p.stock}).join('|')+'#'+(low.length+empty.length);
+   if(zone.getAttribute('data-sig')!==sig){
+    zone.setAttribute('data-sig',sig);
+    if(!drops.length){
+     zone.innerHTML='<span class="vbk-drop-chip vbk-drop-ok">✅ Stock healthy — no low stock</span>';
+    }else{
+     zone.innerHTML=drops.map(function(p,i){
+      var nm=String(p.name||'Item');if(nm.length>30)nm=nm.slice(0,29)+'…';
+      var q=Math.round(Number(p.stock||0)*100)/100;
+      return '<span class="vbk-drop-chip" style="animation-delay:'+(i*0.18)+'s">📦 '+escHtml(nm)+' <b>'+(q<=0?'EMPTY':q+' left')+'</b></span>';
+     }).join('')+((low.length+empty.length)>drops.length?'<span class="vbk-drop-chip" style="animation-delay:'+(drops.length*0.18)+'s">+'+((low.length+empty.length)-drops.length)+' more…</span>':'');
+    }
+   }
+  }
  }
  function ensure(){
   var sec=document.getElementById('simSec_billing');if(!sec)return;
   var all=sec.querySelectorAll('#vbkMiniDashboard');
-  all.forEach(function(e,i){if(i>0||!e.querySelector('[data-act="kadan"]'))e.remove()});
+  all.forEach(function(e,i){if(i>0||!e.querySelector('[data-act="kadan"]')||!e.querySelector('.vbk-car-lane'))e.remove()});
   var d=sec.querySelector('#vbkMiniDashboard')||build();
+  /* Remove legacy bottom Voice/Barcode/Photo/Stocks quick-action buttons if any cached DOM has them */
+  d.querySelectorAll('button').forEach(function(b){
+   var t=(b.textContent||'').replace(/\s+/g,' ').trim().replace(/^[^\w]+/,'');
+   if(/^(Voice|Barcode|Photo AI|Photo|Stocks)$/i.test(t))b.remove();
+  });
   var stocks=document.getElementById('vbkStocksBillingLaunch')||sec.querySelector('.vbk-stocks-billing-launch');
   if(stocks&&stocks.parentElement===sec){if(d.parentElement!==sec||d.previousElementSibling!==stocks)stocks.after(d);}
   else if(d.parentElement!==sec)sec.appendChild(d);
