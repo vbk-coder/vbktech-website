@@ -52533,6 +52533,67 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
 @media (max-width:640px){#authScreen::before{opacity:.6}#authScreen .vbk-aurora-ribbon{height:52%;filter:blur(20px)}}
 @media (prefers-reduced-motion:reduce){#authScreen::before,#authScreen::after,#authScreen .vbk-aurora-ribbon{animation:none!important}}
 </style>
+
+<style id="vbkModeToggleStyle">
+.vbk-mode-toggles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;z-index:30}
+.vbk-mode-toggle{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(245,208,118,.4);color:#fff4cc;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.vbk-mode-toggle:active{transform:scale(.96)}
+.vbk-mode-toggle .vbk-sw{width:34px;height:19px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);position:relative;flex-shrink:0;transition:background .18s}
+.vbk-mode-toggle .vbk-sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .18s,background .18s}
+.vbk-mode-toggle.on .vbk-sw{background:#10b981}
+.vbk-mode-toggle.on .vbk-sw::after{left:17px;background:#fff4cc}
+.vbk-mode-toggle.light{background:#0b101d;color:#fff4cc}
+</style>
+<script id="vbkModeToggleScript">
+(function(){
+ if(window.__vbkModeToggles)return; window.__vbkModeToggles=1;
+ function call(n){try{if(typeof window[n]==='function')window[n]();}catch(e){}}
+ function closeAll(except){
+   if(except!=='voice')call('stopFullBillingAiV62');
+   if(except!=='barcode')call('closeVbkBarcodeScanner');
+   if(except!=='photo'){call('stopFullPhotoLiveScanV73');call('closePhotoBillingModal');}
+   if(except!=='manual')call('closeAllStocksFullscreenModal');
+ }
+ window.vbkToggleGo=function(dest,el){
+   if(el){el.classList.add('on');el.setAttribute('aria-checked','true');}
+   setTimeout(function(){
+     closeAll(dest);
+     if(dest==='manual'){ if(typeof window.openAllStocksFullscreenModal==='function')window.openAllStocksFullscreenModal('stocks'); }
+     else if(dest==='voice'){ if(typeof window.openFullBillingAiV62==='function')window.openFullBillingAiV62(); }
+     else if(dest==='barcode'){ if(typeof window.openVbkBarcodeScanner==='function')window.openVbkBarcodeScanner(); }
+     else if(dest==='photo'){ if(typeof window.openPhotoBillingModal==='function')window.openPhotoBillingModal(); }
+     if(el){el.classList.remove('on');el.setAttribute('aria-checked','false');}
+     try{if(typeof window.renderAll==='function')window.renderAll();}catch(e){}
+   },160);
+ };
+ function toggle(dest,label){
+   var b=document.createElement('button');b.type='button';b.className='vbk-mode-toggle';b.setAttribute('role','switch');b.setAttribute('aria-checked','false');b.setAttribute('aria-label',label);
+   b.innerHTML='<span>'+label+'</span><span class="vbk-sw"></span>';
+   b.onclick=function(){window.vbkToggleGo(dest,b);};return b;
+ }
+ function bar(id,items){
+   if(document.getElementById(id))return null;
+   var d=document.createElement('div');d.id=id;d.className='vbk-mode-toggles';
+   items.forEach(function(it){d.appendChild(toggle(it[0],it[1]));});return d;
+ }
+ function insert(){
+   var v=document.querySelector('#vbkFullBillingAiModal .vbk-fs-ai-studio-top');
+   if(v&&!document.getElementById('vbkTglVoice')){var b=bar('vbkTglVoice',[['manual','✍️ Manual Entry']]);if(v.children[1])v.insertBefore(b,v.children[1]);else v.appendChild(b);}
+   var bc=document.querySelector('#vbkBarcodeModal > div');
+   if(bc&&!document.getElementById('vbkTglBarcode')){var b2=bar('vbkTglBarcode',[['photo','📸 Photo AI']]);bc.appendChild(b2);}
+   var ph=document.querySelector('#vbkPhotoBillingModal .modal-pop-in');
+   if(ph&&!document.getElementById('vbkTglPhoto')){var b3=bar('vbkTglPhoto',[['barcode','📷 Barcode']]);b3.style.padding='8px 16px 0';if(ph.children[1])ph.insertBefore(b3,ph.children[1]);else ph.appendChild(b3);}
+   var pl=document.querySelector('#vbkFullPhotoLiveModalV73 > div');
+   if(pl&&!document.getElementById('vbkTglPhotoLive')){var b4=bar('vbkTglPhotoLive',[['barcode','📷 Barcode']]);pl.appendChild(b4);}
+   var st=document.querySelector('#vbkAllStocksFsModal > div');
+   if(st&&!document.getElementById('vbkTglManual')){var b5=bar('vbkTglManual',[['voice','🎙️ Voice Billing'],['barcode','📷 Barcode Billing']]);st.appendChild(b5);}
+   var launch=document.querySelector('#simSec_billing .vbk-stocks-billing-launch');
+   if(launch&&!document.getElementById('vbkTglBilling')){var b6=bar('vbkTglBilling',[['voice','🎙️ Voice Billing'],['barcode','📷 Barcode Billing']]);launch.parentNode.insertBefore(b6,launch);}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',insert);else insert();
+ setTimeout(insert,600);setTimeout(insert,1800);
+})();
+</script>
 </body>
 
 </html>
