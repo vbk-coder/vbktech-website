@@ -53377,6 +53377,314 @@ window.vbkLocalBackupImport=function(file){
 })();
 </script>
 
+
+    <!-- VBK INTRO/LOGIN FLOW FIX: intro -> login -> main single-screen guard.
+         Original screens/logic unchanged. Fixes: intro never dismissing if boot
+         work throws/hangs, login page standing over main page (both visible),
+         logged-in local user forced back to login, and login/register dead-end
+         when the Supabase CDN client cannot load (offline / local file). -->
+    <style id="vbkIntroLoginFlowFix">
+        #splashScreen.hidden,
+        #authScreen.hidden,
+        #mainApp.hidden,
+        #officialPortalView.hidden,
+        #customerAdminPortalView.hidden,
+        #vbkWebsiteShell.hidden,
+        #vStoreWelcomeOverlay.hidden {
+            display: none !important;
+        }
+    </style>
+    <script id="vbkIntroLoginFlowFixScript">
+        (function () {
+            'use strict';
+            if (window.__vbkIntroLoginFlowFix) return;
+            window.__vbkIntroLoginFlowFix = 1;
+
+            var SCREEN_IDS = ['splashScreen', 'authScreen', 'mainApp', 'officialPortalView', 'customerAdminPortalView', 'vbkWebsiteShell', 'vStoreWelcomeOverlay'];
+            function el(id) { return document.getElementById(id); }
+            function vis(id) { var e = el(id); return !!e && !e.classList.contains('hidden'); }
+            function hide(id) { var e = el(id); if (e) e.classList.add('hidden'); }
+            function show(id) { var e = el(id); if (e) e.classList.remove('hidden'); }
+            function entered() { return vis('mainApp') || vis('officialPortalView') || vis('customerAdminPortalView'); }
+            function activeKey() { try { return KEYS.activeId; } catch (_) { return 'vbk_active_id_v9'; } }
+
+            // A locally logged-in merchant whose access gate still allows entry.
+            function localSessionUser() {
+                try {
+                    if (typeof loadStores === 'function') loadStores();
+                    var id = localStorage.getItem(activeKey());
+                    if (!id || typeof usersDb === 'undefined' || !usersDb) return null;
+                    var u = usersDb[id] || Object.values(usersDb).find(function (x) {
+                        return x && x.uniqueId && x.uniqueId.toLowerCase() === String(id).toLowerCase();
+                    });
+                    if (!u) return null;
+                    if (typeof resolvePortalRole === 'function' && resolvePortalRole(u) !== 'merchant') return null;
+                    if (typeof evaluateUserAccessState === 'function' && !evaluateUserAccessState(u).allowed) return null;
+                    return u;
+                } catch (_) { return null; }
+            }
+
+            // Single-screen invariant: once main/portal is up, login + intro must
+            // never stand over it (late splash continuation used to re-show auth
+            // and wipe the session after the user had already entered).
+            function enforce() {
+                if (entered()) {
+                    hide('authScreen');
+                    hide('splashScreen');
+                    try {
+                        var cu = window.currentUser;
+                        if (vis('mainApp') && cu && cu.uniqueId && !localStorage.getItem(activeKey())) {
+                            localStorage.setItem(activeKey(), cu.uniqueId);
+                        }
+                    } catch (_) { }
+                }
+                if (vis('mainApp')) { hide('officialPortalView'); hide('customerAdminPortalView'); }
+            }
+
+            function routeAfterIntro() {
+                hide('splashScreen');
+                if (entered()) { enforce(); return; }
+                var u = localSessionUser();
+                if (u) {
+                    window.currentUser = u;
+                    try { if (typeof openMainApp === 'function') openMainApp(); } catch (_) { }
+                    if (entered()) { enforce(); return; }
+                }
+                if (!entered()) { hide('vStoreWelcomeOverlay'); show('authScreen'); }
+            }
+
+            // Tap intro to skip it instead of waiting / getting stuck on it.
+            var splash = el('splashScreen');
+            if (splash) splash.addEventListener('click', function () { routeAfterIntro(); });
+
+            // Watchdog: independent of the original DOMContentLoaded boot chain,
+            // so a throw or a hung Supabase await there cannot strand the user.
+            var startedAt = Date.now();
+            var welcomeSince = 0;
+            var watchdog = setInterval(function () {
+                var now = Date.now();
+                if (vis('vStoreWelcomeOverlay')) {
+                    if (!welcomeSince) welcomeSince = now;
+                    else if (now - welcomeSince > 4500) { welcomeSince = 0; hide('vStoreWelcomeOverlay'); routeAfterIntro(); }
+                } else welcomeSince = 0;
+
+                if (now - startedAt > 4200) {
+                    if (vis('splashScreen')) routeAfterIntro();
+                    else if (!entered() && !vis('authScreen') && !vis('vbkWebsiteShell') && !vis('vStoreWelcomeOverlay')) routeAfterIntro();
+                    else if (vis('authScreen') && !entered() && localSessionUser()) routeAfterIntro();
+                }
+                if (now - startedAt > 30000) clearInterval(watchdog);
+            }, 700);
+
+            try {
+                var obs = new MutationObserver(function () { enforce(); });
+                SCREEN_IDS.forEach(function (id) {
+                    var e = el(id);
+                    if (e) obs.observe(e, { attributes: true, attributeFilter: ['class'] });
+                });
+            } catch (_) { }
+
+            // --- Wrap screen-opening functions so every path ends single-screen ---
+            var origOpenMain = window.openMainApp;
+            if (typeof origOpenMain === 'function' && !origOpenMain.__vbkFlowWrapped) {
+                var wrappedOpenMain = function () {
+                    try { return origOpenMain.apply(this, arguments); }
+                    catch (e) { console.warn('[VBK Flow] openMainApp warning:', e); }
+                    finally {
+                        enforce();
+                        if (!entered() && !vis('authScreen')) {
+                            setTimeout(function () {
+                                if (!entered() && !vis('authScreen') && !vis('vStoreWelcomeOverlay')) routeAfterIntro();
+                            }, 2500);
+                        }
+                    }
+                };
+                wrappedOpenMain.__vbkFlowWrapped = 1;
+                window.openMainApp = wrappedOpenMain;
+            }
+
+            ['openOfficialPortal', 'openCustomerAdminPortal'].forEach(function (name) {
+                var orig = window[name];
+                if (typeof orig !== 'function' || orig.__vbkFlowWrapped) return;
+                var wrapped = function () {
+                    var p;
+                    try { p = orig.apply(this, arguments); } catch (e) { console.warn('[VBK Flow] ' + name + ' warning:', e); }
+                    return Promise.resolve(p).catch(function (e) { console.warn('[VBK Flow] ' + name + ' warning:', e); })
+                        .then(function () {
+                            enforce();
+                            if (!entered() && !vis('authScreen')) show('authScreen');
+                        });
+                };
+                wrapped.__vbkFlowWrapped = 1;
+                window[name] = wrapped;
+            });
+
+            var origLogout = window.logoutToAuth;
+            if (typeof origLogout === 'function' && !origLogout.__vbkFlowWrapped) {
+                var wrappedLogout = function () {
+                    try { return origLogout.apply(this, arguments); }
+                    catch (e) { console.warn('[VBK Flow] logout warning:', e); }
+                    finally {
+                        try { localStorage.removeItem(activeKey()); localStorage.removeItem('vbk_logged_in_user'); } catch (_) { }
+                        window.currentUser = null;
+                        hide('splashScreen'); hide('vStoreWelcomeOverlay'); hide('vbkWebsiteShell');
+                        hide('mainApp'); hide('officialPortalView'); hide('customerAdminPortalView');
+                        show('authScreen');
+                    }
+                };
+                wrappedLogout.__vbkFlowWrapped = 1;
+                window.logoutToAuth = wrappedLogout;
+            }
+
+            // Website shell "Open App" must return a logged-in user to main,
+            // not drop the login page on top of the main page.
+            var origEnter = window.enterVbkAppFromWebsite;
+            if (typeof origEnter === 'function' && !origEnter.__vbkFlowWrapped) {
+                var wrappedEnter = function () {
+                    if (window.currentUser && (vis('mainApp') || localSessionUser())) {
+                        hide('vbkWebsiteShell'); hide('authScreen'); hide('splashScreen');
+                        if (!vis('mainApp')) { try { openMainApp(); } catch (_) { } }
+                        enforce();
+                        return;
+                    }
+                    var r = origEnter.apply(this, arguments);
+                    setTimeout(enforce, 400);
+                    return r;
+                };
+                wrappedEnter.__vbkFlowWrapped = 1;
+                window.enterVbkAppFromWebsite = wrappedEnter;
+            }
+
+            // --- Cloud availability (Supabase client loads via CDN module) ---
+            function waitCloud(ms) {
+                return new Promise(function (resolve) {
+                    if (!navigator.onLine) return resolve(false);
+                    if (window.supabaseClient) return resolve(true);
+                    var done = false;
+                    var finish = function (v) { if (!done) { done = true; resolve(v); } };
+                    var deadline = Date.now() + ms;
+                    (function poll() {
+                        if (window.supabaseClient) return finish(true);
+                        if (window.__vbkSupabaseReady) {
+                            window.__vbkSupabaseReady.then(function (c) { finish(!!c); }).catch(function () { finish(false); });
+                            setTimeout(function () { finish(!!window.supabaseClient); }, Math.max(0, deadline - Date.now()));
+                            return;
+                        }
+                        if (Date.now() >= deadline) return finish(false);
+                        setTimeout(poll, 120);
+                    })();
+                });
+            }
+
+            function localMatchOk(uid, pwd) {
+                try {
+                    if (typeof loadStores === 'function') loadStores();
+                    var u = (typeof usersDb !== 'undefined' && usersDb) ? (usersDb[uid] || Object.values(usersDb).find(function (x) {
+                        return x && x.uniqueId && x.uniqueId.toLowerCase() === String(uid).toLowerCase();
+                    })) : null;
+                    if (!u || !u.password || u.password !== pwd) return null;
+                    if (typeof resolvePortalRole === 'function' && resolvePortalRole(u) !== 'merchant') return null;
+                    if (typeof evaluateUserAccessState === 'function' && !evaluateUserAccessState(u).allowed) return null;
+                    return u;
+                } catch (_) { return null; }
+            }
+
+            // Login: original cloud path when reachable; local account path when
+            // the cloud client cannot load, so login never dead-ends on the
+            // login page. Password + access gate are still checked locally.
+            var origLogin = window.handleLoginSubmit;
+            if (typeof origLogin === 'function' && !origLogin.__vbkFlowWrapped) {
+                var wrappedLogin = async function (e) {
+                    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                    var uid = ((el('loginIdInput') || {}).value || '').trim();
+                    var pwd = ((el('loginPassInput') || {}).value || '').trim();
+                    var cloudReady = await waitCloud(2500);
+                    if (!cloudReady && uid && pwd && typeof openPortalAfterAuth === 'function') {
+                        if (localMatchOk(uid, pwd)) { openPortalAfterAuth(uid, pwd); enforce(); return; }
+                        // No valid local account: let original flow show its error.
+                    }
+                    var settled = false;
+                    var p = Promise.resolve(origLogin.apply(this, arguments))
+                        .catch(function (err) { console.warn('[VBK Flow] login warning:', err); })
+                        .then(function () { settled = true; enforce(); });
+                    // Cloud request hung: fall back to the verified local account.
+                    setTimeout(function () {
+                        if (!settled && vis('authScreen') && uid && pwd && localMatchOk(uid, pwd)
+                            && typeof openPortalAfterAuth === 'function') {
+                            openPortalAfterAuth(uid, pwd); enforce();
+                        }
+                    }, 12000);
+                    return p;
+                };
+                wrappedLogin.__vbkFlowWrapped = 1;
+                window.handleLoginSubmit = wrappedLogin;
+            }
+
+            // Register: original admin-approval flow when cloud is reachable;
+            // local account + straight to main when it is not, so a new user is
+            // never stranded on the login page in offline / local-file use.
+            var origSignup = window.completeSignupAccount;
+            if (typeof origSignup === 'function' && !origSignup.__vbkFlowWrapped) {
+                var wrappedSignup = async function () {
+                    var cloudReady = await waitCloud(2500);
+                    if (cloudReady) {
+                        var r = await origSignup.apply(this, arguments);
+                        enforce();
+                        return r;
+                    }
+                    var val = function (id) { var e = el(id); return e ? String(e.value || '').trim() : ''; };
+                    var fail = function (msg) {
+                        if (typeof showSignupDupError === 'function') showSignupDupError(msg); else alert(msg);
+                    };
+                    try {
+                        if (typeof isSignupAgreementChecked === 'function' && !isSignupAgreementChecked()) return;
+                        var phone = '';
+                        try { phone = verifiedPhone || ''; } catch (_) { }
+                        if (!phone) phone = val('suPhone').replace(/\D/g, '').slice(-10);
+                        var name = val('suName'), shop = val('suShop'), uid = val('suUniqueId').toUpperCase(), pwd = val('suPassword');
+                        if (!name || !shop) return fail('Fill Name and Shop Name');
+                        if (phone.length !== 10) return fail('Enter valid 10-digit Phone Number');
+                        if (!uid) return fail('Enter Unique ID');
+                        if (typeof validateVbkPassword === 'function') {
+                            var chk = validateVbkPassword(pwd);
+                            if (!chk.ok) return fail(chk.msg);
+                        } else if (!pwd) return fail('Enter Password');
+                        if (typeof loadStores === 'function') loadStores();
+                        if (typeof isPhoneAlreadyUsed === 'function' && isPhoneAlreadyUsed(phone)) return fail('This phone number is already registered with another account.');
+                        if (typeof isIdOrNameAlreadyUsed === 'function' && (isIdOrNameAlreadyUsed(uid) || isIdOrNameAlreadyUsed(name))) return fail('This Unique ID / Name is already taken. Please choose another.');
+                        var stateVal = val('suState') || 'Tamil Nadu';
+                        var distVal = val('suDistrict');
+                        var cityVal = val('suPlace');
+                        var user = {
+                            name: name, shopName: shop, city: cityVal, district: distVal,
+                            place: cityVal ? (cityVal + ', ' + distVal) : distVal, state: stateVal,
+                            phone: phone, gmail: val('suGmail'), uniqueId: uid, password: pwd,
+                            lang: 'en-IN', voiceRate: 0.95, voiceStyle: 'normal', walletBalance: 0,
+                            status: 'active', accessType: 'permanent', trialExpiresAt: null,
+                            sessionVersion: 1, deactivated: false, createdAt: new Date().toISOString(),
+                            lastSeenChatCount: 0, products: [], sales: [], expenses: [], stockHistory: [],
+                            kadan: [], notes: [], reminders: [], requests: [], cart: [], heldBills: [], extraCharge: 0
+                        };
+                        usersDb[uid] = user;
+                        if (typeof saveUsers === 'function') saveUsers();
+                        window.currentUser = user;
+                        localStorage.setItem(activeKey(), uid);
+                        try { verifiedPhone = null; pendingOtp = null; } catch (_) { }
+                        hide('authScreen'); hide('splashScreen');
+                        if (typeof playVStoreWelcomeAndOpenMainApp === 'function') playVStoreWelcomeAndOpenMainApp();
+                        else if (typeof openMainApp === 'function') openMainApp();
+                        enforce();
+                    } catch (err) {
+                        console.warn('[VBK Flow] local signup warning:', err);
+                        fail('Could not create account. Please try again.');
+                    }
+                };
+                wrappedSignup.__vbkFlowWrapped = 1;
+                window.completeSignupAccount = wrappedSignup;
+            }
+        })();
+    </script>
+
 </body>
 
 </html>
