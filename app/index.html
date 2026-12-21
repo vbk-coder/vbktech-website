@@ -52687,23 +52687,22 @@ window.vbkOpenHardwareHub=function(){$('vbkHubPanel').style.display='block';rend
 
 <!-- ===== Design 3B overlay: dark navy+gold, animated mode switch, shared cart ===== -->
 <style id="vbk3b-style">
-:root{--vbk3b-navy:#070d1d;--vbk3b-navy2:#0d1730;--vbk3b-gold:#e5c168;--vbk3b-gold2:#fff1be}
-body{background:radial-gradient(1200px 600px at 20% -10%,#16264d 0%,var(--vbk3b-navy) 55%)!important}
-#vbk3bModeBar{position:sticky;top:6px;z-index:45;display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(10,17,36,.92);border:1px solid rgba(229,193,104,.45);box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
-#vbk3bModeBar button{flex:1;border:0;cursor:pointer;border-radius:999px;padding:10px 4px;font-weight:900;font-size:12px;color:#cbd5e1;background:transparent;transition:all .25s}
-#vbk3bModeBar button .ic{display:block;font-size:18px;line-height:1.1}
-#vbk3bModeBar button.on{background:linear-gradient(135deg,var(--vbk3b-gold2),var(--vbk3b-gold));color:#0a1128;box-shadow:0 4px 18px rgba(229,193,104,.55);transform:translateY(-1px)}
-#vbk3bModeBar button:active{transform:scale(.96)}
-#vbk3bState{margin-top:6px;padding:8px 12px;border-radius:14px;background:rgba(13,23,48,.9);border:1px solid rgba(229,193,104,.3);color:#e2e8f0;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px}
-#vbk3bDot{width:10px;height:10px;border-radius:50%;background:#64748b;flex:none}
-#vbk3bDot.live{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:vbk3bPulse 1.2s infinite}
-@keyframes vbk3bPulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-#vbk3bWave{display:none;align-items:flex-end;gap:2px;height:16px}
-#vbk3bWave i{width:3px;background:var(--vbk3b-gold);border-radius:2px;animation:vbk3bWave .7s ease-in-out infinite alternate}
+/* Clean mode switch — original app alignment/theme untouched */
+#vbk3bModeBar{display:flex;gap:6px;margin:0 0 8px;padding:6px;border-radius:16px;background:#ffffff;border:1px solid #d1fae5;box-shadow:0 2px 10px rgba(0,0,0,.06);box-sizing:border-box;width:100%}
+#vbk3bModeBar button{flex:1 1 0;min-width:0;border:0;cursor:pointer;border-radius:12px;padding:9px 2px;font-weight:800;font-size:12px;color:#065f46;background:#ecfdf5;transition:all .2s;white-space:nowrap;overflow:hidden}
+#vbk3bModeBar button .ic{display:block;font-size:18px;line-height:1.15}
+#vbk3bModeBar button.on{background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 3px 10px rgba(5,150,105,.35)}
+#vbk3bModeBar button:active{transform:scale(.97)}
+#vbk3bState{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%}
+#vbk3bDot{width:10px;height:10px;border-radius:50%;background:#94a3b8;flex:none}
+#vbk3bDot.live{background:#22c55e;animation:vbk3bPulse 1.2s infinite}
+@keyframes vbk3bPulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+#vbk3bWave{display:none;align-items:flex-end;gap:2px;height:16px;flex:none}
+#vbk3bWave i{width:3px;background:#059669;border-radius:2px;animation:vbk3bWave .7s ease-in-out infinite alternate}
 #vbk3bWave i:nth-child(2){animation-delay:.12s}#vbk3bWave i:nth-child(3){animation-delay:.24s}#vbk3bWave i:nth-child(4){animation-delay:.36s}#vbk3bWave i:nth-child(5){animation-delay:.48s}
 @keyframes vbk3bWave{from{height:4px}to{height:16px}}
-.vbk3b-flash{outline:2px solid var(--vbk3b-gold)!important;outline-offset:2px;transition:outline .3s}
-@media(min-width:900px){#vbk3bModeBar{flex-direction:column;position:fixed;left:10px;top:50%;transform:translateY(-50%);width:76px;border-radius:24px}#vbk3bModeBar button{padding:12px 2px}}
+.vbk3b-flash{outline:2px solid #059669!important;outline-offset:2px}
+@media(max-width:380px){#vbk3bModeBar button{font-size:11px;padding:8px 1px}}
 </style>
 <script id="vbk3b-script">
 (function(){
@@ -52732,10 +52731,7 @@ function build(){
  st.innerHTML='<span id="vbk3bDot"></span><span id="vbk3bWave"><i></i><i></i><i></i><i></i><i></i></span><span id="vbk3bStateTxt">Mode select pannunga — ella mode-um same bill cart dhaan</span>';
  sec.insertBefore(st,sec.firstChild);sec.insertBefore(bar,sec.firstChild);
  var v=$('vbk3bBtn_voice');if(v)v.classList.add('on');
- /* Bottom nav labels Home/Bill/Stock/More, same existing functions */
- var map={rnav_cart:'Bill',rnav_history:'Stock',rnav_more:'More'};
- Object.keys(map).forEach(function(id){var el=$(id);if(el){var sp=el.querySelector('span');if(sp)sp.textContent=map[id]}});
- /* Mirror live voice words/status into state bar (observe only, no engine change) */
+  /* Mirror live voice words/status into state bar (observe only, no engine change) */
  setInterval(function(){
    if(cur!=='voice')return;
    var cap=$('billingLiveSpokenCaption');var txt=cap?cap.textContent.trim():'';
