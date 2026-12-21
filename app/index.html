@@ -53159,6 +53159,55 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }
 </style>
 
+
+<style id="vbk-cart-left-stocks-compact-3d">
+/* Home layout final: real Bill Cart left under Voice; compact animated 3D Stocks & Billing right under Instant Scan */
+@media(min-width:1024px){
+ body #simSec_billing{display:grid!important;grid-template-columns:minmax(0,1.22fr) minmax(380px,.88fr)!important;gap:14px!important;align-items:start!important}
+ body #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
+ body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:2!important}
+ body #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important}
+ body #simSec_billing>#vbkMainBillCartCard{grid-column:1!important;grid-row:3!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;min-height:280px!important}
+ body #simSec_billing>.vbk-stocks-billing-launch{grid-column:2!important;grid-row:3!important;align-self:start!important;height:118px!important;min-height:118px!important;max-height:118px!important}
+ body #simSec_billing>*:nth-child(n+6){grid-column:1/-1!important}
+}
+@media(max-width:1023px){
+ body #simSec_billing{display:flex!important;flex-direction:column!important;gap:12px!important}
+ body #simSec_billing>#billingTopSalesTodayBar{order:1!important}
+ body #simSec_billing>#billingAiHeroStage{order:2!important}
+ body #simSec_billing>#vbkInstantScanCard{order:3!important}
+ body #simSec_billing>#vbkMainBillCartCard{order:4!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important}
+ body #simSec_billing>.vbk-stocks-billing-launch{order:5!important;height:88px!important;min-height:88px!important;max-height:88px!important}
+ body #simSec_billing>*:nth-child(n+6){order:6!important}
+}
+body #simSec_billing>.vbk-stocks-billing-launch{position:relative!important;overflow:hidden!important;isolation:isolate;width:100%!important;padding:16px 18px!important;border-radius:22px!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;text-align:left!important;transform:perspective(800px) rotateX(2deg);transform-style:preserve-3d;box-shadow:0 18px 34px -14px rgba(0,0,0,.75),0 12px 0 -7px rgba(120,83,9,.55),0 0 28px -8px rgba(52,211,153,.75),inset 0 1px 0 rgba(255,255,255,.85)!important;animation:vbkStocks3dFloat 3.2s ease-in-out infinite!important}
+body #simSec_billing>.vbk-stocks-billing-launch::before{content:"";position:absolute;inset:-40% auto -40% -30%;width:42%;z-index:0;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:vbkStocksShine 2.8s ease-in-out infinite}
+body #simSec_billing>.vbk-stocks-billing-launch::after{content:"📦";position:absolute;right:92px;bottom:-12px;z-index:0;font-size:54px;opacity:.18;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35));animation:vbkStocksBox 2.6s ease-in-out infinite;pointer-events:none}
+body #simSec_billing>.vbk-stocks-billing-launch>*{position:relative;z-index:1}
+body #simSec_billing>.vbk-stocks-billing-launch>span:first-child{font-size:16px!important;line-height:1.25!important;max-width:72%}
+body #simSec_billing>.vbk-stocks-billing-launch>span:last-child{font-size:12px!important;padding:9px 14px!important;background:#06070a!important;color:#f5d076!important;border-radius:12px!important;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+@keyframes vbkStocks3dFloat{0%,100%{transform:perspective(800px) rotateX(2deg) translateY(0)}50%{transform:perspective(800px) rotateX(-2deg) rotateY(-1deg) translateY(-4px)}}
+@keyframes vbkStocksShine{0%,35%{left:-45%}75%,100%{left:115%}}
+@keyframes vbkStocksBox{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){body #simSec_billing>.vbk-stocks-billing-launch,body #simSec_billing>.vbk-stocks-billing-launch::before,body #simSec_billing>.vbk-stocks-billing-launch::after{animation:none!important}}
+</style>
+<script id="vbk-cart-left-stocks-compact-js">
+(function(){
+ function fix(){
+  var sec=document.getElementById('simSec_billing'); if(!sec)return;
+  var carts=sec.querySelectorAll(':scope > #vbkMainBillCartCard');
+  carts.forEach(function(e,i){if(i>0)e.remove()});
+  var stocks=sec.querySelectorAll(':scope > .vbk-stocks-billing-launch');
+  stocks.forEach(function(e,i){if(i>0)e.remove()});
+  var voice=document.getElementById('billingAiHeroStage'),scan=document.getElementById('vbkInstantScanCard');
+  var cart=document.getElementById('vbkMainBillCartCard'),stock=sec.querySelector(':scope > .vbk-stocks-billing-launch');
+  if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';if(voice&&cart.previousElementSibling!==voice)voice.after(cart)}
+  if(stock&&scan&&stock.previousElementSibling!==scan)scan.after(stock);
+ }
+ function init(){fix();setInterval(fix,1500)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 
 </html>
