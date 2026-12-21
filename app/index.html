@@ -52611,6 +52611,8 @@ window.vbkLocalBackupImport=function(file){
 
   function status(txt){
     try { if (typeof setBillingAiStatus === 'function') setBillingAiStatus(txt); } catch(e){}
+    var fs = document.getElementById('fsAiStatusLine'); if (fs) fs.textContent = txt;
+    try { if (window._vbkVoiceDiag) window._vbkVoiceDiag.status = String(txt||'').slice(0,60); } catch(e){}
   }
   function caption(txt){
     try { if (typeof setBillingAiCaption === 'function') setBillingAiCaption(txt); } catch(e){}
@@ -52621,7 +52623,7 @@ window.vbkLocalBackupImport=function(file){
   function lang(){
     var l = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
     if (l === 'auto' || !l) return 'ta-IN';
-    return l; // ta-IN / en-IN / hi-IN / ml-IN / kn-IN as selected
+    return ['ta-IN','en-IN','hi-IN','ml-IN','kn-IN'].indexOf(l) >= 0 ? l : 'ta-IN';
   }
   function commit(text){
     var t = (text || '').trim();
@@ -52693,10 +52695,15 @@ window.vbkLocalBackupImport=function(file){
       if (interimText) { var t = interimText; interimText = ''; commit(t); }
       errStreak++;
       if (err === 'not-allowed' || err === 'service-not-allowed') {
-        // May be iOS gesture/permission hiccup after restart: keep retrying
-        // slowly, tell user once via status, never show Stopped.
+        if (errStreak >= 2) {
+          // Real permission block: stop loop, clear instruction, tap Start after Allow.
+          userStop();
+          status('⚠️ Mic permission illa — Safari Settings-la Microphone Allow panni, Start press pannunga');
+          caption('⚠️ Mic Allow pannunga, apram Start press pannunga');
+          return;
+        }
         status('🔄 Reconnecting mic... (Allow ketta Allow kudunga)');
-        scheduleRestart(Math.min(3000, 600 * errStreak));
+        scheduleRestart(600);
       } else if (err === 'language-not-supported') {
         try { billingMicLang = 'en-IN'; } catch(e){}
         status('🔄 Reconnecting mic (English)...');
@@ -52736,21 +52743,29 @@ window.vbkLocalBackupImport=function(file){
     }, 500);
   }
   function userStart(){
-    want = true;
+    want = true; window._vbkMicUserStopped = false; errStreak = 0;
     try { billingAiActive = true; if (typeof updateBillingAiUi === 'function') updateBillingAiUi(); } catch(e){}
     status('🟢 Listening continuously — pesunga, ovvoru varthaiyum varum');
     startWatchdog();
     startSession();   // called synchronously from tap handler chain (gesture)
   }
   function userStop(){
-    want = false;
+    want = false; window._vbkMicUserStopped = true;
     clearTimeout(restartTimer); restartTimer = null;
-    clearTimeout(interimTimer);
+    clearTimeout(interimTimer); interimTimer = null;
     clearInterval(watchdog); watchdog = null;
-    sessionSeq++; listening = false; starting = false;
-    try { if (rec) rec.abort(); } catch(e){}
+    sessionSeq++; listening = false; starting = false; interimText = '';
+    try { if (rec) { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } } catch(e){}
     rec = null;
-    try { billingAiListening = false; } catch(e){}
+    try {
+      billingAiListening = false;
+      billingAiActive = false;   // watchdog/UI must not restart mic after Stop
+      if (typeof billingAiRec !== 'undefined' && billingAiRec) { try { billingAiRec.abort(); } catch(e){} }
+      if (typeof updateBillingAiUi === 'function') updateBillingAiUi();
+    } catch(e){}
+    try { if (window._vbkVoiceDiag) { window._vbkVoiceDiag.listening = false; window._vbkVoiceDiag.liveTranscript = ''; window._vbkVoiceDiag.status = 'stopped'; } } catch(e){}
+    var badge = document.getElementById('vbkFinalBadge'); if (badge) badge.style.display = 'none';
+    status('⏹ Stopped — mic off');
   }
   window.vbkIosVoiceStart = userStart;
   window.vbkIosVoiceStop = userStop;
@@ -52795,6 +52810,18 @@ window.vbkLocalBackupImport=function(file){
       if (typeof origClose === 'function') { try { origClose(); } catch(e){} }
     };
   }
+  window.vbkWakeMicInstantly = function(){ if (!window._vbkMicUserStopped) userStart(); };
+  window.toggleFsAiMicPauseV62 = function(){
+    if (want) { userStop(); status('⏸️ Mic paused — Start press pannunga'); }
+    else { var m = document.getElementById('vbkFullBillingAiModal'); if (m) m.classList.remove('hidden'); userStart(); }
+  };
+  window._v83RestartMicForLang = function(){
+    if (want && !window._vbkMicUserStopped) {
+      sessionSeq++; listening = false; starting = false;
+      try { if (rec) rec.abort(); } catch(e){}
+      rec = null; scheduleRestart(120);
+    }
+  };
   // Returning to tab/app: resume instantly if user left voice on.
   document.addEventListener('visibilitychange', function(){
     if (!document.hidden && want && !listening) scheduleRestart(80);
@@ -52812,6 +52839,69 @@ window.vbkLocalBackupImport=function(file){
  #vbkFullBillingAiModal #fsAiCartScroll,#vbkFullBillingAiModal #fsAiCartList{overflow-y:auto!important;-webkit-overflow-scrolling:touch;min-height:0!important}
 }
 </style>
+
+<script id="vbkMicHardStopGuard">
+/* Stop = FULL stop on every platform: no engine/watchdog may restart mic
+   after user Stop / modal close / leaving billing screen. Explicit Start
+   (mic tap / Voice Billing open) is the only thing that clears the flag. */
+(function(){
+  window._vbkMicUserStopped = window._vbkMicUserStopped || false;
+  function hardStop(){
+    window._vbkMicUserStopped = true;
+    try { if (typeof window.vbkIosVoiceStop === 'function') window.vbkIosVoiceStop(); } catch(e){}
+    try {
+      if (typeof billingAiActive !== 'undefined') billingAiActive = false;
+      if (typeof billingAiListening !== 'undefined') billingAiListening = false;
+      if (typeof billingAiRestartTimer !== 'undefined') clearTimeout(billingAiRestartTimer);
+      if (typeof billingAiSilenceTimer !== 'undefined') clearTimeout(billingAiSilenceTimer);
+      if (typeof billingAiRec !== 'undefined' && billingAiRec) { try { billingAiRec.onend=null; billingAiRec.onerror=null; billingAiRec.onresult=null; billingAiRec.abort(); } catch(e){} }
+      if (typeof updateBillingAiUi === 'function') updateBillingAiUi();
+    } catch(e){}
+    try { if (typeof stopIosMediaRecorderBilling === 'function') stopIosMediaRecorderBilling(); } catch(e){}
+    try { if (typeof window.stopLooseVoiceMode === 'function') window.stopLooseVoiceMode(); } catch(e){}
+    try { if (window._vbkVoiceDiag) { window._vbkVoiceDiag.listening=false; window._vbkVoiceDiag.liveTranscript=''; window._vbkVoiceDiag.status='stopped'; } } catch(e){}
+    var b=document.getElementById('vbkFinalBadge'); if(b) b.style.display='none';
+    var fs=document.getElementById('fsAiStatusLine'); if(fs) fs.textContent='⏹ Stopped — mic off';
+    try { if (typeof setBillingAiStatus==='function') setBillingAiStatus('⏹ Stopped — Start press pannunga mic on panna'); } catch(e){}
+  }
+  window.vbkMicHardStop = hardStop;
+  ['stopBillingAi','stopFullBillingAiV62'].forEach(function(name){
+    var orig = window[name];
+    if (typeof orig === 'function' && !orig._vbkHardStopWrapped) {
+      var wrapped = function(){ hardStop(); var r; try { r = orig.apply(this, arguments); } catch(e){} hardStop(); return r; };
+      wrapped._vbkHardStopWrapped = true;
+      window[name] = wrapped;
+    }
+  });
+  // Explicit starts clear the flag (user tap only paths).
+  ['openFullBillingAiV62','startBillingAi'].forEach(function(name){
+    var orig = window[name];
+    if (typeof orig === 'function' && !orig._vbkStartWrapped) {
+      var wrapped = function(){ window._vbkMicUserStopped = false; return orig.apply(this, arguments); };
+      wrapped._vbkStartWrapped = true;
+      window[name] = wrapped;
+    }
+  });
+  // Leaving billing screen stops mic.
+  ['navigateRoyalNav','setSimpleTab','setAdvanceTab'].forEach(function(name){
+    var orig = window[name];
+    if (typeof orig === 'function' && !orig._vbkNavWrapped) {
+      var wrapped = function(dest){
+        var r = orig.apply(this, arguments);
+        if (dest !== 'billing') {
+          var modal = document.getElementById('vbkFullBillingAiModal');
+          if (modal && !modal.classList.contains('hidden') && typeof window.stopFullBillingAiV62==='function') window.stopFullBillingAiV62();
+          else hardStop();
+        }
+        return r;
+      };
+      wrapped._vbkNavWrapped = true;
+      window[name] = wrapped;
+    }
+  });
+  window.addEventListener('pagehide', hardStop);
+})();
+</script>
 </body>
 
 </html>
