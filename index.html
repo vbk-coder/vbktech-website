@@ -1801,6 +1801,132 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
   .g-card img,.proj-img img,.founder-visual img{animation:none!important}
   .hero h1 .grad{animation:none!important}
 }
+
+/* ===== v13: phone clarity — download first, swipe carousels, nothing half-hidden ===== */
+.dl-choose{text-align:center;max-width:680px;margin:0 auto 22px}
+.dl-choose h2{font-size:clamp(24px,4.6vw,34px);margin-bottom:8px}
+.dl-choose p{color:#cdeed9;font-size:16px;font-weight:700}
+.dl-choose p b{color:var(--gold2)}
+.dl-press{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+  font-weight:900;font-size:16.5px;line-height:1.35;color:#eafff3;
+  background:rgba(52,211,153,.16);border:1.5px solid rgba(110,231,183,.65);
+  border-radius:16px;padding:13px 14px;margin:0 0 16px}
+.dl-press.gold{background:rgba(233,196,106,.15);border-color:rgba(233,196,106,.7);color:#fff3d6}
+.dl-card .btn{min-height:72px;font-size:18.5px;border-radius:19px;white-space:normal;line-height:1.3}
+.dl-card.recommended{order:-1}
+.dl-ios-top{margin:0 auto 20px;max-width:680px}
+body.is-ios .dl-ios-top{display:flex}
+.swipe-ui{display:none}
+img{max-width:100%}
+@media(max-width:768px){
+  html,body{overflow-x:clip;max-width:100vw}
+  .wrap{width:calc(100% - 32px)}
+  /* download tab: heading + two huge cards on the FIRST phone screen */
+  #downloadView{padding:80px 0 64px}
+  #downloadView .back-btn{min-height:42px;padding:8px 16px;font-size:14px}
+  .dl-hero{margin:14px auto 18px}
+  .dl-hero>div:first-child{display:none!important}
+  .dl-hero h1{font-size:36px;margin:12px 0 8px}
+  .dl-hero p{font-size:15px;line-height:1.55}
+  .dl-choose{margin-bottom:18px;text-align:start}
+  .dl-choose h2{font-size:25px}
+  .dl-choose p{font-size:15px}
+  .dl-grid{grid-template-columns:1fr;gap:18px}
+  .dl-card{padding:24px 20px 22px;border-radius:26px}
+  .dl-card.recommended{box-shadow:0 0 0 2px var(--gold),0 22px 48px rgba(0,0,0,.5)}
+  .rec-badge{top:-13px;right:16px;font-size:12.5px}
+  .dl-top h3{font-size:26px}
+  .dl-top p{font-size:14px;overflow-wrap:anywhere}
+  .meta{gap:8px;margin:16px 0}
+  .meta div{padding:10px 4px}
+  .meta b{font-size:14.5px;overflow-wrap:anywhere}
+  .dl-card .btn{min-height:76px;font-size:19px;padding:16px 14px}
+  .dl-steps li{font-size:14.5px}
+  .smart-panel{margin-top:26px}
+  .steps123{margin-top:26px}
+  .version-table th,.version-table td{padding:11px 9px;font-size:12.5px;overflow-wrap:anywhere}
+  /* swipe carousels: image + card rows slide left/right, snap, dots */
+  .gallery,.scene-grid,.proj-grid,.grid.g4,.grid.g3,.grid.g2,.stats,.steps123{
+    display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scroll-padding-inline:16px;
+    gap:14px;margin-inline:-16px;padding:8px 16px 16px;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+    scrollbar-width:none}
+  .gallery::-webkit-scrollbar,.scene-grid::-webkit-scrollbar,.proj-grid::-webkit-scrollbar,
+  .grid.g4::-webkit-scrollbar,.grid.g3::-webkit-scrollbar,.grid.g2::-webkit-scrollbar,
+  .stats::-webkit-scrollbar,.steps123::-webkit-scrollbar{display:none}
+  .gallery>*,.scene-grid>*,.proj-grid>*,.grid.g4>*,.grid.g3>*,.grid.g2>*,.steps123>*{
+    flex:0 0 84%;max-width:84%;min-width:0;scroll-snap-align:start}
+  .stats>*{flex:0 0 46%;max-width:46%;min-width:0;scroll-snap-align:start}
+  .gallery .g-card{min-height:300px}
+  .scene-card{min-height:320px}
+  .swipe-ui{display:flex;align-items:center;justify-content:center;gap:14px;margin:-4px 0 8px}
+  .swipe-hint{font-size:12.5px;font-weight:900;letter-spacing:.04em;color:var(--gold2);white-space:nowrap}
+  .swipe-dots{display:flex;gap:6px;align-items:center}
+  .swipe-dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);transition:.25s}
+  .swipe-dots i.on{width:22px;background:linear-gradient(90deg,var(--green),var(--gold))}
+  /* bars never cover content / overflow */
+  .smart-bar{gap:8px;padding:8px 8px 8px 14px}
+  .smart-bar .sb-txt b{font-size:13.5px}
+  .smart-bar .sb-txt small{font-size:11px;white-space:normal}
+  .smart-bar .btn{min-height:50px;padding:12px 16px;font-size:14.5px}
+  body{padding-bottom:calc(var(--bottom-pad) + 196px)}
+  body[data-active-view="download"]{padding-bottom:calc(var(--bottom-pad) + 104px)}
+  .head h2,.hero h1,.dl-hero h1{overflow-wrap:break-word}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:24px}
+}
+@media(max-width:400px){
+  .dl-hero h1{font-size:32px}
+  .dl-card .btn{font-size:17.5px}
+  .gallery>*,.scene-grid>*,.proj-grid>*,.grid.g4>*,.grid.g3>*,.grid.g2>*,.steps123>*{flex-basis:86%;max-width:86%}
+}
+
+/* v13b: both download cards + buttons on first phone screen */
+@media(max-width:768px){
+  #downloadView{padding-top:76px}
+  #downloadView .back-btn{display:none}
+  .dl-hero{margin:0 auto 10px}
+  .dl-hero .badge{font-size:12px;padding:6px 12px 6px 9px}
+  .dl-hero h1{font-size:32px;margin:9px 0 0}
+  .dl-hero p{display:none}
+  .dl-choose{margin-bottom:14px}
+  .dl-choose h2{font-size:23px;margin-bottom:4px}
+  .dl-choose p{font-size:14px;line-height:1.45}
+  .dl-ios-top{padding:13px 14px;margin-bottom:14px;gap:9px}
+  .dl-ios-top p b{font-size:15px}
+  .dl-ios-top p span{font-size:12.5px}
+  .dl-grid{gap:14px}
+  .dl-card{padding:18px 18px 16px}
+  .dl-top{gap:12px;margin-bottom:12px}
+  .plat{width:50px;height:50px;border-radius:15px}
+  .plat svg{width:27px;height:27px}
+  .dl-top h3{font-size:23px}
+  .dl-top p{font-size:12.5px}
+  .dl-press{font-size:15px;padding:10px 10px;margin-bottom:12px;border-radius:13px}
+  .dl-card .meta{display:none}
+  .dl-card .btn{min-height:66px;font-size:18px}
+  .dl-card .copy-link,.dl-card .dl-steps{display:none}
+}
+
+/* v13c: iPhone first screen — notice compact, both buttons above tab bar */
+@media(max-width:768px){
+  body.is-ios .dl-hero .badge{display:none}
+  body.is-ios .dl-choose{display:none}
+  .dl-ios-top .ios-actions{flex-wrap:nowrap}
+  .dl-ios-top .ios-actions .share-btn{flex:1 1 0;min-height:46px;padding:9px 8px;font-size:12.5px;text-align:center}
+  .dl-card{padding:15px 16px 14px}
+  .plat{width:44px;height:44px}
+  .dl-top{margin-bottom:10px}
+  .dl-press{padding:8px 10px;margin-bottom:10px}
+  .dl-card .btn{min-height:62px}
+  .dl-grid{gap:12px}
+}
+
+@media(max-width:768px){
+  .dl-press{font-size:14.5px;white-space:nowrap}
+  .dl-card .btn{font-size:17px;white-space:nowrap}
+  .dl-hero h1{font-size:30px}
+}
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
@@ -2688,6 +2814,58 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
       <h1>Download <span class="grad">VSmart Store</span></h1>
       <p data-i18n="dl_sub">Official download page of VBK Technology and Automation. Founder: V. Bharath Kumar. Choose your device — Android or Windows.</p>
     </div>
+    <div class="ios-note dl-ios-top" role="note">
+      <p><b>iPhone-la APK / EXE install aagadhu pa</b><span>VSmart Store iPhone app illa. Keezha irukura Android APK illa Windows EXE-a choose panni, andha device-ku link share pannunga — illa copy panni Android phone / Windows PC-la open pannunga.</span></p>
+      <div class="ios-actions">
+        <button class="share-btn ios-copy" type="button">Download link copy pannunga</button>
+        <button class="share-btn ios-share" type="button">Android phone-ku share pannunga</button>
+      </div>
+    </div>
+    <div class="dl-choose" id="downloadCards">
+      <h2>Ungal device choose pannunga</h2>
+      <p><b>Android phone-na APK</b> &nbsp;·&nbsp; <b>Computer-na EXE</b><br>Correct card-la irukura periya button-a press pannunga — download straight-a start aagum.</p>
+    </div>
+    <div class="dl-grid">
+      <article class="dl-card" id="dlCardAndroid">
+        <span class="rec-badge">★ Ungal device-ku idhu dhaan correct</span>
+        <div class="dl-top">
+          <span class="plat android"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 16.8c0 .9.7 1.6 1.6 1.6h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6c.9 0 1.6-.7 1.6-1.6v-6H7.2v6ZM15.9 3.1l1-1.8c.1-.2 0-.5-.2-.6-.2-.1-.5 0-.6.2l-1 1.9a7.6 7.6 0 0 0-6.2 0l-1-1.9c-.1-.2-.4-.3-.6-.2-.2.1-.3.4-.2.6l1 1.8A7.4 7.4 0 0 0 6.9 9.8h10.2a7.4 7.4 0 0 0-1.2-6.7Z"/></svg></span>
+          <div><h3>Android Phone</h3><p>VSmart-Store.apk — phone &amp; tablet</p></div>
+        </div>
+        <p class="dl-press">Android phone-ku idha press pannunga</p>
+        <div class="meta"><div><small>Version</small><b>v1.11</b></div><div><small>Size</small><b>4.2 MB</b></div><div><small>File</small><b>APK</b></div></div>
+        <a class="btn btn-green" href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">⬇ APK Download pannunga — 4.2 MB</a>
+        <button class="copy-link" type="button" data-copy="apk" data-i18n="copy_apk">Copy Android download link</button>
+        <ol class="dl-steps">
+          <li>Tap Download — VSmart-Store.apk (4.2 MB) downloads right here, no new page</li>
+          <li>Open the file from your notifications or Downloads folder</li>
+          <li>Allow “Install unknown apps” if asked</li>
+          <li>Tap Install → Open → mic &amp; camera permission kudunga</li>
+        </ol>
+      </article>
+      <article class="dl-card" id="dlCardWindows">
+        <span class="rec-badge">★ Ungal device-ku idhu dhaan correct</span>
+        <div class="dl-top">
+          <span class="plat windows"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 7h7.5v7.1L3 18.5v-6Zm9-8.3L21 3v8.5h-9V4.2Zm0 9.3h9V21l-9-1.2v-6.3Z"/></svg></span>
+          <div><h3>Windows Computer</h3><p>VSmart-Store-Setup-x64.exe — counter PC / laptop</p></div>
+        </div>
+        <p class="dl-press gold">Computer-ku idha press pannunga</p>
+        <div class="meta"><div><small>Version</small><b>v1.11</b></div><div><small>Size</small><b>88.9 MB</b></div><div><small>File</small><b>EXE 64-bit</b></div></div>
+        <a class="btn btn-gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe" download="VSmart-Store-Setup-x64.exe" data-dl="exe">⬇ EXE Download pannunga — 88.9 MB</a>
+        <button class="copy-link" type="button" data-copy="exe" data-i18n="copy_exe">Copy Windows download link</button>
+        <ol class="dl-steps">
+          <li>Tap Download — VSmart-Store-Setup-x64.exe (88.9 MB) downloads right here, no new page</li>
+          <li>Wait for the download to finish — stay on this page</li>
+          <li>Double-click VSmart-Store-Setup-x64.exe in your Downloads folder</li>
+          <li>SmartScreen vandha “More info → Run anyway”</li>
+        </ol>
+      </article>
+    </div>
+    <div class="steps123" aria-label="Download in three steps">
+      <div class="step123"><span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><h3 data-i18n="step1_t">1 · Tap Download</h3><p data-i18n="step1_p">Periya green button tap pannunga — unga device-ku correct file automatic-aa varum.</p></div>
+      <div class="step123"><span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z" transform="scale(.92) translate(1 0)"/><path d="m8.5 12 2.4 2.4L15.5 9.8"/></svg></span><h3 data-i18n="step2_t">2 · Install (2 minutes)</h3><p data-i18n="step2_p">Download mudinjadhum file open panni Install tap pannunga. Warning vandha guide paarunga.</p></div>
+      <div class="step123"><span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><h3 data-i18n="step3_t">3 · Speak &amp; Bill</h3><p data-i18n="step3_p">Mic permission kuduthu pesunga — bill ready. Photo scan, weigh &amp; bill, B2B ellame ready.</p></div>
+    </div>
     <div class="smart-panel">
       <div class="smart-wrap">
         <h2><span data-i18n="smart_h2a">One tap.</span> <span class="grad" style="background:linear-gradient(95deg,#6ee7b7,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent" data-i18n="smart_h2b">Correct file for your device.</span></h2>
@@ -2734,45 +2912,6 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
           <div class="mini-total"><span>Today's sales</span><b class="duo-sales">₹18,460</b></div>
         </div><div class="laptop-base"></div></div>
       </div>
-    </div>
-    <div class="steps123" aria-label="Download in three steps">
-      <div class="step123"><span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><h3 data-i18n="step1_t">1 · Tap Download</h3><p data-i18n="step1_p">Periya green button tap pannunga — unga device-ku correct file automatic-aa varum.</p></div>
-      <div class="step123"><span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z" transform="scale(.92) translate(1 0)"/><path d="m8.5 12 2.4 2.4L15.5 9.8"/></svg></span><h3 data-i18n="step2_t">2 · Install (2 minutes)</h3><p data-i18n="step2_p">Download mudinjadhum file open panni Install tap pannunga. Warning vandha guide paarunga.</p></div>
-      <div class="step123"><span class="num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><h3 data-i18n="step3_t">3 · Speak &amp; Bill</h3><p data-i18n="step3_p">Mic permission kuduthu pesunga — bill ready. Photo scan, weigh &amp; bill, B2B ellame ready.</p></div>
-    </div>
-    <div class="dl-grid">
-      <article class="dl-card" id="dlCardAndroid">
-        <span class="rec-badge">★ Recommended for your device</span>
-        <div class="dl-top">
-          <span class="plat android"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 16.8c0 .9.7 1.6 1.6 1.6h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6c.9 0 1.6-.7 1.6-1.6v-6H7.2v6ZM15.9 3.1l1-1.8c.1-.2 0-.5-.2-.6-.2-.1-.5 0-.6.2l-1 1.9a7.6 7.6 0 0 0-6.2 0l-1-1.9c-.1-.2-.4-.3-.6-.2-.2.1-.3.4-.2.6l1 1.8A7.4 7.4 0 0 0 6.9 9.8h10.2a7.4 7.4 0 0 0-1.2-6.7Z"/></svg></span>
-          <div><h3>Android</h3><p>VSmart-Store.apk — phone &amp; tablet</p></div>
-        </div>
-        <div class="meta"><div><small>Version</small><b>v1.11</b></div><div><small>Size</small><b>4.2 MB</b></div><div><small>File</small><b>APK</b></div></div>
-        <a class="btn btn-green" href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">⬇ Download APK — 4.2 MB</a>
-        <button class="copy-link" type="button" data-copy="apk" data-i18n="copy_apk">Copy Android download link</button>
-        <ol class="dl-steps">
-          <li>Tap Download — VSmart-Store.apk (4.2 MB) downloads right here, no new page</li>
-          <li>Open the file from your notifications or Downloads folder</li>
-          <li>Allow “Install unknown apps” if asked</li>
-          <li>Tap Install → Open → mic &amp; camera permission kudunga</li>
-        </ol>
-      </article>
-      <article class="dl-card" id="dlCardWindows">
-        <span class="rec-badge">★ Recommended for your device</span>
-        <div class="dl-top">
-          <span class="plat windows"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 7h7.5v7.1L3 18.5v-6Zm9-8.3L21 3v8.5h-9V4.2Zm0 9.3h9V21l-9-1.2v-6.3Z"/></svg></span>
-          <div><h3>Windows</h3><p>VSmart-Store-Setup-x64.exe — counter PC</p></div>
-        </div>
-        <div class="meta"><div><small>Version</small><b>v1.11</b></div><div><small>Size</small><b>88.9 MB</b></div><div><small>File</small><b>EXE 64-bit</b></div></div>
-        <a class="btn btn-gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe" download="VSmart-Store-Setup-x64.exe" data-dl="exe">⬇ Download EXE — 88.9 MB</a>
-        <button class="copy-link" type="button" data-copy="exe" data-i18n="copy_exe">Copy Windows download link</button>
-        <ol class="dl-steps">
-          <li>Tap Download — VSmart-Store-Setup-x64.exe (88.9 MB) downloads right here, no new page</li>
-          <li>Wait for the download to finish — stay on this page</li>
-          <li>Double-click VSmart-Store-Setup-x64.exe in your Downloads folder</li>
-          <li>SmartScreen vandha “More info → Run anyway”</li>
-        </ol>
-      </article>
     </div>
     <!-- ============ INSTALL GUIDE ============ -->
 <section id="install" style="padding:44px 0 6px">
@@ -3443,6 +3582,8 @@ function showView(view,anchor,push){
     if(el){setTimeout(function(){el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});},60);return;}
   }
   window.scrollTo({top:0,behavior:"auto"});
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){window.scrollTo({top:0,behavior:"auto"});});
+  setTimeout(function(){window.scrollTo({top:0,behavior:"auto"});},90);
   setTimeout(function(){
     document.querySelectorAll('[data-view="'+view+'"] .reveal:not(.in)').forEach(function(el){el.classList.add("in");});
   },900);
@@ -3565,15 +3706,24 @@ function applySmart(){
   else{href="#download";label=T("smart_choose");sub="Android APK 4.2 MB · Windows EXE 88.9 MB · v1.11";note=T("device_other");}
   ["smartDlHero","smartDlMain","smartDlBar","smartDlVision","smartDlNav"].forEach(function(id){
     var a=$(id);if(!a)return;
-    a.setAttribute("href",href);
     a.removeAttribute("target");a.removeAttribute("rel");
-    if(dlKind){a.setAttribute("download",dlFile);a.setAttribute("data-dl",dlKind);}
-    else{a.removeAttribute("download");a.removeAttribute("data-dl");}
     var lab=a.querySelector(".smart-label");
-    if(lab&&id==="smartDlBar")lab.textContent=isIOS?"Choose device":T("smart_dl_short");
-    else if(lab&&id!=="smartDlNav")lab.textContent=label;
     var sb=a.querySelector(".smart-sub");
-    if(sb)sb.textContent=sub;
+    if(id==="smartDlMain"){
+      /* already inside Download tab: device-correct file, clearly labelled */
+      a.setAttribute("href",href);
+      if(dlKind){a.setAttribute("download",dlFile);a.setAttribute("data-dl",dlKind);}
+      else{a.removeAttribute("download");a.removeAttribute("data-dl");}
+      if(lab)lab.textContent=label;
+      if(sb)sb.textContent=sub;
+    }else{
+      /* everywhere else: press Download -> straight to Download tab top, choose card there */
+      a.setAttribute("href","#download");
+      a.removeAttribute("download");a.removeAttribute("data-dl");
+      if(lab&&id==="smartDlBar")lab.textContent="Download";
+      else if(lab&&id!=="smartDlNav")lab.textContent="Download — device choose pannunga";
+      if(sb)sb.textContent="Android APK 4.2 MB · Windows EXE 88.9 MB";
+    }
   });
   document.querySelectorAll(".device-note-txt").forEach(function(el){el.textContent=note;});
   var sbSub=document.querySelector(".sb-sub");
@@ -4004,6 +4154,42 @@ var io=new IntersectionObserver(function(entries){
 },{rootMargin:"140px 0px 140px 0px",threshold:0});
 document.querySelectorAll("main section, main .marquee, main .scene-wrap, footer")
   .forEach(function(el){io.observe(el);});
+})();
+</script>
+
+<script>
+/* ===== v13: swipe carousel dots + hint (phones) ===== */
+(function(){
+"use strict";
+var sels=".gallery,.scene-grid,.proj-grid,.grid.g4,.grid.g3,.grid.g2,.stats,.steps123";
+document.querySelectorAll(sels).forEach(function(row){
+  var kids=Array.prototype.filter.call(row.children,function(c){return !c.classList.contains("hide");});
+  if(kids.length<2)return;
+  var ui=document.createElement("div");ui.className="swipe-ui";ui.setAttribute("aria-hidden","true");
+  ui.innerHTML='<span class="swipe-hint">&larr; Swipe pannunga &rarr;</span><span class="swipe-dots"></span>';
+  row.parentNode.insertBefore(ui,row.nextSibling);
+  var dotsBox=ui.querySelector(".swipe-dots"),dots=[];
+  function build(){
+    kids=Array.prototype.filter.call(row.children,function(c){return !c.classList.contains("hide")&&c.offsetParent!==null||!c.classList.contains("hide");});
+    dotsBox.innerHTML="";dots=[];
+    kids.forEach(function(){var d=document.createElement("i");dotsBox.appendChild(d);dots.push(d);});
+    update();
+  }
+  function update(){
+    if(!kids.length)return;
+    var w=kids[0].offsetWidth+14;
+    var idx=w>0?Math.round(row.scrollLeft/w):0;
+    idx=Math.max(0,Math.min(kids.length-1,idx));
+    dots.forEach(function(d,i){d.classList.toggle("on",i===idx);});
+  }
+  var ticking=false;
+  row.addEventListener("scroll",function(){
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(function(){update();ticking=false;});
+  },{passive:true});
+  document.addEventListener("click",function(){setTimeout(build,80);});
+  build();
+});
 })();
 </script>
 </body>
