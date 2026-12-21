@@ -52753,6 +52753,221 @@ setTimeout(build,1200);
 })();
 </script>
 
+<script id="vbkIosContinuousVoiceFix">
+/* iPhone Safari continuous voice fix:
+   iOS webkitSpeechRecognition ends sessions frequently (silence, ~1 min cap,
+   no-speech/aborted/network). Keep ONE robust loop: restart in 80ms while the
+   user has not pressed Stop, backoff on repeated errors but never give up,
+   commit interim words, always show Listening/Reconnecting (never Stopped
+   unless user stops). First start only from the user's tap (iOS gesture). */
+(function(){
+  var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!isIos) return;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return; // no SR: existing recorder fallback stays
+
+  var want = false;          // user pressed Start and not Stop
+  var rec = null, starting = false, listening = false;
+  var restartTimer = null, watchdog = null, interimTimer = null;
+  var errStreak = 0, lastStartAt = 0, sessionSeq = 0;
+  var interimText = '', interimCommitted = '';
+
+  function status(txt){
+    try { if (typeof setBillingAiStatus === 'function') setBillingAiStatus(txt); } catch(e){}
+    var b = document.getElementById('vbk3bStateTxt'); if (b) b.textContent = txt;
+  }
+  function caption(txt){
+    try { if (typeof setBillingAiCaption === 'function') setBillingAiCaption(txt); } catch(e){}
+    var live = document.getElementById('fsAiLiveWords'); if (live) live.textContent = txt;
+    var cap = document.getElementById('billingLiveSpokenCaption');
+    if (cap) { cap.classList.remove('hidden'); cap.textContent = txt; }
+  }
+  function lang(){
+    var l = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
+    if (l === 'auto' || !l) return 'ta-IN';
+    return l; // ta-IN / en-IN / hi-IN / ml-IN / kn-IN as selected
+  }
+  function commit(text){
+    var t = (text || '').trim();
+    if (!t || t === interimCommitted) return;
+    interimCommitted = t;
+    caption('🎤 ' + t);
+    try {
+      if (typeof processBillingUtteranceOnce === 'function') processBillingUtteranceOnce([t]);
+      else if (typeof handleBillingVoiceSpoken === 'function') handleBillingVoiceSpoken(t);
+    } catch(e){}
+    try { if (typeof renderFsAiCartV62 === 'function') renderFsAiCartV62(); } catch(e){}
+  }
+  function scheduleRestart(delay){
+    if (!want) return;
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(function(){ restartTimer = null; startSession(); }, Math.max(80, delay || 80));
+  }
+  function startSession(){
+    if (!want || listening || starting) return;
+    if (!window.isSecureContext) { status('⚠️ Mic-ku HTTPS link venum'); return; }
+    starting = true; lastStartAt = Date.now();
+    var my = ++sessionSeq;
+    interimText = ''; interimCommitted = '';
+    var r;
+    try { r = new SR(); } catch(e){ starting = false; scheduleRestart(300); return; }
+    rec = r;
+    r.lang = lang();
+    r.continuous = true;        // iOS may still end it; onend restarts
+    r.interimResults = true;
+    r.maxAlternatives = 3;
+    r.onstart = function(){
+      if (my !== sessionSeq) return;
+      starting = false; listening = true; errStreak = 0;
+      try { billingAiListening = true; if (typeof updateBillingAiUi === 'function') updateBillingAiUi(); } catch(e){}
+      status('🟢 Listening continuously — pesunga, ovvoru varthaiyum varum');
+    };
+    r.onresult = function(ev){
+      if (my !== sessionSeq || !want) return;
+      errStreak = 0;
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        var alts = [];
+        for (var a = 0; a < res.length; a++) {
+          var t = (res[a] && res[a].transcript || '').trim();
+          if (t) alts.push(t);
+        }
+        if (!alts.length) continue;
+        if (res.isFinal) {
+          clearTimeout(interimTimer);
+          interimText = '';
+          commit(alts[0]);
+        } else {
+          interimText = alts[0];
+          caption('🎤 ' + interimText + ' ...');   // live words
+          clearTimeout(interimTimer);
+          interimTimer = setTimeout(function(){     // interim commit if no final
+            if (want && interimText) { var t2 = interimText; interimText = ''; commit(t2); }
+          }, 1300);
+        }
+      }
+    };
+    r.onerror = function(ev){
+      if (my !== sessionSeq) return;
+      var err = (ev && ev.error) || 'unknown';
+      listening = false; starting = false;
+      try { billingAiListening = false; } catch(e){}
+      if (!want) return;
+      // Commit whatever interim we heard before the error.
+      if (interimText) { var t = interimText; interimText = ''; commit(t); }
+      errStreak++;
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        // May be iOS gesture/permission hiccup after restart: keep retrying
+        // slowly, tell user once via status, never show Stopped.
+        status('🔄 Reconnecting mic... (Allow ketta Allow kudunga)');
+        scheduleRestart(Math.min(3000, 600 * errStreak));
+      } else if (err === 'language-not-supported') {
+        try { billingMicLang = 'en-IN'; } catch(e){}
+        status('🔄 Reconnecting mic (English)...');
+        scheduleRestart(300);
+      } else { // no-speech / aborted / network / audio-capture / unknown
+        status('🟢 Listening continuously — pesunga');
+        scheduleRestart(errStreak > 3 ? Math.min(2000, 200 * errStreak) : 80);
+      }
+    };
+    r.onend = function(){
+      if (my !== sessionSeq) return;
+      listening = false; starting = false;
+      try { billingAiListening = false; } catch(e){}
+      if (!want) return;
+      if (interimText) { var t = interimText; interimText = ''; commit(t); }
+      status('🟢 Listening continuously — pesunga');
+      scheduleRestart(80);   // iOS session ended -> straight back on
+    };
+    try { r.start(); }
+    catch(e){
+      starting = false; listening = false;
+      errStreak++;
+      scheduleRestart(Math.min(2000, 200 + 200 * errStreak));
+    }
+  }
+  function startWatchdog(){
+    clearInterval(watchdog);
+    watchdog = setInterval(function(){
+      if (!want) return;
+      // Session silently died / hung start (>6s no onstart): recycle.
+      if (!listening && !starting && !restartTimer) scheduleRestart(80);
+      else if (starting && Date.now() - lastStartAt > 6000) {
+        starting = false; sessionSeq++;
+        try { if (rec) rec.abort(); } catch(e){}
+        scheduleRestart(80);
+      }
+    }, 500);
+  }
+  function userStart(){
+    want = true;
+    try { billingAiActive = true; if (typeof updateBillingAiUi === 'function') updateBillingAiUi(); } catch(e){}
+    status('🟢 Listening continuously — pesunga, ovvoru varthaiyum varum');
+    startWatchdog();
+    startSession();   // called synchronously from tap handler chain (gesture)
+  }
+  function userStop(){
+    want = false;
+    clearTimeout(restartTimer); restartTimer = null;
+    clearTimeout(interimTimer);
+    clearInterval(watchdog); watchdog = null;
+    sessionSeq++; listening = false; starting = false;
+    try { if (rec) rec.abort(); } catch(e){}
+    rec = null;
+    try { billingAiListening = false; } catch(e){}
+  }
+  window.vbkIosVoiceStart = userStart;
+  window.vbkIosVoiceStop = userStop;
+  window.vbkIosVoiceActive = function(){ return want; };
+
+  // Route billing voice entry points through this loop on iOS.
+  var origToggle = window.toggleBillingAiStart;
+  window.toggleBillingAiStart = function(){
+    if (want) { userStop(); if (typeof stopBillingAi === 'function') { try { stopBillingAi(); } catch(e){} } return; }
+    try { if (typeof stopAllAiAudioPlayback === 'function') stopAllAiAudioPlayback(); } catch(e){}
+    try {
+      if (typeof currentUser !== 'undefined' && currentUser && currentUser.billingMicLang) billingMicLang = currentUser.billingMicLang;
+    } catch(e){}
+    userStart();
+  };
+  var origStart = window.startBillingAi;
+  window.startBillingAi = function(){ userStart(); };
+  window.startBillingMicCycle = function(){ if (want) startSession(); };
+  var origStop = window.stopBillingAi;
+  window.stopBillingAi = function(){
+    var wasWant = want;
+    userStop();
+    if (typeof origStop === 'function') { try { origStop(); } catch(e){} }
+    if (wasWant) status('Stopped — Start press pannunga mic on panna');
+  };
+  // Full-screen voice modal: use SR loop instead of recorder/backend path
+  // (backend failure used to stop voice on iPhone within a minute).
+  var origOpen = window.openFullBillingAiV62;
+  if (typeof origOpen === 'function') {
+    window.openFullBillingAiV62 = function(){
+      var modal = document.getElementById('vbkFullBillingAiModal');
+      if (modal) modal.classList.remove('hidden');
+      try { if (typeof renderFsAiCartV62 === 'function') renderFsAiCartV62(); } catch(e){}
+      caption('🎤 Speak now — words live-a varum...');
+      userStart();
+    };
+    var origClose = window.stopFullBillingAiV62;
+    window.stopFullBillingAiV62 = function(){
+      userStop();
+      if (typeof origClose === 'function') { try { origClose(); } catch(e){} }
+    };
+  }
+  // Returning to tab/app: resume instantly if user left voice on.
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && want && !listening) scheduleRestart(80);
+  });
+  window.addEventListener('pageshow', function(){
+    if (want && !listening) scheduleRestart(80);
+  });
+})();
+</script>
+
 </body>
 
 </html>
