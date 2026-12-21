@@ -776,6 +776,17 @@ body.dl-open main{display:block}
 .alt-dl a:hover{background:rgba(52,211,153,.2);transform:translateY(-2px)}
 .alt-dl a.gold{border-color:rgba(233,196,106,.55);background:rgba(233,196,106,.11);color:var(--gold2)}
 .alt-dl svg{width:17px;height:17px;flex:none}
+/* iPhone/iOS: APK install aagadhu — clear notice, both options + share/copy */
+.ios-note{display:none;border-radius:19px;padding:17px 18px;text-align:start;
+  background:linear-gradient(150deg,rgba(233,196,106,.16),rgba(233,196,106,.05));
+  border:1px solid rgba(233,196,106,.55);box-shadow:0 16px 38px rgba(0,0,0,.32)}
+body.is-ios .ios-note{display:flex;flex-direction:column;gap:13px;animation:panelIn .45s cubic-bezier(.2,.8,.2,1)}
+.ios-note p b{display:block;font-family:"Sora","Manrope",sans-serif;font-size:16.5px;line-height:1.35;color:var(--gold2)}
+.ios-note p span{display:block;margin-top:5px;font-size:13.5px;line-height:1.55;color:#f0e3ba;font-weight:600}
+.ios-actions{display:flex;flex-wrap:wrap;gap:9px}
+.ios-actions .share-btn{flex:1 1 150px;justify-content:center}
+body.is-ios .device-note{color:var(--gold2)}
+body.is-ios .device-note .live-dot{background:var(--gold);box-shadow:0 0 0 0 rgba(233,196,106,.6)}
 
 /* sticky smart bar: desktop floating pill / mobile above tab bar */
 .smart-bar{position:fixed;z-index:72;display:flex;align-items:center;gap:12px;
@@ -1837,8 +1848,15 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
             <span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.11</small></span>
           </a>
           <p class="device-note"><span class="live-dot" aria-hidden="true"></span><span class="device-note-txt" data-i18n="device_check">Checking your device… one tap, correct file.</span></p>
+          <div class="ios-note" role="note">
+            <p><b>iPhone-la APK install aagadhu — Android/Windows choose pannunga</b><span>VSmart Store iPhone app illa pa. Keezha Android APK illa Windows EXE choose pannunga, illa download link copy/share panni Android phone / Windows PC-la open pannunga.</span></p>
+            <div class="ios-actions">
+              <button class="share-btn ios-copy" type="button">Copy download link</button>
+              <button class="share-btn ios-share" type="button">Android phone-ku share pannunga</button>
+            </div>
+          </div>
           <div class="alt-dl">
-            <a href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 16.8c0 .9.7 1.6 1.6 1.6h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6c.9 0 1.6-.7 1.6-1.6v-6H7.2v6ZM15.9 3.1l1-1.8c.1-.2 0-.5-.2-.6-.2-.1-.5 0-.6.2l-1 1.9a7.6 7.6 0 0 0-6.2 0l-1-1.9c-.1-.2-.4-.3-.6-.2-.2.1-.3.4-.2.6l1 1.8A7.4 7.4 0 0 0 6.9 9.8h10.2a7.4 7.4 0 0 0-1.2-6.7Z"/></svg><span>Android APK · 4.2 MB</span></a>
+            <a href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 16.8c0 .9.7 1.6 1.6 1.6h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6v2.4c0 .8.6 1.4 1.4 1.4s1.4-.6 1.4-1.4v-2.4h.6c.9 0 1.6-.7 1.6-1.6v-6H7.2v6ZM15.9 3.1l1-1.8c.1-.2 0-.5-.2-.6-.2-.1-.5 0-.6.2l-1 1.9a7.6 7.6 0 0 0-6.2 0l-1-1.9c-.1-.2-.4-.3-.6-.2-.2.1-.3.4-.2.6l1 1.8A7.4 7.4 0 0 0 6.9 9.8h10.2a7.4 7.4 0 0 0-1.2-6.7Z"/></svg><span>Android APK · 4.2 MB</span></a>
             <a class="gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe" download="VSmart-Store-Setup-x64.exe" data-dl="exe"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 7h7.5v7.1L3 18.5v-6Zm9-8.3L21 3v8.5h-9V4.2Zm0 9.3h9V21l-9-1.2v-6.3Z"/></svg><span>Windows EXE · 88.9 MB</span></a>
           </div>
         </div>
@@ -2435,6 +2453,17 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
           <span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.11</small></span>
         </a>
         <p class="device-note" style="justify-content:center"><span class="live-dot" aria-hidden="true"></span><span class="device-note-txt" data-i18n="device_check">Checking your device… one tap, correct file.</span></p>
+        <div class="ios-note" role="note">
+          <p><b>iPhone-la APK install aagadhu — Android/Windows choose pannunga</b><span>VSmart Store iPhone app illa pa. Android APK illa Windows EXE choose pannunga, illa download link copy/share panni Android phone / Windows PC-la open pannunga.</span></p>
+          <div class="alt-dl">
+            <a href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk"><span>Android APK · 4.2 MB</span></a>
+            <a class="gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe" download="VSmart-Store-Setup-x64.exe" data-dl="exe"><span>Windows EXE · 88.9 MB</span></a>
+          </div>
+          <div class="ios-actions">
+            <button class="share-btn ios-copy" type="button">Copy download link</button>
+            <button class="share-btn ios-share" type="button">Android phone-ku share pannunga</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2668,6 +2697,13 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
           <span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.11</small></span>
         </a>
         <p class="device-note"><span class="live-dot" aria-hidden="true"></span><span class="device-note-txt" data-i18n="device_check">Checking your device… one tap, correct file.</span></p>
+        <div class="ios-note" role="note">
+          <p><b>iPhone-la APK install aagadhu — Android/Windows choose pannunga</b><span>VSmart Store iPhone app illa pa. Keezha Android + Windows rendu option-um iruku — illa download link copy/share panni Android phone / Windows PC-la open pannunga.</span></p>
+          <div class="ios-actions">
+            <button class="share-btn ios-copy" type="button">Copy download link</button>
+            <button class="share-btn ios-share" type="button">Android phone-ku share pannunga</button>
+          </div>
+        </div>
         <div class="share-row">
           <button class="share-btn" type="button" id="copyDlLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span data-i18n="copy_dl">Copy download link</span></button>
           <button class="share-btn" type="button" id="shareDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.8-4M8.4 13.2l6.8 4"/></svg><span data-i18n="share_app">Share with a shop friend</span></button>
@@ -2712,7 +2748,7 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
           <div><h3>Android</h3><p>VSmart-Store.apk — phone &amp; tablet</p></div>
         </div>
         <div class="meta"><div><small>Version</small><b>v1.11</b></div><div><small>Size</small><b>4.2 MB</b></div><div><small>File</small><b>APK</b></div></div>
-        <a class="btn btn-green" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">⬇ Download APK — 4.2 MB</a>
+        <a class="btn btn-green" href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">⬇ Download APK — 4.2 MB</a>
         <button class="copy-link" type="button" data-copy="apk" data-i18n="copy_apk">Copy Android download link</button>
         <ol class="dl-steps">
           <li>Tap Download — VSmart-Store.apk (4.2 MB) downloads right here, no new page</li>
@@ -2826,7 +2862,7 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
       <nav aria-label="Download">
         <h4 data-i18n="download">Download</h4>
         <div class="foot-links">
-          <a href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">Android APK · 4.2 MB</a>
+          <a href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">Android APK · 4.2 MB</a>
           <a href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe" download="VSmart-Store-Setup-x64.exe" data-dl="exe">Windows EXE · 88.9 MB</a>
           <a href="#install">Install guide</a>
           <a href="#faq">Download FAQ</a>
@@ -2864,7 +2900,7 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
 (function(){
   "use strict";
   document.documentElement.classList.add("js");
-  var APK = "https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store.apk";
+  var APK = "/downloads/VSmart-Store.apk";
   var EXE = "https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe";
 
   /* navbar scroll state */
@@ -3452,7 +3488,8 @@ fromHash();
 (function(){
 "use strict";
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var APK="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store.apk";
+var APK="/downloads/VSmart-Store.apk"; /* same-domain: downloads on this page, no Drive/GitHub hop */
+var APK_ABS="https://vbktech.in/downloads/VSmart-Store.apk"; /* absolute, for copy/share only */
 var EXE="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe";
 var DL_PAGE="https://vbktech.in/#download";
 function T(k){return window.VBK_T?window.VBK_T(k):k;}
@@ -3521,7 +3558,9 @@ var isWindows=/Windows/i.test(ua);
 var isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
 function applySmart(){
   var href,label,sub,note,dlKind=null,dlFile=null;
+  document.body.classList.toggle("is-ios",isIOS);
   if(isAndroid){href=APK;dlKind="apk";dlFile="VSmart-Store.apk";label=T("smart_android");sub="VSmart-Store.apk · 4.2 MB · v1.11";note=T("device_android");}
+  else if(isIOS){href="#download";label="iPhone-la APK install aagadhu";sub="Android / Windows choose pannunga · APK 4.2 MB · EXE 88.9 MB";note="iPhone-la APK install aagadhu — Android/Windows choose pannunga";}
   else if(isWindows){href=EXE;dlKind="exe";dlFile="VSmart-Store-Setup-x64.exe";label=T("smart_windows");sub="VSmart-Store-Setup-x64.exe · 88.9 MB · v1.11";note=T("device_windows");}
   else{href="#download";label=T("smart_choose");sub="Android APK 4.2 MB · Windows EXE 88.9 MB · v1.11";note=T("device_other");}
   ["smartDlHero","smartDlMain","smartDlBar","smartDlVision","smartDlNav"].forEach(function(id){
@@ -3531,13 +3570,14 @@ function applySmart(){
     if(dlKind){a.setAttribute("download",dlFile);a.setAttribute("data-dl",dlKind);}
     else{a.removeAttribute("download");a.removeAttribute("data-dl");}
     var lab=a.querySelector(".smart-label");
-    if(lab&&id!=="smartDlBar"&&id!=="smartDlNav")lab.textContent=label;
+    if(lab&&id==="smartDlBar")lab.textContent=isIOS?"Choose device":T("smart_dl_short");
+    else if(lab&&id!=="smartDlNav")lab.textContent=label;
     var sb=a.querySelector(".smart-sub");
     if(sb)sb.textContent=sub;
   });
   document.querySelectorAll(".device-note-txt").forEach(function(el){el.textContent=note;});
   var sbSub=document.querySelector(".sb-sub");
-  if(sbSub)sbSub.textContent=isAndroid?"Android APK · 4.2 MB · v1.11":isWindows?"Windows EXE · 88.9 MB · v1.11":"Android · Windows · v1.11";
+  if(sbSub)sbSub.textContent=isAndroid?"Android APK · 4.2 MB · v1.11":isIOS?"iPhone: Android / Windows choose pannunga":isWindows?"Windows EXE · 88.9 MB · v1.11":"Android · Windows · v1.11";
 }
 applySmart();
 /* re-apply after language switch (applyLang rewrites labels) */
@@ -3546,11 +3586,11 @@ if(langMenu)langMenu.addEventListener("click",function(){setTimeout(applySmart,3
 
 /* --- toast + copy + share --- */
 var toast=$("toast"),toastTimer=null;
-function showToast(msg){
+function showToast(msg,ms){
   if(!toast)return;
   toast.classList.remove("dl-toast");
   toast.textContent=msg;toast.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove("show");},2600);
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove("show");},ms||2600);
 }
 /* direct download: GitHub Release file saves from this same page — no new tab */
 function showDownloadToast(kind){
@@ -3570,7 +3610,12 @@ document.addEventListener("click",function(e){
   if(!a)return;
   a.removeAttribute("target");
   a.classList.remove("dl-started");void a.offsetWidth;a.classList.add("dl-started");
-  showDownloadToast(a.getAttribute("data-dl"));
+  if(isIOS){
+    /* explicit Android/Windows choice on iPhone: file may save, but it will not install here */
+    showToast("iPhone-la install aagadhu pa — indha file-a Android phone / Windows PC-ku share pannunga",5200);
+  }else{
+    showDownloadToast(a.getAttribute("data-dl"));
+  }
 });
 function copyText(text){
   function done(){showToast(T("copied"));}
@@ -3586,12 +3631,11 @@ function copyText(text){
   }
 }
 var copyDl=$("copyDlLink");
-if(copyDl)copyDl.addEventListener("click",function(){copyText(isAndroid?APK:isWindows?EXE:DL_PAGE);});
+if(copyDl)copyDl.addEventListener("click",function(){copyText(isAndroid?APK_ABS:isWindows?EXE:DL_PAGE);});
 document.querySelectorAll("[data-copy]").forEach(function(b){
-  b.addEventListener("click",function(){copyText(b.getAttribute("data-copy")==="apk"?APK:EXE);});
+  b.addEventListener("click",function(){copyText(b.getAttribute("data-copy")==="apk"?APK_ABS:EXE);});
 });
-var shareBtn=$("shareDl");
-if(shareBtn)shareBtn.addEventListener("click",function(){
+function shareDlPage(){
   var data={title:"VSmart Store — VBK Technology and Automation",
     text:"VSmart Store voice billing app by VBK Technology and Automation (Founder: V. Bharath Kumar). Download for Android & Windows:",
     url:DL_PAGE};
@@ -3600,6 +3644,15 @@ if(shareBtn)shareBtn.addEventListener("click",function(){
   }else{
     copyText(data.text+" "+data.url);
   }
+}
+var shareBtn=$("shareDl");
+if(shareBtn)shareBtn.addEventListener("click",shareDlPage);
+/* iPhone notice: copy/share the download page so it can be opened on Android/Windows */
+document.querySelectorAll(".ios-copy").forEach(function(b){
+  b.addEventListener("click",function(){copyText(DL_PAGE);});
+});
+document.querySelectorAll(".ios-share").forEach(function(b){
+  b.addEventListener("click",shareDlPage);
 });
 
 /* --- QR code (real, points to download page) with drawn fallback --- */
