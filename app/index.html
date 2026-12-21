@@ -52964,6 +52964,130 @@ setTimeout(build,1200);
 })();
 </script>
 
+<script id="vbkSecuritySuite">
+(function(){
+'use strict';
+var KEY='vbk_security_v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+var S=load(); S.employees=S.employees||[]; S.log=S.log||[]; S.timeout=(S.timeout===undefined?5:S.timeout);
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function logAct(a){S.log.unshift({t:new Date().toISOString(),who:curEmp()?curEmp().name:'Owner',role:curEmp()?curEmp().role:'Owner',a:a});S.log=S.log.slice(0,200);save(S)}
+function curEmp(){return S.employees.find(function(e){return e.id===S.currentEmpId})||null}
+function role(){var e=curEmp();return e?e.role:'Owner'}
+async function hashPin(pin,salt){
+ salt=salt||Math.random().toString(36).slice(2)+Date.now().toString(36);
+ var txt=salt+':'+pin;
+ if(window.crypto&&crypto.subtle&&window.isSecureContext!==false){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return{salt:salt,hash:Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}}catch(e){}}
+ var h=5381;for(var i=0;i<txt.length;i++)h=((h<<5)+h+txt.charCodeAt(i))>>>0;return{salt:salt,hash:'fb'+h.toString(16)};
+}
+async function checkPin(pin,rec){if(!rec||!rec.hash)return false;var r=await hashPin(pin,rec.salt);return r.hash===rec.hash}
+function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:999999;background:#0b1226;color:#f5c542;border:1px solid #f5c542;padding:10px 16px;border-radius:14px;font-weight:800;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5)';document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+/* ---------- styles + UI ---------- */
+var st=document.createElement('style');st.textContent=
+'#vbkLockOverlay{position:fixed;inset:0;z-index:999990;background:radial-gradient(1000px 600px at 50% -10%,#123524,#070d1f 60%);display:none;align-items:center;justify-content:center;padding:20px}'+
+'.vbkSecCard{background:linear-gradient(160deg,#101a33,#0a1122);border:1px solid rgba(245,197,66,.45);border-radius:24px;padding:24px;max-width:420px;width:100%;color:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}'+
+'.vbkSecBtn{background:linear-gradient(135deg,#f5c542,#d99a16);color:#141414;border:0;border-radius:14px;padding:12px 16px;font-weight:900;cursor:pointer;width:100%;margin-top:10px}'+
+'.vbkSecBtn2{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(245,197,66,.5);border-radius:14px;padding:11px 16px;font-weight:800;cursor:pointer;width:100%;margin-top:10px}'+
+'.vbkSecIn{width:100%;box-sizing:border-box;background:#070d1f;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:12px;font-size:16px;text-align:center;letter-spacing:6px}'+
+'#vbkSecPanel{position:fixed;inset:0;z-index:999980;background:rgba(3,6,16,.82);display:none;overflow:auto;padding:16px}'+
+'.vbkSecSec{background:rgba(255,255,255,.05);border:1px solid rgba(245,197,66,.3);border-radius:18px;padding:14px;margin-top:12px;text-align:left}'+
+'.vbkSecSec h3{color:#f5c542;margin:0 0 8px;font-size:15px}.vbkSecSec label{font-size:11px;color:#cbd5e1;font-weight:700}'+
+'.vbkSecField{width:100%;box-sizing:border-box;background:#070d1f;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:10px;margin:4px 0 8px}'+
+'#vbkEmpBadge{position:fixed;right:12px;bottom:96px;z-index:999970;background:#0b1226;color:#f5c542;border:1px solid rgba(245,197,66,.6);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}'+
+'#vbkSecFab{position:fixed;left:12px;bottom:96px;z-index:999970;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#123524,#0b1226);color:#f5c542;border:1px solid rgba(245,197,66,.7);font-size:19px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}';
+document.head.appendChild(st);
+var lock=document.createElement('div');lock.id='vbkLockOverlay';
+lock.innerHTML='<div class="vbkSecCard"><div style="font-size:44px">🔒</div><h2 style="color:#f5c542;margin:6px 0">VSmart Store Locked</h2><p style="color:#cbd5e1;font-size:13px">PIN podunga illa fingerprint / face use pannunga</p><input id="vbkLockPin" class="vbkSecIn" type="password" inputmode="numeric" maxlength="8" placeholder="••••"><div id="vbkLockMsg" style="color:#fca5a5;font-size:12px;min-height:16px;margin-top:6px"></div><button class="vbkSecBtn" id="vbkUnlockBtn">Unlock</button><button class="vbkSecBtn2" id="vbkBioBtn">👆 Fingerprint / Face Unlock</button></div>';
+document.body.appendChild(lock);
+var panel=document.createElement('div');panel.id='vbkSecPanel';document.body.appendChild(panel);
+var fab=document.createElement('button');fab.id='vbkSecFab';fab.title='Security & Employees';fab.textContent='🛡️';document.body.appendChild(fab);
+var badge=document.createElement('button');badge.id='vbkEmpBadge';document.body.appendChild(badge);
+function updBadge(){var e=curEmp();badge.textContent='👤 '+(e?e.name+' · '+e.role:'Owner')+' ▾'}
+/* ---------- lock logic ---------- */
+var attempts=0,lockUntil=0,lastAct=Date.now(),locked=false;
+function doLock(){if(!S.pin)return;locked=true;lock.style.display='flex';var i=document.getElementById('vbkLockPin');i.value='';setTimeout(function(){i.focus()},80);document.getElementById('vbkBioBtn').style.display=S.credId?'block':'none'}
+function doUnlock(){locked=false;attempts=0;lock.style.display='none';lastAct=Date.now();logAct('Unlocked app')}
+async function tryUnlock(){
+ if(Date.now()<lockUntil){document.getElementById('vbkLockMsg').textContent='Konjam wait pannunga…';return}
+ var pin=document.getElementById('vbkLockPin').value.trim();
+ if(await checkPin(pin,S.pin)){doUnlock();toast('✅ Unlocked')}
+ else{attempts++;var wait=Math.min(30000,attempts*attempts*1000);lockUntil=Date.now()+wait;document.getElementById('vbkLockMsg').textContent='Wrong PIN ❌ '+(attempts>1?Math.ceil(wait/1000)+'s wait':'');logAct('Wrong PIN attempt')}
+}
+document.getElementById('vbkUnlockBtn').onclick=tryUnlock;
+document.getElementById('vbkLockPin').addEventListener('keydown',function(e){if(e.key==='Enter')tryUnlock()});
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(!locked)lastAct=Date.now()},{passive:true})});
+setInterval(function(){if(S.pin&&!locked&&S.timeout>0&&Date.now()-lastAct>S.timeout*60000){logAct('Auto-locked ('+S.timeout+' min)');doLock()}},15000);
+/* ---------- WebAuthn ---------- */
+function b64u(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function ub64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function bioAvailable(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function bioRegister(){
+ if(!await bioAvailable()){toast('Indha device-la fingerprint/face illa — PIN use pannunga');return}
+ try{
+  var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'VSmart Store'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'vsmart-owner',displayName:'VSmart Store Owner'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+  S.credId=b64u(cred.rawId);save(S);logAct('Fingerprint/Face registered');toast('✅ Fingerprint / Face set aayiduchu');renderPanel();
+ }catch(e){toast('Fingerprint set aagala — PIN use pannunga')}
+}
+async function bioUnlock(){
+ if(!S.credId){toast('First Security-la fingerprint set pannunga');return}
+ try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(S.credId)}],userVerification:'required',timeout:60000}});doUnlock();toast('✅ Unlocked')}
+ catch(e){document.getElementById('vbkLockMsg').textContent='Fingerprint work aagala — PIN podunga'}
+}
+document.getElementById('vbkBioBtn').onclick=bioUnlock;
+/* ---------- permissions ---------- */
+var FORBID={Cashier:/zreport|report|openProfileDrawer|navigateRoyalNav\('stocks'\)|navigateRoyalNav\('stock_update'\)|delete|removeStock|advTile|openAdvTool/i,Manager:/vbkSec|ownerSettings/i};
+function applyPerms(){
+ var r=role();updBadge();
+ document.querySelectorAll('[onclick]').forEach(function(el){
+  var oc=el.getAttribute('onclick')||'';
+  if(r==='Cashier'&&FORBID.Cashier.test(oc)){el.style.display='none';el.dataset.vbkHidden='1'}
+  else if(el.dataset.vbkHidden){el.style.display='';delete el.dataset.vbkHidden}
+ });
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest&&e.target.closest('[onclick]');if(!el)return;var oc=el.getAttribute('onclick')||'';
+ if(role()==='Cashier'&&FORBID.Cashier.test(oc)){e.preventDefault();e.stopPropagation();toast('🔒 Cashier-ku indha section illa')}
+},true);
+setInterval(applyPerms,3000);
+/* ---------- panel ---------- */
+function empRows(){
+ if(!S.employees.length)return '<p style="color:#94a3b8;font-size:12px">Employee illa. Owner dhaan ellame.</p>';
+ return S.employees.map(function(e){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div><b style="color:#fff">'+esc(e.name)+'</b> <span style="color:#f5c542;font-size:11px;font-weight:900">'+esc(e.role)+'</span>'+(S.currentEmpId===e.id?' <span style="color:#4ade80;font-size:11px">● current</span>':'')+'</div><div style="display:flex;gap:6px"><button data-switch="'+e.id+'" style="background:#123524;color:#fff;border:1px solid #f5c542;border-radius:9px;padding:6px 9px;font-weight:800;cursor:pointer">Switch</button><button data-del="'+e.id+'" style="background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;border-radius:9px;padding:6px 9px;font-weight:800;cursor:pointer">✕</button></div></div>'}).join('');
+}
+function renderPanel(){
+ var r=role(),owner=r==='Owner';
+ panel.innerHTML='<div class="vbkSecCard" style="max-width:560px;margin:0 auto;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="color:#f5c542;margin:0">🛡️ Security & Privacy</h2><button id="vbkSecClose" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer">✕</button></div>'+
+ '<div class="vbkSecSec"><h3>🔒 App Lock PIN</h3><p style="color:#cbd5e1;font-size:12px">'+(S.pin?'PIN set aayirukku ✅':'PIN set pannala')+'</p>'+(owner?'<label>New PIN (4-8 digits)</label><input id="vbkNewPin" class="vbkSecField" type="password" inputmode="numeric" maxlength="8"><button class="vbkSecBtn" id="vbkSetPin">'+(S.pin?'Change PIN':'Set PIN')+'</button>'+(S.pin?'<button class="vbkSecBtn2" id="vbkRemovePin">Remove PIN</button>':''):'<p style="color:#fca5a5;font-size:12px">Owner mattum PIN maathalam</p>')+
+ '<label style="margin-top:10px;display:block">Auto-lock</label><select id="vbkTimeout" class="vbkSecField"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="0">Never</option></select><button class="vbkSecBtn2" id="vbkLockNow">🔒 Lock Now</button></div>'+
+ '<div class="vbkSecSec"><h3>👆 Fingerprint / Face</h3><p style="color:#cbd5e1;font-size:12px">'+(S.credId?'Set aayirukku ✅':'Set pannala')+' · Windows Hello / Android fingerprint / iPhone Face ID (Safari) support irundha work aagum, illana PIN.</p>'+(owner?'<button class="vbkSecBtn" id="vbkBioReg">Set Fingerprint / Face</button>':'')+'</div>'+
+ '<div class="vbkSecSec"><h3>👥 Employees</h3><div id="vbkEmpList">'+empRows()+'</div>'+(owner?'<label>Name</label><input id="vbkEmpName" class="vbkSecField"><label>Role</label><select id="vbkEmpRole" class="vbkSecField"><option>Cashier</option><option>Manager</option><option>Owner</option></select><label>Employee PIN</label><input id="vbkEmpPin" class="vbkSecField" type="password" inputmode="numeric" maxlength="8"><button class="vbkSecBtn" id="vbkEmpAdd">Add Employee</button>':'<p style="color:#94a3b8;font-size:12px">Cashier: billing mattum · Manager: reports/stock, owner settings illa · Owner: ellame</p>')+'</div>'+
+ '<div class="vbkSecSec"><h3>🔐 Session & Privacy</h3><p style="color:#cbd5e1;font-size:12px">Current: <b style="color:#f5c542">'+esc(curEmp()?curEmp().name+' ('+r+')':'Owner')+'</b><br>Device: '+esc(navigator.userAgent.slice(0,80))+'<br>Online: '+(navigator.onLine?'Yes':'No')+'</p><button class="vbkSecBtn2" id="vbkClearSession">Clear Session / Logout</button></div>'+
+ '<div class="vbkSecSec"><h3>📜 Activity Log</h3><div style="max-height:180px;overflow:auto;font-size:11px;color:#cbd5e1">'+(S.log.slice(0,40).map(function(l){return '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+esc(new Date(l.t).toLocaleString())+' · <b>'+esc(l.who)+'</b> ('+esc(l.role)+') · '+esc(l.a)+'</div>'}).join('')||'Log illa')+'</div></div></div>';
+ panel.style.display='block';
+ document.getElementById('vbkTimeout').value=String(S.timeout);
+ document.getElementById('vbkSecClose').onclick=function(){panel.style.display='none'};
+ document.getElementById('vbkTimeout').onchange=function(e){S.timeout=+e.target.value;save(S);toast('Auto-lock set ✅')};
+ document.getElementById('vbkLockNow').onclick=function(){if(!S.pin){toast('First PIN set pannunga');return}panel.style.display='none';logAct('Manual lock');doLock()};
+ var sp=document.getElementById('vbkSetPin');if(sp)sp.onclick=async function(){var p=document.getElementById('vbkNewPin').value.trim();if(!/^\d{4,8}$/.test(p)){toast('PIN 4-8 digits venum');return}S.pin=await hashPin(p);save(S);logAct('App PIN set/changed');toast('✅ PIN set aayiduchu');renderPanel()};
+ var rp=document.getElementById('vbkRemovePin');if(rp)rp.onclick=function(){delete S.pin;save(S);logAct('App PIN removed');renderPanel()};
+ var br=document.getElementById('vbkBioReg');if(br)br.onclick=bioRegister;
+ var ea=document.getElementById('vbkEmpAdd');if(ea)ea.onclick=async function(){var n=document.getElementById('vbkEmpName').value.trim(),ro=document.getElementById('vbkEmpRole').value,p=document.getElementById('vbkEmpPin').value.trim();if(!n||!/^\d{4,8}$/.test(p)){toast('Name + 4-8 digit PIN venum');return}S.employees.push({id:'e'+Date.now(),name:n,role:ro,pin:await hashPin(p)});save(S);logAct('Employee added: '+n+' ('+ro+')');renderPanel();applyPerms()};
+ panel.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(role()!=='Owner'){toast('Owner mattum');return}S.employees=S.employees.filter(function(e){return e.id!==b.dataset.del});save(S);renderPanel();applyPerms()}});
+ panel.querySelectorAll('[data-switch]').forEach(function(b){b.onclick=async function(){var e=S.employees.find(function(x){return x.id===b.dataset.switch});var p=prompt(e.name+' PIN podunga');if(p==null)return;if(await checkPin(p.trim(),e.pin)){S.currentEmpId=e.id;save(S);logAct('Switched user: '+e.name);toast('👤 '+e.name+' · '+e.role);renderPanel();applyPerms()}else toast('Wrong PIN ❌')}});
+ document.getElementById('vbkClearSession').onclick=function(){logAct('Session cleared / logout');panel.style.display='none';if(typeof window.logoutToAuth==='function')window.logoutToAuth();else toast('Session clear aayiduchu')};
+}
+fab.onclick=renderPanel;badge.onclick=renderPanel;
+/* inject into profile drawer */
+var tries=0,iv=setInterval(function(){var d=document.getElementById('profileDrawer');if(d&&!document.getElementById('vbkSecDrawerBtn')){var b=document.createElement('button');b.id='vbkSecDrawerBtn';b.textContent='🛡️ Security, App Lock & Employees';b.style.cssText='width:calc(100% - 24px);margin:12px;background:linear-gradient(135deg,#f5c542,#d99a16);color:#141414;border:0;border-radius:14px;padding:13px;font-weight:900;cursor:pointer';b.onclick=renderPanel;d.appendChild(b);clearInterval(iv)}if(++tries>30)clearInterval(iv)},1000);
+/* bill activity log */
+var bt=0,biv=setInterval(function(){if(typeof window.checkoutBill==='function'&&!window.checkoutBill._vbkSec){var orig=window.checkoutBill;window.checkoutBill=function(){logAct('Bill checkout');return orig.apply(this,arguments)};window.checkoutBill._vbkSec=1;clearInterval(biv)}if(++bt>30)clearInterval(biv)},1000);
+updBadge();applyPerms();
+if(S.pin)setTimeout(doLock,600);
+window.vbkSecurity={lock:doLock,open:renderPanel,role:role};
+})();
+</script>
+
 </body>
 
 </html>
