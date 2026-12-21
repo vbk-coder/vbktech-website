@@ -1,0 +1,22 @@
+name: restore-apk
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          C=$(git log --all --diff-filter=A --format=%H -1 -- downloads/VSmart-Store-final.apk)
+          echo "source commit $C"
+          git show "$C:downloads/VSmart-Store-final.apk" > downloads/VSmart-Store.apk
+          ls -l downloads/
+          rm .github/workflows/restore-apk.yml
+          git config user.name "vbk-coder"
+          git config user.email "vbk-coder@users.noreply.github.com"
+          git add -A
+          git commit -m "VSmart Store final APK"
+          git push
