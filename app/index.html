@@ -53464,15 +53464,14 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   var d=document.createElement('section');d.id='vbkMiniDashboard';d.setAttribute('aria-label','Shop quick tabs');
   d.innerHTML='<div class="vbk-mini-head"><div class="vbk-mini-title">⚡ Shop Quick Tabs</div><span class="vbk-mini-live"><i></i>LIVE</span></div>'
   +'<div class="vbk-mini-grid">'
-  +'<button type="button" class="vbk-mini-card vbk-mini-low" data-act="low"><span class="vbk-mini-ic">⚠️</span><div class="vbk-mini-label">Low Stock</div><div class="vbk-mini-value" data-k="low">0</div><div class="vbk-mini-sub" data-k="lownames">Stock healthy</div></button>'
   +'<button type="button" class="vbk-mini-card vbk-mini-kadan" data-act="kadan"><span class="vbk-mini-ic">📒</span><div class="vbk-mini-label">Kadan</div><div class="vbk-mini-value" data-k="kadan">₹0</div><div class="vbk-mini-sub" data-k="kadansub">No pending kadan</div></button>'
   +'<button type="button" class="vbk-mini-card vbk-mini-hold" data-act="hold"><span class="vbk-mini-ic">⏸️</span><div class="vbk-mini-label">Hold Bills</div><div class="vbk-mini-value" data-k="hold">0</div><div class="vbk-mini-sub" data-k="holdsub">No held bills</div></button>'
   +'<button type="button" class="vbk-mini-card vbk-mini-items" data-act="items"><span class="vbk-mini-ic">🧺</span><div class="vbk-mini-label">Stock Items</div><div class="vbk-mini-value" data-k="items">0</div><div class="vbk-mini-sub" data-k="itemssub">Total products</div></button>'
   +'</div>'
-  +'<div class="vbk-car-lane" data-act="low" role="button" tabindex="0" aria-label="Open low stock items" title="Tap to open low stock">'
-  +'<div class="vbk-car-head"><span>🚗 Low Stock Drop</span><span data-k="carcount">Checking…</span></div>'
+  +'<div class="vbk-car-lane" id="vbkCarNoticeLane" data-act="low" role="button" tabindex="0" aria-label="Open low stock items" title="Tap to open low stock">'
+  +'<div class="vbk-car-head"><span>🚗 Low Stock Notice</span><span data-k="carcount">Checking…</span></div>'
   +'<div class="vbk-car-stage"><div class="vbk-car-speed"></div><div class="vbk-car-road"></div>'
-  +'<div class="vbk-car-run"><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span>'
+  +'<div class="vbk-car-run"><div class="vbk-notice-board" data-k="noticeboard"><div class="vbk-notice-title">⚠️ Checking stock…</div><div class="vbk-notice-names"></div></div><div class="vbk-rope"></div><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span>'
   +'<svg class="vbk-car-bob" viewBox="0 0 118 52" width="118" height="52" aria-hidden="true"><defs><linearGradient id="vbkCarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>'
   +'<polygon points="106,27 118,21 118,36" fill="#fde68a" opacity=".38"/>'
   +'<path d="M34 18 L46 7 Q49 3 56 3 L76 3 Q82 3 87 8 L96 18 Z" fill="#115e59" stroke="#f5d076" stroke-width="1.6"/>'
@@ -53484,7 +53483,6 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   +'<g class="vbk-car-wheel"><circle cx="30" cy="39" r="10" fill="#111827" stroke="#e2e8f0" stroke-width="2"/><path d="M30 30 L30 48 M21 39 L39 39 M24 33 L36 45 M36 33 L24 45" stroke="#94a3b8" stroke-width="2"/><circle cx="30" cy="39" r="3" fill="#f5d076"/></g>'
   +'<g class="vbk-car-wheel"><circle cx="88" cy="39" r="10" fill="#111827" stroke="#e2e8f0" stroke-width="2"/><path d="M88 30 L88 48 M79 39 L97 39 M82 33 L94 45 M94 33 L82 45" stroke="#94a3b8" stroke-width="2"/><circle cx="88" cy="39" r="3" fill="#f5d076"/></g>'
   +'</svg></div></div>'
-  +'<div class="vbk-drop-zone" data-k="dropzone"><span class="vbk-drop-chip vbk-drop-ok">Loading stock…</span></div>'
   +'</div>';
   d.addEventListener('click',function(e){
    var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
@@ -53534,20 +53532,22 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   if(lowCard)lowCard.classList.toggle('vbk-mini-alert',low.length>0||empty.length>0);
   /* Car drops real low/empty stock names below as it runs */
   set('carcount',(low.length||empty.length)?(low.length+' low'+(empty.length?' • '+empty.length+' empty':'')):'All healthy ✅');
-  var zone=d.querySelector('[data-k="dropzone"]');
-  if(zone){
-   var drops=empty.concat(low).slice(0,8);
-   var sig=drops.map(function(p){return p.name+':'+p.stock}).join('|')+'#'+(low.length+empty.length);
-   if(zone.getAttribute('data-sig')!==sig){
-    zone.setAttribute('data-sig',sig);
+  var board=document.querySelector('[data-k="noticeboard"]');
+  if(board){
+   var drops=empty.concat(low);
+   var sig=drops.map(function(p){return p.name+':'+p.stock}).join('|');
+   if(board.getAttribute('data-sig')!==sig){
+    board.setAttribute('data-sig',sig);
     if(!drops.length){
-     zone.innerHTML='<span class="vbk-drop-chip vbk-drop-ok">✅ Stock healthy — no low stock</span>';
+     board.innerHTML='<div class="vbk-notice-title">✅ Ellam stock healthy</div><div class="vbk-notice-names">Low stock illa pa</div>';
     }else{
-     zone.innerHTML=drops.map(function(p,i){
-      var nm=String(p.name||'Item');if(nm.length>30)nm=nm.slice(0,29)+'…';
+     var names=drops.slice(0,3).map(function(p){
+      var nm=String(p.name||'Item');if(nm.length>26)nm=nm.slice(0,25)+'…';
       var q=Math.round(Number(p.stock||0)*100)/100;
-      return '<span class="vbk-drop-chip" style="animation-delay:'+(i*0.18)+'s">📦 '+escHtml(nm)+' <b>'+(q<=0?'EMPTY':q+' left')+'</b></span>';
-     }).join('')+((low.length+empty.length)>drops.length?'<span class="vbk-drop-chip" style="animation-delay:'+(drops.length*0.18)+'s">+'+((low.length+empty.length)-drops.length)+' more…</span>':'');
+      return '• '+escHtml(nm)+' — '+(q<=0?'EMPTY':q+' left');
+     }).join('<br>');
+     if(drops.length>3)names+='<br>• +'+(drops.length-3)+' more…';
+     board.innerHTML='<div class="vbk-notice-title">⚠️ '+drops.length+' products low stock-la irukku</div><div class="vbk-notice-names">'+names+'</div>';
     }
    }
   }
@@ -53555,7 +53555,7 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
  function ensure(){
   var sec=document.getElementById('simSec_billing');if(!sec)return;
   var all=sec.querySelectorAll('#vbkMiniDashboard');
-  all.forEach(function(e,i){if(i>0||!e.querySelector('[data-act="kadan"]')||!e.querySelector('.vbk-car-lane'))e.remove()});
+  all.forEach(function(e,i){if(i>0||!e.querySelector('[data-act="kadan"]'))e.remove()});
   var d=sec.querySelector('#vbkMiniDashboard')||build();
   /* Remove legacy bottom Voice/Barcode/Photo/Stocks quick-action buttons if any cached DOM has them */
   d.querySelectorAll('button').forEach(function(b){
@@ -53565,6 +53565,10 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   var stocks=document.getElementById('vbkStocksBillingLaunch')||sec.querySelector('.vbk-stocks-billing-launch');
   if(stocks&&stocks.parentElement===sec){if(d.parentElement!==sec||d.previousElementSibling!==stocks)stocks.after(d);}
   else if(d.parentElement!==sec)sec.appendChild(d);
+  /* Car notice animation: keezha irundhu thooki top gap-la (Instant Scan keezha) vai */
+  var lane=d.querySelector('.vbk-car-lane')||sec.querySelector('#vbkCarNoticeLane');
+  var instant=document.getElementById('vbkInstantScanCard');
+  if(lane&&instant&&instant.parentElement===sec){if(lane.parentElement!==sec||lane.previousElementSibling!==instant)instant.after(lane);}
   update(d);
  }
  function init(){ensure();setInterval(ensure,2000)}
@@ -53740,7 +53744,7 @@ html body #mainApp{padding-bottom:84px!important}
   var low=products.filter(function(p){var q=Number(p.stock||0);return q>0&&q<10}).sort(function(a,b){return Number(a.stock||0)-Number(b.stock||0)});
   return empty.concat(low);
  }
- function throwChip(lane){
+ function throwChip(lane){return; /* throw chips removed: notice board instead */
   var stage=lane.querySelector('.vbk-car-stage'),car=lane.querySelector('.vbk-car-run');
   if(!stage||!car||!document.body.contains(lane))return;
   var lr=lane.getBoundingClientRect();
@@ -53829,15 +53833,15 @@ html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36
   var stage=lane.querySelector('.vbk-car-stage'),car=lane.querySelector('.vbk-car-run');
   if(!stage||!car)return;
   lane.setAttribute('data-always-run','1');
-  var start=performance.now(),lastThrow=0,idx=0,DUR=4600;
+  var start=performance.now(),lastThrow=0,idx=0,DUR=7600;
   function frame(now){
    if(!document.body.contains(lane))return;
    var w=stage.clientWidth||lane.clientWidth||320;
    var t=((now-start)%DUR)/DUR;
-   var x=-155+t*(w+205);
+   var x=-445+t*(w+485);
    var y=Math.sin(now/95)*2;
    car.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
-   if(now-lastThrow>650&&x>0&&x<w-40){
+   if(false&&now-lastThrow>650&&x>0&&x<w-40){
     lastThrow=now;
     var items=lowItems();var chip=document.createElement('span');
     if(items.length){
@@ -53870,7 +53874,7 @@ html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36
   setInterval(function(){
    if(!document.body.contains(lane))return;
    var w=stage.clientWidth||320;var t=((performance.now()-start)%DUR)/DUR;
-   car.style.transform='translate3d('+(-155+t*(w+205)).toFixed(1)+'px,0,0)';
+   car.style.transform='translate3d('+(-445+t*(w+485)).toFixed(1)+'px,0,0)';
   },120);
  }
  function scan(){headerH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
@@ -53995,6 +53999,48 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
  html body #splashScreen #vbkLoadLogoBox{animation:vbkLogoArrivalGlow 1.72s ease-out 0s both!important}
 }
 </style>
+
+<style id="vbkCarNoticeRopeFix">
+/* ===== Car (forward, facing right) rope-la notice board izhuthutu pogum; top gap fill ===== */
+html body .vbk-drop-zone,html body .vbk-thrown-chip,html body .vbk-drop-chip{display:none!important}
+/* Remaining 3 tabs in one row (Low Stock tab replaced by car notice above) */
+html body #vbkMiniDashboard .vbk-mini-grid{grid-template-columns:repeat(3,1fr)!important}
+html body #vbkMiniDashboard .vbk-mini-value{font-size:21px!important}
+html body #vbkMiniDashboard .vbk-mini-sub{white-space:normal!important}
+@media(max-width:560px){html body #vbkMiniDashboard .vbk-mini-grid{grid-template-columns:1fr 1fr 1fr!important;gap:7px!important}html body #vbkMiniDashboard .vbk-mini-card{padding:10px 8px!important}html body #vbkMiniDashboard .vbk-mini-value{font-size:18px!important}}
+/* Lane sits in the top gap: right column, under Instant Scan, bottom of row 2 */
+html body #simSec_billing>#vbkCarNoticeLane{margin-top:0!important;width:100%!important;z-index:2!important}
+@media(min-width:1024px){
+ html body #simSec_billing>#vbkCarNoticeLane{grid-column:2!important;grid-row:2!important;align-self:end!important}
+}
+@media(max-width:1023px){
+ html body #simSec_billing>#vbkCarNoticeLane{order:4!important}
+ html body #simSec_billing>#vbkMainBillCartCard{order:5!important}
+ html body #simSec_billing>#vbkStocksBillingLaunch{order:6!important}
+ html body #simSec_billing>#vbkMiniDashboard{order:7!important}
+}
+html body #vbkCarNoticeLane .vbk-car-head{padding:8px 12px 0!important}
+html body #vbkCarNoticeLane .vbk-car-stage{height:100px!important}
+html body #vbkCarNoticeLane .vbk-car-stage::before{bottom:20px!important}
+html body #vbkCarNoticeLane .vbk-car-road{bottom:29px!important}
+html body #vbkCarNoticeLane .vbk-car-run{bottom:30px!important;overflow:visible!important}
+html body #vbkCarNoticeLane .vbk-car-run svg{transform:scaleX(1)!important} /* facing right, forward */
+html body #vbkCarNoticeLane .vbk-car-puff{left:-6px!important}
+/* Rope from car rear (left) to notice board */
+html body .vbk-rope{position:absolute;right:100%;bottom:24px;width:40px;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,#f5d076 0 6px,#92400e 6px 12px);transform:rotate(7deg);transform-origin:right center;box-shadow:0 2px 4px rgba(0,0,0,.55);z-index:1}
+/* Notice board trailing behind */
+html body .vbk-notice-board{position:absolute;right:calc(100% + 40px);bottom:2px;width:228px;max-width:62vw;padding:8px 11px 9px;border-radius:12px;color:#451a03;background:linear-gradient(165deg,#fff7d6,#fde68a 55%,#f5d076);border:3px solid #92400e;box-shadow:0 14px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.9);transform-origin:50% 0;animation:vbkNoticeSwing 1.15s ease-in-out infinite alternate;z-index:1}
+html body .vbk-notice-board::before,html body .vbk-notice-board::after{content:"";position:absolute;top:5px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#92400e 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+html body .vbk-notice-board::before{left:7px}html body .vbk-notice-board::after{right:7px}
+@keyframes vbkNoticeSwing{from{transform:rotate(-2.4deg) translateY(0)}to{transform:rotate(1.6deg) translateY(-2px)}}
+html body .vbk-notice-title{font-size:13px;font-weight:1000;line-height:1.25;text-align:center;color:#7c2d12}
+html body .vbk-notice-names{margin-top:4px;font-size:11px;font-weight:800;line-height:1.45;color:#451a03;white-space:normal;overflow:hidden}
+@media(prefers-reduced-motion:reduce){html body .vbk-notice-board{animation:vbkNoticeSwing 1.15s ease-in-out infinite alternate!important}}
+</style>
+<script id="vbkCarNoticeCleanupJs">
+(function(){function clean(){document.querySelectorAll('.vbk-thrown-chip,.vbk-drop-zone').forEach(function(e){e.remove()});}
+clean();setInterval(clean,900);})();
+</script>
 </body>
 
 </html>
