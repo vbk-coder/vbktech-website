@@ -36635,10 +36635,6 @@ Instructions:
                     </div>
                 </div>
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <button type="button" id="fsAiMobileMoreBtn" onclick="toggleFsAiMobileMoreControls()" title="Show Tools (Stocks, Loose, New, Log)"
-                        class="md:hidden px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-200 font-black text-[10.5px] whitespace-nowrap active:scale-95 transition">
-                        ☰ More
-                    </button>
                     <button type="button" id="fsAiReadModeBtn" onclick="cycleFsAiReadMode()" title="Voice Readout: Beep / Short / Full"
                         class="hidden sm:inline-flex px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-200 font-black text-[10.5px] whitespace-nowrap active:scale-95 transition">
                         🔔 Beep
@@ -36764,6 +36760,15 @@ Instructions:
                     class="py-2 px-1 rounded-xl bg-teal-400/20 hover:bg-teal-400/30 border border-teal-300/50 text-teal-100 font-black text-[10px] flex items-center justify-center gap-0.5 active:scale-95 transition whitespace-nowrap">
                     📲 Ext
                 </button>
+            </div>
+            <!-- Cart tools moved into top Tools (Discount, Bag, Split Pay, Hold, Recall, Override) -->
+            <div id="fsAiTopCartTools" class="relative z-10 grid grid-cols-3 gap-1.5 shrink-0 text-[10.5px] font-extrabold">
+                <button type="button" onclick="applyQuickCartDiscount()" class="py-2 px-1 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 active:scale-95 transition">🏷️ Discount</button>
+                <button type="button" onclick="quickAddCarryBagPrompt()" class="py-2 px-1 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-100 active:scale-95 transition">🛍️ Bag</button>
+                <button type="button" onclick="openSplitPaymentModal()" class="py-2 px-1 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-100 active:scale-95 transition">💳 Split Pay</button>
+                <button type="button" onclick="holdCurrentBill();renderFsAiCartV62()" class="py-2 px-1 rounded-xl bg-amber-400/15 border border-amber-300/30 text-amber-200 active:scale-95 transition">⏸ Hold/Next</button>
+                <button type="button" onclick="recallHeldBill();renderFsAiCartV62()" class="py-2 px-1 rounded-xl bg-white/10 border border-white/20 text-slate-100 active:scale-95 transition">↩ Recall</button>
+                <button type="button" id="btnOverrideCart_voice" onclick="vbkToggleCartOverrideBox('voice')" class="py-2 px-1 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-indigo-100 active:scale-95 transition">➕ Override</button>
             </div>
             </div>
 
@@ -36927,30 +36932,10 @@ Instructions:
                         items</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="fsAiCartToolsBtn" onclick="document.getElementById('fsAiCartToolsDrawer')?.classList.toggle('hidden')"
-                        class="px-2.5 py-1 rounded-xl bg-amber-300/20 border border-amber-300/45 text-amber-100 text-[10.5px] font-black whitespace-nowrap">⚙️ Tools</button>
                     <button type="button" onclick="clearCart(); renderFsAiCartV62();"
                         class="px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-300 text-[10.5px] font-bold whitespace-nowrap">✕ Clear</button>
                 </div>
             </div>
-            <!-- Single Clean Toggleable Voice Cart Tools Drawer (Discount, Bag, Split Pay, Hold/Wait, Recall, Override — ZERO duplicate strips!) -->
-            <div id="fsAiCartToolsDrawer" class="hidden px-3 py-2 bg-[#080e1a] border-b border-amber-300/25 shrink-0">
-                <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-extrabold">
-                    <button type="button" onclick="applyQuickCartDiscount();document.getElementById('fsAiCartToolsDrawer')?.classList.add('hidden')"
-                        class="py-2 px-1 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">🏷️ Discount</button>
-                    <button type="button" onclick="quickAddCarryBagPrompt();document.getElementById('fsAiCartToolsDrawer')?.classList.add('hidden')"
-                        class="py-2 px-1 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-100">🛍️ Bag</button>
-                    <button type="button" onclick="openSplitPaymentModal();document.getElementById('fsAiCartToolsDrawer')?.classList.add('hidden')"
-                        class="py-2 px-1 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-100">💳 Split Pay</button>
-                    <button type="button" onclick="holdCurrentBill();renderFsAiCartV62();document.getElementById('fsAiCartToolsDrawer')?.classList.add('hidden')"
-                        class="py-2 px-1 rounded-xl bg-amber-400/15 border border-amber-300/30 text-amber-200">⏸ Hold/Next</button>
-                    <button type="button" onclick="recallHeldBill();renderFsAiCartV62();document.getElementById('fsAiCartToolsDrawer')?.classList.add('hidden')"
-                        class="py-2 px-1 rounded-xl bg-white/10 border border-white/20 text-slate-100">↩ Recall</button>
-                    <button type="button" id="btnOverrideCart_voice" onclick="vbkToggleCartOverrideBox('voice');document.getElementById('fsAiCartToolsDrawer')?.classList.add('hidden')"
-                        class="py-2 px-1 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-indigo-100">➕ Override</button>
-                </div>
-            </div>
-            <div id="vbkOverrideBox_voice" class="hidden mx-3 my-1.5 p-2.5 rounded-2xl bg-[#0b1220] border border-amber-300/45 text-white space-y-2 shrink-0"></div>
             <!-- Smart Cross-Sell Hint & Live Undo Toast (hidden when empty) -->
             <div id="fsAiCrossSellHost" class="px-3 py-1 bg-[#060b16] border-b border-white/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar empty:hidden shrink-0"></div>
             <div id="fsAiUndoToastHost" class="px-3 pt-1.5 empty:hidden shrink-0"></div>
@@ -37004,8 +36989,6 @@ Instructions:
                 const toolsOpen = Boolean(toolsEl?.classList.contains('is-open'));
                 if (bLive) bLive.textContent = liveOpen ? '🎙️ Controls ▴' : '🎙️ Controls ▾';
                 if (bTools) bTools.textContent = toolsOpen ? '🧰 Tools ▴' : '🧰 Tools ▾';
-                const moreBtn = document.getElementById('fsAiMobileMoreBtn');
-                if (moreBtn) moreBtn.textContent = toolsOpen ? '✕ Hide' : '☰ More';
             };
             window.toggleFsAiMobileMoreControls = function (forceOpen) {
                 const wrap = document.getElementById('fsAiMobileControlsWrap');
@@ -37019,7 +37002,6 @@ Instructions:
                 const bTools = document.getElementById('fsAiMobSecBtn_tools');
                 if (bLive) bLive.textContent = liveEl?.classList.contains('is-open') ? '🎙️ Controls ▴' : '🎙️ Controls ▾';
                 if (bTools) bTools.textContent = willOpen ? '🧰 Tools ▴' : '🧰 Tools ▾';
-                if (btn) btn.textContent = willOpen ? '✕ Hide' : '☰ More';
             };
             window.openFsAiStocksDrawer = function () {
                 const stockWrap = document.getElementById('fsAiLeftStockBrowser');
