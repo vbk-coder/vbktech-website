@@ -3890,6 +3890,18 @@
 #authScreen select{padding-left:16px!important}
 #authScreen input[type="checkbox"]{width:18px;height:18px;accent-color:#10b981}
 </style>
+<style id="vbk-login-premium-fix">
+/* Premium login fix: kill yellow autofill, dark glass inputs, rich bg, card fit */
+#authScreen{min-height:100dvh!important;max-height:100dvh;overflow-y:auto!important;padding:18px 14px!important;box-sizing:border-box;
+ background:radial-gradient(1000px 560px at 18% -10%,rgba(16,185,129,.38),transparent 60%),radial-gradient(900px 560px at 92% 112%,rgba(212,175,55,.30),transparent 60%),radial-gradient(700px 460px at 82% 8%,rgba(20,184,166,.22),transparent 62%),radial-gradient(620px 420px at 4% 92%,rgba(5,150,105,.24),transparent 60%),linear-gradient(160deg,#02140e,#032117 45%,#010806)!important}
+#authScreen .vbk-login-card{width:min(440px,100%)!important;max-height:calc(100dvh - 170px);overflow-y:auto;scrollbar-width:none;background:linear-gradient(160deg,rgba(6,40,29,.82),rgba(2,18,13,.88))!important;border:1px solid rgba(245,208,118,.38)!important;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(52,211,153,.12),0 0 44px rgba(16,185,129,.18)!important;backdrop-filter:blur(16px)}
+#authScreen .vbk-login-card::-webkit-scrollbar{display:none}
+#authScreen input:not([type="checkbox"]):not([type="hidden"]),#authScreen select{background:rgba(1,16,12,.78)!important;color:#fff!important;border:1.5px solid rgba(245,208,118,.45)!important;caret-color:#f5d076}
+#authScreen input:-webkit-autofill,#authScreen input:-webkit-autofill:hover,#authScreen input:-webkit-autofill:focus,#authScreen input:-webkit-autofill:active{-webkit-text-fill-color:#fff!important;caret-color:#f5d076;box-shadow:0 0 0 1000px #031a12 inset!important;-webkit-box-shadow:0 0 0 1000px #031a12 inset!important;border:1.5px solid rgba(245,208,118,.55)!important;transition:background-color 99999s ease-in-out 0s}
+#authScreen input::placeholder{color:rgba(220,252,231,.45)!important}
+@media(max-height:820px){#authScreen{gap:8px!important;padding:10px!important}.vbk-login-logo-wrap{width:78px!important;height:78px!important}#authBrandHeader{font-size:1.55rem!important}#authScreen .vbk-login-card{max-height:calc(100dvh - 132px);padding:16px!important}.vbk-login-title{font-size:1.35rem!important}}
+@media(max-width:640px){#authScreen .vbk-login-card{max-height:calc(100dvh - 150px)}}
+</style>
 </head>
 
 <body data-vbk-theme="sovereign_noir" class="min-h-screen flex flex-col">
@@ -4047,6 +4059,10 @@
 <radialGradient id="vbkWheelMetal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f5d076"/><stop offset=".62" stop-color="#134e4a"/><stop offset="1" stop-color="#020617"/></radialGradient>
 <radialGradient id="vbkHeadLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff4cc"/><stop offset=".7" stop-color="rgba(245,208,118,.55)"/><stop offset="1" stop-color="rgba(245,208,118,0)"/></radialGradient>
 <linearGradient id="vbkBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(255,244,204,.75)"/><stop offset="1" stop-color="rgba(255,244,204,0)"/></linearGradient>
+<linearGradient id="vbkCrate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#d97706"/><stop offset="1" stop-color="#78350f"/></linearGradient>
+<linearGradient id="vbkBag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a7f3d0"/><stop offset="1" stop-color="#047857"/></linearGradient>
+<linearGradient id="vbkBottle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ecfeff"/><stop offset=".35" stop-color="#22d3ee"/><stop offset=".7" stop-color="#0e7490"/><stop offset="1" stop-color="#164e63"/></linearGradient>
+<linearGradient id="vbkOil" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbeb"/><stop offset=".4" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></linearGradient>
 <filter id="vbkSoftGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <ellipse cx="380" cy="238" rx="350" ry="14" fill="rgba(0,0,0,.55)"/>
@@ -4083,6 +4099,19 @@
 <path d="M194 178 H350" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
 <circle cx="206" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="225" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="244" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="263" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="282" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="301" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="320" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="339" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/>
 <text x="272" y="176" text-anchor="middle" font-size="13" font-weight="900" letter-spacing="3" fill="#fffbeb" font-family="'Plus Jakarta Sans',sans-serif">GROCERY</text>
+</g>
+<!-- visible products carried on wagons -->
+<g class="vbkCargo" filter="url(#vbkSoftGlow)">
+ <!-- FRESH wagon cargo -->
+ <g><rect x="28" y="42" width="56" height="50" rx="5" fill="url(#vbkCrate)" stroke="#451a03" stroke-width="2.5"/><path d="M28 58 H84 M56 42 V92 M28 42 L84 92 M84 42 L28 92" stroke="rgba(69,26,3,.55)" stroke-width="3"/><rect x="42" y="62" width="28" height="13" rx="3" fill="#ecfdf5"/><text x="56" y="72" text-anchor="middle" font-size="9" font-weight="900" fill="#065f46" font-family="'Plus Jakarta Sans',sans-serif">FRESH</text></g>
+ <g><path d="M92 92 L98 58 Q100 46 112 44 L124 44 Q136 46 138 58 L144 92Z" fill="url(#vbkBag)" stroke="#064e3b" stroke-width="2.5"/><path d="M104 44 Q118 32 132 44" fill="none" stroke="#065f46" stroke-width="5" stroke-linecap="round"/><circle cx="118" cy="70" r="12" fill="#f5d076" stroke="#92400e" stroke-width="2"/><text x="118" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#451a03">VBK</text></g>
+ <g><rect x="150" y="52" width="13" height="40" rx="5" fill="url(#vbkBottle)" stroke="#164e63" stroke-width="1.8"/><rect x="153" y="43" width="7" height="11" rx="2" fill="#f5d076"/><rect x="152" y="66" width="9" height="14" rx="2" fill="#ecfeff"/></g>
+ <g><rect x="166" y="58" width="11" height="34" rx="5" fill="url(#vbkOil)" stroke="#713f12" stroke-width="1.8"/><rect x="169" y="50" width="6" height="10" rx="2" fill="#0f766e"/></g>
+ <!-- GROCERY wagon cargo -->
+ <g><rect x="196" y="36" width="64" height="56" rx="6" fill="url(#vbkCrate)" stroke="#451a03" stroke-width="2.5"/><path d="M196 54 H260 M228 36 V92 M196 36 L260 92 M260 36 L196 92" stroke="rgba(69,26,3,.5)" stroke-width="3"/><rect x="210" y="60" width="36" height="15" rx="3" fill="#fffbeb"/><text x="228" y="71" text-anchor="middle" font-size="9" font-weight="900" fill="#92400e" font-family="'Plus Jakarta Sans',sans-serif">GROCERY</text></g>
+ <g><path d="M266 92 L273 52 Q276 40 290 38 L304 38 Q318 40 321 52 L328 92Z" fill="url(#vbkBag)" stroke="#064e3b" stroke-width="2.5"/><path d="M282 38 Q297 25 312 38" fill="none" stroke="#065f46" stroke-width="5" stroke-linecap="round"/><rect x="281" y="60" width="32" height="18" rx="4" fill="#fff7d6" stroke="#b45309"/><text x="297" y="72" text-anchor="middle" font-size="9" font-weight="900" fill="#7c2d12">RICE</text></g>
+ <g><rect x="332" y="46" width="14" height="46" rx="6" fill="url(#vbkOil)" stroke="#713f12" stroke-width="1.8"/><rect x="336" y="37" width="7" height="11" rx="2" fill="#b45309"/><rect x="335" y="62" width="9" height="16" rx="2" fill="#fffbeb"/></g>
+ <g><rect x="348" y="56" width="12" height="36" rx="5" fill="url(#vbkBottle)" stroke="#164e63" stroke-width="1.8"/><rect x="351" y="47" width="7" height="11" rx="2" fill="#f5d076"/></g>
 </g>
 <rect x="172" y="172" width="20" height="8" rx="4" fill="url(#vbkGoldMetal)"/><rect x="352" y="172" width="22" height="8" rx="4" fill="url(#vbkGoldMetal)"/>
 <!-- locomotive streamlined -->
@@ -54354,6 +54383,30 @@ html body #splashScreen #vbkLoadLogo{filter:drop-shadow(0 26px 30px rgba(0,0,0,.
 @media (min-width:1024px){html body #splashScreen #vbkLoadScene{height:clamp(230px,36vh,330px)!important}html body #splashScreen #vbkTrainWrap{width:min(78vw,900px)!important;margin-left:calc(min(78vw,900px)/-2)}}
 @media (max-height:720px){html body #splashScreen #vbkLoadScene{height:clamp(146px,27vh,200px)!important}html body #splashScreen #vbkTrainWrap{bottom:20px!important}}
 @media (prefers-reduced-motion:reduce){html body #splashScreen #vbkTrainWrap{animation:vbkPremTrainArrive 1.72s cubic-bezier(.25,.75,.25,1) 0s both!important}html body #splashScreen .vbkTrainWheel{animation:vbkWheelSpin .34s linear infinite!important}}
+</style>
+<style id="vbkTrainBigCargo">
+/* ===== Loading train BIG full-screen + visible products on wagons ===== */
+@keyframes vbkCargoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+html body #splashScreen #vbkLoadLogoBox{width:clamp(104px,22vmin,168px)!important}
+html body #splashScreen #vbkLoadName{font-size:clamp(38px,7.6vw,72px)!important}
+html body #splashScreen #vbkLoadScene{flex:1 1 auto!important;width:100vw!important;max-width:100vw!important;min-height:250px!important;height:auto!important;overflow:hidden!important}
+html body #splashScreen #vbkTrainWrap{left:.5%!important;bottom:30px!important;width:min(99vw,138dvh,1580px)!important}
+html body #splashScreen .vbkCargo{transform-box:fill-box;transform-origin:50% 100%;animation:vbkCargoBob .42s ease-in-out infinite alternate!important;animation-play-state:running!important}
+html body #splashScreen #vbkTrainScene::before{width:min(60vw,520px);margin-left:calc(min(60vw,520px)/-2);font-size:clamp(18px,3.4vw,32px);padding:8px 12px 7px}
+@media(max-width:700px){
+ html body #splashScreen #vbkLoadLogoBox{width:clamp(96px,30vw,138px)!important}
+ html body #splashScreen #vbkLoadName{font-size:clamp(34px,10.5vw,52px)!important}
+ html body #splashScreen #vbkLoadScene{min-height:230px!important}
+ html body #splashScreen #vbkTrainWrap{left:-7vw!important;width:min(114vw,150dvh)!important;bottom:28px!important}
+ html body #splashScreen #vbkTrainScene::before{width:min(82vw,400px);margin-left:calc(min(82vw,400px)/-2);font-size:clamp(16px,5.2vw,23px)}
+}
+@media(max-height:620px){
+ html body #splashScreen #vbkLoadLogoBox{width:clamp(78px,20vmin,112px)!important}
+ html body #splashScreen #vbkLoadName{font-size:clamp(30px,7vw,48px)!important}
+ html body #splashScreen #vbkLoadScene{min-height:180px!important}
+ html body #splashScreen #vbkTrainWrap{width:min(99vw,118dvh,1200px)!important;bottom:24px!important}
+}
+@media(prefers-reduced-motion:reduce){html body #splashScreen .vbkCargo{animation:vbkCargoBob .42s ease-in-out infinite alternate!important}}
 </style>
 </body>
 
