@@ -1530,6 +1530,100 @@ section{padding:72px 0}
   .float-shape{translate:none}
 }
 
+/* ===== v10: laptop 3D animation fix =====
+   Why a laptop looked dead: (1) the main 3D scenes only tilted on mouse-hover
+   and idle motion was slow/subtle, so nothing visibly moved; (2) Windows
+   "Animation effects OFF" makes the browser report prefers-reduced-motion,
+   and the old rules then froze EVERY animation (.01ms x1 + animation:none) —
+   phone animated, laptop frozen. Fix: continuous idle 3D sway on every
+   device (no mouse needed), and reduced-motion now means calm/slow/small
+   motion instead of a frozen page. Mouse parallax/tilt stay off there. */
+@keyframes sway3d{0%,100%{rotate:y -12deg}50%{rotate:y 12deg}}
+@keyframes sway3dSoft{0%,100%{rotate:y -6deg}50%{rotate:y 6deg}}
+@keyframes sway3dCard{0%,100%{rotate:y -4deg}50%{rotate:y 4deg}}
+
+/* big VBK logo always turning in 3D; mouse tilt (transform) adds on top */
+.logo-orbit-wrap .anim-logo,.logo-hero .anim-logo{animation:sway3d 6.5s ease-in-out infinite;transform-style:preserve-3d}
+.logo .anim-logo{animation:sway3dSoft 7s ease-in-out infinite}
+.stage-halo::before{animation-duration:15s}
+.stage-halo::after{animation-duration:11s}
+@keyframes chipFloat{0%,100%{translate:0 0}50%{translate:0 -14px}}
+.orbit-chip{animation-duration:3.8s}
+.anim-logo .ring{animation-duration:11s}
+.anim-logo .orbit{animation-duration:5s}
+
+/* dashboard, phone, device duo, scene/gallery cards: idle 3D sway */
+.dash{animation:dashFloat 6s ease-in-out infinite,sway3dSoft 8s ease-in-out infinite}
+.phone3d{animation:phoneFloat 5.6s ease-in-out infinite,sway3dSoft 7s ease-in-out infinite}
+.mini-phone{animation:duoFloat 5.5s ease-in-out infinite,sway3dSoft 6.5s ease-in-out infinite}
+.mini-laptop{animation:duoFloat 6.5s ease-in-out infinite reverse,sway3dSoft 7.5s ease-in-out infinite reverse}
+.scene-card{animation:sway3dCard 9s ease-in-out infinite}
+.scene-card:nth-child(2){animation-delay:-3s}
+.scene-card:nth-child(3){animation-delay:-6s}
+.g-card{animation:sway3dCard 10s ease-in-out infinite}
+.g-card:nth-child(2){animation-delay:-3.4s}
+.g-card:nth-child(3){animation-delay:-6.8s}
+
+/* ambient 3D shapes / aurora / hero rings: clearly moving on a laptop */
+.ring3d{animation-duration:9s}
+.cube3d{animation-duration:11s}
+.diamond3d{animation-duration:7s}
+@keyframes shapeSpin{from{transform:rotateX(58deg) rotateY(-16deg) rotateZ(0deg)}to{transform:rotateX(58deg) rotateY(-16deg) rotateZ(360deg)}}
+@keyframes shapeSpinRev{from{transform:rotateX(-26deg) rotateY(0deg)}to{transform:rotateX(-26deg) rotateY(-360deg)}}
+@keyframes diamondFloat{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(-26px)}}
+.aurora{animation-duration:11s}
+.aurora.b{animation-duration:14s}
+.orb{animation-duration:10s}
+.hero::before{animation-duration:28s}
+.hero::after{animation-duration:34s}
+
+@media(prefers-reduced-motion:reduce){
+  /* calm, slow, small — but alive, incl. Windows animation-off laptops */
+  .aurora{animation:auroraMove 26s ease-in-out infinite alternate!important}
+  .aurora.b{animation-direction:alternate-reverse!important}
+  .orb{animation:drift 24s ease-in-out infinite alternate!important}
+  .orb.b{animation-delay:-8s!important}
+  .ring3d{animation:shapeSpin 30s linear infinite!important}
+  .cube3d{animation:shapeSpinRev 34s linear infinite!important}
+  .diamond3d{animation:diamondFloat 14s ease-in-out infinite!important}
+  .float-shape{translate:none}
+  .anim-logo .ring{animation:ringSpin 26s linear infinite!important}
+  .anim-logo .ring-rev{animation:ringSpinRev 30s linear infinite!important}
+  .anim-logo .orbit{animation:ringSpin 18s linear infinite!important}
+  .anim-logo .gear{animation:ringSpin 16s linear infinite!important}
+  .anim-logo .scanline{animation:scanMove 7s ease-in-out infinite alternate!important}
+  .anim-logo .bar{animation:barRise 4.5s ease-in-out infinite alternate!important}
+  .anim-logo .b2{animation-delay:.5s!important}
+  .anim-logo .b3{animation-delay:1s!important}
+  .anim-logo .spark{animation:sparkPulse 5s ease-in-out infinite!important}
+  .anim-logo .circuit{animation:circuitFlow 3.5s linear infinite!important}
+  .anim-logo.mass svg,.anim-logo.hero-logo svg,.anim-logo.big svg{animation:logoFloat 9s ease-in-out infinite!important}
+  .logo-orbit-wrap .anim-logo,.logo-hero .anim-logo{animation:sway3dSoft 11s ease-in-out infinite!important}
+  .logo .anim-logo{animation:sway3dSoft 12s ease-in-out infinite!important}
+  .stage-halo{animation:haloPulse 8s ease-in-out infinite!important}
+  .stage-halo::before{animation:ringSpin 34s linear infinite!important}
+  .stage-halo::after{animation:ringSpinRev 28s linear infinite!important}
+  .orbit-chip{animation-name:chipFloat!important;animation-duration:7s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
+  .dash{animation-name:dashFloat,sway3dSoft!important;animation-duration:10s,12s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
+  .phone3d{animation-name:phoneFloat,sway3dSoft!important;animation-duration:9s,11s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
+  .mini-phone,.mini-laptop{animation:duoFloat 9s ease-in-out infinite!important}
+  .scene-card,.g-card{animation-name:sway3dCard!important;animation-duration:14s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
+  .scene-card img,.g-card img,.proj-img img,.founder-visual img{animation-name:kenBurns!important;animation-duration:30s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important;animation-direction:alternate!important}
+  .marquee-track{animation:marq 55s linear infinite!important}
+  .hero h1 .grad,.head h2 .grad,.quote-text,.brand-line{animation:gradFlow 10s ease-in-out infinite alternate!important}
+  .nav-dl{animation:navDlPulse 4.5s ease-in-out infinite!important}
+  .btn-smart{animation:smartFlow 9s ease-in-out infinite alternate,smartPulse 5s ease-in-out infinite!important}
+  .bill-row,.mini-row{animation-name:rowGlow!important;animation-duration:8s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
+  .hero::before{animation:ringSpin 60s linear infinite!important}
+  .hero::after{animation:ringSpinRev 70s linear infinite!important}
+  .side-rail::after{animation:railDot 10s ease-in-out infinite alternate!important}
+  .wave i{animation-name:wave!important;animation-duration:2.2s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
+  .ps-sales .bars i{animation-name:barGrow!important;animation-duration:5s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important;animation-direction:alternate!important}
+  .hotspot{animation:hotPulse 4s ease-in-out infinite!important}
+  .scene-play{animation:playPulse 4.5s ease-in-out infinite!important}
+  .tab-btn.dl svg,.nav-dl svg,.btn-smart .dl-arrow svg{animation:arrowBob 3s ease-in-out infinite!important}
+}
+
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
@@ -3530,6 +3624,87 @@ document.addEventListener("pointermove",function(e){
     ticking=false;
   });
 },{passive:true});
+})();
+</script>
+<script>
+/* ===== v10: reduced-motion laptops still get calm live motion =====
+   Windows "Animation effects OFF" -> prefers-reduced-motion: reduce, and the
+   older scripts then skipped particles + word/quote rotation entirely, so a
+   laptop looked frozen while the phone animated. Now: slow sparse particles
+   and slow word + quote rotation. Mouse parallax/tilt stay off. */
+(function(){
+"use strict";
+if(!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+
+/* slow sparse particle field (canvas is empty: main script skipped it) */
+var cv=document.getElementById("particles");
+if(cv&&cv.getContext){
+  var ctx=cv.getContext("2d"),W=0,H=0,dots=[],running=true;
+  function size(){
+    var dpr=Math.min(window.devicePixelRatio||1,1.4);
+    W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size();window.addEventListener("resize",size);
+  for(var i=0;i<38;i++)dots.push({x:Math.random(),y:Math.random(),r:1.2+Math.random()*2.2,
+    vx:(Math.random()-.5)*.00018,vy:-(.0001+Math.random()*.00028),
+    gold:Math.random()<.3,ph:Math.random()*6.28});
+  document.addEventListener("visibilitychange",function(){running=!document.hidden;if(running)requestAnimationFrame(frame);});
+  function frame(ts){
+    if(!running)return;
+    ctx.clearRect(0,0,W,H);
+    for(var j=0;j<dots.length;j++){var d=dots[j];
+      d.x+=d.vx;d.y+=d.vy;
+      if(d.y<-.02){d.y=1.02;d.x=Math.random();}
+      if(d.x<-.02)d.x=1.02;if(d.x>1.02)d.x=-.02;
+      var tw=.4+.6*Math.abs(Math.sin(ts/2200+d.ph));
+      ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.r,0,6.29);
+      ctx.fillStyle=d.gold?"rgba(233,196,106,"+(.8*tw)+")":"rgba(110,231,183,"+(.85*tw)+")";
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* rotate Innovation / Automation / Future / Elevate chips slowly */
+var chips=document.querySelectorAll(".orbit-chip[data-word-chip]");
+if(chips.length>1){
+  var ci=0;
+  setInterval(function(){
+    if(document.hidden)return;
+    ci=(ci+1)%chips.length;
+    chips[ci].click();
+  },3600);
+}
+
+/* rotate quotes slowly (same lines as the v8 rotator) */
+var QUOTES={
+  vision:[
+    "We don't wait for the future — we build it.",
+    "Innovation is our habit. Automation is our language.",
+    "Small shop. Big dream. Technology for everyone.",
+    "Today's idea becomes tomorrow's revolution."
+  ],
+  vsmart:[
+    "Speak. Bill. Grow.",
+    "Billing in seconds. Analysis in one glance.",
+    "Your voice is the fastest keyboard in your shop.",
+    "Every bill tells a story — VSmart helps you read it."
+  ]
+};
+document.querySelectorAll("[data-quote-set]").forEach(function(el){
+  var set=QUOTES[el.getAttribute("data-quote-set")];
+  if(!set||set.length<2)return;
+  var dotsBox=document.querySelector('[data-quote-dots="'+el.getAttribute("data-quote-set")+'"]');
+  var qi=0;
+  setInterval(function(){
+    if(document.hidden)return;
+    qi=(qi+1)%set.length;
+    el.textContent=set[qi];
+    if(dotsBox)dotsBox.querySelectorAll("i").forEach(function(d,i){d.classList.toggle("on",i===qi);});
+  },5200);
+});
 })();
 </script>
 </body>
