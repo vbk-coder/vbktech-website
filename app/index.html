@@ -52984,6 +52984,29 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 @media(max-height:700px){#vbkLoadLogoBox{width:clamp(78px,20vw,104px)!important}#vbkLoadScene{height:112px}#vbkLoadCart{font-size:68px;bottom:24px}}
 @media(prefers-reduced-motion:reduce){#vbkLoadCart,#vbkLoadTrack,.vstore-type-stage,#vStoreWelcomeSubTag,#vStoreWelcomeOverlay::after,#authScreen::before,#authScreen::after{animation:none!important}#vbkLoadCart{left:calc(50% - 45px);opacity:1}}
 </style>
+<style id="vbk-stocks-gap-fix">
+/* Stocks & Billing launch: PC right column under Instant Scan (fills gap beside Bill Cart). Single existing section, no duplicate. */
+@media(min-width:1024px){
+ body #simSec_billing{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(400px,.95fr)!important;gap:14px!important;align-items:start!important}
+ body #simSec_billing>*{margin-top:0!important;min-width:0!important}
+ body #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
+ body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:2!important}
+ body #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important}
+ body #simSec_billing>#vbkMainBillCartCard{grid-column:1!important;grid-row:3!important;position:static!important}
+ body #simSec_billing>.vbk-stocks-billing-launch{grid-column:2!important;grid-row:3!important;position:static!important;align-self:stretch!important;height:100%!important;min-height:190px!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:14px!important;padding:24px!important;font-size:17px!important;line-height:1.35!important;border-radius:24px!important}
+ body #simSec_billing>.vbk-stocks-billing-launch>span:first-child{font-size:19px!important;line-height:1.3!important}
+ body #simSec_billing>.vbk-stocks-billing-launch>span:last-child{font-size:13px!important;padding:9px 16px!important;background:#06070a!important;color:#f5d076!important;border-radius:12px!important}
+}
+@media(max-width:1023px){
+ body #simSec_billing{display:flex!important;flex-direction:column!important;gap:12px!important}
+ body #simSec_billing>*{margin-top:0!important;min-width:0!important}
+ body #simSec_billing>#billingTopSalesTodayBar{order:1!important}
+ body #simSec_billing>#billingAiHeroStage{order:2!important}
+ body #simSec_billing>#vbkInstantScanCard{order:3!important}
+ body #simSec_billing>#vbkMainBillCartCard{order:4!important;position:static!important}
+ body #simSec_billing>.vbk-stocks-billing-launch{order:5!important;position:static!important;min-height:64px!important}
+}
+</style>
 </body>
 
 </html>
