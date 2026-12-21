@@ -3911,7 +3911,30 @@
         </style>
         <span class="vbkLoadOrb" style="width:120px;height:120px;left:6%;top:12%;background:radial-gradient(circle,rgba(45,212,191,.42),transparent 68%)"></span><span class="vbkLoadOrb" style="width:150px;height:150px;right:4%;bottom:14%;background:radial-gradient(circle,rgba(245,208,118,.36),transparent 68%);animation-delay:.7s"></span><div id="vbkLoadWrap">
             <div id="vbkLoadSweep" aria-hidden="true"></div><div id="vbkLoadSparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="vbkLoadScene" aria-hidden="true"><span class="vbkLoadSpeed s1"></span><span class="vbkLoadSpeed s2"></span><span class="vbkLoadSpeed s3"></span><div class="vbkLoadFx" aria-hidden="true"><span class="vbkLoadScanGrid"></span><span class="vbkLoadRing3d r1"></span><span class="vbkLoadRing3d r2"></span><span class="vbkLoadRing3d r3"></span><span class="vbkLoadWave w1"></span><span class="vbkLoadWave w2"></span><span class="vbkLoadWave w3"></span><span class="vbkLoadParticles"><i style="--x:14%;--d:0.05s;--s:5px"></i><i style="--x:22%;--d:0.35s;--s:4px"></i><i style="--x:30%;--d:0.15s;--s:6px"></i><i style="--x:38%;--d:0.55s;--s:4px"></i><i style="--x:46%;--d:0.25s;--s:5px"></i><i style="--x:54%;--d:0.7s;--s:4px"></i><i style="--x:62%;--d:0.1s;--s:6px"></i><i style="--x:70%;--d:0.45s;--s:4px"></i><i style="--x:78%;--d:0.2s;--s:5px"></i><i style="--x:86%;--d:0.6s;--s:4px"></i><i style="--x:26%;--d:0.85s;--s:4px"></i><i style="--x:50%;--d:0.95s;--s:5px"></i><i style="--x:66%;--d:0.8s;--s:4px"></i><i style="--x:82%;--d:0.3s;--s:6px"></i></span></div>
+
+<style id="vbkTrainRunningStyle">
+/* ===== Loading train: animated running style + parallax ===== */
+@keyframes vbkParFar{from{background-position:0 100%}to{background-position:-720px 100%}}
+@keyframes vbkParMid{from{background-position:0 100%}to{background-position:-520px 100%}}
+@keyframes vbkParNear{from{background-position:0 100%}to{background-position:-340px 100%}}
+@keyframes vbkSpeedLine{0%{transform:translateX(110vw);opacity:0}12%{opacity:.9}88%{opacity:.9}100%{transform:translateX(-30vw);opacity:0}}
+@keyframes vbkRunShake{0%,100%{transform:translateY(0) rotate(-.25deg)}25%{transform:translateY(-3px) rotate(.3deg)}50%{transform:translateY(1px)}75%{transform:translateY(-2px) rotate(-.2deg)}}
+@keyframes vbkStationIn{0%,55%{transform:translateX(46vw);opacity:0}78%{opacity:1}100%{transform:translateX(0);opacity:1}}
+#vbkParFar,#vbkParMid,#vbkParNear{position:absolute;left:-4%;right:-4%;bottom:34px;pointer-events:none;background-repeat:repeat-x;background-position:0 100%}
+#vbkParFar{height:120px;z-index:0;opacity:.5;background-image:radial-gradient(90px 70px at 60px 100%,rgba(20,184,166,.5) 98%,transparent),radial-gradient(120px 92px at 240px 100%,rgba(13,148,136,.42) 98%,transparent),radial-gradient(80px 62px at 420px 100%,rgba(245,208,118,.30) 98%,transparent),radial-gradient(110px 84px at 600px 100%,rgba(20,184,166,.45) 98%,transparent);background-size:720px 120px;animation:vbkParFar 1.5s linear both}
+#vbkParMid{height:92px;z-index:1;opacity:.75;background-image:linear-gradient(180deg,transparent 34px,rgba(6,40,31,.95) 34px),repeating-linear-gradient(90deg,transparent 0 54px,rgba(94,234,212,.55) 54px 58px,transparent 58px 130px);background-size:520px 92px,520px 92px;clip-path:polygon(0 100%,0 62%,7% 62%,7% 30%,16% 30%,16% 55%,25% 55%,25% 18%,35% 18%,35% 48%,45% 48%,45% 34%,55% 34%,55% 58%,64% 58%,64% 24%,74% 24%,74% 52%,83% 52%,83% 38%,92% 38%,92% 60%,100% 60%,100% 100%);animation:vbkParMid 1.5s linear both}
+#vbkParNear{height:56px;bottom:30px;z-index:2;opacity:.9;background-image:radial-gradient(16px 30px at 24px 100%,rgba(4,47,36,.98) 96%,transparent),radial-gradient(13px 24px at 96px 100%,rgba(6,78,59,.95) 96%,transparent),radial-gradient(18px 34px at 190px 100%,rgba(4,47,36,.98) 96%,transparent),radial-gradient(12px 22px at 280px 100%,rgba(6,78,59,.95) 96%,transparent);background-size:340px 56px;animation:vbkParNear 1.5s linear both}
+.vbkSpeedLine{position:absolute;right:0;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(94,234,212,.95),rgba(245,208,118,.95),transparent);z-index:5;pointer-events:none;filter:drop-shadow(0 0 8px rgba(94,234,212,.8));animation:vbkSpeedLine .62s linear infinite}
+.vbkSpeedLine.sl1{top:16%;width:180px}.vbkSpeedLine.sl2{top:34%;width:240px;animation-delay:.18s}.vbkSpeedLine.sl3{top:54%;width:150px;animation-delay:.34s}.vbkSpeedLine.sl4{top:72%;width:210px;animation-delay:.47s}
+#vbkTrainWrap svg{animation:vbkRunShake .22s linear infinite!important}
+.vbkTrainWheel{animation-duration:.28s!important}
+.vbkSmokePuff{animation-duration:.72s!important}
+#vbkTrainTrack{animation-duration:.16s!important}
+.vbkStationSign{animation:vbkStationIn 1.55s cubic-bezier(.22,.9,.3,1) both,vbkStationGlow 1.1s ease-in-out 1.2s infinite!important}
+@media (prefers-reduced-motion:reduce){#vbkParFar,#vbkParMid,#vbkParNear,.vbkSpeedLine,#vbkTrainWrap svg{animation:none!important}.vbkSpeedLine{display:none}}
+</style>
 <div id="vbkTrainScene" aria-hidden="true">
+ <div id="vbkParFar"></div><div id="vbkParMid"></div><div id="vbkParNear"></div><span class="vbkSpeedLine sl1"></span><span class="vbkSpeedLine sl2"></span><span class="vbkSpeedLine sl3"></span><span class="vbkSpeedLine sl4"></span>
  <div id="vbkTrainPlatform"></div><div id="vbkTrainTrack"></div>
  <div id="vbkTrainWrap">
   <svg viewBox="0 0 720 250" role="img" aria-label="Train arriving at VSmart Store station">
