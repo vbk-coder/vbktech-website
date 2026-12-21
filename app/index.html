@@ -6,9 +6,9 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <meta name="vbk-app-version" content="2026.12.21-1625" />
-    <!-- VBK-APP-VERSION 2026.12.21-1625 -->
-    <script>window.__VBK_APP_VERSION__="2026.12.21-1625";(function(){try{var v="2026.12.21-1625";if(localStorage.getItem("vbk_app_version")!==v){localStorage.setItem("vbk_app_version",v);if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(location.search.indexOf("v=")<0&&!sessionStorage.getItem("vbk_ver_reload")){sessionStorage.setItem("vbk_ver_reload","1");location.replace(location.pathname+"?v="+v+location.hash);}}}catch(e){}})();</script>
+    <meta name="vbk-app-version" content="2026.12.21-1635" />
+    <!-- VBK-APP-VERSION 2026.12.21-1635 -->
+    <script>window.__VBK_APP_VERSION__="2026.12.21-1635";(function(){try{var v="2026.12.21-1635";if(localStorage.getItem("vbk_app_version")!==v){localStorage.setItem("vbk_app_version",v);if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(location.search.indexOf("v=")<0&&!sessionStorage.getItem("vbk_ver_reload")){sessionStorage.setItem("vbk_ver_reload","1");location.replace(location.pathname+"?v="+v+location.hash);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ecfdf5" />
@@ -53132,6 +53132,251 @@ window.vbkLocalBackupImport=function(file){
   }
 })();
 </script>
+<script id="vbkToolsIosMicFinalFix">
+/* Final fix (2026-12-21):
+   TOOLS root cause: #fsAiMobileControlsWrap had Tailwind `hidden` and the
+   phone CSS only hid :not(.is-open) — no rule ever displayed .is-open, so
+   tapping Tools toggled a class but panel stayed display:none. Buttons were
+   in DOM all along. Also vbkOverrideBox_voice missing, and Kadan (z-50) /
+   Self-Bill (z-82) open BEHIND voice modal (z-97).
+   iPHONE MIC root causes: (1) SR-only loop: status said Listening before
+   onstart; if SR errored/stopped (not-allowed/service/language) the 4s
+   recorder fallback never fired because it required SR still active, and
+   its getUserMedia ran 4s after tap (transient activation expired).
+   (2) Original recorder+VAD+edge engine was bypassed by SR wrapper.
+   Fix: iOS single engine = recorder+VAD+edge started synchronously in tap;
+   SR (en-IN first) only if edge fails; debug line shows engine + last error. */
+(function(){
+  /* ---------- TOOLS visibility ---------- */
+  var st=document.createElement('style');
+  st.textContent='@media (max-width:767px){'+
+    '#vbkFullBillingAiModal #fsAiMobileControlsWrap.is-open{display:flex!important;flex-direction:column;gap:6px}'+
+    '#vbkFullBillingAiModal #fsAiLiveSectionMob.is-open{display:flex!important;flex-direction:column}'+
+    '#vbkFullBillingAiModal .vbk-fs-ai-studio-top.vbk-tools-open{max-height:66dvh!important}'+
+    '#vbkFullBillingAiModal .vbk-fs-ai-studio-top.vbk-live-open{max-height:52dvh!important}}'+
+    '#fsAiMicDebug{font-size:9.5px;font-weight:700;color:#7dd3fc;opacity:.9;padding:0 4px;word-break:break-word}';
+  document.head.appendChild(st);
+
+  function ensureOverrideBox(){
+    if(document.getElementById('vbkOverrideBox_voice'))return;
+    var grid=document.getElementById('fsAiTopCartTools'); if(!grid)return;
+    var box=document.createElement('div');
+    box.id='vbkOverrideBox_voice';
+    box.className='hidden p-2.5 rounded-2xl bg-[#0b1220] border border-amber-300/45 text-white space-y-2 relative z-10';
+    grid.parentNode.insertBefore(box,grid.nextSibling);
+  }
+  function raiseAboveVoice(id){
+    var el=document.getElementById(id); if(el){el.style.zIndex='120';}
+  }
+  function wireToolsButtons(){
+    ensureOverrideBox();
+    var grid=document.getElementById('fsAiTopCartTools'); if(!grid)return;
+    grid.querySelectorAll('button').forEach(function(b){
+      var t=(b.textContent||'').trim();
+      if(/Kadan/.test(t)&&!b._vbkWired){b._vbkWired=true;
+        b.onclick=function(){raiseAboveVoice('profileDrawer');
+          try{openProfileDrawer();}catch(e){}
+          setTimeout(function(){try{openAdvTool('kadan');}catch(e){}},120);};}
+      if(/Self-Bill/.test(t)&&!b._vbkWired){b._vbkWired=true;
+        b.onclick=function(){raiseAboveVoice('selfBillingModal');
+          try{openSelfBillingModal();}catch(e){}};}
+      if(/Split Pay/.test(t)&&!b._vbkWired){b._vbkWired=true;
+        var old=b.onclick;
+        b.onclick=function(){var r=old?old.call(b):null;
+          document.querySelectorAll('body > div').forEach(function(d){
+            if(d.id!=='vbkFullBillingAiModal'&&/Split/.test(d.textContent||'')&&getComputedStyle(d).position==='fixed')d.style.zIndex='120';});
+          return r;};}
+    });
+  }
+  function setSection(which,force){
+    var live=document.getElementById('fsAiLiveSectionMob');
+    var tools=document.getElementById('fsAiMobileControlsWrap');
+    var top=document.querySelector('#vbkFullBillingAiModal .vbk-fs-ai-studio-top');
+    var bLive=document.getElementById('fsAiMobSecBtn_live');
+    var bTools=document.getElementById('fsAiMobSecBtn_tools');
+    var target=(which==='tools')?tools:live;
+    var other=(which==='tools')?live:tools;
+    if(!target)return;
+    var willOpen=(typeof force==='boolean')?force:!target.classList.contains('is-open');
+    target.classList.toggle('is-open',willOpen);
+    if(willOpen){target.classList.remove('hidden');target.style.display='flex';
+      if(other){other.classList.remove('is-open');other.style.display='';}
+      wireToolsButtons();
+    }else{target.style.display='';}
+    if(top){top.classList.toggle('vbk-tools-open',!!(tools&&tools.classList.contains('is-open')));
+            top.classList.toggle('vbk-live-open',!!(live&&live.classList.contains('is-open')));}
+    if(bLive)bLive.textContent=(live&&live.classList.contains('is-open'))?'🎙️ Controls ▴':'🎙️ Controls ▾';
+    if(bTools)bTools.textContent=(tools&&tools.classList.contains('is-open'))?'🧰 Tools ▴':'🧰 Tools ▾';
+    if(willOpen&&top){setTimeout(function(){try{target.scrollIntoView({block:'nearest'});}catch(e){top.scrollTop=top.scrollHeight;}},30);}
+  }
+  window.toggleFsAiMobSection=function(which){setSection(which);};
+  window.toggleFsAiMobileMoreControls=function(force){setSection('tools',force);};
+  wireToolsButtons();
+  document.addEventListener('DOMContentLoaded',wireToolsButtons);
+
+  /* ---------- iPHONE MIC single engine ---------- */
+  var isIos=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!isIos)return;
+
+  var ctrl=null, mode='off', paused=false, lastErr='', engineInfo='';
+  var origStopFull=window.stopFullBillingAiV62;
+
+  function debug(extra){
+    var el=document.getElementById('fsAiMicDebug');
+    if(!el){el=document.createElement('div');el.id='fsAiMicDebug';
+      var row=document.getElementById('fsAiMobSectionRow');
+      if(row&&row.parentNode)row.parentNode.insertBefore(el,row.nextSibling);
+      else{var host=document.querySelector('#vbkFullBillingAiModal .vbk-fs-ai-studio-top');if(host)host.appendChild(el);}}
+    if(el)el.textContent='Mic: '+mode+(engineInfo?' · '+engineInfo:'')+
+      (lastErr?' · last error: '+lastErr:'')+(extra?' · '+extra:'');
+    try{window._vbkMicDebug={mode:mode,engine:engineInfo,lastError:lastErr};}catch(e){}
+  }
+  function status(t){
+    var f=document.getElementById('fsAiStatusLine'); if(f)f.textContent=t;
+    try{if(typeof setBillingAiStatus==='function')setBillingAiStatus(t);}catch(e){}
+  }
+  function caption(t){
+    var l=document.getElementById('fsAiLiveWords'); if(l)l.textContent=t;
+    try{if(typeof setBillingAiCaption==='function')setBillingAiCaption(t);}catch(e){}
+  }
+  function badge(live){
+    var b=document.getElementById('fsAiMicStateBadge');
+    if(b){b.textContent=live?'🟢 LIVE':'🔴 OFF';}
+    try{if(typeof window.setVsmartMicStateBadge==='function')
+      window.setVsmartMicStateBadge(live?'live':'off',live?'LIVE':'OFF');}catch(e){}
+    try{billingAiListening=!!live;billingAiActive=!!live;
+      if(typeof updateBillingAiUi==='function')updateBillingAiUi();}catch(e){}
+  }
+  function langHint(){
+    try{var l=(typeof billingMicLang!=='undefined'&&billingMicLang)||'auto';
+      return l;}catch(e){return 'auto';}
+  }
+  function commit(txt,items,reply){
+    txt=String(txt||'').trim(); if(!txt)return;
+    lastErr=''; caption('🎤 '+txt); debug('heard: '+txt.slice(0,40));
+    try{
+      if(items&&items.length&&typeof v83ApplyEdgeVoiceItems==='function')
+        v83ApplyEdgeVoiceItems(items,txt,reply||'');
+      else if(typeof processBillingUtteranceOnce==='function')processBillingUtteranceOnce([txt]);
+      else if(typeof handleBillingVoiceSpoken==='function')handleBillingVoiceSpoken(txt);
+    }catch(e){lastErr='cart: '+(e&&e.message||e);debug();}
+    try{if(typeof renderFsAiCartV62==='function')renderFsAiCartV62();}catch(e){}
+  }
+  function stopEngines(){
+    if(ctrl){try{ctrl.stop();}catch(e){} ctrl=null;}
+    try{if(typeof window.vbkIosVoiceStop==='function')window.vbkIosVoiceStop();}catch(e){}
+    try{if(typeof window.vbkIosMicFallbackStop==='function')window.vbkIosMicFallbackStop();}catch(e){}
+    mode='off'; paused=false;
+  }
+  function startSr(reason){
+    stopEngines();
+    window._vbkMicUserStopped=false;
+    mode='speech-recognition'; engineInfo='en-IN first'+(reason?' ('+reason+')':'');
+    /* en-IN first: ta-IN is the usual language-not-supported failure on iOS */
+    try{billingMicLang='en-IN';}catch(e){}
+    status('🟢 Listening (dictation) — speak now'); badge(true); debug();
+    if(typeof window.vbkIosVoiceStart==='function')window.vbkIosVoiceStart();
+    else{lastErr='no speech recognition';status('⚠️ Dictation not available — press Pause/Start to retry mic');debug();}
+  }
+  function startRecorder(){
+    stopEngines();
+    window._vbkMicUserStopped=false;
+    if(typeof window.vbkCreateIosContinuousMic!=='function'){startSr('recorder missing');return;}
+    mode='recorder'; engineInfo='mp4+VAD+edge, lang '+langHint(); lastErr='';
+    status('🟢 Listening — speak now'); caption('🎤 Speak now — your words will appear live...');
+    badge(true); debug('starting');
+    ctrl=window.vbkCreateIosContinuousMic({
+      langHint:langHint(), targetMode:'billing',
+      onStatus:function(s){
+        if(/⚠️/.test(s)){lastErr=s.replace(/^⚠️\s*/,'').slice(0,90);debug();}
+        status(s);
+      },
+      onLiveMeter:function(lvl,el,isVoice){
+        var m=document.getElementById('fsAiMicMeterBar');
+        if(m)m.style.width=Math.round(Math.max(4,Math.min(100,(lvl||0)*100)))+'%';
+        if(isVoice)debug('hearing voice');
+      },
+      onHearing:function(){debug('hearing voice');},
+      onRichResult:function(txt,items,reply){commit(txt,items,reply);},
+      onTranscript:function(txt){commit(txt,null,'');},
+      onError:function(msg){
+        lastErr=String(msg||'mic error').replace(/^⚠️\s*/,'').slice(0,110);
+        mode='off'; badge(false); status(msg); debug('tap Pause/Start to retry');
+      },
+      onAudioFallbackNeeded:function(reason){
+        lastErr=String(reason||window._lastIosAudioErr||'edge failed').slice(0,90);
+        debug('edge failed, switching');
+        startSr('edge: '+lastErr.slice(0,40));
+      }
+    });
+    /* start() calls getUserMedia synchronously — keep inside tap chain */
+    var p;
+    try{p=ctrl.start();}catch(e){lastErr=String(e&&e.message||e);debug();return;}
+    if(p&&p.then)p.then(function(ok){
+      if(ok){debug('recording');}
+      else if(mode==='recorder'){badge(false);debug('start failed');}
+    }).catch(function(e){lastErr=String(e&&e.message||e);badge(false);debug();});
+  }
+  function openVoice(){
+    var modal=document.getElementById('vbkFullBillingAiModal');
+    if(modal)modal.classList.remove('hidden');
+    try{if(typeof renderFsAiCartV62==='function')renderFsAiCartV62();}catch(e){}
+    try{if(typeof window.closeFsAiStocksDrawer==='function')window.closeFsAiStocksDrawer();}catch(e){}
+    wireToolsButtons();
+    if(!window.isSecureContext){lastErr='not HTTPS';mode='off';
+      status('⚠️ Microphone needs the HTTPS link');debug();return;}
+    startRecorder();
+  }
+  window.openFullBillingAiV62=openVoice;
+  window.toggleBillingAiStart=function(){
+    var modal=document.getElementById('vbkFullBillingAiModal');
+    if(mode!=='off'&&modal&&!modal.classList.contains('hidden')){window.stopFullBillingAiV62();return;}
+    openVoice();
+  };
+  window.startBillingAi=function(){openVoice();};
+  window.stopFullBillingAiV62=function(){
+    stopEngines(); window._vbkMicUserStopped=true; badge(false);
+    status('⏹ Stopped — mic off'); debug('stopped');
+    if(typeof origStopFull==='function'){try{origStopFull();}catch(e){}}
+    var modal=document.getElementById('vbkFullBillingAiModal');
+    if(modal)modal.classList.add('hidden');
+  };
+  window.toggleFsAiMicPauseV62=function(){
+    if(mode==='recorder'&&ctrl){
+      var pb=document.getElementById('fsAiMicPauseHeaderBtn');
+      if(paused){paused=false;ctrl.resume();status('🟢 Listening — speak now');badge(true);if(pb)pb.textContent='⏸ Pause';}
+      else{paused=true;ctrl.pause();status('⏸️ Mic paused — tap Resume');badge(false);if(pb)pb.textContent='▶ Resume';}
+      debug(paused?'paused':'resumed'); return;
+    }
+    if(mode==='speech-recognition'){
+      try{if(typeof window.vbkIosVoiceStop==='function')window.vbkIosVoiceStop();}catch(e){}
+      mode='off'; badge(false); status('⏸️ Mic paused — tap Resume'); debug('paused'); return;
+    }
+    openVoice(); /* Resume tap = fresh gesture, recorder first */
+  };
+  window.vbkWakeMicInstantly=function(){
+    if(window._vbkMicUserStopped)return;
+    if(mode==='off')openVoice();
+  };
+  var origLangToggle=window.toggleFsAiMicLangV83;
+  window.toggleFsAiMicLangV83=function(){
+    if(typeof origLangToggle==='function')origLangToggle();
+    if(mode==='recorder'){debug('lang '+langHint()+', restarting mic');startRecorder();}
+  };
+  window._v83RestartMicForLang=function(){
+    if(mode==='recorder')startRecorder();
+  };
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&mode==='recorder'&&ctrl&&!paused&&
+       typeof ctrl.isRunning==='function'&&!ctrl.isRunning()){
+      debug('resuming after background'); startRecorder();
+    }
+  });
+  debug('ready');
+})();
+</script>
+
 </body>
 
 </html>
