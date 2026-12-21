@@ -5846,7 +5846,7 @@
                 </div>
 
                 <!-- 2. QUICK SCAN & PAY — NEXT-GEN VIEWFINDER BARCODE & PHOTO BILLING DECK -->
-                <div class="bg-white rounded-3xl p-4 shadow-sm border border-amber-300/35 space-y-3.5">
+                <div id="vbkInstantScanCard" class="bg-white rounded-3xl p-4 shadow-sm border border-amber-300/35 space-y-3.5">
                     <div class="flex items-center justify-between px-1">
                         <span class="text-xs font-black uppercase tracking-wider text-[#fff4cc]">⚡ Instant Scan &amp;
                             Billing</span>
@@ -5965,7 +5965,7 @@
                 </button>
 
                 <!-- 3. BILL CART -->
-                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+                <div id="vbkMainBillCartCard" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/90 space-y-3">
                     <div class="space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -52713,7 +52713,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="vbk-train-cart-tab-js">
 (function(){
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function ensure(){
+function ensure(){document.querySelectorAll('#vbkScanCart').forEach(function(e){e.remove()});return;
  var heads=[].slice.call(document.querySelectorAll('span,div,h2,h3')).filter(function(e){return /Instant Scan/.test(e.textContent||'')&&e.children.length<3});
  heads.forEach(function(h){
   var card=h.closest('.bg-white')||h.parentElement&&h.parentElement.parentElement;
@@ -52802,6 +52802,60 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vStoreWelcomeSubTag{text-shadow:0 0 18px rgba(245,208,118,.65)}
 @media(prefers-reduced-motion:reduce){#vStoreWelcomeOverlay,#vStoreWelcomeOverlay::before,#vStoreWelcomeOverlay::after,.vstore-type-stage,.vstore-type-stage::before{animation:none!important}}
 </style>
+
+<style id="vbk-maincart-home">
+#vbkScanCart{display:none!important}
+/* Customer modes prominent */
+#vbkRateTypeWrap{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;margin:4px 0 2px;padding:12px;border-radius:18px;background:linear-gradient(120deg,#0b1f18,#14263f 60%,#2a1e05);border:2px solid rgba(245,208,118,.65);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px -6px rgba(52,211,153,.55)}
+#vbkRateTypeWrap b{grid-column:1/-1;color:#fff4cc;font-size:13px;font-weight:1000;letter-spacing:.06em;text-transform:uppercase}
+#vbkRateTypeWrap button{padding:12px 6px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.25);color:#fff;font-weight:1000;font-size:13.5px;transition:transform .18s,box-shadow .18s,background .18s;cursor:pointer}
+#vbkRateTypeWrap button:hover{transform:translateY(-2px)}
+#vbkRateTypeWrap button.on{background:linear-gradient(90deg,#f5d076,#34d399);color:#06070a;border-color:#fff4cc;box-shadow:0 8px 20px rgba(52,211,153,.45)}
+/* Animated cards, no gaps */
+#simSec_billing>*{animation:vbkCardIn .55s cubic-bezier(.22,1,.36,1) both}
+#simSec_billing>*:nth-child(2){animation-delay:.06s}#simSec_billing>*:nth-child(3){animation-delay:.12s}
+#simSec_billing>*:nth-child(4){animation-delay:.18s}#simSec_billing>*:nth-child(5){animation-delay:.24s}
+@keyframes vbkCardIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+#vbkMainBillCartCard{border:2px solid rgba(245,208,118,.75)!important;box-shadow:0 18px 40px rgba(0,0,0,.4),0 0 30px -8px rgba(245,208,118,.6)!important;animation:vbkCardIn .55s cubic-bezier(.22,1,.36,1) both,vbkCartGlow 3s ease-in-out 1s infinite!important}
+@keyframes vbkCartGlow{0%,100%{box-shadow:0 18px 40px rgba(0,0,0,.4),0 0 22px -8px rgba(245,208,118,.5)}50%{box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 42px -6px rgba(52,211,153,.75)}}
+#billCartHeading{font-size:19px!important}
+@media(min-width:1024px){
+ #simpleView{max-width:1620px!important;width:100%}
+ #simSec_billing{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(420px,.95fr);gap:14px;align-items:start}
+ #simSec_billing>*{margin-top:0!important;min-width:0}
+ #billingTopSalesTodayBar{grid-column:1/-1}
+ #billingAiHeroStage{grid-column:1}
+ #vbkInstantScanCard{grid-column:2}
+ .vbk-stocks-billing-launch{grid-column:1}
+ #vbkMainBillCartCard{grid-column:2;grid-row:3/span 2;position:sticky;top:12px}
+ #cartItemsList{max-height:430px!important}
+}
+@media(max-width:1023px){
+ #simSec_billing{display:flex!important;flex-direction:column;gap:12px}
+ #simSec_billing>*{margin-top:0!important}
+ #billingTopSalesTodayBar{order:1}#billingAiHeroStage{order:2}#vbkInstantScanCard{order:3}
+ #vbkMainBillCartCard{order:4}.vbk-stocks-billing-launch{order:5}
+ #vbkRateTypeWrap button{font-size:12px;padding:11px 2px}
+}
+@media(prefers-reduced-motion:reduce){#simSec_billing>*,#vbkMainBillCartCard{animation:none!important}}
+</style>
+<script id="vbk-maincart-home-js">
+(function(){
+function fix(){
+ document.querySelectorAll('#vbkScanCart').forEach(function(e){e.remove()});
+ var wrap=document.getElementById('vbkRateTypeWrap'),head=document.getElementById('billCartHeading');
+ if(wrap&&head){
+  var block=head.closest('.space-y-2\\.5')||head.parentElement.parentElement;
+  if(block&&wrap.parentElement!==block)block.insertBefore(wrap,block.children[1]||null);
+  var b=wrap.querySelector('b');if(b&&!b.dataset.done){b.textContent='👥 Customer Mode — Select Rate';b.dataset.done=1}
+  var icons={normal:'🛒 Normal',dealer:'🤝 Dealer',wholesale:'🏪 Wholesale',agent:'🧑‍💼 Agent'};
+  wrap.querySelectorAll('button').forEach(function(btn){if(icons[btn.dataset.rate]&&btn.textContent!==icons[btn.dataset.rate])btn.textContent=icons[btn.dataset.rate]});
+ }
+}
+function init(){fix();setInterval(fix,1200)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 
 </html>
