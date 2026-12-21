@@ -52474,6 +52474,37 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
 /* Mic robust guard: stop fully stops every engine */
 (function(){var prevStop=window.stopBillingAi;window.stopBillingAi=function(){try{if(typeof stopIosMediaRecorderBilling==='function')stopIosMediaRecorderBilling();}catch(e){}try{if(window.vbkIosMediaRecorder)window.vbkIosMediaRecorder.stop();}catch(e){}if(prevStop)prevStop.apply(this,arguments);try{billingAiActive=false;billingAiListening=false;updateBillingAiUi();}catch(e){}};})();
 </script>
+
+<!-- VBK login premium animated background (login screen only) -->
+<style id="vbk-login-bg">
+#authScreen{isolation:isolate;background:
+ radial-gradient(900px 520px at 12% -10%,rgba(16,185,129,.34),transparent 62%),
+ radial-gradient(820px 500px at 92% 8%,rgba(245,185,66,.26),transparent 60%),
+ radial-gradient(760px 620px at 50% 112%,rgba(20,184,166,.24),transparent 64%),
+ linear-gradient(160deg,#030712 0%,#07111f 42%,#04150f 78%,#020617 100%)!important}
+#authScreen::before,#authScreen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0}
+#authScreen::before{background:
+ radial-gradient(circle at 18% 24%,rgba(52,211,153,.55) 0 54px,transparent 150px),
+ radial-gradient(circle at 84% 30%,rgba(245,208,118,.5) 0 44px,transparent 132px),
+ radial-gradient(circle at 72% 82%,rgba(45,212,191,.42) 0 62px,transparent 170px),
+ radial-gradient(circle at 26% 86%,rgba(245,185,66,.34) 0 38px,transparent 120px);
+ filter:blur(2px);opacity:.75;animation:vbkLoginOrbs 14s ease-in-out infinite alternate;will-change:transform}
+#authScreen::after{background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 2px,transparent 2px 7px,rgba(245,208,118,.12) 7px 10px,transparent 10px 18px),
+ radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.4px);
+ background-size:220px 74px,26px 26px;background-position:50% 103%,0 0;background-repeat:repeat-x,repeat;
+ opacity:.5;mask-image:linear-gradient(180deg,transparent 62%,#000 92%);-webkit-mask-image:linear-gradient(180deg,transparent 62%,#000 92%);
+ animation:vbkLoginPattern 18s linear infinite}
+#authScreen .vbk-aurora-ribbon{position:absolute;inset:-18% -10% auto;height:62%;pointer-events:none;z-index:0;opacity:.8!important;
+ background:linear-gradient(105deg,transparent 18%,rgba(16,185,129,.28) 38%,rgba(245,208,118,.30) 52%,rgba(20,184,166,.22) 66%,transparent 84%);
+ filter:blur(28px);transform:rotate(-6deg);animation:vbkLoginRibbon 11s ease-in-out infinite alternate;will-change:transform,opacity}
+#authScreen>*:not(.vbk-aurora-ribbon){position:relative;z-index:2}
+@keyframes vbkLoginOrbs{from{transform:translate3d(-14px,-8px,0) scale(1)}to{transform:translate3d(18px,16px,0) scale(1.06)}}
+@keyframes vbkLoginRibbon{from{transform:rotate(-6deg) translateX(-3%);opacity:.55}to{transform:rotate(-4deg) translateX(3%);opacity:.9}}
+@keyframes vbkLoginPattern{from{background-position:0 103%,0 0}to{background-position:220px 103%,26px 26px}}
+@media (max-width:640px){#authScreen::before{opacity:.6}#authScreen .vbk-aurora-ribbon{height:52%;filter:blur(20px)}}
+@media (prefers-reduced-motion:reduce){#authScreen::before,#authScreen::after,#authScreen .vbk-aurora-ribbon{animation:none!important}}
+</style>
 </body>
 
 </html>
