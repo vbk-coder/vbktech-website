@@ -7967,6 +7967,10 @@
             </div>
 
             <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+                <button type="button" id="vbkSecDrawerBtn" onclick="closeProfileDrawer(); if(window.vbkSecurity) window.vbkSecurity.open();"
+                    style="width:100%;height:auto;min-height:0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#0b1226,#123524);border:1px solid rgba(245,197,66,.55);color:#fff;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box">
+                    <span><span style="display:block;font-weight:900;font-size:13px">🛡️ Privacy &amp; Security</span><span id="vbkSecDrawerSub" style="display:block;font-size:10px;color:#cbd5e1;margin-top:3px;font-weight:700">App Lock · Fingerprint/Face · Employees</span></span><span style="color:#f5c542;font-weight:900">›</span>
+                </button>
                 <div>
                     <button type="button" onclick="closeProfileDrawer(); openProSuiteHub('all')"
                         class="w-full mb-2.5 p-3.5 rounded-2xl bg-gradient-to-r from-[#fbf2d0] via-[#e5be5c] to-[#34d399] text-[#06070a] font-black text-left shadow-lg flex items-center justify-between gap-2 active:scale-[0.98] transition">
@@ -52685,65 +52689,6 @@ window.vbkOpenHardwareHub=function(){$('vbkHubPanel').style.display='block';rend
 </script>
 
 
-<!-- ===== Design 3B overlay: dark navy+gold, animated mode switch, shared cart ===== -->
-<style id="vbk3b-style">
-/* Clean mode switch — original app alignment/theme untouched */
-#vbk3bModeBar{display:flex;gap:6px;margin:0 0 8px;padding:6px;border-radius:16px;background:#ffffff;border:1px solid #d1fae5;box-shadow:0 2px 10px rgba(0,0,0,.06);box-sizing:border-box;width:100%}
-#vbk3bModeBar button{flex:1 1 0;min-width:0;border:0;cursor:pointer;border-radius:12px;padding:9px 2px;font-weight:800;font-size:12px;color:#065f46;background:#ecfdf5;transition:all .2s;white-space:nowrap;overflow:hidden}
-#vbk3bModeBar button .ic{display:block;font-size:18px;line-height:1.15}
-#vbk3bModeBar button.on{background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 3px 10px rgba(5,150,105,.35)}
-#vbk3bModeBar button:active{transform:scale(.97)}
-#vbk3bState{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%}
-#vbk3bDot{width:10px;height:10px;border-radius:50%;background:#94a3b8;flex:none}
-#vbk3bDot.live{background:#22c55e;animation:vbk3bPulse 1.2s infinite}
-@keyframes vbk3bPulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-#vbk3bWave{display:none;align-items:flex-end;gap:2px;height:16px;flex:none}
-#vbk3bWave i{width:3px;background:#059669;border-radius:2px;animation:vbk3bWave .7s ease-in-out infinite alternate}
-#vbk3bWave i:nth-child(2){animation-delay:.12s}#vbk3bWave i:nth-child(3){animation-delay:.24s}#vbk3bWave i:nth-child(4){animation-delay:.36s}#vbk3bWave i:nth-child(5){animation-delay:.48s}
-@keyframes vbk3bWave{from{height:4px}to{height:16px}}
-.vbk3b-flash{outline:2px solid #059669!important;outline-offset:2px}
-@media(max-width:380px){#vbk3bModeBar button{font-size:11px;padding:8px 1px}}
-</style>
-<script id="vbk3b-script">
-(function(){
-var modes=[['voice','🎙️','Voice'],['barcode','📷','Barcode'],['photo','🤖','Photo AI'],['manual','👆','Manual']];
-var cur='voice';
-function $(id){return document.getElementById(id)}
-function state(txt,live,wave){var t=$('vbk3bStateTxt');if(t)t.textContent=txt;var d=$('vbk3bDot');if(d)d.className=live?'live':'';var w=$('vbk3bWave');if(w)w.style.display=wave?'flex':'none'}
-function flash(el){if(!el)return;el.classList.add('vbk3b-flash');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){el.classList.remove('vbk3b-flash')},1400)}
-window.vbk3bSwitch=function(m){
- cur=m;
- modes.forEach(function(x){var b=$('vbk3bBtn_'+x[0]);if(b)b.classList.toggle('on',x[0]===m)});
- /* Same shared cart: never clear/reset cart on switch. Voice keeps listening in background. */
- if(m==='voice'){flash($('billingAiHeroStage'));state('🎙️ Voice mode — Start press panni pesunga, words live-a varum, cart-laye serkkum',true,true)}
- if(m==='barcode'){state('📷 Barcode mode — scan panna odane same cart-la add aagum',true,false);if(typeof openVbkBarcodeScanner==='function')openVbkBarcodeScanner()}
- if(m==='photo'){state('🤖 Photo AI mode — photo edunga, products scan aagi same cart-la serkkum',true,false);if(typeof openPhotoBillingModal==='function')openPhotoBillingModal()}
- if(m==='manual'){state('👆 Manual mode — search panni product tap pannunga, same cart-la serkkum',false,false);
-   var w=$('billManualSelectWrap');var hidden=!w||w.classList.contains('hidden')||getComputedStyle(w).display==='none';
-   if(hidden&&typeof toggleBillManualSelect==='function')toggleBillManualSelect(true);
-   flash(w||$('simpleProductGrid'));var inp=$('simpleSearch');if(inp)setTimeout(function(){inp.focus()},450)}
-};
-function build(){
- var sec=$('simSec_billing');if(!sec||$('vbk3bModeBar'))return;
- var bar=document.createElement('div');bar.id='vbk3bModeBar';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Billing mode switch');
- modes.forEach(function(x){var b=document.createElement('button');b.type='button';b.id='vbk3bBtn_'+x[0];b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];b.onclick=function(){window.vbk3bSwitch(x[0])};bar.appendChild(b)});
- var st=document.createElement('div');st.id='vbk3bState';
- st.innerHTML='<span id="vbk3bDot"></span><span id="vbk3bWave"><i></i><i></i><i></i><i></i><i></i></span><span id="vbk3bStateTxt">Mode select pannunga — ella mode-um same bill cart dhaan</span>';
- sec.insertBefore(st,sec.firstChild);sec.insertBefore(bar,sec.firstChild);
- var v=$('vbk3bBtn_voice');if(v)v.classList.add('on');
-  /* Mirror live voice words/status into state bar (observe only, no engine change) */
- setInterval(function(){
-   if(cur!=='voice')return;
-   var cap=$('billingLiveSpokenCaption');var txt=cap?cap.textContent.trim():'';
-   var status=$('billingAiStatusText');var stxt=status?status.textContent.trim():'';
-   if(txt)state('🎙️ Listening: '+txt,true,true);
-   else if(/listen|live|reconnect/i.test(stxt))state('🎙️ '+stxt,true,true);
- },600);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
-setTimeout(build,1200);
-})();
-</script>
 
 <script id="vbkIosContinuousVoiceFix">
 /* iPhone Safari continuous voice fix:
@@ -52767,7 +52712,6 @@ setTimeout(build,1200);
 
   function status(txt){
     try { if (typeof setBillingAiStatus === 'function') setBillingAiStatus(txt); } catch(e){}
-    var b = document.getElementById('vbk3bStateTxt'); if (b) b.textContent = txt;
   }
   function caption(txt){
     try { if (typeof setBillingAiCaption === 'function') setBillingAiCaption(txt); } catch(e){}
@@ -52986,7 +52930,7 @@ var st=document.createElement('style');st.textContent=
 '.vbkSecBtn{background:linear-gradient(135deg,#f5c542,#d99a16);color:#141414;border:0;border-radius:14px;padding:12px 16px;font-weight:900;cursor:pointer;width:100%;margin-top:10px}'+
 '.vbkSecBtn2{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(245,197,66,.5);border-radius:14px;padding:11px 16px;font-weight:800;cursor:pointer;width:100%;margin-top:10px}'+
 '.vbkSecIn{width:100%;box-sizing:border-box;background:#070d1f;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:12px;font-size:16px;text-align:center;letter-spacing:6px}'+
-'#vbkSecPanel{position:fixed;inset:0;z-index:999980;background:rgba(3,6,16,.82);display:none;overflow:auto;padding:16px}'+
+'#vbkSecPanel{position:fixed;inset:0;z-index:999980;background:#070d1f;display:none;overflow:auto;padding:16px;box-sizing:border-box}'+'#vbkSecPanel .vbkSecCard{height:auto!important;min-height:0!important;background:linear-gradient(160deg,#101a33,#0a1122)!important}'+'#vbkSecPanel button{height:auto!important;min-height:0!important}'+
 '.vbkSecSec{background:rgba(255,255,255,.05);border:1px solid rgba(245,197,66,.3);border-radius:18px;padding:14px;margin-top:12px;text-align:left}'+
 '.vbkSecSec h3{color:#f5c542;margin:0 0 8px;font-size:15px}.vbkSecSec label{font-size:11px;color:#cbd5e1;font-weight:700}'+
 '.vbkSecField{width:100%;box-sizing:border-box;background:#070d1f;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:10px;margin:4px 0 8px}';
@@ -52994,7 +52938,7 @@ document.head.appendChild(st);
 var lock=document.createElement('div');lock.id='vbkLockOverlay';
 lock.innerHTML='<div class="vbkSecCard"><div style="font-size:44px">🔒</div><h2 style="color:#f5c542;margin:6px 0">VSmart Store Locked</h2><p style="color:#cbd5e1;font-size:13px">PIN podunga illa fingerprint / face use pannunga</p><input id="vbkLockPin" class="vbkSecIn" type="password" inputmode="numeric" maxlength="8" placeholder="••••"><div id="vbkLockMsg" style="color:#fca5a5;font-size:12px;min-height:16px;margin-top:6px"></div><button class="vbkSecBtn" id="vbkUnlockBtn">Unlock</button><button class="vbkSecBtn2" id="vbkBioBtn">👆 Fingerprint / Face Unlock</button></div>';
 document.body.appendChild(lock);
-var panel=document.createElement('div');panel.id='vbkSecPanel';document.body.appendChild(panel);
+var panel=document.createElement('div');panel.id='vbkSecPanel';panel.onclick=function(e){if(e.target===panel)panel.style.display='none'};document.body.appendChild(panel);
 function updBadge(){var e=curEmp(),sub=document.getElementById('vbkSecDrawerSub');if(sub)sub.textContent='App Lock · Fingerprint/Face · Employees · '+(e?e.name+' ('+e.role+')':'Owner')}
 /* ---------- lock logic ---------- */
 var attempts=0,lockUntil=0,lastAct=Date.now(),locked=false;
@@ -53069,8 +53013,7 @@ function renderPanel(){
  panel.querySelectorAll('[data-switch]').forEach(function(b){b.onclick=async function(){var e=S.employees.find(function(x){return x.id===b.dataset.switch});var p=prompt(e.name+' PIN podunga');if(p==null)return;if(await checkPin(p.trim(),e.pin)){S.currentEmpId=e.id;save(S);logAct('Switched user: '+e.name);toast('👤 '+e.name+' · '+e.role);renderPanel();applyPerms()}else toast('Wrong PIN ❌')}});
  document.getElementById('vbkClearSession').onclick=function(){logAct('Session cleared / logout');panel.style.display='none';if(typeof window.logoutToAuth==='function')window.logoutToAuth();else toast('Session clear aayiduchu')};
 }
-/* inject into profile drawer */
-var tries=0,iv=setInterval(function(){var panelEl=document.getElementById('profileDrawerPanel');var scroll=panelEl&&panelEl.querySelector('.overflow-y-auto');if(scroll&&!document.getElementById('vbkSecDrawerBtn')){var wrap=document.createElement('div');wrap.innerHTML='<button type="button" id="vbkSecDrawerBtn" style="width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#0b1226,#123524);border:1px solid rgba(245,197,66,.55);color:#fff;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px"><span><span style="display:block;font-weight:900;font-size:13px">🛡️ Privacy &amp; Security</span><span id="vbkSecDrawerSub" style="display:block;font-size:10px;color:#cbd5e1;margin-top:3px;font-weight:700">App Lock · Fingerprint/Face · Employees</span></span><span style="color:#f5c542;font-weight:900">›</span></button>';var b=wrap.firstChild;b.onclick=function(){if(typeof closeProfileDrawer==='function')closeProfileDrawer();renderPanel()};scroll.insertBefore(b,scroll.firstChild);updBadge();clearInterval(iv)}if(++tries>30)clearInterval(iv)},500);
+/* Privacy & Security tab is static inside profile drawer */
 /* bill activity log */
 var bt=0,biv=setInterval(function(){if(typeof window.checkoutBill==='function'&&!window.checkoutBill._vbkSec){var orig=window.checkoutBill;window.checkoutBill=function(){logAct('Bill checkout');return orig.apply(this,arguments)};window.checkoutBill._vbkSec=1;clearInterval(biv)}if(++bt>30)clearInterval(biv)},1000);
 updBadge();applyPerms();
