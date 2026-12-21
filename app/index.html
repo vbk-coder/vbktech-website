@@ -53692,6 +53692,97 @@ html body #vStoreWelcomeOverlay.is-typing #vStoreWelcomeSubTag{animation:vsSubFa
  html body #vStoreWelcomeOverlay.is-typing #vStoreWelcomeWordmark{animation:vsTypeReveal .82s steps(23,end) .04s forwards,vsCaretBlink .45s step-end infinite!important}
 }
 </style>
+
+<style id="vbkCarThrowTabUpFix">
+/* ===== Car visibly runs + throws low-stock chips; tabs stick up close ===== */
+html body .vbk-car-stage{height:98px!important}
+html body .vbk-car-stage::before{bottom:30px!important}
+html body .vbk-car-road{bottom:40px!important;animation:vbkRoadMove .38s linear infinite!important;animation-play-state:running!important}
+html body .vbk-car-speed{animation:vbkSpeedMove .55s linear infinite!important;animation-play-state:running!important}
+html body .vbk-car-run{bottom:39px!important;width:134px!important;height:59px!important;z-index:3!important;animation:vbkCarRunThrow 4.6s linear infinite!important;animation-play-state:running!important;will-change:transform}
+html body .vbk-car-run svg{width:134px!important;height:59px!important}
+@keyframes vbkCarRunThrow{0%{transform:translateX(-155px) translateY(0)}18%{transform:translateX(8cqw) translateY(-2px)}38%{transform:translateX(32cqw) translateY(0)}58%{transform:translateX(55cqw) translateY(-2px)}78%{transform:translateX(78cqw) translateY(0)}100%{transform:translateX(calc(100cqw + 35px)) translateY(-1px)}}
+html body .vbk-car-bob{animation:vbkCarBob .3s ease-in-out infinite alternate!important;animation-play-state:running!important}
+html body .vbk-car-wheel{animation:vbkWheelSpin .34s linear infinite!important;animation-play-state:running!important}
+html body .vbk-car-puff{animation:vbkPuff .75s ease-out infinite!important;animation-play-state:running!important}
+html body .vbk-drop-zone{min-height:48px!important}
+html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36,1) infinite!important;animation-play-state:running!important}
+@keyframes vbkChipLandLoop{0%{opacity:0;transform:translateY(-30px) rotate(-6deg) scale(.82)}10%{opacity:1;transform:translateY(4px) rotate(2deg) scale(1.05)}16%,88%{opacity:1;transform:translateY(0) rotate(0) scale(1)}100%{opacity:.92;transform:translateY(0) scale(1)}}
+.vbk-thrown-chip{position:absolute;left:0;top:0;z-index:5;pointer-events:none;max-width:158px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:1000;color:#fff1f2;background:linear-gradient(135deg,rgba(190,24,93,.96),rgba(217,119,6,.96));border:1.5px solid rgba(253,164,175,.85);box-shadow:0 10px 20px -8px rgba(244,63,94,.95),0 0 16px rgba(245,208,118,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:transform,opacity}
+.vbk-thrown-chip b{color:#fde68a}
+.vbk-thrown-chip.ok{background:linear-gradient(135deg,rgba(5,150,105,.96),rgba(13,148,136,.96));border-color:rgba(110,231,183,.85);color:#ecfdf5}
+/* Page up: less top gap, tab rail sticks right under header (otti) */
+html body #mainApp>.vbk-top-bar{margin-top:6px!important;padding-top:8px!important;padding-bottom:8px!important}
+html body #royalHomeDashboard{padding-top:6px!important;padding-bottom:8px!important}
+html body #mainApp #simpleView,html body #mainApp #advanceView{padding-top:6px!important;margin-top:0!important}
+html body #simpleView>*+*,html body #advanceView>*+*{margin-top:10px!important}
+html body .vbk-tab-rail-simple,html body .vbk-tab-rail-advance{position:sticky!important;top:calc(var(--vbkHeaderH,72px) + 6px)!important;z-index:34!important;margin-top:0!important;box-shadow:0 14px 30px -14px rgba(0,0,0,.85),0 0 22px -8px rgba(245,208,118,.55)!important}
+html body #mainApp{padding-bottom:84px!important}
+@media (prefers-reduced-motion:reduce){
+ html body .vbk-car-run{animation:vbkCarRunThrow 4.6s linear infinite!important}
+ html body .vbk-car-bob{animation:vbkCarBob .3s ease-in-out infinite alternate!important}
+ html body .vbk-car-wheel{animation:vbkWheelSpin .34s linear infinite!important}
+ html body .vbk-car-road{animation:vbkRoadMove .38s linear infinite!important}
+ html body .vbk-car-speed{animation:vbkSpeedMove .55s linear infinite!important}
+ html body .vbk-car-puff{animation:vbkPuff .75s ease-out infinite!important}
+ html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36,1) infinite!important}
+}
+</style>
+<script id="vbkCarThrowTabUpJs">
+(function(){
+ function setHeaderH(){
+  var h=document.querySelector('#mainApp>.vbk-top-bar');
+  if(h){var r=h.getBoundingClientRect();if(r.height>0)document.documentElement.style.setProperty('--vbkHeaderH',Math.round(r.height)+'px');}
+ }
+ function lowItems(){
+  var u=window.currentUser||{};var products=Array.isArray(u.products)?u.products:[];
+  var empty=products.filter(function(p){return Number(p.stock||0)<=0});
+  var low=products.filter(function(p){var q=Number(p.stock||0);return q>0&&q<10}).sort(function(a,b){return Number(a.stock||0)-Number(b.stock||0)});
+  return empty.concat(low);
+ }
+ function throwChip(lane){
+  var stage=lane.querySelector('.vbk-car-stage'),car=lane.querySelector('.vbk-car-run');
+  if(!stage||!car||!document.body.contains(lane))return;
+  var lr=lane.getBoundingClientRect();
+  if(lr.bottom<0||lr.top>window.innerHeight||lr.width===0)return; /* only when visible */
+  var items=lowItems();
+  var idx=Number(lane.getAttribute('data-throw-idx')||0);
+  lane.setAttribute('data-throw-idx',String(idx+1));
+  var chip=document.createElement('span');
+  if(items.length){
+   var p=items[idx%items.length];
+   var nm=String(p.name||'Item');if(nm.length>24)nm=nm.slice(0,23)+'…';
+   var q=Math.round(Number(p.stock||0)*100)/100;
+   chip.className='vbk-thrown-chip';
+   chip.innerHTML='📦 '+nm.replace(/[<>&"]/g,'')+' <b>'+(q<=0?'EMPTY':q+' left')+'</b>';
+  }else{
+   if(idx%3!==0)return;
+   chip.className='vbk-thrown-chip ok';chip.textContent='✅ Stock healthy';
+  }
+  stage.appendChild(chip);
+  var sr=stage.getBoundingClientRect(),cr=car.getBoundingClientRect();
+  var x=Math.max(4,cr.left-sr.left+16),y=Math.max(2,cr.top-sr.top-4);
+  var anim=chip.animate([
+   {transform:'translate('+x+'px,'+y+'px) rotate(0deg) scale(.85)',opacity:0},
+   {transform:'translate('+(x-34)+'px,'+(y-34)+'px) rotate(-9deg) scale(1.06)',opacity:1,offset:.38},
+   {transform:'translate('+(x-86)+'px,'+(y+30)+'px) rotate(7deg) scale(1)',opacity:1,offset:.78},
+   {transform:'translate('+(x-118)+'px,'+(y+58)+'px) rotate(2deg) scale(.96)',opacity:0}
+  ],{duration:980,easing:'cubic-bezier(.22,.9,.36,1)'});
+  anim.onfinish=function(){chip.remove()};
+  setTimeout(function(){if(chip.parentNode)chip.remove()},1300);
+ }
+ function initLane(lane){
+  if(lane.getAttribute('data-throw-init')==='1')return;
+  lane.setAttribute('data-throw-init','1');
+  throwChip(lane);
+  setInterval(function(){throwChip(lane)},680);
+ }
+ function scan(){setHeaderH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+ setInterval(scan,1500);
+ window.addEventListener('resize',setHeaderH);
+})();
+</script>
 </body>
 
 </html>
