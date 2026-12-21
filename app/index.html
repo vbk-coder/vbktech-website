@@ -45282,15 +45282,6 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         onchange="vbkCcSavePhotos(event)">
                     <div id="vbkSavedPhotoGrid" class="grid grid-cols-3 gap-2"></div>
                 </section>
-                <section class="rounded-2xl border border-white/10 p-3 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <div class="font-extrabold text-sm">📱 Devices</div><span
-                            class="text-[9px] text-emerald-300">This browser session</span>
-                    </div>
-                    <div id="vbkCcDeviceInfo" class="text-[11px] text-slate-300"></div>
-                    <div class="text-[9px] text-slate-500">Other phones/tablets will appear only when multi-device sync
-                        or a shared server session is connected.</div>
-                </section>
                 <button
                     class="w-full py-3 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-rose-200 font-black text-xs"
                     onclick="vbkCcLogout()">↪ Logout</button>
@@ -52594,73 +52585,7 @@ window.vbkLocalBackupImport=function(file){
     if(typeof saveUser==='function')saveUser();if(typeof renderAll==='function')renderAll();alert('✅ Backup restore mudinjiduchu');
   }).catch(function(){alert('Backup file read panna mudiyala pa')});
 };
-/* ---- Hardware Hub panel ---- */
-var hubStream=null;
-function cap(){
-  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-  return [
-    ['📷 Camera (external/USB)',!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)],
-    ['🎙️ Voice (native)',!!(window.SpeechRecognition||window.webkitSpeechRecognition)],
-    ['🔵 Bluetooth printer/scale',!!navigator.bluetooth],
-    ['🔌 USB Serial (gun/scale)',!!navigator.serial],
-    ['⌨️ Barcode gun (keyboard)',true],
-    ['🌐 Network printer/modem IP',true]
-  ].map(function(r){return '<div>'+(r[1]?'✅':'⚠️')+' '+r[0]+(r[1]?'':' — indha browser-la illa'+(ios?' (iPhone Safari limit; Chrome/Android/Windows-la work aagum)':''))+'</div>'}).join('');
-}
-function renderHub(){
-  var p=$('vbkHubPanel');
-  p.innerHTML='<h3>🔌 Hardware Hub — ella device-um connect pannunga</h3><div class="st" id="vbkHubSt"></div>'
-  +'<div class="row"><select id="vbkCamSel"><option value="">Camera select…</option></select><button id="vbkCamUse">Use this camera (ella mode)</button><button id="vbkCamTest">Preview</button></div><video id="vbkCamPrev" playsinline muted style="display:none"></video>'
-  +'<div class="row"><button id="vbkBtBtn">🔵 Bluetooth printer/scale pair</button><button id="vbkSerialBtn">🔌 USB Serial gun/scale</button></div>'
-  +'<div class="row"><input id="vbkNetIp" placeholder="Printer/Modem IP e.g. 192.168.1.50" value="'+(localStorage.getItem('vbk_net_ip')||'')+'"><button id="vbkNetBtn">🌐 Network test</button></div>'
-  +'<div class="row"><button id="vbkBkExp">💾 Local backup download</button><label style="background:#0f766e;border-radius:10px;padding:9px 11px;font-weight:800">📂 Backup restore<input id="vbkBkImp" type="file" accept=".json" style="display:none"></label><button id="vbkHubClose">Close</button></div>'
-  +'<div style="line-height:1.9">'+cap()+'</div>'
-  +'<div style="opacity:.85;margin-top:6px">Barcode gun: plug panni scan pannunga — direct bill cart-la add aagum. External camera select panna barcode, photo AI, voice ella mode-layum andha camera dhaan use aagum.</div>';
-  var st=function(m){$('vbkHubSt').textContent=m};
-  $('vbkHubClose').onclick=function(){p.style.display='none';if(hubStream){hubStream.getTracks().forEach(function(t){t.stop()});hubStream=null}};
-  if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
-    navigator.mediaDevices.enumerateDevices().then(function(devs){
-      var sel=$('vbkCamSel');devs.filter(function(d){return d.kind==='videoinput'}).forEach(function(d,i){
-        var o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Camera '+(i+1));sel.appendChild(o)});
-      sel.value=localStorage.getItem('vbk_ext_camera_id')||'';
-      if(!devs.some(function(d){return d.label}))st('Camera peru theriya, first Preview press panni permission kudunga');
-    }).catch(function(){});
-  }
-  $('vbkCamUse').onclick=function(){var v=$('vbkCamSel').value;if(v){localStorage.setItem('vbk_ext_camera_id',v);window._vbkSelectedCameraDeviceId=v;st('✅ Indha camera ella mode-layum use aagum')}else{localStorage.removeItem('vbk_ext_camera_id');st('Default camera use aagum')}};
-  $('vbkCamTest').onclick=function(){
-    var v=$('vbkCamSel').value;var c={video:v?{deviceId:{exact:v}}:{facingMode:'environment'},audio:false};
-    navigator.mediaDevices.getUserMedia(c).then(function(s){hubStream=s;var vid=$('vbkCamPrev');vid.style.display='block';vid.srcObject=s;vid.play();st('✅ Camera work aagudhu');renderHubKeep()}).catch(function(e){st('⚠️ Camera open aagala: '+e.name)});
-  };
-  function renderHubKeep(){/* keep preview; refresh labels next open */}
-  $('vbkBtBtn').onclick=function(){
-    if(!navigator.bluetooth)return st('⚠️ Indha browser-la Bluetooth illa — Android Chrome / Windows Chrome use pannunga');
-    navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0x18f0,0x1812,0x180a]}).then(function(d){
-      st('✅ Paired: '+(d.name||'Bluetooth device'));localStorage.setItem('vbk_bt_name',d.name||'');
-      if(d.gatt)return d.gatt.connect().then(function(){st('✅ Connected: '+(d.name||'device'))});
-    }).catch(function(e){st('⚠️ Pair aagala: '+e.name)});
-  };
-  $('vbkSerialBtn').onclick=function(){
-    if(!navigator.serial)return st('⚠️ USB Serial indha browser-la illa — Windows/Android Chrome use pannunga');
-    navigator.serial.requestPort().then(function(port){return port.open({baudRate:9600}).then(function(){
-      st('✅ USB device connected — scan panna cart-la add aagum');
-      var reader=port.readable.getReader(),dec=new TextDecoder(),buf='';
-      (function loop(){reader.read().then(function(r){if(r.done)return;buf+=dec.decode(r.value||new Uint8Array());
-        var parts=buf.split(/[\r\n]+/);buf=parts.pop();
-        parts.forEach(function(code){code=code.trim();if(code&&!window.vbkFinalBarcode(code))st('Scan: '+code+' (stock-la illa)')});
-        loop()}).catch(function(){st('⚠️ USB device disconnect aayiduchu')})})();
-    })}).catch(function(e){st('⚠️ USB connect aagala: '+e.name)});
-  };
-  $('vbkNetBtn').onclick=function(){
-    var ip=$('vbkNetIp').value.trim();if(!ip)return st('IP podunga pa');
-    localStorage.setItem('vbk_net_ip',ip);st('🌐 '+ip+' check pandren…');
-    var ctrl=new AbortController();var t=setTimeout(function(){ctrl.abort()},3500);
-    fetch('http://'+ip+'/',{mode:'no-cors',signal:ctrl.signal}).then(function(){clearTimeout(t);st('✅ Device respond pannudhu: '+ip)}).catch(function(){clearTimeout(t);st('⚠️ Respond illa — same Wi-Fi/modem-la irukka, IP correct-a nu check pannunga')});
-  };
-  $('vbkBkExp').onclick=window.vbkLocalBackupExport;
-  $('vbkBkImp').onchange=function(e){window.vbkLocalBackupImport(e.target.files[0])};
-}
-var _hb=$('vbkHubBtn');if(_hb)_hb.addEventListener('click',function(){var p=$('vbkHubPanel');if(!p)return;var open=p.style.display==='block';p.style.display=open?'none':'block';if(!open)renderHub()});
-window.vbkOpenHardwareHub=function(){var p=$('vbkHubPanel');if(p){p.style.display='block';renderHub()}};
+/* Hardware hub UI removed per user; internal camera/gun/backup fixes kept. */
 })();
 </script>
 
@@ -52839,7 +52764,9 @@ window.vbkOpenHardwareHub=function(){var p=$('vbkHubPanel');if(p){p.style.displa
     try {
       if (typeof currentUser !== 'undefined' && currentUser && currentUser.billingMicLang) billingMicLang = currentUser.billingMicLang;
     } catch(e){}
-    userStart();
+    // Original entry behavior: mic / Voice Billing press opens full voice billing screen.
+    if (typeof window.openFullBillingAiV62 === 'function') window.openFullBillingAiV62();
+    else userStart();
   };
   var origStart = window.startBillingAi;
   window.startBillingAi = function(){ userStart(); };
