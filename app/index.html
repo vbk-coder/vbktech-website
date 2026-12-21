@@ -50289,7 +50289,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     const safeId = String(p.id || '').replace(/'/g, "\\'");
                     const safeSrc = String(p._src || 'VBK Wholesale').replace(/'/g, "\\'");
                     const tag = p._src === 'VBK Wholesale' ? '👑' : '🤝';
-                    return `<button type="button" class="vsmart-train-car" onclick="jumpToB2BReorder('${safeId}', '${safeSrc}')"><span class="px-1 py-0.2 rounded bg-amber-300 text-slate-950 text-[8.5px] font-black">B2B</span><span>${tag}</span><span class="text-white font-black">${esc(p.name)}</span><span class="text-emerald-300 font-black">₹${price.toLocaleString('en-IN')}${unit}</span><span class="text-slate-300 text-[9.5px]">${moq}</span></button><span class="vsmart-train-coupler"></span>`;
+                    return `<button type="button" class="vsmart-train-car" title="Tap to open B2B order" onclick="jumpToB2BReorder('${safeId}', '${safeSrc}')"><span class="px-1 py-0.2 rounded bg-amber-300 text-slate-950 text-[8.5px] font-black">B2B</span><span>${tag}</span><span class="text-white font-black">${esc(p.name)}</span><span class="text-emerald-300 font-black">₹${price.toLocaleString('en-IN')}${unit}</span><span class="text-slate-300 text-[9.5px]">${moq}</span><span class="vbk-train-tap">Tap to order →</span></button><span class="vsmart-train-coupler"></span>`;
                 }).join('');
 
                 const locoSvg = `<span class="vsmart-train-loco" aria-hidden="true"><svg width="46" height="24" viewBox="0 0 46 24" fill="none">
@@ -52303,6 +52303,25 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
 .vbk-mode-toggle.on .vbk-sw{background:#10b981}
 .vbk-mode-toggle.on .vbk-sw::after{left:17px;background:#fff4cc}
 .vbk-mode-toggle.light{background:#0b101d;color:#fff4cc}
+
+.vbk-mode-side{margin-left:auto;flex-direction:row;align-items:center;gap:8px;padding:7px 10px;border-radius:16px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(245,208,118,.14));border:1.5px solid rgba(245,208,118,.55);box-shadow:0 0 18px rgba(16,185,129,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+.vbk-mode-label{font-size:10px;font-weight:1000;letter-spacing:.14em;color:#f5d076;text-shadow:0 0 10px rgba(245,208,118,.8);white-space:nowrap}
+.vbk-mode-side .vbk-mode-toggle{font-size:11.5px;padding:7px 11px;background:rgba(4,10,20,.65)}
+@media(max-width:640px){.vbk-mode-side{margin:6px 0 0;width:100%;justify-content:center}}
+/* Attractive B2B train */
+.vsmart-train-shell{padding:10px 0 13px!important;border:1.5px solid rgba(245,208,118,.55)!important;background:linear-gradient(90deg,#07130f,#0d2130 45%,#171106)!important;box-shadow:0 0 22px rgba(16,185,129,.28),0 8px 24px rgba(0,0,0,.4)!important;cursor:pointer}
+.vsmart-train-shell::before,.vsmart-train-shell::after{width:52px!important;z-index:4}
+.vsmart-train-rail{bottom:5px!important;height:3px!important;background:repeating-linear-gradient(90deg,#f5d076 0 12px,rgba(255,255,255,.15) 12px 20px)!important;box-shadow:0 0 10px rgba(245,208,118,.75);animation:vbkRailLights 1.2s linear infinite}
+@keyframes vbkRailLights{from{background-position:0 0}to{background-position:20px 0}}
+@keyframes vbkCarBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes vbkCarShine{from{background-position:-120% 0}to{background-position:220% 0}}
+.vsmart-train-car{padding:6px 13px 7px!important;font-size:12px!important;border-radius:12px 12px 6px 6px!important;border:1.5px solid rgba(245,208,118,.75)!important;background:linear-gradient(110deg,rgba(255,244,204,.22),rgba(16,185,129,.20) 45%,rgba(245,208,118,.28))!important;background-size:200% 100%!important;box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 14px rgba(245,208,118,.28);animation:vbkCarBob 1.6s ease-in-out infinite,vbkCarShine 3.2s linear infinite}
+.vsmart-train-car:hover{transform:translateY(-4px) scale(1.05)!important;background:linear-gradient(110deg,rgba(245,208,118,.45),rgba(16,185,129,.4))!important;box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 24px rgba(16,185,129,.65)}
+.vsmart-train-car::before,.vsmart-train-car::after{width:8px!important;height:8px!important;bottom:-5px!important;box-shadow:0 0 8px rgba(245,208,118,.9)}
+.vsmart-train-loco{filter:drop-shadow(0 0 8px rgba(245,208,118,.8));animation:vbkCarBob 1.2s ease-in-out infinite}
+.vsmart-train-loco svg{width:58px!important;height:30px!important}
+.vbk-train-tap{color:#6ee7b7;font-size:9.5px;font-weight:1000;letter-spacing:.03em}
+@media(prefers-reduced-motion:reduce){.vsmart-train-car,.vsmart-train-loco,.vsmart-train-rail{animation:none!important}}
 </style>
 <script id="vbkModeToggleScript">
 (function(){
@@ -52336,7 +52355,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
    var d=document.createElement('div');d.id=id;d.className='vbk-mode-toggles';
    items.forEach(function(it){d.appendChild(toggle(it[0],it[1]));});return d;
  }
- function insert(){
+ function insert(){var _old=document.getElementById('vbkTglBilling');if(_old)_old.remove();
    var v=document.querySelector('#vbkFullBillingAiModal .vbk-fs-ai-studio-top');
    if(v&&!document.getElementById('vbkTglVoice')){var b=bar('vbkTglVoice',[['manual','✍️ Manual Entry']]);if(v.children[1])v.insertBefore(b,v.children[1]);else v.appendChild(b);}
    var bc=document.querySelector('#vbkBarcodeModal > div');
@@ -52346,9 +52365,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
    var pl=document.querySelector('#vbkFullPhotoLiveModalV73 > div');
    if(pl&&!document.getElementById('vbkTglPhotoLive')){var b4=bar('vbkTglPhotoLive',[['barcode','📷 Barcode']]);pl.appendChild(b4);}
    var st=document.querySelector('#vbkAllStocksFsModal > div');
-   if(st&&!document.getElementById('vbkTglManual')){var b5=bar('vbkTglManual',[['voice','🎙️ Voice Billing'],['barcode','📷 Barcode Billing']]);st.appendChild(b5);}
-   var launch=document.querySelector('#simSec_billing .vbk-stocks-billing-launch');
-   if(launch&&!document.getElementById('vbkTglBilling')){var b6=bar('vbkTglBilling',[['voice','🎙️ Voice Billing'],['barcode','📷 Barcode Billing']]);launch.parentNode.insertBefore(b6,launch);}
+   if(st&&!document.getElementById('vbkTglManual')){var b5=bar('vbkTglManual',[['voice','🎙️ Voice'],['barcode','📷 Barcode']]);b5.classList.add('vbk-mode-side');var lb=document.createElement('span');lb.className='vbk-mode-label';lb.textContent='⚡ MODE';b5.insertBefore(lb,b5.firstChild);st.appendChild(b5);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',insert);else insert();
  setTimeout(insert,600);setTimeout(insert,1800);
