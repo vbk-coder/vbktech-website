@@ -3966,81 +3966,82 @@
  <div id="vbkParFar"></div><div id="vbkParMid"></div><div id="vbkParNear"></div><span class="vbkSpeedLine sl1"></span><span class="vbkSpeedLine sl2"></span><span class="vbkSpeedLine sl3"></span><span class="vbkSpeedLine sl4"></span>
  <div id="vbkTrainPlatform"></div><div id="vbkTrainTrack"></div>
  <div id="vbkTrainWrap">
-  <svg viewBox="0 0 720 250" role="img" aria-label="Train arriving at VSmart Store station">
-   <defs>
-    <linearGradient id="vbkTrainBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset=".32" stop-color="#14b8a6"/><stop offset=".72" stop-color="#065f46"/><stop offset="1" stop-color="#022c22"/></linearGradient>
-    <linearGradient id="vbkTrainGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".5" stop-color="#f5d076"/><stop offset="1" stop-color="#b45309"/></linearGradient>
-    <linearGradient id="vbkWagonA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#d97706"/><stop offset="1" stop-color="#78350f"/></linearGradient>
-    <linearGradient id="vbkWagonB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7f3d0"/><stop offset=".55" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
-    <radialGradient id="vbkTrainWheelG" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#f5d076"/><stop offset=".72" stop-color="#134e4a"/><stop offset="1" stop-color="#020617"/></radialGradient>
-    <radialGradient id="vbkLampG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#f5d076"/><stop offset="1" stop-color="rgba(245,208,118,0)"/></radialGradient>
-   </defs>
-   <!-- station sign -->
-   <g class="vbkStationSign">
-    <rect x="648" y="52" width="10" height="150" rx="4" fill="#78350f"/>
-    <rect x="548" y="8" width="168" height="58" rx="12" fill="#06281f" stroke="url(#vbkTrainGold)" stroke-width="4"/>
-    <text x="632" y="34" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-size="19" font-weight="900" fill="#fff4cc">VSMART STORE</text>
-    <text x="632" y="55" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-size="13" font-weight="800" letter-spacing="5" fill="#5eead4">STATION</text>
-    <circle class="vbkStationLamp" cx="632" cy="78" r="17" fill="url(#vbkLampG)"/>
-    <circle cx="632" cy="78" r="6" fill="#fff7d6" stroke="#f5d076" stroke-width="2"/>
-   </g>
-   <!-- smoke -->
-   <g fill="rgba(236,254,255,.92)">
-    <circle class="vbkSmokePuff" cx="566" cy="52" r="15"/>
-    <circle class="vbkSmokePuff" cx="566" cy="52" r="19" style="animation-delay:.28s"/>
-    <circle class="vbkSmokePuff" cx="566" cy="52" r="13" style="animation-delay:.56s"/>
-    <circle class="vbkSmokePuff" cx="566" cy="52" r="22" style="animation-delay:.84s"/>
-   </g>
-   <ellipse class="vbkSteamPuff" cx="640" cy="196" rx="20" ry="10" fill="rgba(236,254,255,.85)"/>
-   <!-- wagon 2 (products) -->
-   <g>
-    <g class="vbkTrainProd" style="animation-delay:.45s"><rect x="34" y="86" width="46" height="42" rx="6" fill="url(#vbkTrainGold)" stroke="#fff4cc" stroke-width="2.5"/><path d="M34 104 H80 M57 86 V128" stroke="rgba(120,53,15,.75)" stroke-width="3.5"/></g>
-    <g class="vbkTrainProd" style="animation-delay:.62s"><path d="M88 128 L96 92 Q112 80 126 92 L132 128Z" fill="#ccfbf1" stroke="#5eead4" stroke-width="2.5"/><path d="M98 96 Q112 106 124 96" fill="none" stroke="#0f766e" stroke-width="3.5"/></g>
-    <rect x="18" y="126" width="132" height="58" rx="10" fill="url(#vbkWagonB)" stroke="#a7f3d0" stroke-width="3"/>
-    <path d="M18 146 H150 M18 166 H150" stroke="rgba(255,255,255,.55)" stroke-width="3"/>
-    <text x="84" y="162" text-anchor="middle" font-size="15" font-weight="900" fill="#ecfdf5" font-family="'Plus Jakarta Sans',sans-serif">FRESH</text>
-   </g>
-   <!-- wagon 1 (products) -->
-   <g>
-    <g class="vbkTrainProd" style="animation-delay:.25s"><circle cx="196" cy="108" r="21" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/><path d="M196 88 Q206 74 220 78 Q212 94 196 88Z" fill="#34d399"/></g>
-    <g class="vbkTrainProd" style="animation-delay:.38s"><rect x="228" y="82" width="34" height="48" rx="6" fill="#ecfeff" stroke="#5eead4" stroke-width="2.5"/><rect x="238" y="70" width="14" height="14" rx="3" fill="#f5d076"/><path d="M228 104 H262" stroke="#14b8a6" stroke-width="4"/></g>
-    <g class="vbkTrainProd" style="animation-delay:.52s"><rect x="272" y="94" width="44" height="38" rx="6" fill="url(#vbkTrainGold)" stroke="#fff4cc" stroke-width="2.5"/><path d="M272 110 H316" stroke="rgba(120,53,15,.75)" stroke-width="3.5"/></g>
-    <rect x="166" y="126" width="164" height="58" rx="10" fill="url(#vbkWagonA)" stroke="#fde68a" stroke-width="3"/>
-    <path d="M166 146 H330 M166 166 H330" stroke="rgba(255,255,255,.5)" stroke-width="3"/>
-    <text x="248" y="162" text-anchor="middle" font-size="15" font-weight="900" fill="#fffbeb" font-family="'Plus Jakarta Sans',sans-serif">GROCERY</text>
-   </g>
-   <!-- couplers -->
-   <rect x="148" y="164" width="20" height="9" rx="4" fill="#f5d076"/><rect x="328" y="164" width="24" height="9" rx="4" fill="#f5d076"/>
-   <!-- locomotive -->
-   <g>
-    <rect x="352" y="92" width="92" height="92" rx="12" fill="url(#vbkTrainBody)" stroke="#99f6e4" stroke-width="3"/>
-    <rect x="366" y="106" width="52" height="44" rx="8" fill="#ecfeff" stroke="#f5d076" stroke-width="3"/>
-    <path d="M366 128 H418" stroke="#99f6e4" stroke-width="3"/>
-    <path d="M344 92 H452 L442 74 H356Z" fill="url(#vbkTrainGold)" stroke="#fff4cc" stroke-width="2.5"/>
-    <rect x="438" y="112" width="168" height="62" rx="30" fill="url(#vbkTrainBody)" stroke="#99f6e4" stroke-width="3"/>
-    <path d="M452 130 H592 M452 154 H592" stroke="rgba(245,208,118,.9)" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="522" cy="100" r="19" fill="url(#vbkTrainGold)" stroke="#fff4cc" stroke-width="3"/>
-    <path d="M548 112 L558 66 H582 L590 112Z" fill="#134e4a" stroke="#f5d076" stroke-width="3"/>
-    <ellipse cx="570" cy="64" rx="19" ry="8" fill="#f5d076" stroke="#fff4cc" stroke-width="2.5"/>
-    <circle cx="606" cy="143" r="34" fill="url(#vbkLampG)" class="vbkStationLamp"/>
-    <circle cx="604" cy="143" r="13" fill="#fff7d6" stroke="#f5d076" stroke-width="3.5"/>
-    <path d="M618 132 L700 108 L700 178 L618 156Z" fill="rgba(245,208,118,.16)"/>
-    <path d="M600 176 L648 212 H592 L578 184Z" fill="url(#vbkTrainGold)" stroke="#fff4cc" stroke-width="2.5"/>
-    <rect x="346" y="180" width="272" height="14" rx="7" fill="#451a03" stroke="#f5d076" stroke-width="2"/>
-    <text x="398" y="172" text-anchor="middle" font-size="14" font-weight="900" fill="#fff4cc" font-family="'Plus Jakarta Sans',sans-serif">VBK</text>
-   </g>
-   <!-- wheels -->
-   <g>
-    <g class="vbkTrainWheel"><circle cx="52" cy="206" r="19" fill="url(#vbkTrainWheelG)" stroke="#f5d076" stroke-width="4"/><path d="M52 189 V223 M35 206 H69 M40 194 L64 218 M64 194 L40 218" stroke="#ecfeff" stroke-width="3"/></g>
-    <g class="vbkTrainWheel"><circle cx="116" cy="206" r="19" fill="url(#vbkTrainWheelG)" stroke="#5eead4" stroke-width="4"/><path d="M116 189 V223 M99 206 H133 M104 194 L128 218 M128 194 L104 218" stroke="#ecfeff" stroke-width="3"/></g>
-    <g class="vbkTrainWheel"><circle cx="202" cy="206" r="19" fill="url(#vbkTrainWheelG)" stroke="#f5d076" stroke-width="4"/><path d="M202 189 V223 M185 206 H219 M190 194 L214 218 M214 194 L190 218" stroke="#ecfeff" stroke-width="3"/></g>
-    <g class="vbkTrainWheel"><circle cx="292" cy="206" r="19" fill="url(#vbkTrainWheelG)" stroke="#5eead4" stroke-width="4"/><path d="M292 189 V223 M275 206 H309 M280 194 L304 218 M304 194 L280 218" stroke="#ecfeff" stroke-width="3"/></g>
-    <g class="vbkTrainWheel"><circle cx="392" cy="202" r="27" fill="url(#vbkTrainWheelG)" stroke="#f5d076" stroke-width="5"/><path d="M392 177 V227 M367 202 H417 M374 184 L410 220 M410 184 L374 220" stroke="#ecfeff" stroke-width="3.5"/><circle cx="392" cy="202" r="6" fill="#fff"/></g>
-    <g class="vbkTrainWheel"><circle cx="486" cy="202" r="27" fill="url(#vbkTrainWheelG)" stroke="#5eead4" stroke-width="5"/><path d="M486 177 V227 M461 202 H511 M468 184 L504 220 M504 184 L468 220" stroke="#ecfeff" stroke-width="3.5"/><circle cx="486" cy="202" r="6" fill="#fff"/></g>
-    <g class="vbkTrainWheel"><circle cx="572" cy="210" r="18" fill="url(#vbkTrainWheelG)" stroke="#f5d076" stroke-width="4"/><path d="M572 194 V226 M556 210 H588 M561 199 L583 221 M583 199 L561 221" stroke="#ecfeff" stroke-width="3"/></g>
-    <path d="M392 202 L486 202" stroke="#f5d076" stroke-width="6" stroke-linecap="round"/>
-   </g>
-  </svg>
+  <svg viewBox="0 0 760 260" role="img" aria-label="Premium train arriving at VSmart Store station">
+<defs>
+<linearGradient id="vbkBodyMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9fff6"/><stop offset=".18" stop-color="#5eead4"/><stop offset=".42" stop-color="#0f766e"/><stop offset=".72" stop-color="#042f2e"/><stop offset="1" stop-color="#010b0a"/></linearGradient>
+<linearGradient id="vbkCoachA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".2" stop-color="#f5d076"/><stop offset=".52" stop-color="#b45309"/><stop offset=".82" stop-color="#451a03"/><stop offset="1" stop-color="#1c0a00"/></linearGradient>
+<linearGradient id="vbkCoachB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ccfbf1"/><stop offset=".22" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#065f46"/><stop offset=".85" stop-color="#022c22"/><stop offset="1" stop-color="#010b0a"/></linearGradient>
+<linearGradient id="vbkGoldMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#f5d076"/><stop offset=".68" stop-color="#b45309"/><stop offset="1" stop-color="#fff4cc"/></linearGradient>
+<linearGradient id="vbkGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#bae6fd"/><stop offset=".55" stop-color="#fde68a"/><stop offset="1" stop-color="#134e4a"/></linearGradient>
+<linearGradient id="vbkRoofMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".45" stop-color="#64748b"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+<radialGradient id="vbkWheelMetal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f5d076"/><stop offset=".62" stop-color="#134e4a"/><stop offset="1" stop-color="#020617"/></radialGradient>
+<radialGradient id="vbkHeadLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff4cc"/><stop offset=".7" stop-color="rgba(245,208,118,.55)"/><stop offset="1" stop-color="rgba(245,208,118,0)"/></radialGradient>
+<linearGradient id="vbkBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(255,244,204,.75)"/><stop offset="1" stop-color="rgba(255,244,204,0)"/></linearGradient>
+<filter id="vbkSoftGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="380" cy="238" rx="350" ry="14" fill="rgba(0,0,0,.55)"/>
+<g class="vbkStationSign">
+<rect x="700" y="58" width="9" height="158" rx="4" fill="url(#vbkRoofMetal)"/>
+<rect x="596" y="10" width="158" height="56" rx="12" fill="rgba(2,20,18,.92)" stroke="url(#vbkGoldMetal)" stroke-width="3"/>
+<rect x="603" y="17" width="144" height="42" rx="8" fill="none" stroke="rgba(94,234,212,.45)"/>
+<text x="675" y="35" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-size="17" font-weight="900" letter-spacing="1" fill="#fff4cc">VSMART STORE</text>
+<text x="675" y="53" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-size="11" font-weight="800" letter-spacing="6" fill="#5eead4">STATION</text>
+<circle class="vbkStationLamp" cx="675" cy="82" r="20" fill="url(#vbkHeadLamp)" filter="url(#vbkSoftGlow)"/><circle cx="675" cy="82" r="6" fill="#fff7d6" stroke="#f5d076" stroke-width="2"/>
+</g>
+<g fill="rgba(236,254,255,.9)" filter="url(#vbkSoftGlow)">
+<circle class="vbkSmokePuff" cx="586" cy="48" r="13"/><circle class="vbkSmokePuff" cx="586" cy="48" r="18" style="animation-delay:.26s"/><circle class="vbkSmokePuff" cx="586" cy="48" r="11" style="animation-delay:.52s"/><circle class="vbkSmokePuff" cx="586" cy="48" r="21" style="animation-delay:.78s"/>
+</g>
+<ellipse class="vbkSteamPuff" cx="662" cy="202" rx="22" ry="10" fill="rgba(236,254,255,.8)"/>
+<!-- coach 2 -->
+<g>
+<path d="M22 104 Q22 88 42 86 H158 Q176 86 176 104 V184 Q176 196 164 196 H34 Q22 196 22 184Z" fill="url(#vbkCoachB)" stroke="rgba(167,243,208,.9)" stroke-width="2"/>
+<path d="M18 92 Q99 68 180 92 L172 104 H26Z" fill="url(#vbkRoofMetal)" stroke="rgba(255,255,255,.55)"/>
+<rect x="30" y="104" width="138" height="8" rx="4" fill="rgba(255,255,255,.35)"/>
+<g><rect x="36" y="118" width="34" height="32" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M40 146 L62 122" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="39" y="121" width="28" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g><g><rect x="82" y="118" width="34" height="32" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M86 146 L108 122" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="85" y="121" width="28" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g><g><rect x="128" y="118" width="34" height="32" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M132 146 L154 122" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="131" y="121" width="28" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g>
+<path d="M28 164 H170" stroke="url(#vbkGoldMetal)" stroke-width="5" stroke-linecap="round"/>
+<path d="M28 178 H170" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+<circle cx="38" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="58" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="78" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="98" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="118" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="138" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="158" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/>
+<text x="99" y="176" text-anchor="middle" font-size="13" font-weight="900" letter-spacing="3" fill="#ecfdf5" font-family="'Plus Jakarta Sans',sans-serif">FRESH</text>
+</g>
+<!-- coach 1 -->
+<g>
+<path d="M188 104 Q188 88 208 86 H338 Q356 86 356 104 V184 Q356 196 344 196 H200 Q188 196 188 184Z" fill="url(#vbkCoachA)" stroke="rgba(253,230,138,.95)" stroke-width="2"/>
+<path d="M184 92 Q272 66 360 92 L352 104 H192Z" fill="url(#vbkRoofMetal)" stroke="rgba(255,255,255,.55)"/>
+<rect x="196" y="104" width="152" height="8" rx="4" fill="rgba(255,255,255,.38)"/>
+<g><rect x="204" y="118" width="36" height="32" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M208 146 L232 122" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="207" y="121" width="30" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g><g><rect x="254" y="118" width="36" height="32" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M258 146 L282 122" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="257" y="121" width="30" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g><g><rect x="304" y="118" width="36" height="32" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M308 146 L332 122" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="307" y="121" width="30" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g>
+<path d="M194 164 H350" stroke="rgba(255,244,204,.95)" stroke-width="5" stroke-linecap="round"/>
+<path d="M194 178 H350" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+<circle cx="206" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="225" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="244" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="263" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="282" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="301" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="320" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="339" cy="190" r="1.8" fill="rgba(255,244,204,.75)"/>
+<text x="272" y="176" text-anchor="middle" font-size="13" font-weight="900" letter-spacing="3" fill="#fffbeb" font-family="'Plus Jakarta Sans',sans-serif">GROCERY</text>
+</g>
+<rect x="172" y="172" width="20" height="8" rx="4" fill="url(#vbkGoldMetal)"/><rect x="352" y="172" width="22" height="8" rx="4" fill="url(#vbkGoldMetal)"/>
+<!-- locomotive streamlined -->
+<g>
+<path d="M374 196 V104 Q374 84 396 82 H486 Q540 82 592 104 Q650 126 668 154 Q676 168 668 182 Q660 196 638 196Z" fill="url(#vbkBodyMetal)" stroke="rgba(153,246,228,.95)" stroke-width="2.2"/>
+<path d="M374 104 Q520 78 640 132 Q560 104 374 116Z" fill="rgba(255,255,255,.34)"/>
+<path d="M382 86 H500 L486 68 H398Z" fill="url(#vbkRoofMetal)" stroke="rgba(255,255,255,.6)"/>
+<path d="M430 68 L470 38 L512 68 M470 38 V68" stroke="rgba(245,208,118,.9)" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g><rect x="394" y="102" width="42" height="36" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M398 134 L428 106" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="397" y="105" width="36" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g><g><rect x="448" y="102" width="42" height="36" rx="7" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/><path d="M452 134 L482 106" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="451" y="105" width="36" height="7" rx="3" fill="rgba(255,255,255,.28)"/></g>
+<path d="M510 104 Q566 112 612 140 L596 150 Q552 126 510 122Z" fill="url(#vbkGlass)" stroke="rgba(255,244,204,.85)" stroke-width="1.6"/>
+<path d="M382 158 H650" stroke="url(#vbkGoldMetal)" stroke-width="7" stroke-linecap="round"/>
+<path d="M382 174 H638" stroke="rgba(255,255,255,.32)" stroke-width="2.5"/>
+<circle cx="392" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="412" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="432" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="452" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="472" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="492" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="512" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="532" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="552" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="572" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="592" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="612" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/><circle cx="632" cy="188" r="1.8" fill="rgba(255,244,204,.75)"/>
+<rect x="386" y="132" width="86" height="20" rx="10" fill="rgba(2,20,18,.72)" stroke="rgba(245,208,118,.8)"/>
+<text x="429" y="146" text-anchor="middle" font-size="12" font-weight="900" letter-spacing="4" fill="#fff4cc" font-family="'Plus Jakarta Sans',sans-serif">VBK</text>
+<path d="M566 104 L574 62 H600 L606 104Z" fill="url(#vbkRoofMetal)" stroke="url(#vbkGoldMetal)" stroke-width="2"/>
+<ellipse cx="587" cy="60" rx="19" ry="7" fill="url(#vbkGoldMetal)" stroke="#fff4cc"/>
+<path d="M642 150 L748 118 L748 196 L646 170Z" fill="url(#vbkBeam)" opacity=".8"/>
+<circle cx="642" cy="158" r="34" fill="url(#vbkHeadLamp)" class="vbkStationLamp" filter="url(#vbkSoftGlow)"/>
+<circle cx="640" cy="158" r="12" fill="#fffbe6" stroke="url(#vbkGoldMetal)" stroke-width="3"/>
+<path d="M620 190 L676 222 H612 L600 196Z" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.6"/>
+<rect x="368" y="194" width="292" height="12" rx="6" fill="#111827" stroke="rgba(245,208,118,.8)"/>
+</g>
+<g>
+<g class="vbkTrainWheel"><circle cx="58" cy="214" r="18" fill="url(#vbkWheelMetal)" stroke="url(#vbkGoldMetal)" stroke-width="4"/><circle cx="58" cy="214" r="11" fill="none" stroke="rgba(94,234,212,.55)" stroke-width="2"/><path d="M58 214 L73 214" transform="rotate(0 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M58 214 L73 214" transform="rotate(45 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M58 214 L73 214" transform="rotate(90 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M58 214 L73 214" transform="rotate(135 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M58 214 L73 214" transform="rotate(180 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M58 214 L73 214" transform="rotate(225 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M58 214 L73 214" transform="rotate(270 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M58 214 L73 214" transform="rotate(315 58 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="214" r="5" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.5"/></g><g class="vbkTrainWheel"><circle cx="138" cy="214" r="18" fill="url(#vbkWheelMetal)" stroke="url(#vbkGoldMetal)" stroke-width="4"/><circle cx="138" cy="214" r="11" fill="none" stroke="rgba(94,234,212,.55)" stroke-width="2"/><path d="M138 214 L153 214" transform="rotate(0 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M138 214 L153 214" transform="rotate(45 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M138 214 L153 214" transform="rotate(90 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M138 214 L153 214" transform="rotate(135 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M138 214 L153 214" transform="rotate(180 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M138 214 L153 214" transform="rotate(225 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M138 214 L153 214" transform="rotate(270 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M138 214 L153 214" transform="rotate(315 138 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><circle cx="138" cy="214" r="5" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.5"/></g><g class="vbkTrainWheel"><circle cx="228" cy="214" r="18" fill="url(#vbkWheelMetal)" stroke="url(#vbkGoldMetal)" stroke-width="4"/><circle cx="228" cy="214" r="11" fill="none" stroke="rgba(94,234,212,.55)" stroke-width="2"/><path d="M228 214 L243 214" transform="rotate(0 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M228 214 L243 214" transform="rotate(45 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M228 214 L243 214" transform="rotate(90 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M228 214 L243 214" transform="rotate(135 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M228 214 L243 214" transform="rotate(180 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M228 214 L243 214" transform="rotate(225 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M228 214 L243 214" transform="rotate(270 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M228 214 L243 214" transform="rotate(315 228 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><circle cx="228" cy="214" r="5" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.5"/></g><g class="vbkTrainWheel"><circle cx="318" cy="214" r="18" fill="url(#vbkWheelMetal)" stroke="url(#vbkGoldMetal)" stroke-width="4"/><circle cx="318" cy="214" r="11" fill="none" stroke="rgba(94,234,212,.55)" stroke-width="2"/><path d="M318 214 L333 214" transform="rotate(0 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M318 214 L333 214" transform="rotate(45 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M318 214 L333 214" transform="rotate(90 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M318 214 L333 214" transform="rotate(135 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M318 214 L333 214" transform="rotate(180 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M318 214 L333 214" transform="rotate(225 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M318 214 L333 214" transform="rotate(270 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M318 214 L333 214" transform="rotate(315 318 214)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><circle cx="318" cy="214" r="5" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.5"/></g>
+<g class="vbkTrainWheel"><circle cx="426" cy="210" r="26" fill="url(#vbkWheelMetal)" stroke="url(#vbkGoldMetal)" stroke-width="4"/><circle cx="426" cy="210" r="16" fill="none" stroke="rgba(94,234,212,.55)" stroke-width="2"/><path d="M426 210 L447 210" transform="rotate(0 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M426 210 L447 210" transform="rotate(45 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M426 210 L447 210" transform="rotate(90 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M426 210 L447 210" transform="rotate(135 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M426 210 L447 210" transform="rotate(180 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M426 210 L447 210" transform="rotate(225 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M426 210 L447 210" transform="rotate(270 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M426 210 L447 210" transform="rotate(315 426 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><circle cx="426" cy="210" r="6" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.5"/></g><g class="vbkTrainWheel"><circle cx="532" cy="210" r="26" fill="url(#vbkWheelMetal)" stroke="url(#vbkGoldMetal)" stroke-width="4"/><circle cx="532" cy="210" r="16" fill="none" stroke="rgba(94,234,212,.55)" stroke-width="2"/><path d="M532 210 L553 210" transform="rotate(0 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M532 210 L553 210" transform="rotate(45 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M532 210 L553 210" transform="rotate(90 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M532 210 L553 210" transform="rotate(135 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M532 210 L553 210" transform="rotate(180 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M532 210 L553 210" transform="rotate(225 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M532 210 L553 210" transform="rotate(270 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M532 210 L553 210" transform="rotate(315 532 210)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><circle cx="532" cy="210" r="6" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.5"/></g><g class="vbkTrainWheel"><circle cx="618" cy="218" r="17" fill="url(#vbkWheelMetal)" stroke="url(#vbkGoldMetal)" stroke-width="4"/><circle cx="618" cy="218" r="11" fill="none" stroke="rgba(94,234,212,.55)" stroke-width="2"/><path d="M618 218 L632 218" transform="rotate(0 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M618 218 L632 218" transform="rotate(45 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M618 218 L632 218" transform="rotate(90 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M618 218 L632 218" transform="rotate(135 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M618 218 L632 218" transform="rotate(180 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M618 218 L632 218" transform="rotate(225 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M618 218 L632 218" transform="rotate(270 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><path d="M618 218 L632 218" transform="rotate(315 618 218)" stroke="rgba(236,254,255,.85)" stroke-width="3" stroke-linecap="round"/><circle cx="618" cy="218" r="5" fill="url(#vbkGoldMetal)" stroke="#fff4cc" stroke-width="1.5"/></g>
+<path d="M426 210 L532 210" stroke="url(#vbkGoldMetal)" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
  </div>
 </div>
 <div id="vbkLoadTrack"></div><span class="vbkLoadPortal" aria-hidden="true"></span><div class="vbkLoadScanBeam" aria-hidden="true"></div></div>
@@ -54251,6 +54252,36 @@ html body #vbkMiniDashboard .vbk-play-front .vbk-mini-sub{position:relative;z-in
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<style id="vbkPremiumTrainFinal">
+/* Premium cinematic loading train — final override */
+html body #splashScreen{background:
+ radial-gradient(900px 480px at 50% 18%,rgba(45,212,191,.22),transparent 62%),
+ radial-gradient(760px 420px at 82% 88%,rgba(245,208,118,.20),transparent 64%),
+ radial-gradient(620px 380px at 12% 82%,rgba(20,184,166,.16),transparent 66%),
+ linear-gradient(180deg,#07111f 0%,#03100e 48%,#010403 100%)!important}
+html body #splashScreen::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(2px 2px at 12% 18%,rgba(255,255,255,.9),transparent 60%),
+ radial-gradient(1.5px 1.5px at 28% 10%,rgba(255,244,204,.8),transparent 60%),
+ radial-gradient(2px 2px at 72% 14%,rgba(255,255,255,.75),transparent 60%),
+ radial-gradient(1.5px 1.5px at 88% 26%,rgba(94,234,212,.8),transparent 60%),
+ linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 46%,transparent 62%);
+ animation:vbkCineSweep 1.8s ease-out both}
+@keyframes vbkCineSweep{from{opacity:0;transform:translateX(-4%)}35%{opacity:1}to{opacity:.85;transform:translateX(3%)}}
+html body #splashScreen #vbkLoadScene{width:min(98vw,980px)!important;height:clamp(190px,34vh,300px)!important;overflow:visible!important}
+html body #splashScreen #vbkTrainWrap{left:50%!important;width:min(94vw,820px)!important;bottom:30px!important;margin-left:calc(min(94vw,820px)/-2);animation:vbkPremTrainArrive 1.72s cubic-bezier(.25,.75,.25,1) 0s both!important;will-change:transform}
+@keyframes vbkPremTrainArrive{0%{transform:translateX(-82vw) translateY(4px);opacity:0}10%{opacity:1}58%{transform:translateX(2.4vw) translateY(-2px)}76%{transform:translateX(-.9vw) translateY(1px)}90%{transform:translateX(.3vw) translateY(0)}100%{transform:translateX(0) translateY(0);opacity:1}}
+html body #splashScreen #vbkTrainWrap svg{animation:vbkPremTrainShake .3s ease-in-out infinite alternate!important;filter:drop-shadow(0 26px 28px rgba(0,0,0,.72)) drop-shadow(0 0 34px rgba(45,212,191,.34)) drop-shadow(0 0 18px rgba(245,208,118,.28))!important}
+@keyframes vbkPremTrainShake{from{transform:translateY(0) rotate(-.18deg)}to{transform:translateY(-3px) rotate(.18deg)}}
+html body #splashScreen .vbkTrainWheel{animation:vbkWheelSpin .34s linear infinite!important}
+html body #splashScreen #vbkTrainTrack{height:46px!important;bottom:10px!important;background:linear-gradient(180deg,transparent 0 7px,rgba(255,255,255,.98) 7px 10px,transparent 10px 26px,rgba(245,208,118,.95) 26px 29px,transparent 29px),repeating-linear-gradient(90deg,rgba(69,26,3,.98) 0 30px,transparent 30px 62px),linear-gradient(180deg,rgba(15,23,42,.2),rgba(0,0,0,.72))!important;background-size:100% 100%,62px 20px,100% 100%!important;background-position:0 0,0 14px,0 0!important;animation:vbkPremTrack .22s linear infinite!important}
+@keyframes vbkPremTrack{from{background-position:0 0,0 14px,0 0}to{background-position:-62px 0,-62px 14px,0 0}}
+html body #splashScreen #vbkLoadLogo{filter:drop-shadow(0 26px 30px rgba(0,0,0,.72)) drop-shadow(0 0 42px rgba(245,208,118,.62)) drop-shadow(0 0 30px rgba(45,212,191,.5))!important}
+@media (max-width:640px){html body #splashScreen #vbkLoadScene{height:clamp(168px,30vh,240px)!important}html body #splashScreen #vbkTrainWrap{width:104vw!important;margin-left:-52vw;bottom:24px!important}}
+@media (min-width:1024px){html body #splashScreen #vbkLoadScene{height:clamp(230px,36vh,330px)!important}html body #splashScreen #vbkTrainWrap{width:min(78vw,900px)!important;margin-left:calc(min(78vw,900px)/-2)}}
+@media (max-height:720px){html body #splashScreen #vbkLoadScene{height:clamp(146px,27vh,200px)!important}html body #splashScreen #vbkTrainWrap{bottom:20px!important}}
+@media (prefers-reduced-motion:reduce){html body #splashScreen #vbkTrainWrap{animation:vbkPremTrainArrive 1.72s cubic-bezier(.25,.75,.25,1) 0s both!important}html body #splashScreen .vbkTrainWheel{animation:vbkWheelSpin .34s linear infinite!important}}
+</style>
 </body>
 
 </html>
