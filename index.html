@@ -20,6 +20,8 @@
 <meta name="twitter:title" content="VBK Technology & Automation — VSmart Store">
 <meta name="twitter:description" content="Voice billing, photo vision AI and B2B tools for modern shops. Download VSmart Store v1.12 for Android & Windows.">
 <meta name="theme-color" content="#06110c">
+<link rel="preconnect" href="https://vbktech.in" crossorigin>
+<link rel="prefetch" href="https://vbktech.in/app/" as="document">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"VBK Technology and Automation","url":"https://vbktech.in/","email":"vbktechautomations@gmail.com","founder":{"@type":"Person","name":"V. Bharath Kumar"},"description":"Smart Home Automation, B2B Market, AI and Software Development. Makers of VSmart Store voice billing software."}
 </script>
@@ -2028,6 +2030,50 @@ font[style]{background:transparent!important;box-shadow:none!important}
   .nav-webapp,.btn-webapp{transition:none}
   .nav-webapp:hover,.btn-webapp:hover{transform:none}
 }
+
+/* ===== v16: instant touch — bottom tabs work mid-scroll, Web App tap is immediate =====
+   Why taps felt dead/late on the phone:
+   (1) iOS swallows the click when a tap lands during momentum scrolling
+       (the tap only stops the scroll), so click-only tabs did nothing;
+   (2) the tab bar lives inside header.nav (z-index 60 stacking context),
+       so the smart download bar (z-index 72) painted and hit-tested ABOVE
+       the bottom tabs wherever the two bars came close;
+   (3) no :active/pressed feedback and a transparent tap highlight, so a
+       touch showed nothing at all.
+   Fix: header stacks above the smart bar, decorative/floating layers never
+   take touches, tabs + Web App act on pointerdown (JS below) with a clear
+   pressed state, and touch targets stay big. */
+.nav{z-index:110}
+.progress,.ambient,.toast,.tab-indicator{pointer-events:none!important}
+.smart-bar{pointer-events:none}
+.smart-bar a{pointer-events:auto}
+.tabbar{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tab-btn,.nav-webapp,.nav-dl,.lang-btn{
+  touch-action:manipulation;-webkit-tap-highlight-color:rgba(233,196,106,.35);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tab-btn{touch-action:none}
+.tab-btn svg,.tab-btn span,.nav-webapp svg,.nav-webapp span{pointer-events:none}
+/* visible touch feedback the instant the finger lands */
+.tab-btn:active,.tab-btn.pressed{
+  background:linear-gradient(135deg,#4ade80,var(--green2))!important;color:#03150c!important;
+  transform:scale(.93);transition:transform .07s ease,background-color .07s ease,color .07s ease}
+.tab-btn.dl:active,.tab-btn.dl.pressed{
+  background:linear-gradient(135deg,var(--gold2),var(--gold))!important;color:#241a02!important}
+.tab-btn:active svg,.tab-btn.pressed svg{transform:scale(1.18)}
+.nav-webapp:active,.nav-webapp.pressed{
+  background:linear-gradient(135deg,var(--gold2),var(--gold))!important;color:#241a02!important;
+  transform:scale(.94);transition:transform .07s ease,background-color .07s ease,color .07s ease}
+.btn-webapp:active,.btn-webapp.pressed{transform:scale(.98)}
+@media(max-width:768px){
+  .tab-btn{min-height:60px}
+  .nav-webapp{min-height:48px;padding:11px 14px}
+  /* keep a clear gap so the smart bar can never sit on the tab bar */
+  .smart-bar{bottom:calc(104px + var(--bottom-pad))}
+  .toast{bottom:calc(184px + var(--bottom-pad))}
+}
+@media(max-width:480px){
+  .nav-webapp{min-height:48px;padding:11px 12px}
+}
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}
 </style></noscript>
@@ -3746,9 +3792,11 @@ function showView(view,anchor,push){
     var el=document.getElementById(anchor);
     if(el){setTimeout(function(){el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});},60);return;}
   }
-  window.scrollTo({top:0,behavior:"auto"});
-  if(window.requestAnimationFrame)requestAnimationFrame(function(){window.scrollTo({top:0,behavior:"auto"});});
-  setTimeout(function(){window.scrollTo({top:0,behavior:"auto"});},90);
+  /* "instant", not "auto": html{scroll-behavior:smooth} turns "auto" into a
+     long smooth scroll, so a tab tap while scrolling looked like no response */
+  window.scrollTo({top:0,behavior:"instant"});
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){window.scrollTo({top:0,behavior:"instant"});});
+  setTimeout(function(){window.scrollTo({top:0,behavior:"instant"});},90);
   setTimeout(function(){
     document.querySelectorAll('[data-view="'+view+'"] .reveal:not(.in)').forEach(function(el){el.classList.add("in");});
   },900);
@@ -4340,6 +4388,71 @@ document.querySelectorAll(sels).forEach(function(row){
   document.addEventListener("click",function(){setTimeout(build,80);});
   build();
 });
+})();
+</script>
+
+<script>
+/* ===== v16: instant touch — act on pointerdown, not click =====
+   A tap during momentum scrolling never becomes a click on iOS (it only
+   stops the scroll), which is why the bottom tabs "didn't work while
+   scrolling" and the top Web App tap felt late/dead. pointerdown fires
+   the moment the finger lands, scroll or no scroll, so:
+   - tab buttons switch view immediately on pointerdown;
+   - the top Web App link opens immediately on touch/pen pointerdown
+     (mouse keeps the normal click, so drag-off-to-cancel still works);
+   - both show a .pressed state instantly;
+   - the click that follows is swallowed once, so nothing runs twice.
+   Keyboard activation (click with no pointer) is untouched. */
+(function(){
+"use strict";
+var lastTab="",lastTabAt=0,webAppAt=0;
+function press(el){
+  el.classList.add("pressed");
+  var clear=function(){el.classList.remove("pressed");};
+  el.addEventListener("pointerup",clear,{once:true});
+  el.addEventListener("pointercancel",clear,{once:true});
+  el.addEventListener("pointerleave",clear,{once:true});
+  setTimeout(clear,600);
+}
+document.querySelectorAll(".tab-btn").forEach(function(b){
+  b.addEventListener("pointerdown",function(e){
+    if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
+    press(b);
+    var tab=b.getAttribute("data-tab");
+    lastTab=tab;lastTabAt=Date.now();
+    var menu=document.getElementById("langMenu");
+    if(menu&&menu.classList.contains("open")){
+      menu.classList.remove("open");
+      document.body.classList.remove("lang-open");
+      document.documentElement.style.setProperty("--lang-push","0px");
+      var lb=document.getElementById("langBtn");
+      if(lb)lb.setAttribute("aria-expanded","false");
+    }
+    if(window.VBK_showView)window.VBK_showView(tab);
+  },{passive:true});
+});
+document.querySelectorAll(".nav-webapp").forEach(function(a){
+  a.addEventListener("pointerdown",function(e){
+    if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    press(a);
+    if(e.pointerType==="touch"||e.pointerType==="pen"){
+      webAppAt=Date.now();
+      window.location.assign(a.getAttribute("href"));
+    }
+  },{passive:true});
+});
+/* swallow the follow-up click of an already-handled pointerdown */
+document.addEventListener("click",function(e){
+  if(!e.target.closest)return;
+  var b=e.target.closest(".tab-btn");
+  if(b&&b.getAttribute("data-tab")===lastTab&&Date.now()-lastTabAt<800){
+    e.preventDefault();e.stopPropagation();return;
+  }
+  if(e.target.closest(".nav-webapp")&&Date.now()-webAppAt<1200){
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
 })();
 </script>
 </body>
