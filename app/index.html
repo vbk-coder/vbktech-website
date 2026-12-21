@@ -52607,6 +52607,8 @@ window.vbkLocalBackupImport=function(file){
   var rec = null, starting = false, listening = false;
   var restartTimer = null, watchdog = null, interimTimer = null;
   var errStreak = 0, lastStartAt = 0, sessionSeq = 0;
+  var hadStart = false, permErrStreak = 0, permGranted = false;
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({name:'microphone'}).then(function(st){ permGranted = (st.state==='granted'); st.onchange=function(){ permGranted=(st.state==='granted'); }; }).catch(function(){}); } catch(e){}
   var interimText = '', interimCommitted = '';
 
   function status(txt){
@@ -52643,7 +52645,7 @@ window.vbkLocalBackupImport=function(file){
   }
   function startSession(){
     if (!want || listening || starting) return;
-    if (!window.isSecureContext) { status('⚠️ Mic-ku HTTPS link venum'); return; }
+    if (!window.isSecureContext) { status('⚠️ Microphone needs an HTTPS link'); return; }
     starting = true; lastStartAt = Date.now();
     var my = ++sessionSeq;
     interimText = ''; interimCommitted = '';
@@ -52656,9 +52658,9 @@ window.vbkLocalBackupImport=function(file){
     r.maxAlternatives = 3;
     r.onstart = function(){
       if (my !== sessionSeq) return;
-      starting = false; listening = true; errStreak = 0;
+      starting = false; listening = true; errStreak = 0; hadStart = true; permErrStreak = 0; permGranted = true; window._vbkMicPermDenied = false;
       try { billingAiListening = true; if (typeof updateBillingAiUi === 'function') updateBillingAiUi(); } catch(e){}
-      status('🟢 Listening continuously — pesunga, ovvoru varthaiyum varum');
+      status('🟢 Listening continuously — speak, every word will appear');
     };
     r.onresult = function(ev){
       if (my !== sessionSeq || !want) return;
@@ -52695,21 +52697,28 @@ window.vbkLocalBackupImport=function(file){
       if (interimText) { var t = interimText; interimText = ''; commit(t); }
       errStreak++;
       if (err === 'not-allowed' || err === 'service-not-allowed') {
-        if (errStreak >= 2) {
-          // Real permission block: stop loop, clear instruction, tap Start after Allow.
+        permErrStreak++;
+        // iOS Safari often fires transient not-allowed on session restart even
+        // when microphone is already Allowed. Never show the Allow message
+        // unless it keeps failing with NO successful start in this activation
+        // and permission is not known-granted. Keep retrying meanwhile.
+        var trulyDenied = !hadStart && !permGranted && permErrStreak >= 4;
+        if (trulyDenied) {
+          window._vbkMicPermDenied = true;
           userStop();
-          status('⚠️ Mic permission illa — Safari Settings-la Microphone Allow panni, Start press pannunga');
-          caption('⚠️ Mic Allow pannunga, apram Start press pannunga');
+          window._vbkMicPermDenied = true;
+          status('⚠️ Microphone is blocked — allow Microphone in Safari Settings, then press Start');
+          caption('⚠️ Allow the microphone, then press Start');
           return;
         }
-        status('🔄 Reconnecting mic... (Allow ketta Allow kudunga)');
-        scheduleRestart(600);
+        status('🟢 Listening continuously — speak now');
+        scheduleRestart(Math.min(2000, 500 * permErrStreak));
       } else if (err === 'language-not-supported') {
         try { billingMicLang = 'en-IN'; } catch(e){}
         status('🔄 Reconnecting mic (English)...');
         scheduleRestart(300);
       } else { // no-speech / aborted / network / audio-capture / unknown
-        status('🟢 Listening continuously — pesunga');
+        status('🟢 Listening continuously — speak now');
         scheduleRestart(errStreak > 3 ? Math.min(2000, 200 * errStreak) : 80);
       }
     };
@@ -52719,7 +52728,7 @@ window.vbkLocalBackupImport=function(file){
       try { billingAiListening = false; } catch(e){}
       if (!want) return;
       if (interimText) { var t = interimText; interimText = ''; commit(t); }
-      status('🟢 Listening continuously — pesunga');
+      status('🟢 Listening continuously — speak now');
       scheduleRestart(80);   // iOS session ended -> straight back on
     };
     try { r.start(); }
@@ -52743,9 +52752,9 @@ window.vbkLocalBackupImport=function(file){
     }, 500);
   }
   function userStart(){
-    want = true; window._vbkMicUserStopped = false; errStreak = 0;
+    want = true; window._vbkMicUserStopped = false; errStreak = 0; hadStart = false; permErrStreak = 0; window._vbkMicPermDenied = false;
     try { billingAiActive = true; if (typeof updateBillingAiUi === 'function') updateBillingAiUi(); } catch(e){}
-    status('🟢 Listening continuously — pesunga, ovvoru varthaiyum varum');
+    status('🟢 Listening continuously — speak, every word will appear');
     startWatchdog();
     startSession();   // called synchronously from tap handler chain (gesture)
   }
@@ -52791,7 +52800,7 @@ window.vbkLocalBackupImport=function(file){
     var wasWant = want;
     userStop();
     if (typeof origStop === 'function') { try { origStop(); } catch(e){} }
-    if (wasWant) status('Stopped — Start press pannunga mic on panna');
+    if (wasWant) status('⏹ Stopped — press Start to turn the mic on');
   };
   // Full-screen voice modal: use SR loop instead of recorder/backend path
   // (backend failure used to stop voice on iPhone within a minute).
@@ -52801,7 +52810,7 @@ window.vbkLocalBackupImport=function(file){
       var modal = document.getElementById('vbkFullBillingAiModal');
       if (modal) modal.classList.remove('hidden');
       try { if (typeof renderFsAiCartV62 === 'function') renderFsAiCartV62(); } catch(e){}
-      caption('🎤 Speak now — words live-a varum...');
+      caption('🎤 Speak now — your words will appear live...');
       userStart();
     };
     var origClose = window.stopFullBillingAiV62;
@@ -52812,7 +52821,7 @@ window.vbkLocalBackupImport=function(file){
   }
   window.vbkWakeMicInstantly = function(){ if (!window._vbkMicUserStopped) userStart(); };
   window.toggleFsAiMicPauseV62 = function(){
-    if (want) { userStop(); status('⏸️ Mic paused — Start press pannunga'); }
+    if (want) { userStop(); status('⏸️ Mic paused — press Start'); }
     else { var m = document.getElementById('vbkFullBillingAiModal'); if (m) m.classList.remove('hidden'); userStart(); }
   };
   window._v83RestartMicForLang = function(){
@@ -52862,7 +52871,7 @@ window.vbkLocalBackupImport=function(file){
     try { if (window._vbkVoiceDiag) { window._vbkVoiceDiag.listening=false; window._vbkVoiceDiag.liveTranscript=''; window._vbkVoiceDiag.status='stopped'; } } catch(e){}
     var b=document.getElementById('vbkFinalBadge'); if(b) b.style.display='none';
     var fs=document.getElementById('fsAiStatusLine'); if(fs) fs.textContent='⏹ Stopped — mic off';
-    try { if (typeof setBillingAiStatus==='function') setBillingAiStatus('⏹ Stopped — Start press pannunga mic on panna'); } catch(e){}
+    try { if (typeof setBillingAiStatus==='function') setBillingAiStatus('⏹ Stopped — press Start to turn the mic on'); } catch(e){}
   }
   window.vbkMicHardStop = hardStop;
   ['stopBillingAi','stopFullBillingAiV62'].forEach(function(name){
@@ -52902,6 +52911,180 @@ window.vbkLocalBackupImport=function(file){
   window.addEventListener('pagehide', hardStop);
 })();
 </script>
+
+<script id="vbkEnglishOnlyFix">
+/* English selected = ONLY English in every section.
+   Base UI strings contain Tanglish; the i18n layer returns them unchanged
+   for en-IN and its observer skips English, so Tanglish leaked into voice
+   status, toasts, help and sections. This layer englishifies known
+   Tanglish phrases/words in text, placeholders, titles, alerts and status
+   setters whenever English is selected, including dynamically added nodes.
+   Other languages: originals are restored and existing translation runs. */
+(function(){
+  var PHRASES = [
+    [/Stopped — Start press pannunga mic on panna/gi,'Stopped — press Start to turn the mic on'],
+    [/Browser settings-la Microphone Allow pannunga/gi,'Allow the microphone in browser settings'],
+    [/Microphone permission allow pannunga/gi,'Allow microphone permission'],
+    [/Mic permission allow pannunga/gi,'Allow microphone permission'],
+    [/Start press pannunga/gi,'Press Start'],
+    [/Stopped — Start press pannunga mic on panna/gi,'Stopped — press Start to turn the mic on'],
+    [/Stock Update-la/gi,'in Stock Update'],[/Photo Billing-la/gi,'in Photo Billing'],
+    [/(press|tap|click|type|enter|select|check|retry|add|upload|save|open|close|use|allow|scan|print|share|copy|send|delete|edit|update|search|login|logout) pannunga/gi,'$1'],
+    [/pannunga/gi,''],[/pannalam/gi,'can be done'],[/pannuvom/gi,'we will do'],
+    [/press pannunga/gi,'press'],[/tap pannunga/gi,'tap'],[/click pannunga/gi,'click'],
+    [/Browser settings-la Microphone Allow pannunga/gi,'Allow the microphone in browser settings'],
+    [/Microphone permission allow pannunga/gi,'Allow microphone permission'],
+    [/Mic permission allow pannunga/gi,'Allow microphone permission'],
+    [/Allow Microphone permission & tap Start Mic/gi,'Allow microphone permission and tap Start Mic'],
+    [/Live mic-ku Google Chrome \/ Safari use pannunga/gi,'Use Google Chrome / Safari for the live mic'],
+    [/Live mic-ku Google Chrome use pannunga/gi,'Use Google Chrome for the live mic'],
+    [/iOS Settings → Safari → Microphone & Dictation ON pannunga/gi,'Turn ON Microphone & Dictation in iOS Settings → Safari'],
+    [/Solla solla words inga theriyum/gi,'Your words will appear here as you speak'],
+    [/mic-la product name & qty sollunga/gi,'say the product name and quantity into the mic'],
+    [/cart-la illa/gi,'is not in the cart'],[/stock-la match aagala/gi,'did not match your stock'],
+    [/match aagala/gi,'did not match'],[/kekkala/gi,'could not hear'],[/theriyum/gi,'will appear'],
+    [/add aagum/gi,'will be added'],[/add aayiduchu/gi,'has been added'],[/open aagum/gi,'will open'],
+    [/save aagala/gi,'could not be saved'],[/save aagum/gi,'will be saved'],[/varum/gi,'will come'],
+    [/pannava\?/gi,'Shall I add it?'],[/add pannava/gi,'add it'],
+    [/screen-la/gi,'on the screen'],[/settings-la/gi,'in Settings'],[/browser-la/gi,'in the browser'],
+    [/cart-la/gi,'in the cart'],[/bill-la/gi,'in the bill'],[/stock-la/gi,'in stock'],
+    [/app-la/gi,'in the app'],[/phone-la/gi,'on the phone'],[/list-la/gi,'in the list'],
+    [/modal-la/gi,'in the window'],[/section-la/gi,'in the section'],[/tab-la/gi,'in the tab'],
+    [/mode-la/gi,'in mode'],[/online-la/gi,'online'],[/offline-la/gi,'offline'],
+    [/keela/gi,'below'],[/mela/gi,'above'],[/inga/gi,'here'],[/anga/gi,'there'],
+    [/mudhalla|mudhala/gi,'first'],[/thirumba/gi,'again'],[/udane/gi,'immediately'],
+    [/seekaram/gi,'soon'],[/kandippa/gi,'definitely'],[/ippo|\bipo\b/gi,'now'],
+    [/apram|appuram|apurm/gi,'then'],[/innum/gi,'still'],[/konjam/gi,'a little'],
+    [/romba/gi,'very'],[/nalla/gi,'good'],[/pudhu/gi,'new'],[/pazhaya/gi,'old'],
+    [/ellaa?m?\b/gi,'all'],[/ovvoru/gi,'every'],[/orey?\b/gi,'one'],
+    [/ungaluku|ungalukku/gi,'for you'],[/\bunga\b/gi,'your'],[/neenga/gi,'you'],
+    [/naan\b/gi,'I'],[/enna\b/gi,'what'],[/epdi|eppdi/gi,'how'],[/enga\b/gi,'where'],
+    [/edhu|edhaavadhu|edhavadhu/gi,'which'],[/yaaru/gi,'who'],[/evlo|evvalavu/gi,'how much'],
+    [/sollunga/gi,'say'],[/sollu\b/gi,'say'],[/pesunga/gi,'speak'],[/paarunga/gi,'check'],
+    [/kudunga/gi,'give'],[/kelunga/gi,'ask'],[/ponga/gi,'go'],[/vaanga/gi,'come'],
+    [/pannunga/gi,''],[/pannalam/gi,'can be done'],[/pannuvom/gi,'we will do'],
+    [/pannikalam|pannikalaam/gi,'can be done'],[/panna\b/gi,'to do'],[/pannu\b/gi,'do'],
+    [/pannitu/gi,'after doing'],[/pannathum/gi,'once done'],[/pannina/gi,'if done'],
+    [/mudiyum/gi,'is possible'],[/mudiyathu|mudiyadhu/gi,'is not possible'],[/mudiyala/gi,'could not'],
+    [/venum|vendum/gi,'is needed'],[/vendam|venam/gi,'not needed'],
+    [/irukku|iruku|irukkum/gi,'is available'],[/irundha/gi,'if available'],[/illa\b/gi,'not'],
+    [/aayiduchu|aagiduchu/gi,'is done'],[/mudinjiduchu/gi,'is completed'],
+    [/aagum\b/gi,'will happen'],[/aagala\b/gi,'did not happen'],[/aana\b/gi,'but'],
+    [/nandri/gi,'thank you'],[/vanakkam/gi,'hello'],[/seri\b|sari\b/gi,'okay'],
+    [/thaan\b|dhaan\b/gi,'only'],[/mattum/gi,'only'],[/kuda|kooda/gi,'also'],
+    [/vazhi(yaa|ya)?\b/gi,'through'],[/moolama(ga)?\b/gi,'through'],
+    [/direct-aa|direct-a\b/gi,'directly'],[/live-aa|live-a\b/gi,'live'],
+    [/clear-aa|clear-a\b/gi,'clearly'],[/correct-aa|correct-a\b/gi,'correctly'],
+    [/automatic-aa/gi,'automatically'],[/exact-aa/gi,'exactly'],[/easy-aa/gi,'easily'],
+    [/seekaram-aa/gi,'quickly'],[/full-aa/gi,'fully'],[/mass-aa/gi,'great'],
+    [/(\w+)-la\b/gi,'in $1'],[/(\w+)-ku\b/gi,'for $1'],[/(\w+)-oda\b/gi,'with $1'],
+    [/ {2,}/g,' ']
+  ];
+  function englishify(t){
+    if(!t || typeof t!=='string') return t;
+    var out=t;
+    for(var i=0;i<PHRASES.length;i++) out=out.replace(PHRASES[i][0],PHRASES[i][1]);
+    return out.replace(/ ([,.!?;:])/g,'$1');
+  }
+  window.vbkEnglishify = englishify;
+  function curLang(){
+    var l='';
+    try{ l=(window.currentUser&&currentUser.lang)||''; }catch(e){}
+    if(!l){ var sel=document.getElementById('profLangSelect'); if(sel) l=sel.value||''; }
+    if(!l){ try{ l=localStorage.getItem('vbk_language')||''; }catch(e){} }
+    return (l||'en-IN').toLowerCase();
+  }
+  function isEn(){ return curLang().indexOf('en')===0; }
+  var SKIP='#hdrShopName,#topRightUniqueId,#drawerUserIdText,#profId,#drawerShopTitle,#royalBannerShopTag,#sessUniqueId,#sessOwnerName,#sessShopName,#sessPlace,#sessPhone,[data-no-i18n],code,pre,script,style,textarea,input';
+  var applying=false;
+  function fixNode(node){
+    var p=node.parentElement; if(!p) return;
+    var tag=p.tagName; if(tag==='SCRIPT'||tag==='STYLE'||tag==='NOSCRIPT') return;
+    if(p.closest && p.closest(SKIP)) return;
+    var v=node.nodeValue; if(!v||!v.trim()) return;
+    var nv=englishify(v);
+    if(nv!==v){ if(node._vbkPreEn===undefined) node._vbkPreEn=v; node.nodeValue=nv; }
+  }
+  function fixTree(root){
+    if(!root) return;
+    if(root.nodeType===3){ fixNode(root); return; }
+    if(root.nodeType!==1) return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())) fixNode(n);
+    var els=root.querySelectorAll?root.querySelectorAll('input[placeholder],textarea[placeholder],[title],[aria-label]'):[];
+    els.forEach(function(el){
+      if(el.closest&&el.closest('[data-no-i18n]')) return;
+      if(el.placeholder){ var np=englishify(el.placeholder); if(np!==el.placeholder){ if(el.dataset.vbkPreEnPh===undefined) el.dataset.vbkPreEnPh=el.placeholder; el.placeholder=np; } }
+      ['title','aria-label'].forEach(function(a){ var v=el.getAttribute&&el.getAttribute(a); if(v){ var nv=englishify(v); if(nv!==v) el.setAttribute(a,nv); } });
+    });
+    // Hide secondary-language duplicates in English mode
+    if(root.querySelectorAll) root.querySelectorAll('[lang="ta"],[lang="hi"],[lang="kn"],[lang="ml"],[lang="te"]').forEach(function(el){ el.classList.add('hidden'); el.dataset.vbkLangHidden='1'; });
+  }
+  function restoreTree(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){ if(n._vbkPreEn!==undefined){ n.nodeValue=n._vbkPreEn; } }
+    document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(el){ if(el.dataset.vbkPreEnPh!==undefined) el.placeholder=el.dataset.vbkPreEnPh; });
+    document.querySelectorAll('[data-vbk-lang-hidden]').forEach(function(el){ el.classList.remove('hidden'); delete el.dataset.vbkLangHidden; });
+  }
+  function runAll(){ if(!isEn()||applying) return; applying=true; try{ fixTree(document.body); }catch(e){} applying=false; }
+  window.vbkEnglishOnlyApply = runAll;
+  // Dynamic nodes + status text changes, also in English mode
+  var pending=new Set(), timer=null;
+  var obs=new MutationObserver(function(muts){
+    if(applying||!isEn()) return;
+    muts.forEach(function(m){
+      if(m.type==='characterData') pending.add(m.target);
+      (m.addedNodes||[]).forEach(function(n){ if(n.nodeType===1||n.nodeType===3) pending.add(n); });
+    });
+    if(!pending.size) return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){ var b=Array.from(pending); pending.clear(); if(!isEn()) return; applying=true; try{ b.forEach(function(n){ if(n.isConnected!==false) fixTree(n); }); }catch(e){} applying=false; },60);
+  });
+  function init(){
+    try{ obs.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){}
+    runAll(); setTimeout(runAll,600); setTimeout(runAll,1800);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  // Language switch: restore before other-language translation, englishify after English
+  var origApply=window.applyStrictAppLanguage;
+  if(typeof origApply==='function'&&!origApply._vbkEnWrapped){
+    var wrapped=function(lang){
+      var en=!lang||String(lang).toLowerCase().indexOf('en')===0;
+      if(!en) restoreTree();
+      var r=origApply.apply(this,arguments);
+      if(en) setTimeout(runAll,30);
+      return r;
+    };
+    wrapped._vbkEnWrapped=true; window.applyStrictAppLanguage=wrapped;
+  }
+  document.addEventListener('change',function(e){
+    if(e.target&&/profLangSelect|vbkCcLanguage|helpModalLangSelect/.test(e.target.id||'')) setTimeout(runAll,80);
+  },true);
+  // Alerts / confirms / status setters in English only; suppress false
+  // iPhone "allow microphone" messages while voice is active/retrying.
+  var isIos=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function cleanMsg(msg){
+    var t=String(msg==null?'':msg);
+    if(isIos&&/allow (the )?microphone|microphone allow|mic permission|microphone permission/i.test(t)
+       &&!window._vbkMicPermDenied
+       &&typeof window.vbkIosVoiceActive==='function'&&window.vbkIosVoiceActive()){
+      return '🟢 Listening continuously — speak now';
+    }
+    return isEn()?englishify(t):t;
+  }
+  ['setBillingAiStatus','setBillingAiCaption','setStockAiStatus','v83MicStatus'].forEach(function(name){
+    var orig=window[name];
+    if(typeof orig==='function'&&!orig._vbkEnWrapped){
+      var w=function(msg){ return orig.call(this,cleanMsg(msg)); };
+      w._vbkEnWrapped=true; window[name]=w;
+    }
+  });
+  var rawAlert=window.alert, rawConfirm=window.confirm;
+  window.alert=function(msg){ return rawAlert.call(window,isEn()?englishify(String(msg==null?'':msg)):msg); };
+  window.confirm=function(msg){ return rawConfirm.call(window,isEn()?englishify(String(msg==null?'':msg)):msg); };
+})();
+</script>
+
 </body>
 
 </html>
