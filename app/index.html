@@ -12640,8 +12640,8 @@
                         window._vbkAutoVoiceDone = true;
                         setTimeout(() => { try { window.openFullBillingAiV62(); } catch (_) { } }, 250);
                     }
-                }, 340);
-            }, 2000);
+                }, 220);
+            }, 1280);
         }
 
         function openPortalAfterAuth(uid, pwd) {
@@ -53571,6 +53571,127 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<style id="vbkTrackDeviceLogoWelcomeFix">
+/* ===== FINAL loading: visible track + full-screen device layouts + new logo assemble + light Welcome typing ===== */
+@keyframes vbkTrackSleepers{from{background-position:0 0,0 0,0 7px,0 0}to{background-position:0 0,0 0,-62px 7px,0 0}}
+@keyframes vbkTrackSleepersPc{from{background-position:0 0,0 0,0 9px,0 0}to{background-position:0 0,0 0,-68px 9px,0 0}}
+@keyframes vbkLogoAssemble{0%{opacity:0;clip-path:inset(102% 0 0 0);transform:perspective(900px) rotateX(20deg) translateY(34px) scale(.8);filter:blur(8px) brightness(1.8)}48%{opacity:1;clip-path:inset(24% 0 0 0);transform:perspective(900px) rotateX(-5deg) translateY(-9px) scale(1.06);filter:blur(0) brightness(1.25)}76%{clip-path:inset(0 0 0 0);transform:perspective(900px) rotateX(2deg) translateY(3px) scale(.99)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:perspective(900px) rotateX(0) translateY(0) scale(1);filter:blur(0) brightness(1)}}
+@keyframes vbkLogoLevitate{0%,100%{transform:perspective(900px) rotateY(-4deg) translateY(0) scale(1);filter:drop-shadow(0 20px 24px rgba(0,0,0,.62)) drop-shadow(0 0 28px rgba(245,208,118,.45))}50%{transform:perspective(900px) rotateY(4deg) translateY(-8px) scale(1.025);filter:drop-shadow(0 26px 28px rgba(0,0,0,.62)) drop-shadow(0 0 40px rgba(94,234,212,.55))}}
+@keyframes vbkLogoScanDown{0%{top:-14%;opacity:0}16%{opacity:1}82%{opacity:1}100%{top:104%;opacity:0}}
+@keyframes vbkOrbitRock{from{transform:rotateX(68deg) rotateZ(-14deg) scale(1)}to{transform:rotateX(68deg) rotateZ(14deg) scale(1.06)}}
+@keyframes vbkOrbitRockRev{from{transform:rotateX(72deg) rotateZ(16deg) scale(1.04)}to{transform:rotateX(72deg) rotateZ(-16deg) scale(.98)}}
+@keyframes vbkLogoHaloPulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes vbkWelcomeSweepLight{from{transform:translateX(0) skewX(-14deg)}to{transform:translateX(330%) skewX(-14deg)}}
+@keyframes vbkWelcomeFloatLight{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-6px,0)}}
+
+/* Full-screen shell: every device uses the whole viewport, no centred narrow column */
+html body #splashScreen{padding:0!important;justify-content:stretch!important;align-items:stretch!important}
+html body #splashScreen #vbkLoadWrap{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:max(12px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))!important;gap:clamp(2px,1vh,10px)!important;justify-content:space-between!important;overflow:hidden!important}
+html body #splashScreen #vbkLoadLogoBox{flex:0 0 auto!important;width:clamp(132px,30vmin,212px)!important;margin:0!important}
+html body #splashScreen #vbkLoadName{flex:0 0 auto!important;font-size:clamp(44px,10vw,92px)!important;line-height:1!important}
+html body #splashScreen #vbkLoadQuote{flex:0 0 auto!important}
+html body #splashScreen #vbkLoadScene{order:4!important;flex:0 1 auto!important;width:100vw!important;max-width:100vw!important;min-height:210px!important;height:clamp(220px,36dvh,380px)!important;margin:0!important;overflow:hidden!important}
+html body #splashScreen #vbkLoadBarWrap{order:5!important;flex:0 0 auto!important;width:min(72vw,540px)!important;margin-top:4px!important}
+html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
+
+/* New logo animation: hologram assemble/scan + levitate (no spin-in) */
+html body #splashScreen #vbkLoadLogo{animation:vbkLogoAssemble .95s cubic-bezier(.22,1.25,.36,1) .04s both,vbkLogoLevitate 1.65s ease-in-out 1s infinite!important;will-change:transform,clip-path,opacity}
+html body #splashScreen #vbkLoadLogoBox::before{inset:-8%!important;background:radial-gradient(circle,rgba(94,234,212,.34),rgba(245,208,118,.20) 46%,transparent 70%)!important;-webkit-mask:none!important;mask:none!important;animation:vbkLogoHaloPulse 1.45s ease-in-out infinite!important;filter:none!important}
+html body #splashScreen #vbkLoadLogoBox::after{animation:none!important;opacity:.9!important}
+html body #splashScreen #vbkLoadLogoBox .lr1{inset:-11% -4%!important;border:2px dashed rgba(245,208,118,.78)!important;animation:vbkOrbitRock 1.55s ease-in-out infinite alternate!important}
+html body #splashScreen #vbkLoadLogoBox .lr2{inset:-4% -11%!important;border:2px solid rgba(94,234,212,.62)!important;animation:vbkOrbitRockRev 1.55s ease-in-out infinite alternate!important}
+html body #splashScreen #vbkLoadLogoBox .vbkLoadLogoBeam{left:-6%!important;right:-6%!important;width:auto!important;height:17%!important;top:-14%;bottom:auto!important;background:linear-gradient(180deg,transparent,rgba(94,234,212,.72),rgba(255,244,204,.95),rgba(245,208,118,.72),transparent)!important;transform:none!important;filter:blur(1px)!important;animation:vbkLogoScanDown .98s ease-in-out .08s both!important}
+
+/* Clearly visible railway track: bright twin rails + moving sleepers + dark ballast bed.
+   Rails stay fixed (only sleepers move) so the track never flickers away. */
+html body #splashScreen #vbkTrainScene{display:block!important;visibility:visible!important;opacity:1!important}
+html body #splashScreen #vbkTrainTrack{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;bottom:0!important;height:56px!important;z-index:6!important;pointer-events:none!important;filter:none!important;
+ background:
+  linear-gradient(180deg,transparent 0 8px,#ffffff 8px 11px,#cbd5e1 11px 14px,rgba(71,85,105,.95) 14px 16px,transparent 16px),
+  linear-gradient(180deg,transparent 0 36px,#fff4cc 36px 39px,#f5d076 39px 43px,rgba(120,72,0,.95) 43px 45px,transparent 45px),
+  repeating-linear-gradient(90deg,#7c2d12 0 30px,#451a03 30px 34px,transparent 34px 62px),
+  linear-gradient(180deg,rgba(30,41,59,.18),rgba(2,6,23,.96) 42%,#020617)!important;
+ background-size:100% 100%,100% 100%,62px 44px,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,repeat-x,no-repeat!important;
+ background-position:0 0,0 0,0 7px,0 0!important;
+ box-shadow:0 -3px 18px rgba(94,234,212,.38),inset 0 2px 0 rgba(255,255,255,.55)!important;
+ animation:vbkTrackSleepers .28s linear infinite!important;animation-play-state:running!important}
+html body #splashScreen #vbkTrainPlatform{z-index:2!important;right:0!important;bottom:54px!important;width:32%!important;height:14px!important}
+html body #splashScreen #vbkParFar,html body #splashScreen #vbkParMid,html body #splashScreen #vbkParNear{bottom:52px!important}
+html body #splashScreen #vbkParNear{bottom:50px!important}
+html body #splashScreen #vbkTrainWrap{z-index:8!important;left:-2%!important;bottom:36px!important;width:min(104vw,760px)!important;animation:vbkTrainRunAcross 1.72s cubic-bezier(.4,.08,.35,1) 0s both!important;animation-play-state:running!important}
+html body #splashScreen .vbkSpeedLine{z-index:9!important}
+
+/* Phone portrait: tall stack, train spans the full width */
+@media (max-width:700px){
+ html body #splashScreen #vbkLoadLogoBox{width:clamp(118px,34vw,162px)!important}
+ html body #splashScreen #vbkLoadName{font-size:clamp(38px,11.4vw,56px)!important}
+ html body #splashScreen #vbkLoadQuote{font-size:12px!important;letter-spacing:.24em!important}
+ html body #splashScreen #vbkLoadScene{min-height:204px!important;height:clamp(210px,34dvh,322px)!important}
+ html body #splashScreen #vbkTrainWrap{width:104vw!important;left:-2%!important;bottom:36px!important}
+ html body #splashScreen #vbkLoadBarWrap{width:min(82vw,420px)!important}
+}
+/* Tablet */
+@media (min-width:701px) and (max-width:1023px){
+ html body #splashScreen #vbkLoadLogoBox{width:clamp(164px,26vmin,214px)!important}
+ html body #splashScreen #vbkLoadName{font-size:clamp(60px,9vw,84px)!important}
+ html body #splashScreen #vbkTrainTrack{height:64px!important}
+ html body #splashScreen #vbkTrainPlatform{bottom:62px!important}
+ html body #splashScreen #vbkParFar,html body #splashScreen #vbkParMid,html body #splashScreen #vbkParNear{bottom:60px!important}
+ html body #splashScreen #vbkTrainWrap{width:min(90vw,820px)!important;left:2%!important;bottom:28px!important}
+}
+/* PC / laptop landscape: wide cinematic scene, bigger track, train not stretched full width */
+@media (min-width:1024px){
+ html body #splashScreen #vbkLoadWrap{padding-top:max(16px,env(safe-area-inset-top))!important;gap:4px!important}
+ html body #splashScreen #vbkLoadLogoBox{width:clamp(150px,23vh,208px)!important}
+ html body #splashScreen #vbkLoadName{font-size:clamp(64px,7vw,104px)!important}
+ html body #splashScreen #vbkLoadQuote{font-size:17px!important}
+ html body #splashScreen #vbkLoadScene{min-height:262px!important;height:clamp(272px,42dvh,432px)!important}
+ html body #splashScreen #vbkTrainTrack{height:76px!important;
+  background:
+   linear-gradient(180deg,transparent 0 10px,#ffffff 10px 14px,#cbd5e1 14px 18px,rgba(71,85,105,.95) 18px 21px,transparent 21px),
+   linear-gradient(180deg,transparent 0 48px,#fff4cc 48px 52px,#f5d076 52px 57px,rgba(120,72,0,.95) 57px 60px,transparent 60px),
+   repeating-linear-gradient(90deg,#7c2d12 0 34px,#451a03 34px 39px,transparent 39px 68px),
+   linear-gradient(180deg,rgba(30,41,59,.18),rgba(2,6,23,.96) 42%,#020617)!important;
+  background-size:100% 100%,100% 100%,68px 58px,100% 100%!important;background-position:0 0,0 0,0 9px,0 0!important;animation:vbkTrackSleepersPc .3s linear infinite!important}
+ html body #splashScreen #vbkTrainPlatform{bottom:74px!important;height:18px!important;width:28%!important}
+ html body #splashScreen #vbkParFar{bottom:72px!important;height:150px!important}
+ html body #splashScreen #vbkParMid{bottom:72px!important;height:116px!important}
+ html body #splashScreen #vbkParNear{bottom:70px!important;height:70px!important}
+ html body #splashScreen #vbkTrainWrap{width:min(63vw,940px)!important;left:3%!important;bottom:34px!important}
+ html body #splashScreen #vbkLoadBarWrap{width:min(46vw,560px)!important}
+}
+/* Short landscape phones: compact so nothing clips */
+@media (max-height:520px){
+ html body #splashScreen #vbkLoadLogoBox{width:92px!important}
+ html body #splashScreen #vbkLoadName{font-size:40px!important}
+ html body #splashScreen #vbkLoadQuote{font-size:11px!important}
+ html body #splashScreen #vbkLoadScene{min-height:126px!important;height:138px!important}
+ html body #splashScreen #vbkTrainWrap{width:min(54vw,560px)!important;left:2%!important;bottom:22px!important}
+ html body #splashScreen #vbkTrainTrack{height:50px!important}
+ html body #splashScreen #vbkTrainPlatform{bottom:48px!important}
+ html body #splashScreen #vbkParFar,html body #splashScreen #vbkParMid,html body #splashScreen #vbkParNear{bottom:46px!important}
+}
+
+/* ===== Welcome: light/fast typing (heavy blurs + bg-position animations removed) ===== */
+html body #vStoreWelcomeOverlay{animation:none!important;background:linear-gradient(125deg,#04060d,#06281e 38%,#0b1220 62%,#2a1e05)!important;background-size:100% 100%!important;transition:opacity .22s ease,transform .22s ease!important;contain:layout paint}
+html body #vStoreWelcomeOverlay::before{inset:0!important;width:42%!important;left:-45%!important;background:linear-gradient(100deg,transparent,rgba(94,234,212,.16),rgba(245,208,118,.20),transparent)!important;background-size:100% 100%!important;animation:vbkWelcomeSweepLight 1.05s ease-out .05s both!important;will-change:transform}
+html body #vStoreWelcomeOverlay::after{height:34%!important;animation:none!important;filter:none!important;opacity:.75!important}
+html body #vStoreWelcomeOrbA,html body #vStoreWelcomeOrbB{width:min(68vw,380px)!important;height:min(68vw,380px)!important;filter:blur(28px)!important;opacity:.55!important;will-change:transform}
+html body #vStoreWelcomeOrbC{display:none!important}
+html body .vstore-type-stage{animation:vbkWelcomeFloatLight 2.4s ease-in-out infinite!important;will-change:transform}
+html body #vStoreWelcomeWordmark{filter:drop-shadow(0 8px 18px rgba(34,211,238,.32))!important;background-size:180% 100%!important;will-change:width}
+html body #vStoreWelcomeOverlay.is-typing #vStoreWelcomeWordmark{animation:vsTypeReveal .82s steps(23,end) .04s forwards,vsCaretBlink .45s step-end infinite!important}
+html body #vStoreWelcomeSubTag{animation:none!important}
+html body #vStoreWelcomeOverlay.is-typing #vStoreWelcomeSubTag{animation:vsSubFade .32s ease-out .58s forwards!important}
+@media (prefers-reduced-motion:reduce){
+ html body #splashScreen #vbkTrainWrap{animation:vbkTrainRunAcross 1.72s cubic-bezier(.4,.08,.35,1) 0s both!important}
+ html body #splashScreen #vbkTrainTrack{animation:vbkTrackSleepers .28s linear infinite!important}
+ html body #splashScreen #vbkLoadLogo{animation:vbkLogoAssemble .95s cubic-bezier(.22,1.25,.36,1) .04s both,vbkLogoLevitate 1.65s ease-in-out 1s infinite!important}
+ html body #vStoreWelcomeOverlay.is-typing #vStoreWelcomeWordmark{animation:vsTypeReveal .82s steps(23,end) .04s forwards,vsCaretBlink .45s step-end infinite!important}
+}
+</style>
 </body>
 
 </html>
