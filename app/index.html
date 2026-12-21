@@ -5786,7 +5786,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     <!-- 1. Voice Billing AI -->
                     <button type="button"
-                        onclick="navigateRoyalNav('billing'); if(typeof toggleBillingAiStart==='function' && !billingAiActive) toggleBillingAiStart();"
+                        onclick="if(typeof openFullBillingAiV62==='function')openFullBillingAiV62();else{navigateRoyalNav('billing');toggleBillingAiStart();}"
                         class="p-3.5 rounded-2xl bg-[#111726] border border-teal-400/45 hover:border-teal-300 text-left flex items-center gap-3 shadow-md transition">
                         <span
                             class="w-10 h-10 rounded-xl bg-teal-400/20 border border-teal-300/40 text-teal-300 text-lg flex items-center justify-center shrink-0">🎙️</span>
@@ -29263,7 +29263,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     // Keep listening continuously on iOS until user explicitly clicks Stop
                     if (billingAiActive) {
                         clearTimeout(billingAiRestartTimer);
-                        billingAiRestartTimer = setTimeout(startBillingMicCycle, 90);
+                        billingAiRestartTimer = setTimeout(startBillingMicCycle, 30);
                     }
                     updateBillingAiUi();
                 };
@@ -41994,7 +41994,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                                     v83Mic.srServiceFailures = 0;
                                     v83MicStatus('🟢 Live');
                                     if (typeof window.setVsmartMicStateBadge === 'function') window.setVsmartMicStateBadge('live', 'LIVE');
-                                    v83ScheduleRestart(220);
+                                    v83ScheduleRestart(30);
                                     return;
                                 }
                                 v83Mic.forceRecorder = true;
@@ -42081,7 +42081,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                             lastInterim = ''; lastInterimSlot = -1;
                         }
                         if (v83Mic.active && !v83Mic.paused && !v83Mic.forceRecorder) {
-                            v83ScheduleRestart(androidMode ? 80 : 60);
+                            v83ScheduleRestart(30);
                         } else if (!v83Mic.active) {
                             v83MicStatus('⏹️ Stopped');
                             v83UpdateVoiceDiagUi();
@@ -42097,14 +42097,14 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     const errName = err && err.name ? String(err.name) : '';
                     // InvalidStateError happens when Chrome hasn't finished tearing down the previous session — just retry smoothly!
                     if (androidMode || v83Mic.hadSuccessOnce || errName === 'InvalidStateError') {
-                        v83ScheduleRestart(220);
+                        v83ScheduleRestart(30);
                     } else {
                         v83Mic.srServiceFailures = (v83Mic.srServiceFailures || 0) + 1;
                         if (v83Mic.srServiceFailures >= 3) {
                             v83Mic.forceRecorder = true;
                             v83StartRecorderFallback();
                         } else {
-                            v83ScheduleRestart(220);
+                            v83ScheduleRestart(30);
                         }
                     }
                 }
@@ -42130,7 +42130,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         else v83StartRecorderFallback();
                     } else if (!v83Mic.forceRecorder) {
                         if (v83Mic.rec) { v83DetachRec(v83Mic.rec); try { v83Mic.rec.abort(); } catch (_) { } v83Mic.rec = null; }
-                        v83ScheduleRestart(260);
+                        v83ScheduleRestart(30);
                     }
                 }
                 return cur;
@@ -42356,9 +42356,9 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         const ageSinceStart = v83Mic.startedOkAt ? (nowMs - v83Mic.startedOkAt) : 0;
                         const idleMs = v83Mic.lastEventAt ? (nowMs - v83Mic.lastEventAt) : 0;
                         const recycleFor10Min = ageSinceStart > 600000 && !v83Mic.hasLiveInterim;
-                        const deadSocketIdle = 55000;
+                        const deadSocketIdle = 20000;
                         if (recycleFor10Min
-                            || (!v83Mic.startedOkAt && idleMs > 6500)
+                            || (!v83Mic.startedOkAt && idleMs > 3000)
                             || (v83Mic.hasLiveInterim && idleMs > 4500)
                             || (idleMs > deadSocketIdle && !v83Mic.hasLiveInterim)) {
                             v83Mic.hasLiveInterim = false;
@@ -52466,6 +52466,14 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             };
         })();
     </script>
+<script>
+/* Quick Launch restore: post-login home dashboard (original) */
+(function(){var prev=window.openMainApp;if(typeof prev==='function'&&!prev.__ql){var w=function(){var r=prev.apply(this,arguments);try{if(window.currentUser&&typeof showRoyalHomeDashboard==='function'){showRoyalHomeDashboard();setTimeout(showRoyalHomeDashboard,120);}}catch(e){}return r;};w.__ql=1;window.openMainApp=w;}})();
+</script>
+<script>
+/* Mic robust guard: stop fully stops every engine */
+(function(){var prevStop=window.stopBillingAi;window.stopBillingAi=function(){try{if(typeof stopIosMediaRecorderBilling==='function')stopIosMediaRecorderBilling();}catch(e){}try{if(window.vbkIosMediaRecorder)window.vbkIosMediaRecorder.stop();}catch(e){}if(prevStop)prevStop.apply(this,arguments);try{billingAiActive=false;billingAiListening=false;updateBillingAiUi();}catch(e){}};})();
+</script>
 </body>
 
 </html>
