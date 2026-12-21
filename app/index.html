@@ -53351,7 +53351,7 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
 </script>
 
 <style id="vbk-mini-dashboard-css">
-/* Mini dashboard fills PC right gap under Stocks & Billing; phone below Stocks */
+/* 4 animated shop tabs fill PC right gap under Stocks & Billing; phone below Stocks */
 #vbkMiniDashboard{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:16px;color:#fff;background:linear-gradient(145deg,rgba(8,25,32,.97),rgba(13,27,52,.97) 55%,rgba(28,22,8,.97));border:1.5px solid rgba(245,208,118,.55);box-shadow:0 24px 44px -18px rgba(0,0,0,.85),0 0 34px -10px rgba(52,211,153,.8),inset 0 1px 0 rgba(255,255,255,.22);transform-style:preserve-3d;animation:vbkMiniFloat 4.2s ease-in-out infinite}
 #vbkMiniDashboard::before{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%);transform:translateX(-55%);animation:vbkMiniShine 3.8s ease-in-out infinite;pointer-events:none;z-index:0}
 #vbkMiniDashboard::after{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.5),transparent 68%);filter:blur(8px);animation:vbkMiniGlow 2.8s ease-in-out infinite alternate;pointer-events:none}
@@ -53364,22 +53364,25 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
 .vbk-mini-live{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:1000;color:#a7f3d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);padding:5px 9px;border-radius:999px}
 .vbk-mini-live i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399;animation:vbkMiniPulse 1.1s ease-in-out infinite}
 @keyframes vbkMiniPulse{50%{transform:scale(1.55);opacity:.55}}
-.vbk-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.vbk-mini-card{border-radius:18px;padding:13px;background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 24px -16px rgba(0,0,0,.9);transform:translateZ(18px);transition:transform .18s,border-color .18s}
-.vbk-mini-card:hover{transform:translateY(-2px) translateZ(24px);border-color:rgba(245,208,118,.65)}
-.vbk-mini-label{font-size:10.5px;font-weight:1000;letter-spacing:.06em;text-transform:uppercase;color:#cbd5e1}
-.vbk-mini-value{font-size:25px;line-height:1.1;font-weight:1000;margin-top:5px;text-shadow:0 0 18px rgba(52,211,153,.45)}
+.vbk-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;perspective:800px}
+.vbk-mini-card{position:relative;overflow:hidden;cursor:pointer;text-align:left;width:100%;font:inherit;color:#fff;border-radius:18px;padding:13px;background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 24px -16px rgba(0,0,0,.9);transform:translateZ(18px);transition:transform .18s,border-color .18s,filter .18s;animation:vbkTabIn .55s cubic-bezier(.22,1,.36,1) both}
+.vbk-mini-card:nth-child(2){animation-delay:.07s}.vbk-mini-card:nth-child(3){animation-delay:.14s}.vbk-mini-card:nth-child(4){animation-delay:.21s}
+@keyframes vbkTabIn{from{opacity:0;transform:translateY(14px) rotateX(14deg)}to{opacity:1;transform:translateY(0) rotateX(0) translateZ(18px)}}
+.vbk-mini-card::after{content:"›";position:absolute;right:11px;top:8px;font-size:20px;font-weight:1000;color:rgba(245,208,118,.85)}
+.vbk-mini-card:hover{transform:translateY(-3px) rotateX(3deg) translateZ(26px);border-color:rgba(245,208,118,.7);filter:brightness(1.12)}
+.vbk-mini-card:active{transform:scale(.97)}
+.vbk-mini-ic{display:inline-block;font-size:21px;line-height:1;animation:vbkTabBob 2.4s ease-in-out infinite;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
+.vbk-mini-card:nth-child(2) .vbk-mini-ic{animation-delay:.35s}.vbk-mini-card:nth-child(3) .vbk-mini-ic{animation-delay:.7s}.vbk-mini-card:nth-child(4) .vbk-mini-ic{animation-delay:1.05s}
+@keyframes vbkTabBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+.vbk-mini-label{font-size:10.5px;font-weight:1000;letter-spacing:.06em;text-transform:uppercase;color:#cbd5e1;margin-top:6px}
+.vbk-mini-value{font-size:25px;line-height:1.1;font-weight:1000;margin-top:4px;text-shadow:0 0 18px rgba(52,211,153,.45)}
 .vbk-mini-sub{font-size:11px;font-weight:800;color:#a7f3d0;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vbk-mini-sales .vbk-mini-value{color:#fde68a}.vbk-mini-profit .vbk-mini-value{color:#6ee7b7}
-.vbk-mini-low{cursor:pointer;text-align:left;width:100%;font:inherit;color:#fff}.vbk-mini-low .vbk-mini-value{color:#fda4af;text-shadow:0 0 18px rgba(244,63,94,.5)}.vbk-mini-low .vbk-mini-sub{color:#fecdd3}
-.vbk-mini-chart{display:flex;align-items:flex-end;gap:6px;height:58px;margin-top:10px;padding:10px 4px 0;border-top:1px solid rgba(255,255,255,.12)}
-.vbk-mini-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
-.vbk-mini-bar{width:100%;max-width:26px;min-height:4px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#f5d076,#34d399);box-shadow:0 0 14px rgba(52,211,153,.55);transition:height .5s cubic-bezier(.22,1,.36,1)}
-.vbk-mini-day{font-size:8.5px;font-weight:900;color:#94a3b8;text-transform:uppercase}
-.vbk-mini-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.vbk-mini-actions button{border:1px solid rgba(245,208,118,.4);background:linear-gradient(145deg,rgba(245,208,118,.18),rgba(52,211,153,.16));color:#fff;border-radius:15px;padding:10px 4px;font-size:11px;font-weight:1000;cursor:pointer;transition:transform .16s,filter .16s;box-shadow:0 10px 18px -12px rgba(0,0,0,.9)}
-.vbk-mini-actions button:hover{filter:brightness(1.2);transform:translateY(-2px)}.vbk-mini-actions button:active{transform:scale(.96)}
-.vbk-mini-actions span{display:block;font-size:19px;margin-bottom:3px}
+.vbk-mini-low .vbk-mini-value{color:#fda4af;text-shadow:0 0 18px rgba(244,63,94,.5)}.vbk-mini-low .vbk-mini-sub{color:#fecdd3}
+.vbk-mini-kadan .vbk-mini-value{color:#fde68a}.vbk-mini-kadan .vbk-mini-sub{color:#fde68a}
+.vbk-mini-hold .vbk-mini-value{color:#93c5fd;text-shadow:0 0 18px rgba(59,130,246,.55)}.vbk-mini-hold .vbk-mini-sub{color:#bfdbfe}
+.vbk-mini-items .vbk-mini-value{color:#6ee7b7}
+.vbk-mini-alert{border-color:rgba(251,113,133,.75)!important;animation:vbkTabIn .55s cubic-bezier(.22,1,.36,1) both,vbkAlertPulse 1.6s ease-in-out .6s infinite}
+@keyframes vbkAlertPulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 24px -4px rgba(244,63,94,.85)}}
 @media(min-width:1024px){
  html body #simSec_billing>#vbkMiniDashboard{grid-column:2!important;grid-row:3!important;align-self:start!important;margin-top:132px!important;width:100%!important}
  html body #simSec_billing>*:nth-child(n+7){grid-column:1/-1!important}
@@ -53387,60 +53390,79 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
 @media(max-width:1023px){
  html body #simSec_billing>#vbkMiniDashboard{order:6!important;width:100%!important}
  html body #simSec_billing>*:nth-child(n+7){order:7!important}
- .vbk-mini-value{font-size:22px}.vbk-mini-actions{grid-template-columns:repeat(4,1fr)}
+ .vbk-mini-value{font-size:22px}
 }
-@media(prefers-reduced-motion:reduce){#vbkMiniDashboard,#vbkMiniDashboard::before,#vbkMiniDashboard::after,.vbk-mini-live i{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#vbkMiniDashboard,#vbkMiniDashboard::before,#vbkMiniDashboard::after,.vbk-mini-live i,.vbk-mini-card,.vbk-mini-ic{animation:none!important}}
 </style>
 <script id="vbk-mini-dashboard-js">
 (function(){
- function esc(x){return String(x==null?'':x).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function money(n){n=Math.round(Number(n)||0);return (n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN')}
- function saleTs(s){if(!s)return 0;var t=Number(s.ts||0);if(t>0)return t;if(s.date){t=new Date(s.date).getTime();if(isFinite(t)&&t>0)return t}var m=String(s.id||'').match(/(\d{13})/);return m?Number(m[1]):0}
  function call(name,arg){try{if(typeof window[name]==='function')window[name](arg)}catch(e){}}
+ function openStocks(filter){
+  call('openAllStocksFullscreenModal','stocks');
+  setTimeout(function(){
+   var f=document.getElementById('fsStockFilterV95');
+   if(f){f.value=filter||'all';}
+   call('renderFsAllStocksGrid');
+  },120);
+ }
  function build(){
-  var d=document.createElement('section');d.id='vbkMiniDashboard';d.setAttribute('aria-label','Today mini dashboard');
-  d.innerHTML='<div class="vbk-mini-head"><div class="vbk-mini-title">📊 Today Mini Dashboard</div><span class="vbk-mini-live"><i></i>LIVE</span></div>'
+  var d=document.createElement('section');d.id='vbkMiniDashboard';d.setAttribute('aria-label','Shop quick tabs');
+  d.innerHTML='<div class="vbk-mini-head"><div class="vbk-mini-title">⚡ Shop Quick Tabs</div><span class="vbk-mini-live"><i></i>LIVE</span></div>'
   +'<div class="vbk-mini-grid">'
-  +'<div class="vbk-mini-card vbk-mini-sales"><div class="vbk-mini-label">💰 Today Sales</div><div class="vbk-mini-value" data-k="sales">₹0</div><div class="vbk-mini-sub" data-k="bills">0 bills today</div></div>'
-  +'<div class="vbk-mini-card vbk-mini-profit"><div class="vbk-mini-label">📈 Profit</div><div class="vbk-mini-value" data-k="profit">₹0</div><div class="vbk-mini-sub" data-k="margin">0% margin</div></div>'
-  +'<button type="button" class="vbk-mini-card vbk-mini-low" data-act="stocks"><div class="vbk-mini-label">⚠️ Low Stock Alert</div><div class="vbk-mini-value" data-k="low">0</div><div class="vbk-mini-sub" data-k="lownames">Stock healthy</div></button>'
-  +'<div class="vbk-mini-card"><div class="vbk-mini-label">🧺 Stock Items</div><div class="vbk-mini-value" data-k="items">0</div><div class="vbk-mini-sub" data-k="empty">0 empty</div></div>'
-  +'</div><div class="vbk-mini-chart" data-k="chart" aria-label="Last 7 days sales"></div>'
-  +'<div class="vbk-mini-actions">'
-  +'<button type="button" data-act="voice"><span>🎙️</span>Voice</button>'
-  +'<button type="button" data-act="barcode"><span>📷</span>Barcode</button>'
-  +'<button type="button" data-act="photo"><span>📸</span>Photo AI</button>'
-  +'<button type="button" data-act="stocks"><span>📦</span>Stocks</button></div>';
-  d.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
-   if(a==='voice')call('openFullBillingAiV62');else if(a==='barcode')call('openVbkBarcodeScanner');
-   else if(a==='photo')call('openPhotoBillingModal');else if(a==='stocks')call('openAllStocksFullscreenModal','stocks');});
+  +'<button type="button" class="vbk-mini-card vbk-mini-low" data-act="low"><span class="vbk-mini-ic">⚠️</span><div class="vbk-mini-label">Low Stock</div><div class="vbk-mini-value" data-k="low">0</div><div class="vbk-mini-sub" data-k="lownames">Stock healthy</div></button>'
+  +'<button type="button" class="vbk-mini-card vbk-mini-kadan" data-act="kadan"><span class="vbk-mini-ic">📒</span><div class="vbk-mini-label">Kadan</div><div class="vbk-mini-value" data-k="kadan">₹0</div><div class="vbk-mini-sub" data-k="kadansub">No pending kadan</div></button>'
+  +'<button type="button" class="vbk-mini-card vbk-mini-hold" data-act="hold"><span class="vbk-mini-ic">⏸️</span><div class="vbk-mini-label">Hold Bills</div><div class="vbk-mini-value" data-k="hold">0</div><div class="vbk-mini-sub" data-k="holdsub">No held bills</div></button>'
+  +'<button type="button" class="vbk-mini-card vbk-mini-items" data-act="items"><span class="vbk-mini-ic">🧺</span><div class="vbk-mini-label">Stock Items</div><div class="vbk-mini-value" data-k="items">0</div><div class="vbk-mini-sub" data-k="itemssub">Total products</div></button>'
+  +'</div>';
+  d.addEventListener('click',function(e){
+   var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
+   var u=window.currentUser||{};
+   if(a==='low')openStocks('low');
+   else if(a==='items')openStocks('all');
+   else if(a==='kadan'){call('openProfileDrawer');setTimeout(function(){call('openAdvTool','kadan')},80);}
+   else if(a==='hold'){
+    var held=Array.isArray(u.heldBills)?u.heldBills:[];
+    var cart=Array.isArray(u.cart)?u.cart:[];
+    if(held.length&&!cart.length)call('recallHeldBill');
+    else{
+     var t=document.getElementById('btnRecallBill')||document.getElementById('cartItemsList');
+     if(t)t.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+   }
+  });
   return d;
  }
  function update(d){
-  var u=window.currentUser||{};var sales=Array.isArray(u.sales)?u.sales:[];var products=Array.isArray(u.products)?u.products:[];
-  var now=new Date();now.setHours(0,0,0,0);var start=now.getTime();
-  var today=sales.filter(function(s){return saleTs(s)>=start});
-  var total=today.reduce(function(a,s){return a+Number(s.total||0)},0);
-  var profit=today.reduce(function(a,s){return a+Number(s.profit||0)},0);
+  var u=window.currentUser||{};
+  var products=Array.isArray(u.products)?u.products:[];
+  var kadan=Array.isArray(u.kadan)?u.kadan:[];
+  var held=Array.isArray(u.heldBills)?u.heldBills:[];
   var low=products.filter(function(p){var q=Number(p.stock||0);return q>0&&q<10}).sort(function(a,b){return Number(a.stock||0)-Number(b.stock||0)});
   var empty=products.filter(function(p){return Number(p.stock||0)<=0});
+  var kadanTotal=kadan.reduce(function(a,x){return a+Number(x.amount||x.amt||x.balance||0)},0);
+  var heldTotal=held.reduce(function(a,h){
+   var items=h&&Array.isArray(h.cart)?h.cart:[];
+   return a+items.reduce(function(s,it){return s+(Number(it.customSubtotal)||Math.round(Number(it.qty||0)*Number(it.price||0)))},0)+Number(h&&h.extraCharge||0);
+  },0);
+  var totalQty=products.reduce(function(a,p){return a+Number(p.stock||0)},0);
   function set(k,v){var e=d.querySelector('[data-k="'+k+'"]');if(e&&e.textContent!==v)e.textContent=v}
-  set('sales',money(total));set('bills',today.length+' bill'+(today.length===1?'':'s')+' today');
-  set('profit',money(profit));set('margin',(total>0?Math.round(profit/total*100):0)+'% margin');
-  set('low',String(low.length));set('lownames',low.length?low.slice(0,2).map(function(p){return p.name+' ('+p.stock+')'}).join(', '):'Stock healthy ✅');
-  set('items',String(products.length));set('empty',empty.length+' empty • tap Stocks');
-  var days=[],max=1;
-  for(var i=6;i>=0;i--){var ds=start-i*86400000,de=ds+86400000;
-   var v=sales.filter(function(s){var t=saleTs(s);return t>=ds&&t<de}).reduce(function(a,s){return a+Number(s.total||0)},0);
-   days.push({v:v,label:new Date(ds).toLocaleDateString('en-IN',{weekday:'narrow'})});if(v>max)max=v;}
-  var chart=d.querySelector('[data-k="chart"]');
-  var html=days.map(function(x){return '<div class="vbk-mini-bar-wrap" title="'+esc(money(x.v))+'"><div class="vbk-mini-bar" style="height:'+Math.max(7,Math.round(x.v/max*42))+'px"></div><div class="vbk-mini-day">'+esc(x.label)+'</div></div>'}).join('');
-  if(chart&&chart.innerHTML!==html)chart.innerHTML=html;
+  set('low',String(low.length));
+  set('lownames',low.length?low.slice(0,2).map(function(p){return p.name+' ('+p.stock+')'}).join(', '):(empty.length?empty.length+' empty items':'Stock healthy ✅'));
+  set('kadan',money(kadanTotal));
+  set('kadansub',kadan.length?kadan.length+' pending • tap to open':'No pending kadan');
+  set('hold',String(held.length));
+  set('holdsub',held.length?money(heldTotal)+' waiting • tap to recall':'No held bills');
+  set('items',String(products.length));
+  set('itemssub',(Math.round(totalQty*100)/100).toLocaleString('en-IN')+' qty in stock'+(empty.length?' • '+empty.length+' empty':''));
+  var lowCard=d.querySelector('[data-act="low"]');
+  if(lowCard)lowCard.classList.toggle('vbk-mini-alert',low.length>0||empty.length>0);
  }
  function ensure(){
   var sec=document.getElementById('simSec_billing');if(!sec)return;
-  var all=sec.querySelectorAll('#vbkMiniDashboard');all.forEach(function(e,i){if(i>0)e.remove()});
-  var d=all[0]||build();
+  var all=sec.querySelectorAll('#vbkMiniDashboard');
+  all.forEach(function(e,i){if(i>0||!e.querySelector('[data-act="kadan"]'))e.remove()});
+  var d=sec.querySelector('#vbkMiniDashboard')||build();
   var stocks=document.getElementById('vbkStocksBillingLaunch')||sec.querySelector('.vbk-stocks-billing-launch');
   if(stocks&&stocks.parentElement===sec){if(d.parentElement!==sec||d.previousElementSibling!==stocks)stocks.after(d);}
   else if(d.parentElement!==sec)sec.appendChild(d);
