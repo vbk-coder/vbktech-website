@@ -3,6 +3,12 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta name="vbk-app-version" content="2026.12.21-1625" />
+    <!-- VBK-APP-VERSION 2026.12.21-1625 -->
+    <script>window.__VBK_APP_VERSION__="2026.12.21-1625";(function(){try{var v="2026.12.21-1625";if(localStorage.getItem("vbk_app_version")!==v){localStorage.setItem("vbk_app_version",v);if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(location.search.indexOf("v=")<0&&!sessionStorage.getItem("vbk_ver_reload")){sessionStorage.setItem("vbk_ver_reload","1");location.replace(location.pathname+"?v="+v+location.hash);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ecfdf5" />
@@ -6229,8 +6235,6 @@
                                 class="py-2 px-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-100 text-[10.5px] font-extrabold text-center truncate transition" title="Hand-write / Finger-draw digital bill">✍️ Draw Bill</button>
                             <button type="button" id="btnOverrideCart_main" onclick="vbkToggleCartOverrideBox('main')"
                                 class="py-2 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[10.5px] font-black text-center truncate transition active:scale-95">➕ Override</button>
-                            <button type="button" id="btnCartToolsToggle" onclick="toggleCartToolsDrawer()"
-                                class="py-2 px-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-amber-200/35 text-amber-100 text-[10.5px] font-extrabold text-center truncate transition">⚙️ Tools ▾</button>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2">
@@ -6243,30 +6247,6 @@
                             <button type="button" onclick="clearCart()"
                                 class="py-1.5 rounded-xl bg-rose-500/12 border border-rose-400/25 text-rose-300 text-[11px] font-bold text-center">✕
                                 Clear</button>
-                        </div>
-
-                        <div id="cartToolsDrawer"
-                            class="hidden p-3 rounded-2xl bg-[#060912] border border-amber-300/25 space-y-2 tab-slide-in">
-                            <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-extrabold">
-                                <button type="button" onclick="applyQuickCartDiscount()"
-                                    class="py-2 px-2 rounded-xl bg-emerald-500/12 border border-emerald-400/25 text-emerald-300">🏷️
-                                    Discount</button>
-                                <button type="button" onclick="quickAddCarryBagPrompt()"
-                                    class="py-2 px-2 rounded-xl bg-amber-500/12 border border-amber-400/25 text-amber-200">🛍️
-                                    +Bag/Box</button>
-                                <button type="button" onclick="openSplitPaymentModal()"
-                                    class="py-2 px-2 rounded-xl bg-cyan-500/12 border border-cyan-400/25 text-cyan-200">💳
-                                    Split Pay</button>
-                                <button type="button" onclick="openSelfBillingModal()"
-                                    class="py-2 px-2 rounded-xl bg-indigo-500/12 border border-indigo-400/25 text-indigo-200">📱
-                                    Self-Bill</button>
-                                <button type="button" onclick="openProfileDrawer();openAdvTool('kadan')"
-                                    class="py-2 px-2 rounded-xl bg-purple-500/12 border border-purple-400/25 text-purple-200">📒
-                                    Kadan</button>
-                                <button type="button" id="btnTokenToggle" onclick="toggleTokenSlipMode()"
-                                    class="py-2 px-2 rounded-xl bg-white/[0.06] border border-white/15 text-slate-200">🎫
-                                    Token: OFF</button>
-                            </div>
                         </div>
 
                         <div id="offlineSyncBanner"
@@ -36769,6 +36749,9 @@ Instructions:
                 <button type="button" onclick="holdCurrentBill();renderFsAiCartV62()" class="py-2 px-1 rounded-xl bg-amber-400/15 border border-amber-300/30 text-amber-200 active:scale-95 transition">⏸ Hold/Next</button>
                 <button type="button" onclick="recallHeldBill();renderFsAiCartV62()" class="py-2 px-1 rounded-xl bg-white/10 border border-white/20 text-slate-100 active:scale-95 transition">↩ Recall</button>
                 <button type="button" id="btnOverrideCart_voice" onclick="vbkToggleCartOverrideBox('voice')" class="py-2 px-1 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-indigo-100 active:scale-95 transition">➕ Override</button>
+                <button type="button" onclick="openSelfBillingModal()" class="py-2 px-1 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 active:scale-95 transition">📱 Self-Bill</button>
+                <button type="button" onclick="openProfileDrawer();openAdvTool('kadan')" class="py-2 px-1 rounded-xl bg-purple-500/15 border border-purple-400/30 text-purple-200 active:scale-95 transition">📒 Kadan</button>
+                <button type="button" id="btnTokenToggle" onclick="toggleTokenSlipMode()" class="py-2 px-1 rounded-xl bg-white/10 border border-white/20 text-slate-100 active:scale-95 transition">🎫 Token</button>
             </div>
             </div>
 
@@ -53067,6 +53050,124 @@ window.vbkLocalBackupImport=function(file){
 })();
 </script>
 
+
+<script id="vbkIosMicFallbackAndCleanup">
+/* Screenshot fix: old cached UI showed More/Mone + cart Tools; current DOM
+   must never show them (functions live only in top Tools). iPhone: if SR
+   gives no words in 4s while Listening, switch to recorder+edge transcribe. */
+(function(){
+  function cleanup(){
+    ['fsAiMobileMoreBtn','btnCartToolsToggle','cartToolsDrawer'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});
+    var modal=document.getElementById('vbkFullBillingAiModal'); if(!modal) return;
+    modal.querySelectorAll('button').forEach(function(b){
+      var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+      if(/^(☰\s*)?(More|Mone)\b/i.test(t)) b.remove();
+    });
+    var cart=document.getElementById('fsAiRightCartPane');
+    if(cart) cart.querySelectorAll('button').forEach(function(b){
+      var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+      if(/Tools/i.test(t)) b.remove();
+    });
+  }
+  cleanup();
+  document.addEventListener('DOMContentLoaded',cleanup);
+  try{new MutationObserver(function(){cleanup();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+
+  var isIos=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!isIos) return;
+  var activeSince=0,lastWords='',fallbackOn=false,stream=null,mr=null,chunks=[],chunkTimer=null,busy=false;
+  function caption(t){try{if(typeof setBillingAiCaption==='function')setBillingAiCaption(t);}catch(e){}var l=document.getElementById('fsAiLiveWords');if(l)l.textContent=t;}
+  function status(t){var f=document.getElementById('fsAiStatusLine');if(f)f.textContent=t;try{if(typeof setBillingAiStatus==='function')setBillingAiStatus(t);}catch(e){}}
+  function langHint(){try{return (typeof billingMicLang!=='undefined'&&billingMicLang)||'auto';}catch(e){return 'auto';}}
+  function commit(txt,items,reply){
+    txt=(txt||'').trim(); if(!txt)return;
+    caption('🎤 '+txt);
+    try{
+      if(items&&items.length&&typeof v83ApplyEdgeVoiceItems==='function') v83ApplyEdgeVoiceItems(items,txt,reply||'');
+      else if(typeof processBillingUtteranceOnce==='function') processBillingUtteranceOnce([txt]);
+      else if(typeof handleBillingVoiceSpoken==='function') handleBillingVoiceSpoken(txt);
+    }catch(e){}
+    try{if(typeof renderFsAiCartV62==='function')renderFsAiCartV62();}catch(e){}
+  }
+  function stopFallback(){
+    fallbackOn=false;activeSince=0;clearTimeout(chunkTimer);
+    try{if(mr&&mr.state!=='inactive')mr.stop();}catch(e){}
+    mr=null;
+    try{if(stream)stream.getTracks().forEach(function(t){t.stop();});}catch(e){}
+    stream=null;chunks=[];
+  }
+  window.vbkIosMicFallbackStop=stopFallback;
+  function recordChunk(){
+    if(!fallbackOn||!stream||busy)return;
+    chunks=[];
+    var mime='';try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported){if(MediaRecorder.isTypeSupported('audio/mp4'))mime='audio/mp4';else if(MediaRecorder.isTypeSupported('audio/webm'))mime='audio/webm';}}catch(e){}
+    try{mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){status('⚠️ Mic backup unavailable');return;}
+    mr.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data);};
+    mr.onstop=function(){
+      var blob=new Blob(chunks,{type:(mr&&mr.mimeType)||mime||'audio/mp4'});chunks=[];
+      if(!fallbackOn)return;
+      if(blob.size<800){recordChunk();return;}
+      busy=true;status('🟢 Listening (backup mic) — processing words...');
+      var done=function(res){
+        busy=false;if(!fallbackOn)return;
+        if(res&&typeof res==='object')commit(res.transcript,res.items,res.assistantReply);
+        else commit(res,null,'');
+        status('🟢 Listening (backup mic) — speak now');
+        recordChunk();
+      };
+      try{
+        if(typeof transcribeAudioWithGemini==='function'){
+          transcribeAudioWithGemini(blob,langHint(),{richResult:true,targetMode:'billing'}).then(done).catch(function(){done('');});
+        }else done('');
+      }catch(e){done('');}
+    };
+    try{mr.start();}catch(e){return;}
+    clearTimeout(chunkTimer);
+    chunkTimer=setTimeout(function(){try{if(mr&&mr.state!=='inactive')mr.stop();}catch(e){}},3500);
+  }
+  function startFallback(){
+    if(fallbackOn)return;fallbackOn=true;
+    try{if(typeof window.vbkIosVoiceStop==='function')window.vbkIosVoiceStop();}catch(e){}
+    window._vbkMicUserStopped=false;
+    status('🟢 Listening (backup mic) — speak now');
+    caption('🎤 Speak now — your words will appear live...');
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){status('⚠️ Mic backup not supported here');fallbackOn=false;return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      if(!fallbackOn){st.getTracks().forEach(function(t){t.stop();});return;}
+      stream=st;recordChunk();
+    }).catch(function(){fallbackOn=false;status('⚠️ Microphone blocked — allow Microphone in Safari Settings, then press Start');});
+  }
+  setInterval(function(){
+    var modal=document.getElementById('vbkFullBillingAiModal');
+    var open=modal&&!modal.classList.contains('hidden');
+    var srOn=false;try{srOn=!!(window.vbkIosVoiceActive&&window.vbkIosVoiceActive());}catch(e){}
+    if(!open||window._vbkMicUserStopped){if(fallbackOn)stopFallback();activeSince=0;return;}
+    if(fallbackOn||!srOn){if(!srOn)activeSince=0;return;}
+    var words=((document.getElementById('fsAiLiveWords')||{}).textContent||'').trim();
+    var gotWords=words&&!/Speak now|Speak items|words will appear/i.test(words);
+    if(gotWords&&words!==lastWords){lastWords=words;activeSince=Date.now();return;}
+    if(!activeSince)activeSince=Date.now();
+    if(Date.now()-activeSince>=4000)startFallback();
+  },500);
+  ['stopBillingAi','stopFullBillingAiV62','vbkMicHardStop'].forEach(function(name){
+    var orig=window[name];
+    if(typeof orig==='function'&&!orig._vbkFallbackWrapped){
+      var w=function(){stopFallback();return orig.apply(this,arguments);};
+      w._vbkFallbackWrapped=true;window[name]=w;
+    }
+  });
+  var origPause=window.toggleFsAiMicPauseV62;
+  window.toggleFsAiMicPauseV62=function(){
+    if(fallbackOn){stopFallback();status('⏸️ Mic paused — press Start');return;}
+    if(typeof origPause==='function')return origPause.apply(this,arguments);
+  };
+  var origOpen=window.openFullBillingAiV62;
+  if(typeof origOpen==='function'&&!origOpen._vbkFallbackWrapped){
+    var wo=function(){stopFallback();activeSince=0;lastWords='';return origOpen.apply(this,arguments);};
+    wo._vbkFallbackWrapped=true;window.openFullBillingAiV62=wo;
+  }
+})();
+</script>
 </body>
 
 </html>
