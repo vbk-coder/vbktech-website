@@ -6053,7 +6053,7 @@
                 </div>
 
                 <!-- STOCKS & BILLING: QUICK ACCESS ABOVE THE BILL CART -->
-                <button type="button" onclick="openAllStocksFullscreenModal('stocks')"
+                <button type="button" id="vbkStocksBillingLaunch" onclick="openAllStocksFullscreenModal('stocks')"
                     class="vbk-stocks-billing-launch w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#fbf2d0] via-[#e5be5c] to-[#34d399] text-[#06070a] font-black text-xs shadow-lg flex items-center justify-between active:scale-[0.98] transition">
                     <span class="flex items-center gap-2"><span class="text-base">📦</span><span>Stocks &amp; Billing ·
                             Categories, Filters &amp; Cart</span></span>
@@ -53235,6 +53235,51 @@ body #simSec_billing>.vbk-stocks-billing-launch>span:last-child{font-size:12px!i
   if(stock&&scan&&stock.previousElementSibling!==scan)scan.after(stock);
  }
  function init(){fix();setInterval(fix,1500)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+<style id="vbk-stocks-right-gap-final">
+/* FINAL: Stocks & Billing OUT of Bill Cart -> right gap under Instant Scan (PC).
+   ID selectors beat legacy body:not([class*="vbk-dim-"]) nth-child grid rules. */
+@media(min-width:1024px){
+ html body #simSec_billing{display:grid!important;grid-template-columns:minmax(0,1.22fr) minmax(380px,.88fr)!important;gap:14px!important;align-items:start!important}
+ html body #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
+ html body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:2!important}
+ html body #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important}
+ html body #simSec_billing>#vbkMainBillCartCard{grid-column:1!important;grid-row:3!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;min-height:280px!important;margin-top:0!important}
+ html body #simSec_billing>#vbkStocksBillingLaunch{grid-column:2!important;grid-row:3!important;align-self:start!important;height:118px!important;min-height:118px!important;max-height:118px!important;position:relative!important;margin-top:0!important}
+}
+@media(max-width:1023px){
+ html body #simSec_billing{display:flex!important;flex-direction:column!important;gap:12px!important}
+ html body #simSec_billing>#billingTopSalesTodayBar{order:1!important}
+ html body #simSec_billing>#billingAiHeroStage{order:2!important}
+ html body #simSec_billing>#vbkInstantScanCard{order:3!important}
+ html body #simSec_billing>#vbkMainBillCartCard{order:4!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important}
+ html body #simSec_billing>#vbkStocksBillingLaunch{order:5!important;height:88px!important;min-height:88px!important;max-height:88px!important;position:relative!important}
+}
+html body #simSec_billing>#vbkStocksBillingLaunch{overflow:hidden!important;isolation:isolate;width:100%!important;padding:16px 18px!important;border-radius:22px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;text-align:left!important;transform-style:preserve-3d;box-shadow:0 18px 34px -14px rgba(0,0,0,.75),0 12px 0 -7px rgba(120,83,9,.55),0 0 28px -8px rgba(52,211,153,.75),inset 0 1px 0 rgba(255,255,255,.85)!important;animation:vbkStocks3dFloat 3.2s ease-in-out infinite!important}
+html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
+@media(prefers-reduced-motion:reduce){html body #simSec_billing>#vbkStocksBillingLaunch{animation:none!important}}
+</style>
+<script id="vbk-stocks-right-gap-js">
+(function(){
+ function fix(){
+  var sec=document.getElementById('simSec_billing'); if(!sec)return;
+  var voice=document.getElementById('billingAiHeroStage'),scan=document.getElementById('vbkInstantScanCard');
+  var carts=sec.querySelectorAll('#vbkMainBillCartCard');
+  carts.forEach(function(e,i){if(i>0)e.remove()});
+  var cart=carts[0]||null;
+  var stocks=sec.querySelectorAll('.vbk-stocks-billing-launch');
+  stocks.forEach(function(e,i){if(i>0)e.remove()});
+  var stock=stocks[0]||null;
+  if(stock&&!stock.id)stock.id='vbkStocksBillingLaunch';
+  if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';
+    if(voice&&cart.parentElement!==sec||voice&&cart.previousElementSibling!==voice)voice.after(cart);}
+  /* Move stocks OUT wherever it is (even nested inside Bill Cart) to right after Instant Scan */
+  if(stock&&scan&&(stock.parentElement!==sec||stock.previousElementSibling!==scan))scan.after(stock);
+ }
+ function init(){fix();setInterval(fix,1200)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
