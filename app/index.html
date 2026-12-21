@@ -52680,6 +52680,60 @@ function init(){ensure();wrap();setInterval(function(){ensure();wrap()},1500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<style id="vbk-train-cart-tab">
+/* B2B train: big loco + smoke */
+.vsmart-train-shell{padding:16px 0 18px!important;min-height:86px}
+.vsmart-train-loco{position:relative;display:inline-flex;align-items:flex-end;margin-left:6px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(245,208,118,.85))}
+.vsmart-train-loco svg{width:122px!important;height:64px!important}
+.vsmart-train-loco::before,.vsmart-train-loco::after{content:"💨";position:absolute;top:-26px;right:22px;font-size:26px;opacity:0;animation:vbkSmoke 1.6s ease-out infinite;pointer-events:none}
+.vsmart-train-loco::after{animation-delay:.8s;font-size:20px;right:34px}
+@keyframes vbkSmoke{0%{transform:translate(0,6px) scale(.5);opacity:0}25%{opacity:.95}100%{transform:translate(-34px,-30px) scale(1.5);opacity:0}}
+.vsmart-train-smoke{animation:vbkSmokeDot 1.2s ease-out infinite}
+@keyframes vbkSmokeDot{0%{opacity:.9}100%{opacity:.1}}
+.vsmart-train-car{font-size:13px!important;padding:9px 15px 10px!important}
+/* Stocks & Billing clear */
+.vbk-stocks-hero{padding:18px 20px!important;border-radius:22px!important}
+.vbk-stocks-hero-ic{font-size:32px!important;width:58px!important;height:58px!important}
+.vbk-stocks-hero-open{font-size:14px!important;padding:11px 16px!important}
+/* Tab bar proper visible floating */
+#royalBottomNav{bottom:10px!important;left:10px!important;right:10px!important;border-radius:22px!important;border:1.5px solid rgba(229,193,104,.55)!important;padding:8px 6px calc(8px + env(safe-area-inset-bottom))!important;z-index:60!important}
+#royalBottomNav>div{max-width:640px!important}
+#royalBottomNav button span{font-size:11.5px!important}
+#royalBottomNav svg{width:23px!important;height:23px!important}
+#mainApp{padding-bottom:110px!important}
+/* Mini cart beside scan */
+#vbkScanCart{margin-top:12px;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#0b1f18,#12233a);border:1.5px solid rgba(52,211,153,.55);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#vbkScanCart .hd{display:flex;justify-content:space-between;align-items:center;font-weight:1000}
+#vbkScanCart .items{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow:auto;font-size:12.5px}
+#vbkScanCart .row{display:flex;justify-content:space-between;gap:10px}
+#vbkScanCart button{margin-top:10px;width:100%;padding:10px;border-radius:12px;background:linear-gradient(90deg,#f5d076,#34d399);color:#06070a;font-weight:1000}
+@media(prefers-reduced-motion:reduce){.vsmart-train-loco::before,.vsmart-train-loco::after{animation:none!important}}
+</style>
+<script id="vbk-train-cart-tab-js">
+(function(){
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ensure(){
+ var heads=[].slice.call(document.querySelectorAll('span,div,h2,h3')).filter(function(e){return /Instant Scan/.test(e.textContent||'')&&e.children.length<3});
+ heads.forEach(function(h){
+  var card=h.closest('.bg-white')||h.parentElement&&h.parentElement.parentElement;
+  if(!card||card.querySelector('#vbkScanCart'))return;
+  var d=document.createElement('div');d.id='vbkScanCart';
+  d.innerHTML='<div class="hd"><span>🧾 Billing Cart</span><span class="tot">₹0</span></div><div class="items"><div style="opacity:.75">Scan panna items inga varum</div></div><button type="button">Open Full Bill Cart →</button>';
+  d.querySelector('button').onclick=function(){var t=document.getElementById('billCartHeading');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})};
+  card.appendChild(d);
+ });
+ var cart=(window.currentUser&&currentUser.cart)||[];
+ var total=cart.reduce(function(a,c){return a+(c.customSubtotal?Number(c.customSubtotal):Math.round(Number(c.qty||0)*Number(c.price||0)))},0);
+ document.querySelectorAll('#vbkScanCart').forEach(function(d){
+  d.querySelector('.tot').textContent='₹'+total.toLocaleString('en-IN')+' · '+cart.length+' items';
+  d.querySelector('.items').innerHTML=cart.length?cart.slice(-6).map(function(c){return '<div class="row"><span>'+esc(c.name)+' × '+esc(c.qty)+'</span><b>₹'+Math.round(Number(c.qty||0)*Number(c.price||0)).toLocaleString('en-IN')+'</b></div>'}).join(''):'<div style="opacity:.75">Scan panna items inga varum</div>';
+ });
+}
+function init(){ensure();setInterval(ensure,900)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 
 </html>
