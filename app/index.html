@@ -3933,6 +3933,35 @@
 .vbkStationSign{animation:vbkStationIn 1.55s cubic-bezier(.22,.9,.3,1) both,vbkStationGlow 1.1s ease-in-out 1.2s infinite!important}
 @media (prefers-reduced-motion:reduce){#vbkParFar,#vbkParMid,#vbkParNear,.vbkSpeedLine,#vbkTrainWrap svg{animation:none!important}.vbkSpeedLine{display:none}}
 </style>
+<style id="vbkTrainRunFix">
+/* Train visibly RUNS across for the whole loading screen (fix: old ease-out arrived in ~0.4s then sat static) */
+@keyframes vbkTrainRunAcross{0%{transform:translateX(-74vw) translateY(0) rotate(-.5deg);opacity:1}18%{transform:translateX(-52vw) translateY(-3px) rotate(.3deg);opacity:1}38%{transform:translateX(-34vw) translateY(1px) rotate(-.2deg)}58%{transform:translateX(-19vw) translateY(-3px) rotate(.25deg)}76%{transform:translateX(-8vw) translateY(1px) rotate(-.15deg)}90%{transform:translateX(1.6vw) translateY(-1px) rotate(.2deg)}100%{transform:translateX(0) translateY(0) rotate(0);opacity:1}}
+@keyframes vbkTrackRun{from{background-position:0 0,0 12px}to{background-position:-56px 0,-56px 12px}}
+#splashScreen #vbkLoadScene{display:block!important;visibility:visible!important;opacity:1!important}
+#splashScreen #vbkTrainScene{display:block!important;visibility:visible!important}
+#splashScreen #vbkTrainWrap{animation:vbkTrainRunAcross 1.72s cubic-bezier(.4,.08,.35,1) 0s both!important;animation-play-state:running!important;opacity:1;will-change:transform}
+#splashScreen #vbkTrainWrap svg{animation:vbkRunShake .22s linear infinite!important;animation-play-state:running!important}
+#splashScreen .vbkTrainWheel{animation:vbkWheelSpin .3s linear infinite!important;animation-play-state:running!important}
+#splashScreen .vbkSmokePuff{animation:vbkSmoke .72s ease-out infinite!important;animation-play-state:running!important}
+#splashScreen #vbkTrainTrack{animation:vbkTrackRun .18s linear infinite!important;animation-play-state:running!important}
+#splashScreen #vbkParFar{animation:vbkParFar 1.4s linear infinite!important;animation-play-state:running!important}
+#splashScreen #vbkParMid{animation:vbkParMid 1.05s linear infinite!important;animation-play-state:running!important}
+#splashScreen #vbkParNear{animation:vbkParNear .72s linear infinite!important;animation-play-state:running!important}
+#splashScreen .vbkSpeedLine{display:block!important;animation:vbkSpeedLine .62s linear infinite!important;animation-play-state:running!important}
+/* User explicitly wants the train running: do not let OS reduced-motion freeze the loading train */
+@media (prefers-reduced-motion:reduce){
+#splashScreen #vbkTrainWrap{animation:vbkTrainRunAcross 1.72s cubic-bezier(.4,.08,.35,1) 0s both!important}
+#splashScreen #vbkTrainWrap svg{animation:vbkRunShake .22s linear infinite!important}
+#splashScreen .vbkTrainWheel{animation:vbkWheelSpin .3s linear infinite!important}
+#splashScreen .vbkSmokePuff{animation:vbkSmoke .72s ease-out infinite!important}
+#splashScreen .vbkTrainProd{animation:vbkProdDrop .55s cubic-bezier(.22,1.4,.36,1) both!important}
+#splashScreen #vbkTrainTrack{animation:vbkTrackRun .18s linear infinite!important}
+#splashScreen #vbkParFar{animation:vbkParFar 1.4s linear infinite!important}
+#splashScreen #vbkParMid{animation:vbkParMid 1.05s linear infinite!important}
+#splashScreen #vbkParNear{animation:vbkParNear .72s linear infinite!important}
+#splashScreen .vbkSpeedLine{display:block!important;animation:vbkSpeedLine .62s linear infinite!important}
+}
+</style>
 <div id="vbkTrainScene" aria-hidden="true">
  <div id="vbkParFar"></div><div id="vbkParMid"></div><div id="vbkParNear"></div><span class="vbkSpeedLine sl1"></span><span class="vbkSpeedLine sl2"></span><span class="vbkSpeedLine sl3"></span><span class="vbkSpeedLine sl4"></span>
  <div id="vbkTrainPlatform"></div><div id="vbkTrainTrack"></div>
