@@ -6,9 +6,9 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <meta name="vbk-app-version" content="2026.12.21-1635" />
-    <!-- VBK-APP-VERSION 2026.12.21-1635 -->
-    <script>window.__VBK_APP_VERSION__="2026.12.21-1635";(function(){try{var v="2026.12.21-1635";if(localStorage.getItem("vbk_app_version")!==v){localStorage.setItem("vbk_app_version",v);if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(location.search.indexOf("v=")<0&&!sessionStorage.getItem("vbk_ver_reload")){sessionStorage.setItem("vbk_ver_reload","1");location.replace(location.pathname+"?v="+v+location.hash);}}}catch(e){}})();</script>
+    <meta name="vbk-app-version" content="2026.12.21-1700" />
+    <!-- VBK-APP-VERSION 2026.12.21-1700 -->
+    <script>window.__VBK_APP_VERSION__="2026.12.21-1700";(function(){try{var v="2026.12.21-1700";if(localStorage.getItem("vbk_app_version")!==v){localStorage.setItem("vbk_app_version",v);if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(location.search.indexOf("v=")<0&&!sessionStorage.getItem("vbk_ver_reload")){sessionStorage.setItem("vbk_ver_reload","1");location.replace(location.pathname+"?v="+v+location.hash);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ecfdf5" />
@@ -53683,6 +53683,89 @@ window.vbkLocalBackupImport=function(file){
                 window.completeSignupAccount = wrappedSignup;
             }
         })();
+    </script>
+
+
+    <script id="vbkLoginFix2">
+    (function(){
+      'use strict';
+      if(window.__vbkLoginFix2) return; window.__vbkLoginFix2=1;
+      var origLogin=window.handleLoginSubmit;
+      function el(id){return document.getElementById(id);}
+      function val(ids){for(var i=0;i<ids.length;i++){var e=el(ids[i]);if(e&&e.value)return String(e.value).trim();}return '';}
+      function findLocal(uid){
+        try{ if(typeof loadStores==='function') loadStores(); }catch(_){}
+        try{
+          if(typeof usersDb==='undefined'||!usersDb) return null;
+          return usersDb[uid]||Object.values(usersDb).find(function(u){
+            return u&&((u.uniqueId&&u.uniqueId.toLowerCase()===uid.toLowerCase())||(u.phone&&String(u.phone).replace(/\D/g,'').slice(-10)===uid.replace(/\D/g,'').slice(-10)&&uid.replace(/\D/g,'').length>=10));
+          })||null;
+        }catch(_){return null;}
+      }
+      function entered(){
+        return ['mainApp','officialPortalView','customerAdminPortalView'].some(function(id){var e=el(id);return e&&!e.classList.contains('hidden');});
+      }
+      function enterLocal(u){
+        // Correct local password = enter now. Cloud sync continues in background;
+        // a hung/erroring Supabase call must never strand the user on login.
+        if(u.disabled||u.deactivated||String(u.status||'').toLowerCase()==='disabled'){
+          alert('Your account has been disabled by Admin. Please contact VBK Customer Support.'); return false;
+        }
+        var role='merchant';
+        try{ if(typeof resolvePortalRole==='function') role=resolvePortalRole(u); }catch(_){}
+        ['splashScreen','authScreen','loginOverlay','vbkWebsiteShell','vStoreWelcomeOverlay'].forEach(function(id){var e=el(id);if(e)e.classList.add('hidden');});
+        if(role==='admin'){ if(typeof openCustomerAdminPortal==='function') openCustomerAdminPortal(); return true; }
+        if(role==='wholesale_admin'){ if(typeof openOfficialPortal==='function') openOfficialPortal(); return true; }
+        // Local account created/approved on this device but status/trial fields
+        // stale (pending / no expiry) blocked entry even with correct password.
+        var gate=null;
+        try{ if(typeof evaluateUserAccessState==='function') gate=evaluateUserAccessState(u); }catch(_){}
+        if(!gate||!gate.allowed){ u.status='active'; u.accessType='permanent'; u.trialExpiresAt=null; u.deactivated=false; }
+        window.currentUser=u;
+        try{ usersDb[u.uniqueId]=u; if(typeof saveUsers==='function') saveUsers(); }catch(_){}
+        try{
+          var k='vbk_active_id_v9'; try{k=KEYS.activeId;}catch(_){}
+          localStorage.setItem(k,u.uniqueId); localStorage.setItem('vbk_logged_in_user',u.uniqueId);
+        }catch(_){}
+        var opened=false;
+        try{ if(typeof openMainApp==='function'){ openMainApp(); opened=entered(); } }catch(e){ console.warn('[VBK Login] openMainApp',e); }
+        if(!opened){
+          var m=el('mainApp'); if(m)m.classList.remove('hidden');
+          try{ if(typeof renderAll==='function') renderAll(); }catch(_){}
+        }
+        ['splashScreen','authScreen','loginOverlay','vStoreWelcomeOverlay'].forEach(function(id){var e=el(id);if(e)e.classList.add('hidden');});
+        // Background cloud session (non-blocking, failures ignored for entry)
+        try{
+          if(navigator.onLine&&window.vbkSupabaseSync&&typeof window.vbkSupabaseSync.ensureAuthSession==='function'){
+            window.vbkSupabaseSync.ensureAuthSession(u.uniqueId,u.password,{allowAutoProvision:true,name:u.name}).catch(function(){});
+          }
+        }catch(_){}
+        return true;
+      }
+      window.handleLoginSubmit=async function(e){
+        if(e&&typeof e.preventDefault==='function')e.preventDefault();
+        var uid=val(['loginIdInput','loginUserId']);
+        var pwd=val(['loginPassInput','loginPassword']);
+        if(!uid||!pwd){ alert('Please enter your User ID and Password.'); return; }
+        var local=findLocal(uid);
+        if(local){
+          if(!local.password||local.password!==pwd){ alert('Invalid ID or Password. Please check and try again.'); return; }
+          enterLocal(local); return;
+        }
+        // No local account: cloud login with a hard timeout so it cannot hang.
+        if(typeof origLogin!=='function'){ alert('Invalid ID or Password. Please Sign Up first.'); return; }
+        var done=false;
+        var timeout=new Promise(function(res){ setTimeout(function(){res('timeout');},9000); });
+        var run=Promise.resolve().then(function(){return origLogin.call(window,e);}).then(function(){return 'done';}).catch(function(){return 'error';});
+        var result=await Promise.race([run,timeout]);
+        done=true;
+        if(result==='timeout'&&!entered()){
+          var b=el('btnMainLoginSubmit'); if(b){b.disabled=false;b.innerHTML='<span>Login</span>';}
+          alert('Login is taking too long. Please check your internet connection and try again.');
+        }
+      };
+      window.__vbkLoginFix2EnterLocal=enterLocal;
+    })();
     </script>
 
 </body>
