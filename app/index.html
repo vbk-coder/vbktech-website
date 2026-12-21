@@ -52418,6 +52418,121 @@ html{scroll-behavior:smooth} #mainApp button{transition:transform .15s,filter .1
 @keyframes vbkViewIn{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#vbkLoadCart,.vbkLoadProd,#vbkLoadName,.vbk-login-fx{animation:none!important}.vbkLoadProd{opacity:1}}
 </style>
+
+<style id="vbkStocksTrain3d">
+/* Stocks improved */
+#vbkStockBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
+#vbkStockBar .vbk-chip{padding:7px 12px;border-radius:999px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:11px;font-weight:900;cursor:pointer;transition:.18s}
+#vbkStockBar .vbk-chip.on{background:linear-gradient(135deg,#059669,#0f172a);color:#fde68a;border-color:#f59e0b;box-shadow:0 6px 16px rgba(5,150,105,.35);transform:translateY(-1px)}
+#vbkStockSort{padding:8px 10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:11px;font-weight:900}
+#vbkStockCats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+#vbkStockCats::-webkit-scrollbar{display:none}
+#vbkStockCats .vbk-cat{flex:0 0 auto;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(245,208,118,.4);color:#fef3c7;font-size:10.5px;font-weight:900;cursor:pointer;transition:.18s}
+#vbkStockCats .vbk-cat.on{background:linear-gradient(135deg,#f5d076,#f59e0b);color:#0f172a;box-shadow:0 6px 16px rgba(245,158,11,.4)}
+#proStockList.vbk-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:768px){#proStockList.vbk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1280px){#proStockList.vbk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vbk-stock-card{background:linear-gradient(160deg,#ffffff,#f1f5f9);border:1.5px solid #e2e8f0;border-radius:18px;padding:12px;color:#0f172a;box-shadow:0 8px 20px rgba(2,6,23,.12);animation:vbkCardIn .35s ease both;transition:transform .18s,box-shadow .18s}
+.vbk-stock-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(2,6,23,.2)}
+@keyframes vbkCardIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.vbk-stock-card.low{border-color:#f59e0b;background:linear-gradient(160deg,#fffbeb,#fef3c7);box-shadow:0 8px 22px rgba(245,158,11,.35)}
+.vbk-stock-card.empty{border-color:#f43f5e;background:linear-gradient(160deg,#fff1f2,#ffe4e6)}
+.vbk-stock-card.expiring{border-color:#a855f7;background:linear-gradient(160deg,#faf5ff,#f3e8ff)}
+.vbk-stock-card.expired{border-color:#64748b;filter:saturate(.6)}
+.vbk-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:9px;font-weight:900}
+.vbk-qty{display:flex;align-items:center;gap:6px}
+.vbk-qty button{width:30px;height:30px;border-radius:10px;font-weight:900;font-size:15px;cursor:pointer;transition:.15s}
+.vbk-qty button:active{transform:scale(.9)}
+.vbk-qty input{width:58px;text-align:center;padding:6px 2px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:900;font-size:12px;color:#0f172a;background:#fff}
+/* B2B train 3D */
+.vsmart-train-shell{perspective:700px;background:linear-gradient(180deg,#16233d 0%,#0b1220 55%,#070b14 100%)!important;border:1px solid rgba(245,208,118,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 24px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.45),0 0 26px -6px rgba(245,208,118,.35)!important;padding:12px 0 16px!important}
+.b2b-train-track{transform-style:preserve-3d;filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
+.vsmart-train-rail{height:8px!important;bottom:5px!important;background:repeating-linear-gradient(90deg,#8a6a2f 0 14px,#3b2d12 14px 22px)!important;border-top:2px solid #f5d076;border-bottom:2px solid #57451c;box-shadow:0 3px 8px rgba(0,0,0,.6);animation:vbkRailMove .45s linear infinite}
+@keyframes vbkRailMove{to{background-position:22px 0}}
+.vsmart-train-car{transform:rotateX(8deg) translateZ(0);background:linear-gradient(180deg,#fff7d6 0%,#f5d076 18%,#b45309 55%,#78350f 100%)!important;color:#1c1005!important;border:1px solid #fde68a!important;border-radius:12px 12px 6px 6px!important;padding:7px 12px 9px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -8px 12px rgba(0,0,0,.35),0 12px 18px rgba(0,0,0,.5),0 0 18px -4px rgba(245,208,118,.65)!important;animation:vbkCarBob 1.1s ease-in-out infinite}
+.vsmart-train-car:nth-child(odd){animation-delay:.18s}
+@keyframes vbkCarBob{0%,100%{transform:rotateX(8deg) translateY(0)}50%{transform:rotateX(8deg) translateY(-2.5px)}}
+.vsmart-train-car::before,.vsmart-train-car::after{width:11px!important;height:11px!important;bottom:-7px!important;background:radial-gradient(circle at 35% 35%,#f8fafc,#64748b 45%,#0f172a 75%)!important;border:2px solid #f5d076!important;box-shadow:0 3px 6px rgba(0,0,0,.6);animation:vbkWheelSpin .55s linear infinite}
+.vsmart-train-car:hover{transform:rotateX(0deg) translateY(-5px) scale(1.06)!important;box-shadow:inset 0 2px 0 #fff,0 20px 28px rgba(0,0,0,.55),0 0 30px -2px rgba(52,211,153,.8)!important}
+.vsmart-train-loco{font-size:26px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(245,208,118,.7));animation:vbkCarBob .9s ease-in-out infinite}
+.vsmart-train-coupler{height:4px!important;background:linear-gradient(90deg,#f5d076,#92400e)!important;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+@media(prefers-reduced-motion:reduce){.vsmart-train-car,.vsmart-train-loco,.vsmart-train-rail,.vbk-stock-card{animation:none!important}}
+</style>
+<script id="vbkStocksImprove">
+(function(){
+'use strict';
+var state={status:'all',cat:'',sort:'name'};
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function catOf(p){try{return (typeof window.inferStockCategoryV59==='function'?window.inferStockCategoryV59(p):(p.category||'General'))||'General'}catch(e){return p.category||'General'}}
+function statusOf(p){var st=Number(p.stock||0);var now=new Date();now.setHours(0,0,0,0);if(p.expiry&&new Date(p.expiry)<now)return'expired';if(p.expiry&&new Date(p.expiry)<=new Date(now.getTime()+30*864e5))return'expiring';if(st<=0)return'empty';if(st<10)return'low';return'ok'}
+window.vbkStockSet=function(k,v){state[k]=v;if(window.renderProStocks)window.renderProStocks()};
+window.vbkStockQty=function(id,val){var p=(window.currentUser&&currentUser.products||[]).find(function(x){return String(x.id)===String(id)});if(!p)return;var n=Number(val);if(!isFinite(n)||n<0)return;p.stock=Math.round(n*1000)/1000;if(typeof saveUser==='function')saveUser();if(typeof renderAll==='function')renderAll();else if(window.renderProStocks)window.renderProStocks()};
+function ensureBar(){
+ var sec=document.getElementById('advSec_stocks');if(!sec||document.getElementById('vbkStockBar'))return;
+ var bar=document.createElement('div');bar.id='vbkStockBar';
+ var chips=[['all','📋 All'],['low','⚠️ Low'],['empty','⛔ Empty'],['expiring','⏳ Expiring'],['expired','🗓 Expired'],['ok','✅ Healthy']];
+ bar.innerHTML=chips.map(function(c){return '<button type="button" class="vbk-chip" data-st="'+c[0]+'" onclick="vbkStockSet(\'status\',\''+c[0]+'\')">'+c[1]+'</button>'}).join('')
+ +'<select id="vbkStockSort" onchange="vbkStockSet(\'sort\',this.value)"><option value="name">Sort: Name A–Z</option><option value="stockLow">Stock Low → High</option><option value="stockHigh">Stock High → Low</option><option value="rateLow">Rate Low → High</option><option value="rateHigh">Rate High → Low</option><option value="expiry">Expiry Soon</option></select>'
+ +'<span id="vbkStockCount" style="font-size:11px;font-weight:900;color:#fde68a"></span>';
+ var cats=document.createElement('div');cats.id='vbkStockCats';
+ var anchor=document.getElementById('advLowStockB2BAlert');
+ sec.insertBefore(bar,anchor);sec.insertBefore(cats,anchor);
+}
+function paintBar(products){
+ ensureBar();
+ document.querySelectorAll('#vbkStockBar .vbk-chip').forEach(function(b){b.classList.toggle('on',b.dataset.st===state.status)});
+ var sel=document.getElementById('vbkStockSort');if(sel)sel.value=state.sort;
+ var cats=[''].concat(Array.from(new Set(products.map(catOf))).sort());
+ var host=document.getElementById('vbkStockCats');
+ if(host)host.innerHTML=cats.map(function(c){return '<button type="button" class="vbk-cat'+(state.cat===c?' on':'')+'" onclick="vbkStockSet(\'cat\',\''+esc(c).replace(/'/g,"\\'")+'\')">'+esc(c||'All Categories')+'</button>'}).join('');
+}
+var prev=window.renderProStocks;
+window.renderProStocks=function(){
+ var mode=window.advOwnerToolMode||'all';
+ if(mode!=='all'||!window.currentUser){if(prev)return prev.apply(this,arguments);return}
+ // let original update summary counters, then replace list with improved grid
+ if(prev){try{prev.apply(this,arguments)}catch(e){}}
+ var listEl=document.getElementById('proStockList');if(!listEl)return;
+ var products=(currentUser.products||[]).slice();
+ paintBar(products);
+ var q=String((document.getElementById('advOwnerSearch')||{}).value||'').toLowerCase().trim();
+ var rows=products.filter(function(p){
+  if(state.status!=='all'&&statusOf(p)!==state.status)return false;
+  if(state.cat&&catOf(p)!==state.cat)return false;
+  if(q&&!(String(p.name||'').toLowerCase().includes(q)||String(p.serialNo||'').toLowerCase().includes(q)||String(p.barcode||'').toLowerCase().includes(q)||catOf(p).toLowerCase().includes(q)))return false;
+  return true;
+ });
+ var s=state.sort;
+ rows.sort(function(a,b){
+  if(s==='stockLow')return Number(a.stock||0)-Number(b.stock||0);
+  if(s==='stockHigh')return Number(b.stock||0)-Number(a.stock||0);
+  if(s==='rateLow')return Number(a.sell||0)-Number(b.sell||0);
+  if(s==='rateHigh')return Number(b.sell||0)-Number(a.sell||0);
+  if(s==='expiry')return String(a.expiry||'9999').localeCompare(String(b.expiry||'9999'));
+  return String(a.name||'').localeCompare(String(b.name||''));
+ });
+ var cnt=document.getElementById('vbkStockCount');if(cnt)cnt.textContent=rows.length+' / '+products.length+' items';
+ listEl.classList.add('vbk-grid');
+ if(!rows.length){listEl.innerHTML='<div style="grid-column:1/-1;background:#fff;padding:24px;border-radius:18px;text-align:center;font-size:12px;color:#64748b;font-weight:700">No stock items match. Search/filter maathunga.</div>';return}
+ listEl.innerHTML=rows.map(function(p,i){
+  var sid=String(p.id).replace(/'/g,'');var st=statusOf(p);var u=(typeof getProductUnit==='function'?getProductUnit(p):(p.unit||'pcs'));
+  var badge=st==='empty'?'<span class="vbk-badge" style="background:#ffe4e6;color:#881337">⛔ Empty</span>':st==='low'?'<span class="vbk-badge" style="background:#fef3c7;color:#78350f">⚠️ Low Stock</span>':st==='expiring'?'<span class="vbk-badge" style="background:#f3e8ff;color:#581c87">⏳ Exp '+esc(p.expiry)+'</span>':st==='expired'?'<span class="vbk-badge" style="background:#e2e8f0;color:#0f172a">Expired '+esc(p.expiry)+'</span>':'<span class="vbk-badge" style="background:#d1fae5;color:#064e3b">✅ In Stock</span>';
+  var img='';try{img=(typeof getProductImageSrc==='function'?getProductImageSrc(p):(p.image||''))}catch(e){}
+  return '<div class="vbk-stock-card '+st+'" style="animation-delay:'+Math.min(i*35,420)+'ms">'
+  +'<div style="display:flex;gap:10px;align-items:center"><img src="'+esc(img)+'" style="width:48px;height:48px;border-radius:14px;object-fit:cover;border:1px solid #e2e8f0" onerror="this.style.display=\'none\'">'
+  +'<div style="min-width:0;flex:1"><div style="font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.name)+'</div>'
+  +'<div style="font-size:10px;color:#64748b;font-weight:700">'+esc(catOf(p))+' • '+esc(u)+(p.barcode?' • '+esc(p.barcode):'')+'</div>'+badge+'</div></div>'
+  +'<div style="display:flex;justify-content:space-between;margin:10px 0;font-size:11px"><span>Buy <b>₹'+esc(p.buy||0)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div class="vbk-qty"><button type="button" style="background:#e2e8f0" onclick="advAdjustStock(\''+sid+'\',-1)">−</button>'
+  +'<input type="number" step="any" min="0" value="'+esc(p.stock)+'" onchange="vbkStockQty(\''+sid+'\',this.value)" title="Stock qty">'
+  +'<button type="button" style="background:#a7f3d0;color:#064e3b" onclick="advAdjustStock(\''+sid+'\',1)">+</button></div>'
+  +'<div style="display:flex;gap:5px"><button type="button" onclick="if(typeof openEditStockModal===\'function\')openEditStockModal(\''+sid+'\')" style="padding:7px 10px;border-radius:10px;background:#e0e7ff;color:#3730a3;font-size:10px;font-weight:900">Edit</button>'
+  +'<button type="button" onclick="deleteStockProduct(\''+sid+'\')" style="padding:7px 10px;border-radius:10px;background:#ffe4e6;color:#be123c;font-size:10px;font-weight:900">✕</button></div></div></div>';
+ }).join('');
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureBar);else ensureBar();
+})();
+</script>
 </body>
 
 </html>
