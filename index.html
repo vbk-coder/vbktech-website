@@ -447,11 +447,8 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
 <style id="vbkSingleIntroGuard">
 #intro,#intro::before,#intro::after{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;animation:none!important}
 .vx{z-index:99999!important;background:#010806!important}
-html.vbk-boot body>*:not(.vx):not(#vsky):not(#vbar){opacity:0!important}html.vbk-boot{background:#010806!important}
+
 </style>
-<script id="vbkBootClass">document.documentElement.classList.add('vbk-boot');setTimeout(function(){document.documentElement.classList.remove('vbk-boot')},6500);</script>
-
-
 <!-- VBK_V4_CSS_START -->
 <style id="vbkV4Css">
   /* FIX giant 602px empty space above Download page! */
@@ -561,6 +558,264 @@ html.vbk-boot body>*:not(.vx):not(#vsky):not(#vbar){opacity:0!important}html.vbk
   }
 </style>
 <!-- VBK_V4_CSS_END -->
+
+
+<!-- VBK_V5_RESP_START -->
+<style id="vbkResponsiveFullCss">
+  /* ===== UNIVERSAL FULL-SCREEN RESPONSIVE OPTIMIZATION (PC · Laptop · Tablet · Android · iPhone) ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: clip; }
+  img, video, canvas { max-width: 100%; }
+
+  /* Fluid full-width container matching every monitor & phone cleanly */
+  .wrap {
+    width: min(1760px, calc(100% - clamp(28px, 4.5vw, 88px))) !important;
+    max-width: none !important;
+    margin-inline: auto !important;
+  }
+
+  /* Wide fluid header bar aligned with page edges */
+  header .nav, header > .wrap, header .hdr-inner {
+    width: min(1800px, calc(100% - clamp(20px, 3vw, 64px))) !important;
+    max-width: none !important;
+    margin-inline: auto !important;
+  }
+
+  /* Fluid hero typography & balanced vertical rhythm (Laptop 1366x768 fits cleanly above fold!) */
+  .hero2 {
+    padding-top: clamp(82px, 9.5vh, 128px) !important;
+    padding-bottom: clamp(24px, 4vh, 54px) !important;
+  }
+  .hero2 h1 {
+    font-size: clamp(36px, 5.8vw, 96px) !important;
+    line-height: 1.03 !important;
+  }
+  .hero2 .sub {
+    font-size: clamp(14px, 1.3vw, 19px) !important;
+    max-width: min(820px, 92%) !important;
+    margin-inline: auto !important;
+  }
+
+  /* Full-width PC/Laptop showcase stage & grids */
+  .lineup {
+    width: min(1680px, calc(100% - clamp(18px, 3vw, 56px))) !important;
+    max-width: none !important;
+    margin-inline: auto !important;
+  }
+  .dl-choose, .head, .scene-head {
+    max-width: min(960px, 94%) !important;
+    margin-inline: auto !important;
+  }
+  .demo-shell, .founder-zone, .smart-panel, .version-table, .compare, .mission {
+    max-width: min(1680px, 100%) !important;
+    margin-inline: auto !important;
+  }
+
+  /* ---- LARGE PC & ULTRAWIDE (1500px+) ---- */
+  @media (min-width: 1500px) {
+    .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 22px !important; }
+    .proj-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 22px !important; }
+    .dl-card { padding: 26px !important; }
+  }
+
+  /* ---- LAPTOP (1100px – 1499px, tuned for 1366x768 & 1440x900!) ---- */
+  @media (min-width: 1100px) and (max-width: 1499px) {
+    .wrap { width: min(1420px, calc(100% - 48px)) !important; }
+    .hero2 h1 { font-size: clamp(54px, 5.2vw, 84px) !important; }
+    .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px !important; }
+    .dl-card { padding: 20px !important; }
+  }
+
+  /* ---- SHORT LAPTOP HEIGHT (<= 780px tall, e.g. 1366x768) ---- */
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .hero2 { padding-top: 84px !important; padding-bottom: 18px !important; }
+    .hero2 h1 { font-size: clamp(48px, 4.8vw, 72px) !important; margin-block: 10px 12px !important; }
+    .hero2 .sub { margin-bottom: 16px !important; }
+  }
+
+  /* ---- TABLET / iPAD (761px – 1099px) ---- */
+  @media (min-width: 761px) and (max-width: 1099px) {
+    .wrap { width: calc(100% - 48px) !important; }
+    .hero2 h1 { font-size: clamp(48px, 7.2vw, 68px) !important; }
+    .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 18px !important; }
+    .proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 18px !important; }
+    .cta.smart-wrap { max-width: 680px !important; margin-inline: auto !important; }
+  }
+
+  /* ---- ANDROID & iPHONE (<= 760px) ---- */
+  @media (max-width: 760px) {
+    .wrap {
+      width: 100% !important;
+      padding-left: max(14px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(14px, env(safe-area-inset-right, 0px)) !important;
+    }
+    header > .wrap {
+      width: 100% !important;
+      padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    }
+    .nav-in, .nav-actions { gap: 6px !important; }
+    .nav-actions .btn-primary, .nav-actions a[href="#download"], .nav-actions .dl-mini {
+      min-width: 38px !important; width: 38px !important; height: 38px !important;
+      padding: 0 !important; flex-shrink: 0 !important;
+      display: inline-flex !important; align-items: center !important; justify-content: center !important;
+      border-radius: 999px !important;
+    }
+    .nav-actions .btn-webapp, .nav-actions .lang-btn {
+      padding-inline: 10px !important; white-space: nowrap !important; font-size: 12.5px !important;
+    }
+    .hero2 {
+      padding-top: calc(78px + env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: 24px !important;
+    }
+    .hero2 h1 { font-size: clamp(34px, 10.4vw, 48px) !important; line-height: 1.04 !important; }
+    .hero2 .sub { font-size: 14.5px !important; line-height: 1.5 !important; }
+    .cta.smart-wrap { flex-direction: column !important; width: 100% !important; gap: 10px !important; }
+    .cta.smart-wrap .btn { width: 100% !important; max-width: 100% !important; justify-content: center !important; }
+    .dl-grid, .proj-grid, .demo-grid, .tool-grid, .show-grid, .founder-zone, .contact-grid, .guide {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 14px !important;
+    }
+    #downloadView, main, footer {
+      padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    /* Ensure no card overflows narrow 360px phones */
+    .dl-card, .card, .proj, .stat, .step123 { min-width: 0 !important; width: 100% !important; }
+  }
+
+  /* ---- SMALL PHONES (<= 380px) ---- */
+  @media (max-width: 380px) {
+    .hero2 h1 { font-size: 32px !important; }
+    #vbkGfxToggle { right: 10px !important; transform: scale(0.92); transform-origin: right bottom; }
+  }
+</style>
+<!-- VBK_V5_RESP_END -->
+
+
+<!-- VBK_V6_HDR_START -->
+<style id="vbkV6HeaderAlignCss">
+  /* Tight, balanced Laptop & PC header alignment — NO giant gaps, NO extra Download button! */
+  @media (min-width: 1100px) {
+    header.nav > .wrap {
+      width: min(1760px, calc(100% - 48px)) !important;
+      max-width: none !important;
+      padding-inline: 0 !important;
+    }
+    header.nav .nav-in {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 14px !important;
+      height: 68px !important;
+      flex-wrap: nowrap !important;
+    }
+    header.nav .logo {
+      flex-shrink: 0 !important;
+      margin-right: 0 !important;
+    }
+    /* Center tab bar neatly with balanced auto margins */
+    header.nav .tabbar {
+      position: static !important;
+      transform: none !important;
+      margin-inline: auto !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+    /* Remove extra green Download button on Laptop & PC (already inside center tabbar!) */
+    header.nav .nav-dl,
+    header.nav #smartDlNav {
+      display: none !important;
+    }
+    /* Glue [Open Web App] and [English v] cleanly side by side on the right! */
+    header.nav .nav-webapp {
+      margin-left: 0 !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      height: 40px !important;
+      padding: 0 14px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      font-size: 13px !important;
+    }
+    header.nav .lang-wrap {
+      margin-left: 0 !important;
+      flex-shrink: 0 !important;
+    }
+    header.nav .lang-btn {
+      height: 40px !important;
+      padding: 0 14px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      white-space: nowrap !important;
+      font-size: 13px !important;
+    }
+  }
+  /* Fix phone Safari scroll compositor stability (use overflow-x: hidden instead of clip!) */
+  @media (max-width: 760px) {
+    html, body { overflow-x: hidden !important; }
+    .nav-dl, #smartDlNav {
+      width: 40px !important; min-width: 40px !important; height: 40px !important;
+      padding: 0 !important; border-radius: 999px !important;
+      display: inline-flex !important; align-items: center !important; justify-content: center !important;
+      flex-shrink: 0 !important;
+    }
+    .nav-dl span, #smartDlNav span { display: none !important; }
+  }
+</style>
+<!-- VBK_V6_HDR_END -->
+
+
+<!-- VBK_LINEUP_FIX_START -->
+<style id="vbkLineupInstantFixCss">
+  /* Fix ALL 5 hero lineup devices (PC, Laptop, Tablet, Android, iPhone) starting TOGETHER cleanly from frame 1!
+     No leftover 2.0s-2.65s intro delay, no phones flying far away from the back! */
+  .lineup {
+    perspective: 1600px !important;
+    transform-style: flat !important;
+  }
+  .lineup .dv {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .lineup .pc {
+    left: 20% !important; top: 0 !important; width: 60% !important; z-index: 1 !important;
+    animation: bob 7s ease-in-out infinite alternate !important;
+  }
+  .lineup .laptop {
+    left: 0 !important; bottom: 3% !important; width: 43% !important; z-index: 2 !important;
+    animation: bob 6s ease-in-out infinite alternate-reverse !important;
+  }
+  .lineup .tablet {
+    right: 1% !important; bottom: 8% !important; width: 25% !important; z-index: 2 !important;
+    animation: bob 6.5s ease-in-out infinite alternate !important;
+  }
+  /* Android & iPhone sit cleanly upfront RIGHT FROM START — matching Tablet & Laptop! */
+  .lineup .android {
+    left: 36% !important; bottom: 0 !important; width: 12.5% !important; z-index: 3 !important;
+    transform: translate3d(0, 0, 0) !important;
+    animation: bob 5.5s ease-in-out infinite alternate !important;
+  }
+  .lineup .iphone {
+    right: 21% !important; bottom: 0 !important; width: 12.5% !important; z-index: 3 !important;
+    transform: translate3d(0, 0, 0) !important;
+    animation: bob 5s ease-in-out infinite alternate-reverse !important;
+  }
+  @media (max-width: 760px) {
+    .lineup { aspect-ratio: 1 / 1.24 !important; width: calc(100% - 12px) !important; }
+    .lineup .pc { left: 4% !important; width: 92% !important; top: 0 !important; }
+    .lineup .laptop { left: 0 !important; bottom: 25% !important; width: 64% !important; }
+    .lineup .tablet { right: 0 !important; bottom: 17% !important; width: 38% !important; }
+    .lineup .android { left: 20% !important; bottom: 0 !important; width: 23% !important; }
+    .lineup .iphone { right: 20% !important; bottom: 0 !important; width: 23% !important; }
+  }
+  /* Keep phone mockups in showcase/words crisp & aligned right from start too */
+  .wd-pin .dv, .one-stage .dv.on, .st-dev > .laptop .scr {
+    transform: none !important;
+  }
+</style>
+<!-- VBK_LINEUP_FIX_END -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="vbkCore" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".45" stop-color="#0b3d28"/><stop offset=".78" stop-color="#07231a"/><stop offset="1" stop-color="#2a2110"/></linearGradient><linearGradient id="vbkRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14f1a6"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#ffc940"/></linearGradient><linearGradient id="vbkLetterV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#14f1a6"/></linearGradient><linearGradient id="vbkLetterB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset="1" stop-color="#d9a93f"/></linearGradient><linearGradient id="vbkLetterK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff3"/><stop offset="1" stop-color="#34d399"/></linearGradient><linearGradient id="vbkScan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc940" stop-opacity="0"/><stop offset=".5" stop-color="#ffc940"/><stop offset="1" stop-color="#ffc940" stop-opacity="0"/></linearGradient><linearGradient id="vbkShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="vbkClip"><rect x="21" y="21" width="78" height="78" rx="23"/></clipPath></defs></svg><div class="bg" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 1200 800" preserveAspectRatio="none" fill="none"><defs><linearGradient id="rb"><stop stop-color="#14f1a6"/><stop offset=".5" stop-color="#3fd697"/><stop offset="1" stop-color="#6de0b0"/></linearGradient></defs><g stroke="url(#rb)"><path d="M-60 620 C 260 80, 760 20, 1260 440" stroke-width="2" opacity="0.9" style="animation-delay:-0s"/><path d="M-60 646 C 260 124, 760 72, 1260 470" stroke-width="26" opacity="0.13" style="animation-delay:-2s"/><path d="M-60 672 C 260 168, 760 124, 1260 500" stroke-width="6" opacity="0.4" style="animation-delay:-4s"/><path d="M-60 698 C 260 212, 760 176, 1260 530" stroke-width="1.5" opacity="0.8" style="animation-delay:-6s"/><path d="M-60 724 C 260 256, 760 228, 1260 560" stroke-width="48" opacity="0.08" style="animation-delay:-8s"/><path d="M-60 750 C 260 300, 760 280, 1260 590" stroke-width="3" opacity="0.6" style="animation-delay:-10s"/></g></svg></div><header class="nav" id="nav">
@@ -2181,9 +2436,9 @@ function showView(view,anchor,push){
   }
   /* "instant", not "auto": html{scroll-behavior:smooth} turns "auto" into a
      long smooth scroll, so a tab tap while scrolling looked like no response */
-  window.scrollTo({top:0,behavior:"instant"});
-  if(window.requestAnimationFrame)requestAnimationFrame(function(){window.scrollTo({top:0,behavior:"instant"});});
-  setTimeout(function(){window.scrollTo({top:0,behavior:"instant"});},90);
+  window.scrollTo(0,0);
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){window.scrollTo(0,0);});
+  setTimeout(function(){window.scrollTo(0,0);},90);
   setTimeout(function(){
     document.querySelectorAll('[data-view="'+view+'"] .reveal:not(.in)').forEach(function(el){el.classList.add("in");});
   },900);
@@ -2905,210 +3160,114 @@ new MutationObserver(function(){setTimeout(run,150)}).observe(document.body,{att
 
 
 <!-- VBK_ORIG_SMOOTH_START -->
+<style id="vbkPhonePureCssSpace">
+  /* Pure CSS 0-WebGL 0-Canvas Milky Way + emerald Earth horizon + sunrise (instant paint, 0 crash on ALL iPhones & Androids!) */
+  .vbk-css-space {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(65% 42% at 62% 24%, rgba(168, 134, 68, 0.22), transparent 68%),
+      radial-gradient(75% 48% at 32% 52%, rgba(20, 148, 98, 0.26), transparent 68%),
+      radial-gradient(45% 28% at 74% 83%, rgba(255, 224, 150, 0.36), rgba(46, 229, 157, 0.14) 45%, transparent 72%),
+      radial-gradient(120% 55% at 50% 108%, rgba(46, 229, 157, 0.38), rgba(6, 78, 59, 0.25) 45%, transparent 74%),
+      linear-gradient(180deg, #010605 0%, #020d09 55%, #041912 100%);
+  }
+  .vbk-css-planet {
+    position: absolute; left: 50%; bottom: -58vw; width: 190vw; height: 78vw;
+    transform: translateX(-50%);
+    border-radius: 50% 50% 0 0;
+    background: radial-gradient(ellipse at 54% 0%, #7efcd0 0%, #10b981 12%, #064e3b 34%, #020b08 72%);
+    box-shadow: 0 -14px 56px rgba(46, 229, 157, 0.42), 0 -3px 16px rgba(210, 255, 236, 0.55);
+  }
+  .vbk-css-stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 18%, rgba(232,255,245,.9), transparent),
+      radial-gradient(1.2px 1.2px at 26% 42%, rgba(255,228,162,.85), transparent),
+      radial-gradient(1.5px 1.5px at 41% 14%, rgba(232,255,245,.95), transparent),
+      radial-gradient(1.1px 1.1px at 58% 36%, rgba(232,255,245,.8), transparent),
+      radial-gradient(1.6px 1.6px at 73% 22%, rgba(255,228,162,.9), transparent),
+      radial-gradient(1.2px 1.2px at 88% 48%, rgba(232,255,245,.85), transparent),
+      radial-gradient(1.3px 1.3px at 18% 64%, rgba(232,255,245,.75), transparent),
+      radial-gradient(1.2px 1.2px at 66% 61%, rgba(255,228,162,.75), transparent),
+      radial-gradient(1.4px 1.4px at 82% 12%, rgba(232,255,245,.9), transparent),
+      radial-gradient(1.1px 1.1px at 34% 72%, rgba(232,255,245,.7), transparent),
+      radial-gradient(1.3px 1.3px at 50% 28%, rgba(232,255,245,.88), transparent),
+      radial-gradient(1.2px 1.2px at 92% 30%, rgba(255,228,162,.82), transparent);
+    background-size: 100% 100%;
+    opacity: 0.9;
+  }
+  .vbk-gfx-low .vbk-css-space { opacity: 0.62 !important; }
+  .vbk-gfx-low .vbk-css-stars { opacity: 0.45 !important; }
+  /* Never show any intro overlay */
+  .vx, #intro { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+</style>
 <script>(()=>{
 const R=document.documentElement,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
-const get=()=>{try{return (function(){try{return localStorage.getItem('vbkGfxMode')}catch(e){return null}})()}catch(e){return null}};
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const get=()=>{try{return localStorage.getItem('vbkGfxMode')}catch(e){return null}};
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isAndroid=/Android/i.test(navigator.userAgent);
 const isPhone=isIOS||isAndroid;
-const isMob=isPhone||innerWidth<760;
-const mobile=isMob;
-const weak=reduce||mobile||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const weak=reduce||isPhone||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
 let lite=get()==='low';
-let introActive=false;
 let scrollBusyUntil=0;
 addEventListener('scroll',()=>{scrollBusyUntil=performance.now()+180},{passive:true});
 
-/* exact original company logo: crown + VBK */
+/* exact metallic 3D VBK + golden crown logo (header & favicon) */
 let defs="<linearGradient id=\"vg\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"42\" x2=\"0\" y2=\"80\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".3\" stop-color=\"#b9c9c3\"/><stop offset=\".5\" stop-color=\"#f4fbf8\"/><stop offset=\".54\" stop-color=\"#586d65\"/><stop offset=\".8\" stop-color=\"#cfe0d9\"/><stop offset=\"1\" stop-color=\"#7f978d\"/></linearGradient><linearGradient id=\"vg2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff4cf\"/><stop offset=\".35\" stop-color=\"#6e5320\"/><stop offset=\".7\" stop-color=\"#e8c987\"/><stop offset=\"1\" stop-color=\"#3a2b0e\"/></linearGradient><radialGradient id=\"vp\" cx=\".35\" cy=\".2\" r=\"1\"><stop offset=\"0\" stop-color=\"#1d3a2f\"/><stop offset=\".55\" stop-color=\"#0a1612\"/><stop offset=\"1\" stop-color=\"#020604\"/></radialGradient><radialGradient id=\"ve\" cx=\".35\" cy=\".3\" r=\".8\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".4\" stop-color=\"#2ee59d\"/><stop offset=\"1\" stop-color=\"#04563a\"/></radialGradient><linearGradient id=\"vs\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".22\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"vcore\"><stop offset=\"0\" stop-color=\"#2ee59d\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#2ee59d\" stop-opacity=\"0\"/></radialGradient>",mark="<circle cx=\"60\" cy=\"61.5\" r=\"58\" fill=\"#000\"/><circle cx=\"60\" cy=\"60\" r=\"56\" fill=\"#07110e\" stroke=\"url(#vg2)\" stroke-width=\"6\"/><circle cx=\"60\" cy=\"60\" r=\"59.2\" fill=\"none\" stroke=\"#eafff6\" stroke-opacity=\".55\" stroke-width=\".5\"/><circle cx=\"60\" cy=\"60\" r=\"53\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\"/><path d=\"M108.50 60.00L112.50 60.00M108.32 64.23L110.31 64.40M107.76 68.42L109.73 68.77M106.85 72.55L108.78 73.07M105.58 76.59L107.45 77.27M103.96 80.50L105.77 81.34M102.00 84.25L105.47 86.25M99.73 87.82L101.37 88.97M97.15 91.18L98.69 92.46M94.29 94.29L95.71 95.71M91.18 97.15L92.46 98.69M87.82 99.73L88.97 101.37M84.25 102.00L86.25 105.47M80.50 103.96L81.34 105.77M76.59 105.58L77.27 107.45M72.55 106.85L73.07 108.78M68.42 107.76L68.77 109.73M64.23 108.32L64.40 110.31M60.00 108.50L60.00 112.50M55.77 108.32L55.60 110.31M51.58 107.76L51.23 109.73M47.45 106.85L46.93 108.78M43.41 105.58L42.73 107.45M39.50 103.96L38.66 105.77M35.75 102.00L33.75 105.47M32.18 99.73L31.03 101.37M28.82 97.15L27.54 98.69M25.71 94.29L24.29 95.71M22.85 91.18L21.31 92.46M20.27 87.82L18.63 88.97M18.00 84.25L14.53 86.25M16.04 80.50L14.23 81.34M14.42 76.59L12.55 77.27M13.15 72.55L11.22 73.07M12.24 68.42L10.27 68.77M11.68 64.23L9.69 64.40M11.50 60.00L7.50 60.00M11.68 55.77L9.69 55.60M12.24 51.58L10.27 51.23M13.15 47.45L11.22 46.93M14.42 43.41L12.55 42.73M16.04 39.50L14.23 38.66M18.00 35.75L14.53 33.75M20.27 32.18L18.63 31.03M22.85 28.82L21.31 27.54M25.71 25.71L24.29 24.29M28.82 22.85L27.54 21.31M32.18 20.27L31.03 18.63M35.75 18.00L33.75 14.53M39.50 16.04L38.66 14.23M43.41 14.42L42.73 12.55M47.45 13.15L46.93 11.22M51.58 12.24L51.23 10.27M55.77 11.68L55.60 9.69M60.00 11.50L60.00 7.50M64.23 11.68L64.40 9.69M68.42 12.24L68.77 10.27M72.55 13.15L73.07 11.22M76.59 14.42L77.27 12.55M80.50 16.04L81.34 14.23M84.25 18.00L86.25 14.53M87.82 20.27L88.97 18.63M91.18 22.85L92.46 21.31M94.29 25.71L95.71 24.29M97.15 28.82L98.69 27.54M99.73 32.18L101.37 31.03M102.00 35.75L105.47 33.75M103.96 39.50L105.77 38.66M105.58 43.41L107.45 42.73M106.85 47.45L108.78 46.93M107.76 51.58L109.73 51.23M108.32 55.77L110.31 55.60\" stroke=\"url(#vg2)\" stroke-width=\".7\" fill=\"none\"/><circle class=\"ring\" cx=\"60\" cy=\"60\" r=\"56\" fill=\"none\" stroke=\"#2ee59d\" stroke-width=\"1.6\" stroke-dasharray=\"38 50\"/><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"url(#vp)\" stroke=\"url(#vg2)\" stroke-width=\"1.8\"/><g fill=\"none\" stroke=\"#2ee59d\" stroke-width=\".7\" opacity=\".55\"><path d=\"M60 15v13l-9 9v8M70 17v12l10 10M50 17v8L38 37h-10M60 105V93l9-9v-8M50 103V91L40 81M70 103v-8l12-12h10\"/></g><path class=\"pulse\" d=\"M60 15v13l-9 9v8M70 17v12l10 10M50 17v8L38 37h-10M60 105V93l9-9v-8M50 103V91L40 81M70 103v-8l12-12h10\" fill=\"none\" stroke=\"#e6fff5\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-dasharray=\"3 27\"/><circle cx=\"60\" cy=\"60\" r=\"34\" fill=\"url(#vcore)\"/><g fill=\"#8af5ca\"><circle cx=\"51\" cy=\"45\" r=\"1.4\"/><circle cx=\"80\" cy=\"39\" r=\"1.4\"/><circle cx=\"28\" cy=\"37\" r=\"1.4\"/><circle cx=\"69\" cy=\"76\" r=\"1.4\"/><circle cx=\"40\" cy=\"81\" r=\"1.4\"/><circle cx=\"92\" cy=\"83\" r=\"1.4\"/></g><g class=\"lv\"><g transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(3.15 5.25)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.70 4.50)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.25 3.75)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.80 3.00)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.35 2.25)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.90 1.50)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.45 0.75)\"/><g><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"url(#vg)\"/></g></g></g><g class=\"lb\"><g transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(3.15 5.25)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.70 4.50)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.25 3.75)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.80 3.00)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.35 2.25)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.90 1.50)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.45 0.75)\"/><g><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"url(#vg)\"/></g></g></g><g class=\"lk\"><g transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(3.15 5.25)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.70 4.50)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.25 3.75)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.80 3.00)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.35 2.25)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.90 1.50)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.45 0.75)\"/><g><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"url(#vg)\"/></g></g></g><clipPath id=\"vc\"><path d=\"M8 42H20L30 68 40 42H52L35 80H25ZM50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65ZM79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" clip-rule=\"evenodd\" transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"/></clipPath><g clip-path=\"url(#vc)\"><path d=\"M-30 30h11l-24 62h-11z\" fill=\"#fff\" opacity=\".7\"><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;220 0;220 0\" keyTimes=\"0;.3;1\" dur=\"5s\" repeatCount=\"indefinite\"/></path></g><path d=\"M36 81H84\" stroke=\"#2ee59d\" stroke-width=\"1.2\"/><path d=\"M60 86l4.5 5-4.5 5-4.5-5Z\" fill=\"url(#ve)\" stroke=\"#dffff1\" stroke-width=\".4\"/><path d=\"M16 52A45 45 0 0 1 104 52Q60 38 16 52Z\" fill=\"url(#vs)\"/>";
-document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs>'+defs+'</defs></svg>');
+try{document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs>'+defs+'</defs></svg>');}catch(e){}
 mark+='<g class="crown"><path d="M47 39L45 27.5l8.5 6L60 23.5l6.5 10 8.5-6L73 39Z" fill="#e8c987" stroke="#fff4cf" stroke-width=".7" stroke-linejoin="round"/><path d="M47.500 41.500h25" stroke="#e8c987" stroke-width="1.8" stroke-linecap="round"/><g fill="#fff4cf"><circle cx="45" cy="27" r="1.7"/><circle cx="60" cy="23" r="2"/><circle cx="75" cy="27" r="1.7"/></g></g>';
-const logo=()=>document.querySelectorAll('.anim-logo svg:not(.vlogo)').forEach(s=>{s.classList.add('vlogo');s.setAttribute('aria-label','VBK Technology logo');s.innerHTML=mark});
+const logo=()=>{try{document.querySelectorAll('.anim-logo svg:not(.vlogo)').forEach(s=>{s.classList.add('vlogo');s.setAttribute('aria-label','VBK Technology logo');s.innerHTML=mark});}catch(e){}};
 logo();
+addEventListener('DOMContentLoaded',logo);
 addEventListener('load',logo);
-addEventListener('DOMContentLoaded',logo);setTimeout(logo,400);
-const fav=$('link');fav.rel='icon';fav.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs>'+defs+'</defs>'+mark+'</svg>');document.head.append(fav);
+try{const fav=$('link');fav.rel='icon';fav.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs>'+defs+'</defs>'+mark+'</svg>');document.head.append(fav);}catch(e){}
 
 const save=v=>{try{localStorage.setItem('vbkGfxMode',v?'low':'on')}catch(e){}};
 let __vbkBgRepaint=null;
 function apply(){
   R.classList.toggle('lite',lite);
   R.classList.toggle('vbk-gfx-low',lite);
-  R.classList.toggle('calm',false);
-  if(document.getAnimations){
-    document.getAnimations().forEach((a,i)=>{
-      const tm=a.effect&&a.effect.getTiming();
-      if(tm&&tm.iterations===Infinity){
-        if(lite){if(i%4!==0)a.pause();else a.play();}
-        else a.play();
-      }
-    });
-  }
+  R.classList.remove('calm');
+  R.classList.remove('vbk-boot');
+  try{
+    if(document.getAnimations){
+      document.getAnimations().forEach((a,i)=>{
+        const tm=a.effect&&a.effect.getTiming();
+        if(tm&&tm.iterations===Infinity){if(lite){if(i%4!==0)a.pause();else a.play();}else a.play();}
+      });
+    }
+  }catch(e){}
   if(__vbkBgRepaint)__vbkBgRepaint();
 }
 window.__vbkSetGfx=function(on){lite=!on;save(lite);apply();};
 window.__vbkGetGfx=function(){return !lite;};
-function sheet(x,y,z,done){
- if(document.querySelector('.vnote'))return;
- const d=$('div','vnote','<p>This is a high-graphics website</p><div class="vsw"><span data-v="0">Not allow</span><button type="button" role="switch" aria-label="Allow graphics"></button><span data-v="1">Allow</span></div>');
- const sw=d.querySelector('button');if(get()){d.dataset.s=lite?0:1;sw.setAttribute('aria-checked',!lite)}
- const pick=v=>{lite=!v;d.dataset.s=v?1:0;sw.setAttribute('aria-checked',!!v);save(lite);apply();setTimeout(()=>{d.remove();done&&done()},450)};
- sw.onclick=()=>pick(d.dataset.s!=='1');d.querySelectorAll('span').forEach(e=>e.onclick=()=>pick(+e.dataset.v));
- document.body.append(d)}
 
-/* exact cinematic join: letters fly in, impact, sparks, HUD rings, logo */
-function join(o){
- const box=o.querySelector('.vx-3d'),src=box.querySelector('.vx-join');
- ['v','b','k'].forEach(c=>box.insertAdjacentHTML('beforeend','<svg class="vx-pc '+c+'" viewBox="0 0 120 120">'+src.querySelector('.l'+c).outerHTML+'</svg>'));
- box.insertAdjacentHTML('beforeend','<b class="vx-flash"></b>');
- const ring=(r,w,d,cl)=>'<circle class="'+cl+'" cx="100" cy="100" r="'+r+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
- box.insertAdjacentHTML('afterbegin','<svg class="vx-hud" viewBox="0 0 200 200" fill="none" stroke="#5fffc0">'+ring(78,.6,'1 4','h1')+ring(86,1.6,'60 40 10 25','h2')+ring(95,.5,'120 30','h3')+ring(91,4,'1 11','h1')+'</svg>');
- let pmRaf=0,rx=0,ry=0;
- o.addEventListener('pointermove',e=>{
-  ry=(e.clientX/innerWidth-.5)*22;rx=(.5-e.clientY/innerHeight)*16;
-  if(!pmRaf)pmRaf=requestAnimationFrame(()=>{pmRaf=0;box.style.transform='rotateY('+ry+'deg) rotateX('+rx+'deg)'});
- },{passive:true});
- setTimeout(()=>{if(!o.isConnected)return;
-  try{o.animate&&o.animate([{translate:'0 0'},{translate:'-6px 3px'},{translate:'5px -3px'},{translate:'-2px 1px'},{translate:'0 0'}],320);}catch(e){}
-  const cv=$('canvas','vx-s'),c=cv.getContext('2d');if(!c)return;const w=cv.width=innerWidth,h=cv.height=innerHeight,r=box.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;o.append(cv);
-  const cnt=lite?60:mobile?110:190;
-  const P=Array.from({length:cnt},()=>{const a=Math.random()*6.283,v=4+Math.random()*13;return{x,y,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,d:.012+Math.random()*.022}});
-  (function f(){if(!cv.isConnected)return;c.clearRect(0,0,w,h);c.globalCompositeOperation='lighter';let alive=0;
-   for(let i=0;i<P.length;i++){const p=P[i];if(p.l<=0)continue;alive++;const px=p.x,py=p.y;p.x+=p.u;p.y+=p.v;p.u*=.95;p.v=p.v*.95+.16;p.l-=p.d;c.strokeStyle='rgba('+(p.d>.02?'255,255,255':'120,255,200')+','+Math.max(0,p.l).toFixed(2)+')';c.lineWidth=1.5;c.beginPath();c.moveTo(px,py);c.lineTo(p.x,p.y);c.stroke()}
-   if(alive)requestAnimationFrame(f)})()},980)}
-
-/* fast CSS+canvas fallback deep sky if WebGL unavailable */
-function deepsky(o){
- const cv=$('canvas','vx-neb'),c=cv.getContext('2d');if(!c)return;const w=cv.width=Math.min(innerWidth,1280),h=cv.height=Math.min(innerHeight,720),rnd=Math.random;
- cv.style.width='100%';cv.style.height='100%';
- c.globalCompositeOperation='lighter';
- for(let i=0;i<80;i++){const u=rnd(),x=u*w+(rnd()-.5)*w*.45,y=h*(.72-u*.55)+(rnd()-.5)*h*.22,r=28+rnd()*90,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,['rgba(20,150,105,.07)','rgba(30,90,160,.06)','rgba(90,60,150,.04)'][i%3]);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
- for(let i=0;i<420;i++){const mg=Math.pow(rnd(),9),x=rnd()*w,y=rnd()*h,col=['170,195,255','255,255,255','255,232,195'][i%3];c.fillStyle='rgba('+col+','+(.22+rnd()*.5+mg*.28)+')';c.fillRect(x,y,1+mg*1.8,1+mg*1.8)}
- o.prepend(cv)}
-
-/* single shared WebGL canvas: Milky Way + stars + meteors + planet + clouds + city lights + sunrise!
-   Reused seamlessly from intro -> .bg (ZERO 2nd shader compile, ZERO 7-8s stall, ZERO light-green flash!) */
-
-/* 0-WebGL ultra-safe gorgeous space painter for iPhone & Android (ZERO Safari/Chrome GPU crash!) */
-function paintPhoneSpace(target){
-  try{
-    const W=Math.min(innerWidth||390,720),H=Math.min(innerHeight||844,1280);
-    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-    const c=cv.getContext('2d');if(!c)return null;
-    // Deep space gradient
-    const bg=c.createLinearGradient(0,0,0,H);
-    bg.addColorStop(0,'#010605');bg.addColorStop(0.55,'#020e0a');bg.addColorStop(1,'#041a12');
-    c.fillStyle=bg;c.fillRect(0,0,W,H);
-    // Diagonal Milky Way emerald + warm gold nebula clouds
-    c.save();c.globalCompositeOperation='lighter';
-    const clouds=[
-      [W*0.18,H*0.62,W*0.58,'rgba(16,120,82,0.28)'],
-      [W*0.42,H*0.46,W*0.62,'rgba(24,148,100,0.24)'],
-      [W*0.68,H*0.26,W*0.55,'rgba(120,98,52,0.26)'],
-      [W*0.85,H*0.12,W*0.48,'rgba(160,126,64,0.20)'],
-      [W*0.52,H*0.36,W*0.38,'rgba(190,235,215,0.12)']
-    ];
-    for(const [x,y,r,col] of clouds){
-      const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
-      c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
-    }
-    // Twinkling star dust + bright 4-point cross stars
-    for(let i=0;i<240;i++){
-      const sx=((Math.sin(i*12.9898)*43758.5453)%1+1)%1*W;
-      const sy=((Math.sin(i*78.233)*19341.123)%1+1)%1*H*0.86;
-      const sr=i%18===0?2.1:i%6===0?1.3:0.85;
-      const col=i%4===0?'255,228,162':'222,255,240';
-      const al=i%18===0?0.95:0.25+((i*37)%65)/100;
-      c.fillStyle='rgba('+col+','+al.toFixed(2)+')';
-      c.fillRect(sx,sy,sr,sr);
-      if(i%38===0){
-        c.fillStyle='rgba('+col+',0.42)';
-        c.fillRect(sx-9,sy,18,0.8);c.fillRect(sx,sy-9,0.8,18);
-      }
-    }
-    c.restore();
-    // Glowing emerald Earth horizon arc at bottom
-    const Rp=Math.max(W*1.35,540),cy=H*0.80+Rp;
-    // Outer emerald atmosphere halo
-    const atmo=c.createRadialGradient(W*0.5,cy,Rp-4,W*0.5,cy,Rp+68);
-    atmo.addColorStop(0,'rgba(78,255,186,0.72)');
-    atmo.addColorStop(0.28,'rgba(16,185,129,0.34)');
-    atmo.addColorStop(1,'rgba(0,0,0,0)');
-    c.fillStyle=atmo;c.fillRect(0,H*0.62,W,H*0.38);
-    // Planet sphere
-    c.save();
-    c.beginPath();c.arc(W*0.5,cy,Rp,Math.PI*1.12,Math.PI*1.88);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.clip();
-    const pg=c.createRadialGradient(W*0.68,H*0.79,10,W*0.5,cy-Rp*0.65,Rp*0.72);
-    pg.addColorStop(0,'#9dffda');pg.addColorStop(0.18,'#1fb887');pg.addColorStop(0.55,'#093b2e');pg.addColorStop(1,'#02100b');
-    c.fillStyle=pg;c.fillRect(0,H*0.76,W,H*0.26);
-    // Soft cloud wisps
-    c.fillStyle='rgba(232,255,245,0.22)';
-    for(let i=0;i<7;i++){c.beginPath();c.ellipse(W*(0.15+i*0.13),H*(0.835+Math.sin(i*1.9)*0.02),W*0.11,H*0.012,0.08,0,6.28);c.fill();}
-    // Warm golden night city lights on left rim
-    for(let i=0;i<42;i++){
-      const lx=W*(0.04+((i*17)%30)/100),ly=H*(0.86+((i*23)%12)/100);
-      c.fillStyle='rgba(255,196,98,'+(0.28+((i*13)%50)/100).toFixed(2)+')';
-      c.fillRect(lx,ly,1.6,1.6);
-    }
-    c.restore();
-    // Golden sunrise flare on right horizon
-    const fx=W*0.74,fy=H*0.818;
-    const fl=c.createRadialGradient(fx,fy,0,fx,fy,W*0.36);
-    fl.addColorStop(0,'rgba(255,250,230,0.95)');
-    fl.addColorStop(0.12,'rgba(255,212,132,0.55)');
-    fl.addColorStop(0.45,'rgba(46,229,157,0.16)');
-    fl.addColorStop(1,'rgba(0,0,0,0)');
-    c.globalCompositeOperation='lighter';
-    c.fillStyle=fl;c.fillRect(fx-W*0.36,fy-W*0.36,W*0.72,W*0.72);
-    c.fillStyle='rgba(255,232,175,0.45)';c.fillRect(fx-W*0.32,fy-1,W*0.64,2);
-    // Export to lightweight CSS image — ZERO live GPU shader loop!
-    const url=cv.toDataURL('image/jpeg',0.82);
-    cv.width=cv.height=1;
-    const el=document.createElement('div');
-    el.className='vbk-phone-space';
-    el.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:#020806 url('+url+') center/cover no-repeat;z-index:0;pointer-events:none;';
-    target.prepend(el);
-    return el;
-  }catch(e){return null;}
+/* Pure CSS zero-crash space background for ALL phones (iPhone & Android) */
+function mountCssSpace(bg){
+  if(!bg||bg.querySelector('.vbk-css-space'))return;
+  const sp=$('div','vbk-css-space','<div class="vbk-css-stars"></div><div class="vbk-css-planet"></div>');
+  bg.classList.add('space');
+  bg.appendChild(sp);
+  __vbkBgRepaint=()=>{sp.style.opacity=lite?'0.62':'1';};
 }
 
-let __vbkHandoff=null;
-function cine(o,page){
- if(isPhone){
-   const el=paintPhoneSpace(o);
-   if(el){
-     if(!page){
-       __vbkHandoff=()=>{
-         const bg=document.querySelector('.bg');
-         if(!bg)return true;
-         bg.classList.add('space');
-         el.style.opacity='0.78';
-         bg.appendChild(el);
-         __vbkBgRepaint=()=>{el.style.opacity=lite?'0.58':'0.78';};
-         return true;
-       };
-     }else{
-       el.style.opacity=lite?'0.58':'0.78';
-       __vbkBgRepaint=()=>{el.style.opacity=lite?'0.58':'0.78';};
-     }
-     return true;
-   }
-   return false;
- }
- let gl=null;
- const cv=$('canvas','vx-gl');
- try{gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})}catch(e){}
- if(!gl)return false;
- const oct=isMob?2:(weak?3:4);
- const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
- const fs=`
+/* Live WebGL Milky Way + rotating planet + meteors + sunrise for Desktop/Laptop only */
+function cineBg(bg){
+  if(!bg||bg.querySelector('.vx-gl'))return true;
+  let gl=null;
+  const cv=$('canvas','vx-gl');
+  try{gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})}catch(e){}
+  if(!gl)return false;
+  const oct=weak?3:4;
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 res;uniform float t,rise,boost,dim;
+uniform vec2 res;uniform float t,dim;
 float H(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float N(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(H(i),H(i+vec3(1,0,0)),f.x),mix(H(i+vec3(0,1,0)),H(i+vec3(1,1,0)),f.x),f.y),
@@ -3137,7 +3296,7 @@ void main(){
  {float c=mod(t,4.5),n=floor(t/4.5);if(c<.9){vec2 dir=normalize(vec2(-1.,-.45)),o=res*vec2(.55+.4*H(vec3(n,1.,2.)),.72+.25*H(vec3(n,3.,4.)));
   vec2 p=px-(o+dir*c*res.y*.55);float along=dot(p,-dir),side=abs(dot(p,vec2(-dir.y,dir.x)));
   if(along>0.)col+=vec3(.85,1.,.93)*exp(-side/(1.1*u))*exp(-along/(45.*u))*sin(c/.9*3.14159);}}
- float R=max(res.x*1.15,res.y*.8),top=res.y*mix(.06,dim<.9&&res.x>res.y?.12:.215,rise);
+ float R=max(res.x*1.15,res.y*.8),top=res.y*(res.x>res.y?.12:.215);
  vec2 C=vec2(res.x*.5,top-R),d=(px-C)/R;float r=length(d);
  vec2 sd=normalize(vec2(res.x*.27/R,1.));
  vec3 L=normalize(vec3(sd*.56+vec2(.22,0.),-.83));
@@ -3169,168 +3328,93 @@ void main(){
   col+=vec3(.12,.92,.56)*g*(.35+near*1.1)+vec3(.01,.20,.12)*g2*(.35+near);
   col+=vec3(1.,.55,.22)*exp(-hgt/.006)*near*1.4;
  }
- vec2 S=C+sd*R,v=(px-S)/res.y;float l=length(v),pw=rise*(1.+boost*1.6);
+ vec2 S=C+sd*R,v=(px-S)/res.y;float l=length(v);
  float occ=r<1.?exp(-(1.-r)*R/res.y/.008):1.;
- col+=pw*occ*(vec3(1.,.97,.9)*exp(-l*l/.00012)*1.6+vec3(1.,.72,.42)*exp(-l/.035)*.55+vec3(.55,.5,.22)*exp(-l/.2)*.16);
- col+=pw*vec3(1.,.83,.5)*exp(-abs(v.y)/.0022)*exp(-abs(v.x)/.22)*.55;
+ col+=occ*(vec3(1.,.97,.9)*exp(-l*l/.00012)*1.6+vec3(1.,.72,.42)*exp(-l/.035)*.55+vec3(.55,.5,.22)*exp(-l/.2)*.16);
+ col+=vec3(1.,.83,.5)*exp(-abs(v.y)/.0022)*exp(-abs(v.x)/.22)*.55;
  col*=1.-.38*pow(max(0.,length(uv-.5)*1.25),2.2);
  col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
  col=pow(max(col,vec3(0.0001)),vec3(1./1.9));
  col+=(H(vec3(px,fract(t)))-.5)/110.;
  gl_FragColor=vec4(col*dim,1.);}`;
- const sh=(k,x)=>{const s=gl.createShader(k);gl.shaderSource(s,x);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(s));return s};
- const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pg);
- if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return false;gl.useProgram(pg);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- const at=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
- const U=n=>gl.getUniformLocation(pg,n),ur=U('res'),ut=U('t'),us=U('rise'),ub=U('boost'),ud=U('dim');
- let isPage=!!page;
- let q=(isPage?(isMob?.26:(weak?.34:.40)):(isMob?.32:(weak?.45:.58)));
- const fit=()=>{cv.width=Math.max(320,Math.round(innerWidth*q));cv.height=Math.max(200,Math.round(innerHeight*q));gl.viewport(0,0,cv.width,cv.height)};fit();
- cv.style.width='100%';cv.style.height='100%';
- isPage?o.append(cv):o.prepend(cv);
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{cv.remove();}catch(_){}});
- const t0=performance.now();let last=t0,slow=0,hitAt=0,seen=false,curDim=isPage?.72:1;
- const drawOnce=(now)=>{
-  const s=(now-t0)/1000,e=isPage?1:1-Math.pow(1-Math.min(1,s/5.2),3);
-  const k=hitAt&&now>hitAt&&!isPage?Math.exp(-(now-hitAt)/650):0;
-  const targetDim=isPage?.72:1;
-  curDim+=(targetDim-curDim)*.22;
-  if(Math.abs(targetDim-curDim)<.01)curDim=targetDim;
-  gl.uniform2f(ur,cv.width,cv.height);
-  gl.uniform1f(ut,isPage&&lite?Math.max(3,s):s);
-  gl.uniform1f(us,e);
-  gl.uniform1f(ub,k);
-  gl.uniform1f(ud,curDim);
-  gl.drawArrays(gl.TRIANGLES,0,3);
- };
- /* Instant handoff helper: move THIS exact live canvas into .bg with 0ms compile delay! */
- __vbkHandoff=()=>{
-  const bg=document.querySelector('.bg');
-  if(!bg||isPage)return true;
-  isPage=true;
-  bg.classList.add('space');
-  /* keep instant crisp animation: stop any re-fadein flash */
-  cv.style.animation='none';
-  cv.style.opacity='1';
-  q=isMob?.26:(weak?.34:.42);
-  fit();
-  bg.appendChild(cv);
+  const sh=(k,x)=>{const s=gl.createShader(k);gl.shaderSource(s,x);gl.compileShader(s);return s};
+  const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pg);
+  if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return false;gl.useProgram(pg);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const at=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+  const U=n=>gl.getUniformLocation(pg,n),ur=U('res'),ut=U('t'),ud=U('dim');
+  let q=weak?.34:.42;
+  const fit=()=>{cv.width=Math.max(320,Math.round(innerWidth*q));cv.height=Math.max(200,Math.round(innerHeight*q));gl.viewport(0,0,cv.width,cv.height)};fit();
+  cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;opacity:1;animation:none;';
+  bg.classList.add('space');bg.appendChild(cv);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{cv.remove();mountCssSpace(bg);}catch(_){}});
+  const t0=performance.now();let last=t0,slow=0,seen=false;
+  const drawOnce=now=>{
+    const s=(now-t0)/1000;
+    gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,lite?Math.max(3,s):s);gl.uniform1f(ud,.78);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  };
   __vbkBgRepaint=()=>{seen=false;drawOnce(performance.now());};
-  seen=true;
-  drawOnce(performance.now());
+  drawOnce(t0);seen=true;
+  (function f(now){
+    if(!cv.isConnected){try{const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext();}catch(e){}return}
+    requestAnimationFrame(f);
+    if(document.hidden||now<scrollBusyUntil)return;
+    if(seen&&lite)return;
+    if(seen&&now-last<105)return;
+    if(cv.width!==Math.max(320,Math.round(innerWidth*q))){fit();seen=false}
+    if(now-last>125&&++slow>6&&q>.3){q=Math.max(.3,q*.8);fit();slow=0}
+    last=now;seen=true;drawOnce(now);
+  })(t0);
   return true;
- };
- if(isPage){__vbkBgRepaint=()=>{seen=false;drawOnce(performance.now());};}
- /* Paint frame 0 immediately! */
- drawOnce(t0);seen=true;
- (function f(now){
-  if(!cv.isConnected){try{const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext();}catch(e){}return}
-  requestAnimationFrame(f);
-  if(document.hidden||(isPage&&introActive))return;
-  if(isPage&&now<scrollBusyUntil&&seen)return;
-  const minGap=isPage?105:28;
-  if(seen&&now-last<minGap)return;
-  if(cv.width!==Math.max(320,Math.round(innerWidth*q))||(!isPage&&cv.height!==Math.max(200,Math.round(innerHeight*q)))){fit();seen=false}
-  if(!isPage&&!hitAt&&o.classList.contains('vx-done'))hitAt=now+980;
-  const still=isPage?lite:false;if(still&&seen&&!hitAt)return;seen=true;
-  if(now-last>(isPage?120:70)&&++slow>6&&q>.3){q=Math.max(.3,q*.8);fit();slow=0}
-  last=now;
-  drawOnce(now);
- })(t0);
- return true}
-
-/* exact original intro: V -> B -> K particle morph + 3D join + INSTANT seamless handoff to .bg! */
-function intro(){
- introActive=true;
- const o=$('div','vx');
- o.innerHTML='<canvas></canvas><canvas class="vx-p"></canvas><div class="vx-cap"><div class="vx-wd"></div><small></small></div><div class="vx-fin"><div class="vx-3d"><svg class="vlogo vx-join" viewBox="0 0 120 120">'+mark+'</svg></div><div class="vx-tag">VISION BUILDS KINGDOMS</div><small>VBK Technology &amp; Automation</small><p class="vx-q">We innovate the present, automate the hard work, and elevate every dream.</p></div>';
- document.body.append(o);
- let timer,done=false;
- const end=()=>{
-  if(o.done)return;o.done=1;clearTimeout(timer);
-  /* INSTANTLY hand off the already-running WebGL space canvas to .bg BEFORE fading .vx! */
-  const moved=__vbkHandoff&&__vbkHandoff();
-  if(!moved){watch();}
-  introActive=false;
-  R.classList.remove('vbk-boot');
-  o.classList.add('vx-bye');
-  setTimeout(()=>{o.remove();},550);
- };
- const final=()=>{if(done){end();return}done=true;o.classList.add('vx-done');join(o);
-  timer=setTimeout(end,isPhone?2800:3600)};
- if(cine(o)){
-  const tmp=o.querySelector('canvas:not([class])');if(tmp)tmp.remove();
- }else{
-  stars(o.querySelector('canvas'),lite?70:160,true,o);deepsky(o);
-  __vbkHandoff=()=>{const bg=document.querySelector('.bg');const neb=o.querySelector('.vx-neb');if(bg&&neb){bg.classList.add('space');bg.appendChild(neb);return true}return false};
- }
-
- /* particles form V, B, K using fast 240x240 buffer + Fisher-Yates + crisp fillRect! */
- const cv=o.querySelector('.vx-p'),c=cv&&cv.getContext('2d');if(!c){final();return;}const dpr=isMob?1:Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=innerHeight;
- cv.width=w*dpr;cv.height=h*dpr;c.scale(dpr,dpr);
- const paths=["M8 42H20L30 68 40 42H52L35 80H25Z", "M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z", "M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z"];
- const N=lite?240:isMob?320:900;
- function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t}return a}
- function points(list,cx,scale){
-  const q=document.createElement('canvas');q.width=q.height=240;const g=q.getContext('2d');g.scale(2,2);
-  list.forEach(d=>{if(window.Path2D)g.fill(new Path2D(d),'evenodd');});
-  const px=g.getImageData(0,0,240,240).data,out=[];
-  for(let y=0;y<240;y+=2)for(let x=0;x<240;x+=2)if(px[(y*240+x)*4+3]>128)out.push([w/2+(x/2-cx)*scale,h*.4+(y/2-61)*scale]);
-  return shuffle(out)}
- const one=Math.min(w*.011,h*.006);
- let shapes;try{shapes=[points([paths[0]],30,one),points([paths[1]],63,one),points([paths[2]],96,one)];}catch(e){shapes=[];}if(!shapes.length||!shapes[0].length){final();return;}
- const text=[['VISION','Vision guides it'],['BUILDS','Innovation builds it'],['KINGDOMS','Future rewards it']];
- const P=Array.from({length:N},()=>({x:w/2+(Math.random()-.5)*w*2.2,y:h/2+(Math.random()-.5)*h*2.2,s:.11+Math.random()*.09}));
- let phase=-1,t0=performance.now();const cap=o.querySelector('.vx-cap');
- let last=t0;(function f(now){if(done||!o.isConnected)return;const dt=Math.max(0,Math.min(80,now-last))/16.7;last=now;const k=Math.floor((now-t0)/(isPhone?1150:1450));if(k>2)return final();
-  requestAnimationFrame(f);
-  if(k!==phase){phase=Math.max(0,k);cap.children[0].textContent=text[phase][0];cap.children[1].textContent=text[phase][1];try{cap.animate&&cap.animate([{opacity:0,letterSpacing:'.42em'},{opacity:1,letterSpacing:'0em'}],{duration:650,easing:'ease-out',fill:'both'});}catch(e){}}
-  c.clearRect(0,0,w,h);const S=shapes[phase];
-  for(let i=0;i<P.length;i++){const p=P[i],d=S[i%S.length];const e=1-Math.pow(1-p.s*1.6,dt);p.x+=(d[0]-p.x)*e;p.y+=(d[1]-p.y)*e;const sz=i%13?1.9:3.0;c.fillStyle=i%5?'rgba(233,247,241,.92)':'rgba(46,229,157,.96)';c.fillRect(p.x-sz*.5,p.y-sz*.5,sz,sz)}
- })(t0);
 }
 
-/* fallback background WebGL planet/space only if handoff didn't happen */
-function watch(){const bg=document.querySelector('.bg');if(bg&&!bg.querySelector('.vx-gl')&&cine(bg,true))bg.classList.add('space')}
-
-/* exact 3D starfield background (paused during intro for zero waste!) */
-function stars(cv,n,warp,owner){
- const c=cv.getContext('2d');if(!c)return;let w,h,mx=0,my=0;const fit=()=>{w=cv.width=innerWidth;h=cv.height=innerHeight};fit();addEventListener('resize',fit,{passive:true});
- addEventListener('pointermove',e=>{mx=e.clientX/w-.5;my=e.clientY/h-.5},{passive:true});
- const make=z=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z,c:Math.random()<.8?'232,255,245':'46,229,157'});
- const S=Array.from({length:n},()=>make(Math.random()*.95+.05));
- let last=0;
- (function f(now){
-  if(owner?!cv.isConnected:false)return;requestAnimationFrame(f);
-  if(document.hidden||(!owner&&introActive))return;
-  if(!owner&&now<scrollBusyUntil)return;
-  const gap=owner?24:(lite?95:36);
-  if(!owner&&now-last<gap)return;last=now;
-  c.clearRect(0,0,w,h);
-  const v=(warp?.011:.0028)*(lite?.25:1);
-  const alphaMul=lite?.30:1;
-  const step=lite?3:1;
-  const cx=w/2-mx*(lite?20:70),cy=h/2-my*(lite?20:70),k=Math.max(w,h)*.22;
-  for(let i=0;i<S.length;i+=step){const s=S[i],pz=s.z+v*(lite?1:warp?5:3);s.z-=v;if(s.z<.04){Object.assign(s,make(1));continue}
-   const x=cx+s.x*k/s.z,y=cy+s.y*k/s.z;c.strokeStyle='rgba('+s.c+','+(Math.min(1,1.15-s.z)*alphaMul).toFixed(2)+')';c.lineWidth=Math.min(2,(1-s.z)*1.6+.3);c.lineCap='round';
-   c.beginPath();c.moveTo(cx+s.x*k/pz,cy+s.y*k/pz);c.lineTo(x,y);c.stroke()}
- })(0);
+/* Mount space background immediately — NO intro! */
+const bgEl=document.querySelector('.bg');
+if(bgEl){
+  if(isPhone){mountCssSpace(bgEl);}
+  else if(!cineBg(bgEl)){mountCssSpace(bgEl);}
 }
-const sky=$('canvas');sky.id='vsky';const bar=$('div');bar.id='vbar';document.body.append(sky,bar);stars(sky,isPhone?38:(mobile?55:110),false);
-addEventListener('scroll',()=>bar.style.transform='scaleX('+scrollY/Math.max(1,R.scrollHeight-innerHeight)+')',{passive:true});
 
-/* smooth heading reveal (NO blur-7px lag!) & card tilt & click sparks */
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);if(!lite)e.target.animate([{transform:'perspective(700px) rotateX(38deg) translateY(22px)',opacity:.2},{transform:'none',opacity:1}],{duration:720,easing:'cubic-bezier(.2,.8,.2,1)'})}),{threshold:.3});
-document.querySelectorAll('h2').forEach(h=>io.observe(h));
-document.querySelectorAll('article').forEach(a=>{a.addEventListener('pointermove',e=>{if(lite||e.pointerType!=='mouse')return;const r=a.getBoundingClientRect();a.style.transform=`perspective(800px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg)`},{passive:true});a.addEventListener('pointerleave',()=>a.style.transform='')});
-addEventListener('click',e=>{if(lite||!e.clientX||introActive)return;for(let i=0;i<8;i++){const p=$('i','spark'),a=i*.785;p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';document.body.append(p);p.animate([{},{transform:`translate(${Math.cos(a)*48}px,${Math.sin(a)*48}px) scale(0)`}],520).onfinish=()=>p.remove()}});
+/* Desktop/Laptop subtle starfield + scroll progress bar (phones stay pure CSS — 0 extra canvas!) */
+const bar=$('div');bar.id='vbar';document.body.append(bar);
+addEventListener('scroll',()=>{bar.style.transform='scaleX('+scrollY/Math.max(1,R.scrollHeight-innerHeight)+')'},{passive:true});
+if(!isPhone){
+  const sky=$('canvas');sky.id='vsky';document.body.append(sky);
+  const c=sky.getContext('2d');
+  if(c){
+    let w,h,mx=0,my=0;const fit=()=>{w=sky.width=innerWidth;h=sky.height=innerHeight};fit();addEventListener('resize',fit,{passive:true});
+    addEventListener('pointermove',e=>{mx=e.clientX/w-.5;my=e.clientY/h-.5},{passive:true});
+    const make=z=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z,c:Math.random()<.8?'232,255,245':'46,229,157'});
+    const S=Array.from({length:100},()=>make(Math.random()*.95+.05));
+    let last=0;
+    (function f(now){
+      requestAnimationFrame(f);
+      if(document.hidden||now<scrollBusyUntil)return;
+      const gap=lite?100:36;if(now-last<gap)return;last=now;
+      c.clearRect(0,0,w,h);
+      const v=.0028*(lite?.25:1),alphaMul=lite?.30:1,step=lite?3:1;
+      const cx=w/2-mx*(lite?20:70),cy=h/2-my*(lite?20:70),k=Math.max(w,h)*.22;
+      for(let i=0;i<S.length;i+=step){const s=S[i],pz=s.z+v*(lite?1:3);s.z-=v;if(s.z<.04){Object.assign(s,make(1));continue}
+        const x=cx+s.x*k/s.z,y=cy+s.y*k/s.z;c.strokeStyle='rgba('+s.c+','+(Math.min(1,1.15-s.z)*alphaMul).toFixed(2)+')';
+        c.lineWidth=Math.min(2,(1-s.z)*1.6+.3);c.lineCap='round';c.beginPath();c.moveTo(cx+s.x*k/pz,cy+s.y*k/pz);c.lineTo(x,y);c.stroke()}
+    })(0);
+  }
+}
 
-/* .vset removed — replaced by sleek #vbkGfxToggle ON/OFF switch */
-try{apply();}catch(e){}try{intro();}catch(e){R.classList.remove('vbk-boot');try{watch();}catch(_){}}
+/* Smooth reveal, card tilt & desktop click sparks */
+try{
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);if(!lite&&e.target.animate)try{e.target.animate([{transform:'perspective(700px) rotateX(34deg) translateY(20px)',opacity:.2},{transform:'none',opacity:1}],{duration:680,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(_){}}),{threshold:.28});
+  document.querySelectorAll('h2').forEach(h=>io.observe(h));
+}catch(e){}
+if(!isPhone){
+  document.querySelectorAll('article').forEach(a=>{a.addEventListener('pointermove',e=>{if(lite||e.pointerType!=='mouse')return;const r=a.getBoundingClientRect();a.style.transform=`perspective(800px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg)`},{passive:true});a.addEventListener('pointerleave',()=>a.style.transform='')});
+  addEventListener('click',e=>{if(lite||!e.clientX)return;for(let i=0;i<8;i++){const p=$('i','spark'),a=i*.785;p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';document.body.append(p);try{p.animate([{},{transform:`translate(${Math.cos(a)*48}px,${Math.sin(a)*48}px) scale(0)`}],520).onfinish=()=>p.remove()}catch(_){p.remove()}}});
+}
+try{apply();}catch(e){}
 })();
 </script>
-<!-- VBK_ORIG_SMOOTH_END -->
+<!-- VBK_ORIG_SMOOTH_END --><!-- VBK_ORIG_SMOOTH_END -->
 
 
 
@@ -3516,16 +3600,7 @@ try{apply();}catch(e){}try{intro();}catch(e){R.classList.remove('vbk-boot');try{
     syncUi();
   });
 
-  // Hide toggle gracefully while intro plays, show cleanly right after intro closes!
-  function checkIntro() {
-    btn.classList.toggle('gfx-hide', !!document.querySelector('.vx'));
-  }
-  checkIntro();
-  var iv = setInterval(function () {
-    checkIntro();
-    if (!document.querySelector('.vx')) clearInterval(iv);
-  }, 250);
-  setTimeout(function () { btn.classList.remove('gfx-hide'); }, 9500);
+  btn.classList.remove('gfx-hide');
 })();
 </script>
 <!-- VBK_V3_POLISH_END -->
