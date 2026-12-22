@@ -4170,7 +4170,7 @@
                 }
                 var sp = document.getElementById('splashScreen');
                 if (sp) { sp.addEventListener('click', finish); sp.addEventListener('touchend', finish, { passive: true }); }
-                setTimeout(finish, 1800);
+                setTimeout(finish, 2300);
                 window.__vbkFinishLoading = finish;
             })();
         </script>
@@ -5137,7 +5137,7 @@
         class="hidden relative overflow-x-hidden overflow-y-auto min-h-[100dvh] bg-[#040508] vbk-dark-grid text-white flex flex-col justify-center px-4 py-6 sm:p-8 gap-5"
         style="padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: max(22px, env(safe-area-inset-bottom));">
         <div class="vbk-aurora-ribbon opacity-65"></div>
-        <div class="vbk-login-fx" aria-hidden="true"><span class="vbk-login-orb o1"></span><span class="vbk-login-orb o2"></span><span class="vbk-login-orb o3"></span><span class="vbk-login-float f1">₹</span><span class="vbk-login-float f2">◆</span><span class="vbk-login-float f3">🧾</span><span class="vbk-login-float f4">🛒</span></div>
+        <div class="vbk-login-fx" aria-hidden="true"><span class="vbk-login-orb o1"></span><span class="vbk-login-orb o2"></span><span class="vbk-login-orb o3"></span></div>
 
         <div class="relative z-10 max-w-md w-full mx-auto space-y-2 vbk-login-hero">
             <div class="flex items-center justify-between gap-3 px-1 vbk-login-hero-row">
@@ -54312,20 +54312,29 @@ html body #vbkMiniDashboard .vbk-play-front .vbk-mini-sub{position:relative;z-in
     };
     apply(); setTimeout(apply,60); setTimeout(apply,180);
   }
+  function openAllStocksNormal(){
+    if(typeof window.openAllStocksFullscreenModal==='function')window.openAllStocksFullscreenModal('stocks');
+    var apply=function(){
+      var f=document.getElementById('fsStockFilterV95'); if(f)f.value='all';
+      var so=document.getElementById('fsStockSortV95'); if(so)so.value='nameAsc';
+      if(typeof window.renderFsAllStocksGrid==='function')window.renderFsAllStocksGrid();
+    };
+    apply(); setTimeout(apply,60); setTimeout(apply,180);
+  }
   window.vbkOpenLowStocksPage=openLowStocks;
+  window.vbkOpenAllStocksPage=openAllStocksNormal;
   function wireStocksLaunch(){
     var b=document.getElementById('vbkStocksBillingLaunch')||document.querySelector('.vbk-stocks-billing-launch');
     if(!b)return;
-    if(b.getAttribute('data-low-wired')!=='1'){
-      b.setAttribute('data-low-wired','1');
-      b.removeAttribute('onclick');
-      b.addEventListener('click',function(e){e.preventDefault();openLowStocks();});
-      b.title='Open Low Stocks';
-      b.setAttribute('aria-label','Open Low Stocks page');
+    if(b.getAttribute('data-stocks-normal-wired')!=='1'){
+      b.setAttribute('data-stocks-normal-wired','1');
+      b.removeAttribute('data-low-wired');
+      b.setAttribute('onclick',"window.vbkOpenAllStocksPage && window.vbkOpenAllStocksPage()");
+      b.title='Open Stocks & Billing';
+      b.setAttribute('aria-label','Open Stocks and Billing');
     }
-    /* Pill hint: press panna Low Stocks page pogum-nu clear-a theriyum */
     var pill=b.querySelector(':scope > span:last-child');
-    if(pill&&pill.textContent.indexOf('Low Stock')<0)pill.textContent='⚠️ Low Stock →';
+    if(pill)pill.textContent='Open →';
   }
   function makePlayingCards(){
     var d=document.getElementById('vbkMiniDashboard'); if(!d)return;
@@ -54457,6 +54466,1390 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 @media(max-height:620px){html body #splashScreen #vbkLoadLogoBox{width:64px!important}html body #splashScreen #vbkLoadName{font-size:30px!important}html body #splashScreen #vbkLoadScene{min-height:170px!important}}
 @media(prefers-reduced-motion:reduce){html body #splashScreen #vbkTrainWrap{animation:vbkTrainFirstFrame 1.55s cubic-bezier(.3,.7,.35,1) 0s both!important;animation-play-state:running!important}}
 </style>
+
+<!-- ===== VBK FINAL UX POLISH: CLEAN LOGIN + TRAIN-PAGE LOW STOCK CAR + RESTORED STOCKS BUTTON + SHARP FULL-SCREEN LOADING TRAIN ===== -->
+<style id="vbkFinalPolishV2">
+  /* 1. LOGIN SCREEN: Hide all stray floating box icons cleanly */
+  html body #authScreen .vbk-login-float { display: none !important; visibility: hidden !important; }
+
+  /* 2. BILLING GRID: Fix right-column overlap so Car Notice, Stocks & Billing, and Playing Cards sit cleanly with zero gap/overlap */
+  @media (min-width: 1024px) {
+    html body #simSec_billing {
+      grid-template-rows: auto auto auto auto auto !important;
+      row-gap: 14px !important;
+      align-items: start !important;
+    }
+    html body #simSec_billing > #vbkCarNoticeLane {
+      grid-column: 2 !important; grid-row: 3 !important;
+      position: relative !important; top: auto !important; left: auto !important;
+      align-self: start !important;
+      height: auto !important; min-height: 158px !important; margin: 0 !important;
+      opacity: 1 !important; transform: none !important;
+    }
+    html body #simSec_billing > #vbkStocksBillingLaunch {
+      grid-column: 2 !important; grid-row: 4 !important;
+      position: relative !important; top: auto !important; left: auto !important; right: auto !important;
+      align-self: start !important;
+      height: auto !important; min-height: 74px !important; max-height: none !important;
+      margin: 0 !important; z-index: 4 !important;
+      animation: none !important; transform: none !important;
+    }
+    html body #simSec_billing > #vbkMiniDashboard {
+      grid-column: 2 !important; grid-row: 5 !important;
+      position: relative !important; top: auto !important; left: auto !important;
+      align-self: start !important;
+      margin: 0 !important; width: 100% !important; z-index: 2 !important;
+      animation: none !important; transform: none !important;
+    }
+  }
+  @media (max-width: 1023px) {
+    html body #simSec_billing > #vbkCarNoticeLane { order: 4 !important; margin: 0 !important; position: relative !important; top: auto !important; opacity: 1 !important; transform: none !important; }
+    html body #simSec_billing > #vbkMainBillCartCard { order: 5 !important; margin: 0 !important; }
+    html body #simSec_billing > #vbkStocksBillingLaunch { order: 6 !important; margin: 0 !important; position: relative !important; top: auto !important; height: auto !important; min-height: 70px !important; max-height: none !important; animation: none !important; transform: none !important; }
+    html body #simSec_billing > #vbkMiniDashboard { order: 7 !important; margin: 0 !important; position: relative !important; top: auto !important; animation: none !important; transform: none !important; }
+  }
+
+  /* 3. CAR NOTICE LANE: Crisp Low Stock button + Train-style page-by-page carriage parade! */
+  html body #simSec_billing > #vbkCarNoticeLane {
+    border-radius: 20px !important;
+    border: 1.5px solid rgba(245, 208, 118, 0.5) !important;
+    background: linear-gradient(160deg, #0b1b2b 0%, #07121e 62%, #191305 100%) !important;
+    box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    overflow: hidden !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html body #vbkCarNoticeLane .vbk-car-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 12px 6px !important;
+    border-bottom: 1px solid rgba(245, 208, 118, 0.16) !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+  .vbk-car-title-grp { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11.5px; font-weight: 900; color: #fff4cc; white-space: nowrap; }
+  .vbk-car-title-grp > span:first-child { white-space: nowrap; }
+  .vbk-car-count-pill {
+    padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+    background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(251, 113, 133, 0.55); color: #fecdd3; white-space: nowrap;
+  }
+  .vbk-car-count-pill.ok {
+    background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0;
+  }
+  .vbk-car-low-btn {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 244, 204, 0.7);
+    background: linear-gradient(90deg, #f5d076, #34d399); color: #06090e;
+    font-size: 10px; font-weight: 900; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 4px 12px -4px rgba(245, 208, 118, 0.55);
+  }
+  @media (max-width: 400px) {
+    .vbk-car-title-grp { font-size: 10.5px; gap: 4px; }
+    .vbk-car-count-pill { display: none; }
+    .vbk-car-low-btn { font-size: 9.5px; padding: 4px 9px; }
+  }
+  .vbk-car-low-btn:active { transform: scale(0.95); }
+
+  /* Train-page notice track */
+  html body #vbkCarNoticeLane .vbk-car-stage {
+    display: none !important; /* hide cramped single-board old stage */
+  }
+  .vbk-notice-train-stage {
+    position: relative;
+    height: 112px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    background:
+      linear-gradient(180deg, rgba(14, 165, 233, 0.05) 0%, transparent 65%, rgba(2, 6, 23, 0.55) 100%);
+  }
+  /* Crisp twin rail + sleepers along bottom */
+  .vbk-notice-train-rail {
+    position: absolute; left: 0; right: 0; bottom: 10px; height: 14px; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(245, 208, 118, 0.9) 0 2px, transparent 2px 9px, rgba(94, 234, 212, 0.85) 9px 11px, transparent 11px),
+      repeating-linear-gradient(90deg, rgba(146, 64, 14, 0.95) 0 14px, transparent 14px 28px);
+    background-size: 100% 100%, 28px 6px;
+    background-position: 0 0, 0 3px;
+    background-repeat: no-repeat, repeat-x;
+    animation: vbkNoticeRailMove 0.45s linear infinite;
+  }
+  @keyframes vbkNoticeRailMove { to { background-position: 0 0, -28px 3px; } }
+
+  /* Continuous horizontal train of coupled page carriages */
+  .vbk-nt-viewport {
+    position: relative; width: 100%; overflow: hidden; padding-bottom: 16px;
+  }
+  .vbk-nt-track {
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+    width: max-content;
+    will-change: transform;
+    animation: vbkNoticeTrainRoll 22s linear infinite;
+  }
+  #vbkCarNoticeLane:hover .vbk-nt-track,
+  #vbkCarNoticeLane:active .vbk-nt-track {
+    animation-play-state: paused !important;
+  }
+  @keyframes vbkNoticeTrainRoll {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+  .vbk-nt-set {
+    display: flex;
+    align-items: flex-end;
+    padding-right: 26px;
+  }
+  .vbk-nt-engine {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    width: 78px; height: 64px; margin-right: 0; flex-shrink: 0;
+    border-radius: 16px 26px 8px 8px;
+    background: linear-gradient(160deg, #2dd4bf, #0f766e 55%, #042f2e);
+    border: 2px solid #f5d076;
+    box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.75);
+    color: #fff4cc; font-size: 24px;
+  }
+  .vbk-nt-engine::before {
+    content: ""; position: absolute; right: -10px; top: 50%; margin-top: -10px;
+    width: 14px; height: 20px; border-radius: 0 99px 99px 0;
+    background: linear-gradient(90deg, rgba(254, 240, 138, 0.75), transparent);
+    pointer-events: none;
+  }
+  .vbk-nt-coupler {
+    width: 14px; height: 5px; margin-bottom: 14px; flex-shrink: 0;
+    background: linear-gradient(90deg, #b45309, #fde68a, #b45309);
+    border-radius: 99px;
+  }
+  .vbk-nt-car {
+    position: relative;
+    width: 196px; height: 70px; flex-shrink: 0;
+    border-radius: 12px 12px 6px 6px;
+    padding: 6px 10px 7px;
+    background: linear-gradient(160deg, #fffbeb 0%, #fde68a 60%, #f59e0b 100%);
+    border: 2px solid #92400e;
+    color: #3b1702;
+    box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .vbk-nt-car.ok {
+    background: linear-gradient(160deg, #ecfdf5 0%, #a7f3d0 60%, #34d399 100%);
+    border-color: #065f46; color: #022c22;
+  }
+  .vbk-nt-car::before, .vbk-nt-car::after,
+  .vbk-nt-engine::after {
+    content: ""; position: absolute; bottom: -8px; width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f8fafc, #334155 58%, #020617);
+    border: 2px solid #f5d076;
+    animation: vbkWheelSpin 0.45s linear infinite;
+  }
+  .vbk-nt-car::before { left: 16px; }
+  .vbk-nt-car::after { right: 16px; }
+  .vbk-nt-engine::after { left: 12px; box-shadow: 42px 0 0 -2px #0f172a, 42px 0 0 0 #f5d076; }
+  .vbk-nt-pg {
+    font-size: 9px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #7c2d12; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px dashed rgba(124, 45, 18, 0.3); padding-bottom: 2px;
+  }
+  .vbk-nt-car.ok .vbk-nt-pg { color: #065f46; border-bottom-color: rgba(6, 95, 70, 0.25); }
+  .vbk-nt-item {
+    font-size: 11px; font-weight: 900; line-height: 1.2;
+    display: flex; justify-content: space-between; gap: 6px; white-space: nowrap;
+  }
+  .vbk-nt-item .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+  .vbk-nt-item .qt {
+    padding: 1px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 900; flex-shrink: 0;
+    background: #be123c; color: #fff1f2;
+  }
+  .vbk-nt-item .qt.low { background: #92400e; color: #fffbeb; }
+
+  /* 4. LOADING SCREEN: Razor-sharp FULL-SCREEN express train (ZERO blur/wash!) */
+  html body #splashScreen {
+    background:
+      radial-gradient(1100px 520px at 50% 24%, rgba(45, 212, 191, 0.16), transparent 64%),
+      radial-gradient(880px 440px at 80% 88%, rgba(245, 208, 118, 0.16), transparent 66%),
+      linear-gradient(180deg, #06101f 0%, #03120f 52%, #020508 100%) !important;
+    padding: 14px 0 18px !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+  html body #splashScreen::before { animation: none !important; opacity: 0.65 !important; }
+  html body #splashScreen #vbkLoadWrap {
+    width: 100vw !important; max-width: 100vw !important; height: 100% !important;
+    display: flex !important; flex-direction: column !important; align-items: center !important;
+    justify-content: space-between !important; gap: 4px !important; padding: 0 !important;
+    opacity: 1 !important;
+  }
+  html body #splashScreen #vbkLoadLogoBox {
+    width: clamp(74px, 14vmin, 118px) !important; margin-top: 6px !important;
+    filter: none !important; animation: none !important;
+  }
+  html body #splashScreen #vbkLoadName {
+    font-size: clamp(32px, 5.8vw, 62px) !important; line-height: 1.04 !important;
+    filter: none !important;
+  }
+  html body #splashScreen #vbkLoadQuote {
+    font-size: clamp(11px, 2.2vw, 16px) !important; letter-spacing: 0.28em !important;
+  }
+  html body #splashScreen #vbkLoadScene {
+    order: 4 !important;
+    flex: 1 1 auto !important;
+    position: relative !important;
+    width: 100vw !important; max-width: 100vw !important;
+    min-height: 280px !important; height: auto !important;
+    overflow: hidden !important;
+    perspective: none !important;
+  }
+  /* Remove blurry screen-blend flash wash & board overlap */
+  html body #splashScreen #vbkTrainScene::after { display: none !important; }
+  html body #splashScreen #vbkTrainScene::before {
+    content: "✦ VSMART STORE EXPRESS ✦" !important;
+    position: absolute !important; left: 50% !important; top: 8px !important;
+    width: auto !important; min-width: min(74vw, 380px) !important; margin-left: 0 !important;
+    transform: translateX(-50%) !important;
+    padding: 7px 20px !important; border-radius: 999px !important;
+    font-size: clamp(12px, 2.2vw, 20px) !important; letter-spacing: 0.16em !important;
+    border: 2px solid #f5d076 !important;
+    background: linear-gradient(180deg, #0b2e25, #031510) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55) !important;
+    animation: none !important; filter: none !important; opacity: 1 !important;
+    text-shadow: 0 0 8px rgba(245, 208, 118, 0.55) !important;
+  }
+  /* Full edge-to-edge crisp metallic rail */
+  html body #splashScreen #vbkTrainTrack {
+    left: 0 !important; right: 0 !important; bottom: 16px !important; height: 34px !important;
+    filter: none !important;
+    background:
+      linear-gradient(180deg, transparent 0 4px, #ecfeff 4px 8px, transparent 8px 20px, #f5d076 20px 24px, transparent 24px),
+      repeating-linear-gradient(90deg, #78350f 0 26px, transparent 26px 52px),
+      linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.65)) !important;
+    background-size: 100% 100%, 52px 14px, 100% 100% !important;
+    background-position: 0 0, 0 10px, 0 0 !important;
+    background-repeat: no-repeat, repeat-x, no-repeat !important;
+    animation: vbkSharpRail 0.24s linear infinite !important;
+  }
+  @keyframes vbkSharpRail {
+    from { background-position: 0 0, 0 10px, 0 0; }
+    to   { background-position: 0 0, -52px 10px, 0 0; }
+  }
+  html body #splashScreen #vbkTrainPlatform {
+    left: 0 !important; right: 0 !important; width: 100% !important; bottom: 0 !important; height: 18px !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    background: linear-gradient(180deg, #f5d076 0 3px, #78350f 4px 10px, #2b1203 100%) !important;
+  }
+  /* BIG FULL-WIDTH RAZOR-SHARP TRAIN */
+  html body #splashScreen #vbkTrainWrap {
+    left: 0 !important; right: auto !important; bottom: 26px !important;
+    width: 100vw !important; max-width: 100vw !important;
+    margin: 0 !important; padding: 0 1vw !important;
+    display: flex !important; justify-content: center !important; align-items: flex-end !important;
+    will-change: transform;
+    animation: vbkFullScreenExpress 2.0s cubic-bezier(0.22, 0.9, 0.32, 1) 0s both !important;
+  }
+  html body #splashScreen #vbkTrainWrap svg {
+    width: min(98vw, 1480px) !important; max-height: 46vh !important; height: auto !important;
+    filter: none !important;
+    shape-rendering: geometricPrecision !important;
+    animation: vbkSharpBob 0.32s ease-in-out infinite alternate !important;
+  }
+  @keyframes vbkFullScreenExpress {
+    0%   { transform: translate3d(-62vw, 0, 0); opacity: 1; }
+    58%  { transform: translate3d(1.4vw, 0, 0); opacity: 1; }
+    78%  { transform: translate3d(-0.6vw, 0, 0); opacity: 1; }
+    100% { transform: translate3d(0, 0, 0); opacity: 1; }
+  }
+  @keyframes vbkSharpBob {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(0, -2.5px, 0); }
+  }
+  html body #splashScreen .vbkCargo { filter: none !important; }
+  html body #splashScreen .vbkSmokePuff { filter: none !important; }
+  html body #splashScreen .vbkStationSign { filter: none !important; animation: none !important; }
+  html body #splashScreen #vbkLoadBarWrap {
+    width: min(82vw, 420px) !important; height: 8px !important; margin-bottom: 4px !important;
+  }
+  @media (max-width: 640px) {
+    html body #splashScreen #vbkLoadWrap { justify-content: center !important; gap: 14px !important; }
+    html body #splashScreen #vbkLoadScene { flex: 0 0 auto !important; min-height: 215px !important; }
+    html body #splashScreen #vbkTrainWrap { padding: 0 !important; }
+    html body #splashScreen #vbkTrainWrap svg { width: 98vw !important; max-width: 98vw !important; }
+    html body #splashScreen #vbkTrainScene::before { font-size: 11px !important; padding: 6px 14px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html body #splashScreen #vbkTrainWrap { animation: vbkFullScreenExpress 2.0s cubic-bezier(0.22, 0.9, 0.32, 1) 0s both !important; }
+    .vbk-nt-track { animation: vbkNoticeTrainRoll 22s linear infinite !important; }
+  }
+</style>
+
+<script id="vbkFinalPolishV2Js">
+(function () {
+  'use strict';
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function getLowItems() {
+    var u = window.currentUser || {};
+    var products = Array.isArray(u.products) ? u.products : [];
+    var empty = products.filter(function (p) { return Number(p.stock || 0) <= 0; });
+    var low = products.filter(function (p) { var q = Number(p.stock || 0); return q > 0 && q < 10; })
+      .sort(function (a, b) { return Number(a.stock || 0) - Number(b.stock || 0); });
+    return empty.concat(low);
+  }
+  function goLowStocks(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (typeof window.vbkOpenLowStocksPage === 'function') {
+      window.vbkOpenLowStocksPage();
+    } else {
+      if (typeof window.openAllStocksFullscreenModal === 'function') window.openAllStocksFullscreenModal('stocks');
+      setTimeout(function () {
+        var f = document.getElementById('fsStockFilterV95'); if (f) f.value = 'low';
+        var s = document.getElementById('fsStockSortV95'); if (s) s.value = 'stockLow';
+        if (typeof window.renderFsAllStocksGrid === 'function') window.renderFsAllStocksGrid();
+      }, 120);
+    }
+  }
+  function buildCarriageSet(items) {
+    var pages = [];
+    if (!items.length) {
+      pages.push([]);
+    } else {
+      for (var i = 0; i < items.length; i += 2) {
+        pages.push(items.slice(i, i + 2));
+      }
+    }
+    var html = '<div class="vbk-nt-engine" title="Tap to open Low Stocks">🚗</div>';
+    pages.forEach(function (pg, pi) {
+      html += '<span class="vbk-nt-coupler"></span>';
+      if (!pg.length) {
+        html += '<div class="vbk-nt-car ok">'
+          + '<div class="vbk-nt-pg"><span>✅ STOCK STATUS</span><span>1/1</span></div>'
+          + '<div class="vbk-nt-item"><span class="nm">All stocks healthy!</span></div>'
+          + '<div class="vbk-nt-item" style="font-size:10px;opacity:.85"><span class="nm">Tap to inspect stocks →</span></div>'
+          + '</div>';
+      } else {
+        var rows = pg.map(function (p) {
+          var q = Math.round(Number(p.stock || 0) * 100) / 100;
+          var nm = String(p.name || 'Item');
+          if (nm.length > 18) nm = nm.slice(0, 17) + '…';
+          return '<div class="vbk-nt-item"><span class="nm">' + esc(nm) + '</span>'
+            + '<span class="qt ' + (q <= 0 ? '' : 'low') + '">' + (q <= 0 ? 'EMPTY' : q + ' left') + '</span></div>';
+        }).join('');
+        html += '<div class="vbk-nt-car">'
+          + '<div class="vbk-nt-pg"><span>⚠️ LOW STOCK PAGE</span><span>' + (pi + 1) + '/' + pages.length + '</span></div>'
+          + rows + '</div>';
+      }
+    });
+    return '<div class="vbk-nt-set">' + html + '</div>';
+  }
+  function upgradeCarLane() {
+    var lane = document.getElementById('vbkCarNoticeLane');
+    if (!lane) return;
+    // Remove old stray click/title confusion and bind direct click onto lane itself!
+    if (lane.getAttribute('data-v2-wired') !== '1') {
+      lane.setAttribute('data-v2-wired', '1');
+      lane.addEventListener('click', goLowStocks);
+      lane.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') goLowStocks(e);
+      });
+    }
+    var items = getLowItems();
+    var head = lane.querySelector('.vbk-car-head');
+    if (head) {
+      var emptyC = items.filter(function (p) { return Number(p.stock || 0) <= 0; }).length;
+      var lowC = items.length - emptyC;
+      var pillTxt = items.length ? (lowC + ' low' + (emptyC ? ' · ' + emptyC + ' empty' : '')) : 'All healthy';
+      var sigH = pillTxt + '|' + items.length;
+      if (head.getAttribute('data-v2-hsig') !== sigH) {
+        head.setAttribute('data-v2-hsig', sigH);
+        head.innerHTML =
+          '<div class="vbk-car-title-grp"><span>🚂 Low Stock Train</span>'
+          + '<span class="vbk-car-count-pill ' + (items.length ? '' : 'ok') + '">' + esc(pillTxt) + '</span></div>'
+          + '<button type="button" class="vbk-car-low-btn">⚠️ Low Stocks →</button>';
+        var btn = head.querySelector('.vbk-car-low-btn');
+        if (btn) btn.addEventListener('click', function (e) { e.stopPropagation(); goLowStocks(e); });
+      }
+    }
+    // Build/update train-style page-by-page notice track
+    var stage = lane.querySelector('.vbk-notice-train-stage');
+    if (!stage) {
+      stage = document.createElement('div');
+      stage.className = 'vbk-notice-train-stage';
+      stage.setAttribute('title', 'Tap any carriage to open Low Stocks');
+      stage.innerHTML = '<div class="vbk-nt-viewport"><div class="vbk-nt-track"></div></div><div class="vbk-notice-train-rail"></div>';
+      stage.addEventListener('click', function (e) { e.stopPropagation(); goLowStocks(e); });
+      lane.appendChild(stage);
+    }
+    var track = stage.querySelector('.vbk-nt-track');
+    if (track) {
+      var sig = items.map(function (p) { return p.name + ':' + p.stock; }).join('|') || 'EMPTY';
+      if (track.getAttribute('data-v2-sig') !== sig) {
+        track.setAttribute('data-v2-sig', sig);
+        var setHtml = buildCarriageSet(items);
+        track.innerHTML = setHtml + setHtml; // seamless infinite train loop!
+        var dur = Math.max(14, Math.min(48, Math.ceil(items.length / 2) * 7 + 10));
+        track.style.animationDuration = dur + 's';
+      }
+    }
+  }
+  function ensureStocksNormal() {
+    var b = document.getElementById('vbkStocksBillingLaunch') || document.querySelector('.vbk-stocks-billing-launch');
+    if (!b) return;
+    var pill = b.querySelector(':scope > span:last-child');
+    if (pill && pill.textContent !== 'Open →') pill.textContent = 'Open →';
+  }
+  function tick() {
+    upgradeCarLane();
+    ensureStocksNormal();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick);
+  else tick();
+  setInterval(tick, 1000);
+})();
+</script>
+
+<!-- VBK_CINEMA_3D_START -->
+<style id="vbkCinema3DCss">
+  /* =====================================================================
+     VBK CINEMA 3D MASTER ENGINE — GPU-Only, Offline, Zero-Bloat
+     Modes: html[data-vbk-motion="cinema" | "smooth" | "fast"]
+     ===================================================================== */
+  :root {
+    --vbk3d-gold: #f5d076;
+    --vbk3d-emerald: #34d399;
+    --vbk3d-cyan: #2dd4bf;
+    --vbk3d-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 0. Ultra Fast mode disables non-essential motion cleanly */
+  html[data-vbk-motion="fast"] .vbk3d-fx-layer,
+  html[data-vbk-motion="fast"] .vbk3d-stamp,
+  html[data-vbk-motion="fast"] .vbk3d-orb-ring,
+  html[data-vbk-motion="fast"] .vbk3d-signal-lamp,
+  html[data-vbk-motion="fast"] .vbk3d-laser-beam,
+  html[data-vbk-motion="fast"] .vbk3d-ripple { display: none !important; }
+  html[data-vbk-motion="fast"] .vbk3d-tilt,
+  html[data-vbk-motion="fast"] .vbk3d-glass-spot::after { transform: none !important; transition: none !important; }
+
+  /* 1. Specular Liquid-Glass Cursor/Touch Lighting */
+  .vbk3d-glass-spot {
+    position: relative;
+    isolation: isolate;
+  }
+  .vbk3d-glass-spot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    background: radial-gradient(
+      260px circle at var(--vbk3d-gx, 50%) var(--vbk3d-gy, 50%),
+      rgba(255, 244, 204, 0.20) 0%,
+      rgba(52, 211, 153, 0.10) 34%,
+      transparent 72%
+    );
+  }
+  html[data-vbk-motion="cinema"] .vbk3d-glass-spot.vbk3d-spot-on::after,
+  html[data-vbk-motion="smooth"] .vbk3d-glass-spot.vbk3d-spot-on::after {
+    opacity: 1;
+  }
+
+  /* 2. 3D Perspective Tilt (Login Card, Hero Panels) */
+  .vbk3d-tilt {
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.26s var(--vbk3d-ease), box-shadow 0.26s var(--vbk3d-ease);
+  }
+  .vbk3d-tilt.vbk3d-tilting {
+    transition: transform 0.06s linear;
+  }
+
+  /* 2b. Login Card Golden Foil Sweep (NO stray floating boxes!) */
+  html[data-vbk-motion="cinema"] #authScreen .vbk-login-card,
+  html[data-vbk-motion="smooth"] #authScreen .vbk-login-card {
+    box-shadow: 0 28px 65px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(245, 208, 118, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+  html[data-vbk-motion="cinema"] #authScreen .vbk-login-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 36%, rgba(245, 208, 118, 0.14) 50%, transparent 64%);
+    background-size: 240% 100%;
+    animation: vbk3dFoilSweep 6.2s ease-in-out infinite;
+    z-index: 1;
+  }
+  @keyframes vbk3dFoilSweep {
+    0%, 100% { background-position: 140% 0; }
+    50% { background-position: -40% 0; }
+  }
+
+  /* 3. Playing Cards (K / Q / J) Holographic 3D Fan Upgrade */
+  html[data-vbk-motion="cinema"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card,
+  html[data-vbk-motion="smooth"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card {
+    transition: transform 0.34s var(--vbk3d-ease), box-shadow 0.34s var(--vbk3d-ease) !important;
+    transform-style: preserve-3d !important;
+  }
+  html[data-vbk-motion="cinema"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card:hover,
+  html[data-vbk-motion="cinema"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card:active {
+    z-index: 12 !important;
+    transform: translateY(-10px) scale(1.06) rotate(0deg) rotateX(6deg) !important;
+    filter: brightness(1.06);
+  }
+  html[data-vbk-motion="smooth"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card:hover {
+    z-index: 10 !important;
+    transform: translateY(-6px) scale(1.03) rotate(0deg) !important;
+  }
+
+  /* 4. Fly-to-Cart 3D Arc Pill */
+  .vbk3d-fly-pill {
+    position: fixed;
+    z-index: 999990;
+    pointer-events: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #052e16;
+    background: linear-gradient(90deg, #f5d076, #34d399);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.72), 0 0 18px rgba(245, 208, 118, 0.65);
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+
+  /* 5. 3D Flip-Clock / Split-Flap Total ₹ Roll */
+  .vbk3d-flip-num {
+    display: inline-block;
+    transform-origin: 50% 55%;
+    animation: vbk3dFlipRoll 0.44s var(--vbk3d-ease) both;
+  }
+  @keyframes vbk3dFlipRoll {
+    0%   { transform: perspective(420px) rotateX(-78deg) scale(0.92); opacity: 0.4; color: #f5d076; }
+    55%  { transform: perspective(420px) rotateX(14deg) scale(1.07); opacity: 1; }
+    100% { transform: perspective(420px) rotateX(0deg) scale(1); opacity: 1; }
+  }
+
+  /* 6. Elastic Shopping Cart Weight Bounce */
+  .vbk3d-cart-bounce {
+    animation: vbk3dCartWeight 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes vbk3dCartWeight {
+    0%   { transform: perspective(600px) translate3d(0, 0, 0) scale(1); }
+    30%  { transform: perspective(600px) translate3d(0, 5px, 0) rotateX(2deg) scale(0.985); }
+    65%  { transform: perspective(600px) translate3d(0, -3px, 0) rotateX(-1deg) scale(1.015); }
+    100% { transform: perspective(600px) translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* 7. Thermal Paper Receipt 3D Roll-Out & Curl */
+  html[data-vbk-motion="cinema"] #receiptModal:not(.hidden) #receiptPrintArea {
+    transform-origin: top center;
+    position: relative;
+    animation: vbk3dReceiptRoll 0.72s cubic-bezier(0.19, 1, 0.22, 1) both;
+    box-shadow: 0 28px 60px -18px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(16, 185, 129, 0.18);
+  }
+  html[data-vbk-motion="smooth"] #receiptModal:not(.hidden) #receiptPrintArea {
+    transform-origin: top center;
+    animation: vbk3dReceiptRollSmooth 0.42s var(--vbk3d-ease) both;
+  }
+  @keyframes vbk3dReceiptRoll {
+    0%   { opacity: 0; transform: perspective(1000px) translate3d(0, -38px, 0) rotateX(-24deg) scaleY(0.76); }
+    52%  { opacity: 1; transform: perspective(1000px) translate3d(0, 4px, 0) rotateX(4deg) scaleY(1.01); }
+    100% { opacity: 1; transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scaleY(1); }
+  }
+  @keyframes vbk3dReceiptRollSmooth {
+    0%   { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.98); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* 8. 3D Rubber Stamp "PAID" Slam Impact */
+  .vbk3d-stamp {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 25;
+    pointer-events: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    border: 3px solid #059669;
+    border-radius: 10px;
+    color: #047857;
+    background: rgba(236, 253, 245, 0.9);
+    box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.45), 0 8px 22px -10px rgba(5, 150, 105, 0.7);
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transform-origin: center;
+    animation: vbk3dStampSlam 0.62s cubic-bezier(0.22, 1.45, 0.36, 1) 0.24s both;
+  }
+  .vbk3d-stamp strong { font-size: 15px; font-weight: 900; line-height: 1.05; }
+  .vbk3d-stamp span { font-size: 8.5px; font-weight: 800; letter-spacing: 0.18em; opacity: 0.88; }
+  @keyframes vbk3dStampSlam {
+    0%   { opacity: 0; transform: perspective(500px) rotate(-18deg) scale(2.8) translate3d(0, -18px, 80px); }
+    62%  { opacity: 1; transform: perspective(500px) rotate(-11deg) scale(0.92) translate3d(0, 2px, 0); }
+    82%  { opacity: 1; transform: perspective(500px) rotate(-13deg) scale(1.04) translate3d(0, 0, 0); }
+    100% { opacity: 0.94; transform: perspective(500px) rotate(-12deg) scale(1) translate3d(0, 0, 0); }
+  }
+  @media print {
+    .vbk3d-stamp, .vbk3d-fx-layer, .vbk3d-ripple { display: none !important; }
+  }
+
+  /* 9. 3D Gold Confetti Canvas Overlay */
+  #vbk3dConfettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 999995;
+  }
+
+  /* 10. 3D Laser Scan Beam & Viewfinder Brackets */
+  .vbk3d-laser-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+  .vbk3d-laser-beam {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    height: 2.5px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 15;
+    background: linear-gradient(90deg, transparent, #34d399, #fef08a, #34d399, transparent);
+    box-shadow: 0 0 12px 2px rgba(52, 211, 153, 0.85), 0 0 24px rgba(245, 208, 118, 0.5);
+    animation: vbk3dLaserSweep 2.1s ease-in-out infinite;
+  }
+  @keyframes vbk3dLaserSweep {
+    0%, 100% { top: 14%; opacity: 0.92; }
+    50%      { top: 84%; opacity: 1; }
+  }
+
+  /* 11. 3D Acoustic Voice AI Orbiting Ring */
+  #fsAiMicOrbBtn { position: relative; }
+  #fsAiMicOrbBtn .vbk3d-orb-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 999px;
+    pointer-events: none;
+    border: 1.5px solid transparent;
+    border-top-color: rgba(245, 208, 118, 0.88);
+    border-bottom-color: rgba(45, 212, 191, 0.88);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  html[data-vbk-motion="cinema"] #fsAiMicOrbBtn .vbk3d-orb-ring {
+    opacity: 0.92;
+    animation: vbk3dOrbitSpin 2.6s linear infinite;
+  }
+  html[data-vbk-motion="cinema"] #fsAiMicOrbBtn .vbk3d-orb-ring.r2 {
+    inset: -12px;
+    border-top-color: rgba(52, 211, 153, 0.65);
+    border-right-color: rgba(245, 208, 118, 0.55);
+    border-bottom-color: transparent;
+    animation: vbk3dOrbitSpinRev 3.8s linear infinite;
+  }
+  @keyframes vbk3dOrbitSpin { to { transform: rotate(360deg); } }
+  @keyframes vbk3dOrbitSpinRev { to { transform: rotate(-360deg); } }
+
+  /* 12. Low Stock Train Crossing Signal Lamp & Headlight Cone */
+  .vbk3d-signal-lamp {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(2, 6, 23, 0.78);
+    border: 1px solid rgba(245, 208, 118, 0.42);
+    pointer-events: none;
+  }
+  .vbk3d-sig-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #f59e0b;
+    box-shadow: 0 0 8px #f59e0b;
+    animation: vbk3dSigBlink 1.1s ease-in-out infinite alternate;
+  }
+  .vbk3d-sig-dot.b {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    animation-delay: 0.55s;
+  }
+  @keyframes vbk3dSigBlink {
+    0% { opacity: 0.25; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1.18); }
+  }
+  html[data-vbk-motion="cinema"] #vbkCarNoticeLane .vbk-notice-train-stage::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    height: 26px;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(90deg, transparent 0%, rgba(254, 240, 138, 0.16) 48%, transparent 100%);
+    animation: vbk3dBeamPass 5.2s linear infinite;
+  }
+  @keyframes vbk3dBeamPass {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* 13. Haptic Press & Golden Touch Ripple */
+  .vbk3d-ripple {
+    position: fixed;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 999980;
+    background: radial-gradient(circle, rgba(245, 208, 118, 0.52) 0%, rgba(52, 211, 153, 0.26) 48%, transparent 74%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: vbk3dRippleOut 0.54s var(--vbk3d-ease) forwards;
+  }
+  @keyframes vbk3dRippleOut {
+    to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+
+  /* 14. 3D Depth Modal Sheet Pull */
+  html[data-vbk-motion="cinema"] .vbk3d-modal-enter {
+    animation: vbk3dModalLift 0.34s var(--vbk3d-ease) both !important;
+    transform-origin: 50% 60%;
+  }
+  html[data-vbk-motion="smooth"] .vbk3d-modal-enter {
+    animation: vbk3dModalLiftSmooth 0.22s var(--vbk3d-ease) both !important;
+  }
+  @keyframes vbk3dModalLift {
+    0%   { opacity: 0; transform: perspective(1200px) translate3d(0, 26px, -40px) rotateX(4deg) scale(0.965); }
+    100% { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1); }
+  }
+  @keyframes vbk3dModalLiftSmooth {
+    0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* 15. Theme Color Splash Ripple */
+  .vbk3d-theme-splash {
+    position: fixed;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 999994;
+    transform: translate(-50%, -50%) scale(0);
+    background: radial-gradient(circle, rgba(245, 208, 118, 0.36) 0%, rgba(16, 185, 129, 0.22) 55%, transparent 78%);
+    animation: vbk3dThemeWave 0.68s var(--vbk3d-ease) forwards;
+  }
+  @keyframes vbk3dThemeWave {
+    to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+
+  /* 16. Staggered 3D Deck Reveal on Section Switch */
+  .vbk3d-stagger-in {
+    animation: vbk3dDeckIn 0.32s var(--vbk3d-ease) both;
+  }
+  @keyframes vbk3dDeckIn {
+    0%   { opacity: 0; transform: perspective(900px) translate3d(0, 16px, 0) rotateX(4deg); }
+    100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg); }
+  }
+
+  /* 17. Loss / Negative Profit Warning Pulse */
+  .vbk3d-loss-pulse {
+    animation: vbk3dLossGlow 1.15s ease-in-out infinite alternate !important;
+    border-radius: 8px;
+  }
+  @keyframes vbk3dLossGlow {
+    0%   { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.15); }
+    100% { box-shadow: 0 0 14px 2px rgba(244, 63, 94, 0.55); }
+  }
+
+  /* 18. Settings Drawer: 3D Motion Mode Control Card */
+  #vbkMotionControlCard {
+    margin: 12px 12px 6px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(245, 208, 118, 0.48);
+    background: linear-gradient(145deg, #071915, #0c172a);
+    color: #fff4cc;
+    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  #vbkMotionControlCard .vmc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  #vbkMotionControlCard .vmc-title {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #fde68a;
+  }
+  #vbkMotionControlCard .vmc-pill {
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.48);
+    color: #a7f3d0;
+    text-transform: uppercase;
+  }
+  #vbkMotionControlCard .vmc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  #vbkMotionControlCard .vmc-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    border-radius: 11px;
+    padding: 8px 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.18s var(--vbk3d-ease), background 0.18s ease, border-color 0.18s ease;
+  }
+  #vbkMotionControlCard .vmc-btn:active { transform: scale(0.95); }
+  #vbkMotionControlCard .vmc-btn.active {
+    background: linear-gradient(135deg, #f5d076, #34d399);
+    color: #052e16;
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 16px -6px rgba(52, 211, 153, 0.7);
+  }
+  #vbkMotionControlCard .vmc-sub {
+    margin-top: 7px;
+    font-size: 10px;
+    color: rgba(226, 232, 240, 0.78);
+    line-height: 1.35;
+  }
+  #vbk3dMiniToast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 999996;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #052e16;
+    background: linear-gradient(90deg, #f5d076, #34d399);
+    box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.75);
+    transition: transform 0.28s var(--vbk3d-ease), opacity 0.25s ease;
+    white-space: nowrap;
+  }
+  #vbk3dMiniToast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-vbk-motion-user="1"]) .vbk3d-laser-beam,
+    html:not([data-vbk-motion-user="1"]) .vbk3d-orb-ring { animation: none !important; }
+  }
+</style>
+
+<script id="vbkCinema3DJs">
+(function () {
+  if (window.__vbkCinema3DInit) return;
+  window.__vbkCinema3DInit = true;
+
+  var STORAGE_KEY = 'vbkMotionMode';
+  var VALID = { cinema: 1, smooth: 1, fast: 1 };
+  var lastPointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+
+  function detectDefaultMode() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && VALID[saved]) return saved;
+    } catch (e) {}
+    var lowCpu = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+    return lowCpu ? 'smooth' : 'cinema';
+  }
+
+  var currentMode = detectDefaultMode();
+
+  function setMotionMode(mode, notify) {
+    if (!VALID[mode]) mode = 'cinema';
+    currentMode = mode;
+    document.documentElement.setAttribute('data-vbk-motion', mode);
+    if (notify) document.documentElement.setAttribute('data-vbk-motion-user', '1');
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+    syncSettingsButtons();
+    if (notify) {
+      var label = mode === 'cinema' ? 'Cinema 3D ON' : (mode === 'smooth' ? 'Smooth Pro ON' : 'Ultra Fast ON');
+      showToast('✨ ' + label);
+      if (mode !== 'fast') spawnThemeSplash(lastPointer.x, lastPointer.y);
+      if (mode === 'cinema') burstGoldConfetti(28);
+    }
+  }
+  window.vbkSetMotionMode = setMotionMode;
+  window.vbkGetMotionMode = function () { return currentMode; };
+
+  setMotionMode(currentMode, false);
+
+  function showToast(msg) {
+    var el = document.getElementById('vbk3dMiniToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'vbk3dMiniToast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 1700);
+  }
+
+  // Track pointer for Fly-to-Cart & Ripple origin
+  document.addEventListener('pointerdown', function (e) {
+    lastPointer.x = e.clientX;
+    lastPointer.y = e.clientY;
+    if (currentMode === 'fast') return;
+    var target = e.target && e.target.closest ? e.target.closest('button, .vbk-play-card, .tool-tile, .vbk-car-low-btn, #vbkStocksBillingLaunch, [role="button"]') : null;
+    if (target) spawnRipple(e.clientX, e.clientY, currentMode === 'cinema' ? 96 : 64);
+  }, { passive: true, capture: true });
+
+  function spawnRipple(x, y, size) {
+    var r = document.createElement('span');
+    r.className = 'vbk3d-ripple';
+    r.style.width = size + 'px';
+    r.style.height = size + 'px';
+    r.style.left = x + 'px';
+    r.style.top = y + 'px';
+    document.body.appendChild(r);
+    setTimeout(function () { r.remove(); }, 600);
+  }
+
+  function spawnThemeSplash(x, y) {
+    var s = document.createElement('span');
+    s.className = 'vbk3d-theme-splash';
+    var diag = Math.max(window.innerWidth, window.innerHeight) * 2.1;
+    s.style.width = diag + 'px';
+    s.style.height = diag + 'px';
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    document.body.appendChild(s);
+    setTimeout(function () { s.remove(); }, 760);
+  }
+
+  // 1 & 2. Specular glass lighting + 3D tilt on key cards
+  var SPOT_SEL = '#authScreen .vbk-login-card, #vbkStocksBillingLaunch, #vbkCarNoticeLane, #vbkMiniDashboard, #vbkMainBillCartCard, #billingAiHeroStage';
+  var TILT_SEL = '#authScreen .vbk-login-card, #vbkStocksBillingLaunch';
+
+  function enhanceSurfaces() {
+    document.querySelectorAll(SPOT_SEL).forEach(function (el) {
+      if (!el.classList.contains('vbk3d-glass-spot')) el.classList.add('vbk3d-glass-spot');
+    });
+    document.querySelectorAll(TILT_SEL).forEach(function (el) {
+      if (el._vbk3dTiltBound) return;
+      el._vbk3dTiltBound = true;
+      el.classList.add('vbk3d-tilt');
+      el.addEventListener('pointermove', function (e) {
+        if (currentMode === 'fast' || e.pointerType === 'touch') return;
+        var rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var px = (e.clientX - rect.left) / rect.width;
+        var py = (e.clientY - rect.top) / rect.height;
+        el.style.setProperty('--vbk3d-gx', (px * 100).toFixed(1) + '%');
+        el.style.setProperty('--vbk3d-gy', (py * 100).toFixed(1) + '%');
+        el.classList.add('vbk3d-spot-on', 'vbk3d-tilting');
+        var maxDeg = currentMode === 'cinema' ? 4.5 : 2.2;
+        var rx = ((0.5 - py) * 2 * maxDeg).toFixed(2);
+        var ry = ((px - 0.5) * 2 * maxDeg).toFixed(2);
+        el.style.transform = 'perspective(900px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+      }, { passive: true });
+      el.addEventListener('pointerleave', function () {
+        el.classList.remove('vbk3d-spot-on', 'vbk3d-tilting');
+        el.style.transform = '';
+      }, { passive: true });
+    });
+  }
+
+  document.addEventListener('pointermove', function (e) {
+    if (currentMode === 'fast' || e.pointerType === 'touch') return;
+    var spot = e.target && e.target.closest ? e.target.closest('.vbk3d-glass-spot') : null;
+    if (!spot) return;
+    var rect = spot.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    spot.style.setProperty('--vbk3d-gx', (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+    spot.style.setProperty('--vbk3d-gy', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+    spot.classList.add('vbk3d-spot-on');
+  }, { passive: true });
+
+  // 4. Fly-to-Cart 3D Arc Animation
+  function flyToCart(label, fromX, fromY) {
+    if (currentMode === 'fast') return;
+    var cartTarget = document.getElementById('hdrCartBadge') || document.getElementById('billCartLiveBadge') || document.getElementById('vbkMainBillCartCard');
+    var cartCard = document.getElementById('vbkMainBillCartCard');
+    if (cartCard) {
+      cartCard.classList.remove('vbk3d-cart-bounce');
+      void cartCard.offsetWidth;
+      cartCard.classList.add('vbk3d-cart-bounce');
+    }
+    if (currentMode !== 'cinema' || !cartTarget) return;
+    var tr = cartTarget.getBoundingClientRect();
+    if (!tr.width && !tr.height) return;
+    var tx = tr.left + tr.width * 0.5;
+    var ty = tr.top + tr.height * 0.5;
+    var sx = (typeof fromX === 'number' && fromX > 0) ? fromX : window.innerWidth * 0.5;
+    var sy = (typeof fromY === 'number' && fromY > 0) ? fromY : window.innerHeight * 0.45;
+    var pill = document.createElement('div');
+    pill.className = 'vbk3d-fly-pill';
+    pill.textContent = label || '+1 Added';
+    pill.style.left = sx + 'px';
+    pill.style.top = sy + 'px';
+    document.body.appendChild(pill);
+    var start = performance.now();
+    var dur = 580;
+    var cx = (sx + tx) * 0.5;
+    var cy = Math.min(sy, ty) - 90;
+    function step(now) {
+      var p = Math.min(1, (now - start) / dur);
+      var t = 1 - Math.pow(1 - p, 3);
+      var inv = 1 - t;
+      var x = inv * inv * sx + 2 * inv * t * cx + t * t * tx;
+      var y = inv * inv * sy + 2 * inv * t * cy + t * t * ty;
+      var sc = 1 - 0.55 * t;
+      pill.style.transform = 'translate3d(' + (x - sx) + 'px,' + (y - sy) + 'px,0) scale(' + sc.toFixed(2) + ') rotate(' + (t * 14).toFixed(1) + 'deg)';
+      pill.style.opacity = p > 0.78 ? String((1 - p) / 0.22) : '1';
+      if (p < 1) requestAnimationFrame(step);
+      else pill.remove();
+    }
+    requestAnimationFrame(step);
+  }
+  window.vbkFlyToCart3D = flyToCart;
+
+  function wrapHooks() {
+    if (typeof window.addToCart === 'function' && !window.addToCart._vbk3dWrapped) {
+      var origAdd = window.addToCart;
+      var wAdd = function (pid, qty) {
+        var r = origAdd.apply(this, arguments);
+        try {
+          var q = Number(qty || 1);
+          flyToCart('+' + (q > 0 ? q : 1) + ' Cart', lastPointer.x, lastPointer.y);
+        } catch (e) {}
+        return r;
+      };
+      wAdd._vbk3dWrapped = true;
+      window.addToCart = wAdd;
+    }
+    if (typeof window.addLooseToCart === 'function' && !window.addLooseToCart._vbk3dWrapped) {
+      var origLoose = window.addLooseToCart;
+      var wLoose = function () {
+        var r = origLoose.apply(this, arguments);
+        try { flyToCart('+ Loose Item', lastPointer.x, lastPointer.y); } catch (e) {}
+        return r;
+      };
+      wLoose._vbk3dWrapped = true;
+      window.addLooseToCart = wLoose;
+    }
+    if (typeof window.vbkShowPaySuccessAnimation === 'function' && !window.vbkShowPaySuccessAnimation._vbk3dWrapped) {
+      var origPay = window.vbkShowPaySuccessAnimation;
+      var wPay = function () {
+        var r = origPay.apply(this, arguments);
+        try {
+          if (currentMode === 'cinema') burstGoldConfetti(58);
+          else if (currentMode === 'smooth') burstGoldConfetti(22);
+        } catch (e) {}
+        return r;
+      };
+      wPay._vbk3dWrapped = true;
+      window.vbkShowPaySuccessAnimation = wPay;
+    }
+  }
+
+  // 5 & 17. 3D Flip-Roll on Total ₹ displays + Loss Warning Pulse
+  var TOTAL_IDS = ['cartTotalDisplay', 'fsCartTotalDisplay', 'fsAiCartTotal', 'recTotal'];
+  function watchTotals() {
+    TOTAL_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el._vbk3dObs) return;
+      var lastVal = (el.textContent || '').trim();
+      el._vbk3dObs = new MutationObserver(function () {
+        var nv = (el.textContent || '').trim();
+        if (nv !== lastVal && currentMode !== 'fast') {
+          lastVal = nv;
+          el.classList.remove('vbk3d-flip-num');
+          void el.offsetWidth;
+          el.classList.add('vbk3d-flip-num');
+        }
+      });
+      el._vbk3dObs.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    var profitEl = document.getElementById('liveCartProfitTotal');
+    if (profitEl) {
+      var txt = (profitEl.textContent || '').replace(/[^\d.-]/g, '');
+      var num = parseFloat(txt);
+      if (!isNaN(num) && num < 0 && currentMode !== 'fast') profitEl.classList.add('vbk3d-loss-pulse');
+      else profitEl.classList.remove('vbk3d-loss-pulse');
+    }
+  }
+
+  // 8. 3D "PAID" Rubber Stamp inside #receiptPrintArea + 14. Modal Depth Lift
+  function watchModalsAndStamp() {
+    var modalIds = ['receiptModal', 'vbkAllStocksFsModal', 'vbkBarcodeModal', 'vbkExternalCamModal', 'splitPayModal', 'transactionModal', 'customerDisplayModal'];
+    modalIds.forEach(function (id) {
+      var m = document.getElementById(id);
+      if (!m || m._vbk3dModalObs) return;
+      var wasHidden = m.classList.contains('hidden');
+      m._vbk3dModalObs = new MutationObserver(function () {
+        var isHidden = m.classList.contains('hidden');
+        if (wasHidden && !isHidden) {
+          if (currentMode !== 'fast') {
+            var card = m.firstElementChild || m;
+            card.classList.remove('vbk3d-modal-enter');
+            void card.offsetWidth;
+            card.classList.add('vbk3d-modal-enter');
+          }
+          if (id === 'receiptModal') {
+            injectPaidStamp();
+            if (currentMode === 'cinema') burstGoldConfetti(52);
+          }
+        }
+        wasHidden = isHidden;
+      });
+      m._vbk3dModalObs.observe(m, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+  function injectPaidStamp() {
+    var area = document.getElementById('receiptPrintArea');
+    if (!area) return;
+    if (getComputedStyle(area).position === 'static') area.style.position = 'relative';
+    var old = area.querySelector('.vbk3d-stamp');
+    if (old) old.remove();
+    if (currentMode === 'fast') return;
+    var modeEl = document.getElementById('recPayMode');
+    var modeTxt = modeEl ? (modeEl.textContent || 'PAID').trim().toUpperCase().slice(0, 12) : 'PAID';
+    var st = document.createElement('div');
+    st.className = 'vbk3d-stamp';
+    st.innerHTML = '<strong>✓ PAID</strong><span>' + (modeTxt || 'VERIFIED') + '</span>';
+    area.appendChild(st);
+  }
+  window.vbkStampPaid3D = injectPaidStamp;
+
+  // 9. Lightweight Metallic Gold & Emerald Confetti Burst
+  var confAnim = null;
+  function burstGoldConfetti(count) {
+    if (currentMode === 'fast') return;
+    var cv = document.getElementById('vbk3dConfettiCanvas');
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.id = 'vbk3dConfettiCanvas';
+      document.body.appendChild(cv);
+    }
+    var w = cv.width = window.innerWidth;
+    var h = cv.height = window.innerHeight;
+    var ctx = cv.getContext('2d');
+    var colors = ['#f5d076', '#fef08a', '#34d399', '#10b981', '#2dd4bf', '#ffffff'];
+    var parts = [];
+    var n = Math.min(72, count || 44);
+    for (var i = 0; i < n; i++) {
+      var ang = (-Math.PI * 0.85) + Math.random() * (Math.PI * 0.7);
+      var spd = 7 + Math.random() * 11;
+      parts.push({
+        x: w * (0.25 + Math.random() * 0.5),
+        y: h * 0.28 + Math.random() * 40,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2,
+        w: 6 + Math.random() * 6,
+        h: 3 + Math.random() * 4,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.32,
+        color: colors[i % colors.length],
+        life: 1
+      });
+    }
+    if (confAnim) cancelAnimationFrame(confAnim);
+    var t0 = performance.now();
+    function frame(now) {
+      var elapsed = now - t0;
+      ctx.clearRect(0, 0, w, h);
+      var alive = 0;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.vy += 0.34;
+        p.vx *= 0.99;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life = Math.max(0, 1 - elapsed / 1700);
+        if (p.life > 0.02 && p.y < h + 24) {
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, Math.cos(p.rot * 1.4));
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+          ctx.restore();
+        }
+      }
+      if (alive > 0 && elapsed < 1800) {
+        confAnim = requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, w, h);
+        cv.remove();
+        confAnim = null;
+      }
+    }
+    confAnim = requestAnimationFrame(frame);
+  }
+  window.vbkBurstGoldConfetti = burstGoldConfetti;
+
+  // 10. 3D Laser Scan Beam in Scanner Modals
+  function injectLasers() {
+    ['vbkBarcodeModal', 'vbkExternalCamModal'].forEach(function (id) {
+      var m = document.getElementById(id);
+      if (!m) return;
+      var box = m.querySelector('video');
+      var host = box ? box.parentElement : null;
+      if (host && !host.querySelector('.vbk3d-laser-beam')) {
+        host.classList.add('vbk3d-laser-wrap');
+        var beam = document.createElement('div');
+        beam.className = 'vbk3d-laser-beam';
+        host.appendChild(beam);
+      }
+    });
+  }
+
+  // 11. 3D Acoustic Orbit Rings on Voice AI Mic Orb
+  function injectVoiceRings() {
+    var orb = document.getElementById('fsAiMicOrbBtn');
+    if (orb && !orb.querySelector('.vbk3d-orb-ring')) {
+      var r1 = document.createElement('span'); r1.className = 'vbk3d-orb-ring';
+      var r2 = document.createElement('span'); r2.className = 'vbk3d-orb-ring r2';
+      orb.appendChild(r1); orb.appendChild(r2);
+    }
+  }
+
+  // 12. Low Stock Train Crossing Signal Lamp
+  function injectTrainSignal() {
+    var stage = document.querySelector('#vbkCarNoticeLane .vbk-notice-train-stage');
+    if (stage && !stage.querySelector('.vbk3d-signal-lamp')) {
+      var sig = document.createElement('div');
+      sig.className = 'vbk3d-signal-lamp';
+      sig.innerHTML = '<span class="vbk3d-sig-dot"></span><span class="vbk3d-sig-dot b"></span>';
+      stage.appendChild(sig);
+    }
+  }
+
+  // 15. Theme Color Splash on theme swatch clicks
+  document.addEventListener('click', function (e) {
+    if (currentMode === 'fast') return;
+    var sw = e.target && e.target.closest ? e.target.closest('#advTile_theme, [data-theme-color], [onclick*="Theme"], [onclick*="theme"], [onclick*="LogoColor"]') : null;
+    if (sw) spawnThemeSplash(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5);
+  }, { passive: true });
+
+  // 16. Staggered 3D Deck Reveal on Section Tab Switch
+  var lastVisibleSec = '';
+  function checkSectionReveal() {
+    if (currentMode === 'fast') return;
+    var secs = ['simSec_billing', 'simSec_loose', 'simSec_profit', 'simSec_stocks_ai'];
+    for (var i = 0; i < secs.length; i++) {
+      var s = document.getElementById(secs[i]);
+      if (s && !s.classList.contains('hidden') && s.offsetParent !== null) {
+        if (secs[i] !== lastVisibleSec) {
+          lastVisibleSec = secs[i];
+          var kids = Array.prototype.slice.call(s.children).slice(0, 6);
+          kids.forEach(function (k, idx) {
+            k.style.animationDelay = (idx * 38) + 'ms';
+            k.classList.remove('vbk3d-stagger-in');
+            void k.offsetWidth;
+            k.classList.add('vbk3d-stagger-in');
+            setTimeout(function () { k.classList.remove('vbk3d-stagger-in'); k.style.animationDelay = ''; }, 550);
+          });
+        }
+        break;
+      }
+    }
+  }
+
+  // 18. Settings Drawer: Inject 3D Motion Mode Control Card
+  function injectSettingsToggle() {
+    var host = document.getElementById('profileDrawerPanel');
+    if (!host || document.getElementById('vbkMotionControlCard')) return;
+    var card = document.createElement('div');
+    card.id = 'vbkMotionControlCard';
+    card.innerHTML =
+      '<div class="vmc-head">' +
+        '<span class="vmc-title">✨ 3D Animations Mode</span>' +
+        '<span class="vmc-pill" id="vmcActiveBadge">CINEMA</span>' +
+      '</div>' +
+      '<div class="vmc-grid">' +
+        '<button type="button" class="vmc-btn" data-motion="cinema">🎬<br>Cinema 3D</button>' +
+        '<button type="button" class="vmc-btn" data-motion="smooth">⚡<br>Smooth Pro</button>' +
+        '<button type="button" class="vmc-btn" data-motion="fast">🚀<br>Ultra Fast</button>' +
+      '</div>' +
+      '<div class="vmc-sub">Fly-to-Cart, 3D PAID Stamp, Thermal Roll, Gold Confetti, Playing Card Tilt &amp; Glass Lighting.</div>';
+    card.querySelectorAll('.vmc-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setMotionMode(btn.getAttribute('data-motion'), true);
+      });
+    });
+    var insertAfter = host.children[1] || host.firstChild;
+    if (insertAfter && insertAfter.nextSibling) host.insertBefore(card, insertAfter.nextSibling);
+    else host.appendChild(card);
+    syncSettingsButtons();
+  }
+
+  function syncSettingsButtons() {
+    var card = document.getElementById('vbkMotionControlCard');
+    if (!card) return;
+    var badge = document.getElementById('vmcActiveBadge');
+    if (badge) badge.textContent = currentMode.toUpperCase();
+    card.querySelectorAll('.vmc-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-motion') === currentMode);
+    });
+  }
+
+  function tick() {
+    enhanceSurfaces();
+    wrapHooks();
+    watchTotals();
+    watchModalsAndStamp();
+    injectLasers();
+    injectVoiceRings();
+    injectTrainSignal();
+    injectSettingsToggle();
+    checkSectionReveal();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', tick);
+  } else {
+    tick();
+  }
+  setInterval(tick, 1200);
+})();
+</script>
+<!-- VBK_CINEMA_3D_END -->
+
 </body>
 
 </html>
