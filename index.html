@@ -2590,8 +2590,7 @@ setTimeout(function(){var i=document.getElementById('intro');if(i)i.remove()},25
 "use strict";
 var $=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
 var root=document.documentElement,calm=root.classList.contains('calm');
-if(calm){var mb=document.createElement('button');mb.id='motionBtn';mb.type='button';mb.textContent='✨ Full animation';
- mb.onclick=function(){try{localStorage.setItem('vbk-motion','full')}catch(e){}root.classList.remove('calm');mb.remove()};document.body.appendChild(mb)}
+/* #motionBtn removed — unified into #vbkGfxToggle */
 
 /* page cut on tab change */
 var cut=document.createElement('div');cut.id='cut';cut.setAttribute('aria-hidden','true');document.body.appendChild(cut);
@@ -2784,12 +2783,14 @@ new MutationObserver(function(){setTimeout(run,150)}).observe(document.body,{att
 <!-- VBK_ORIG_SMOOTH_START -->
 <script>(()=>{
 const R=document.documentElement,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
-const get=()=>{try{return sessionStorage.getItem('vbkFx')}catch(e){return null}};
+const get=()=>{try{return localStorage.getItem('vbkGfxMode')}catch(e){return null}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=innerWidth<760;
 const weak=reduce||mobile||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
-let lite=get()?get()==='lite':reduce;
+let lite=get()==='low';
 let introActive=false;
+let scrollBusyUntil=0;
+addEventListener('scroll',()=>{scrollBusyUntil=performance.now()+180},{passive:true});
 
 /* exact original company logo: crown + VBK */
 let defs="<linearGradient id=\"vg\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"42\" x2=\"0\" y2=\"80\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".3\" stop-color=\"#b9c9c3\"/><stop offset=\".5\" stop-color=\"#f4fbf8\"/><stop offset=\".54\" stop-color=\"#586d65\"/><stop offset=\".8\" stop-color=\"#cfe0d9\"/><stop offset=\"1\" stop-color=\"#7f978d\"/></linearGradient><linearGradient id=\"vg2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff4cf\"/><stop offset=\".35\" stop-color=\"#6e5320\"/><stop offset=\".7\" stop-color=\"#e8c987\"/><stop offset=\"1\" stop-color=\"#3a2b0e\"/></linearGradient><radialGradient id=\"vp\" cx=\".35\" cy=\".2\" r=\"1\"><stop offset=\"0\" stop-color=\"#1d3a2f\"/><stop offset=\".55\" stop-color=\"#0a1612\"/><stop offset=\"1\" stop-color=\"#020604\"/></radialGradient><filter id=\"vf\" x=\"-10%\" y=\"-10%\" width=\"120%\" height=\"120%\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\".8\" result=\"b\"/><feSpecularLighting in=\"b\" surfaceScale=\"3\" specularConstant=\".9\" specularExponent=\"24\" lighting-color=\"#fff\" result=\"l\"><feDistantLight azimuth=\"235\" elevation=\"38\"/></feSpecularLighting><feComposite in=\"l\" in2=\"SourceAlpha\" operator=\"in\" result=\"h\"/><feComposite in=\"SourceGraphic\" in2=\"h\" operator=\"arithmetic\" k2=\"1\" k3=\".85\"/></filter><radialGradient id=\"ve\" cx=\".35\" cy=\".3\" r=\".8\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".4\" stop-color=\"#2ee59d\"/><stop offset=\"1\" stop-color=\"#04563a\"/></radialGradient><linearGradient id=\"vs\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".22\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"vcore\"><stop offset=\"0\" stop-color=\"#2ee59d\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#2ee59d\" stop-opacity=\"0\"/></radialGradient>",mark="<circle cx=\"60\" cy=\"61.5\" r=\"58\" fill=\"#000\"/><circle cx=\"60\" cy=\"60\" r=\"56\" fill=\"#07110e\" stroke=\"url(#vg2)\" stroke-width=\"6\"/><circle cx=\"60\" cy=\"60\" r=\"59.2\" fill=\"none\" stroke=\"#eafff6\" stroke-opacity=\".55\" stroke-width=\".5\"/><circle cx=\"60\" cy=\"60\" r=\"53\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\"/><path d=\"M108.50 60.00L112.50 60.00M108.32 64.23L110.31 64.40M107.76 68.42L109.73 68.77M106.85 72.55L108.78 73.07M105.58 76.59L107.45 77.27M103.96 80.50L105.77 81.34M102.00 84.25L105.47 86.25M99.73 87.82L101.37 88.97M97.15 91.18L98.69 92.46M94.29 94.29L95.71 95.71M91.18 97.15L92.46 98.69M87.82 99.73L88.97 101.37M84.25 102.00L86.25 105.47M80.50 103.96L81.34 105.77M76.59 105.58L77.27 107.45M72.55 106.85L73.07 108.78M68.42 107.76L68.77 109.73M64.23 108.32L64.40 110.31M60.00 108.50L60.00 112.50M55.77 108.32L55.60 110.31M51.58 107.76L51.23 109.73M47.45 106.85L46.93 108.78M43.41 105.58L42.73 107.45M39.50 103.96L38.66 105.77M35.75 102.00L33.75 105.47M32.18 99.73L31.03 101.37M28.82 97.15L27.54 98.69M25.71 94.29L24.29 95.71M22.85 91.18L21.31 92.46M20.27 87.82L18.63 88.97M18.00 84.25L14.53 86.25M16.04 80.50L14.23 81.34M14.42 76.59L12.55 77.27M13.15 72.55L11.22 73.07M12.24 68.42L10.27 68.77M11.68 64.23L9.69 64.40M11.50 60.00L7.50 60.00M11.68 55.77L9.69 55.60M12.24 51.58L10.27 51.23M13.15 47.45L11.22 46.93M14.42 43.41L12.55 42.73M16.04 39.50L14.23 38.66M18.00 35.75L14.53 33.75M20.27 32.18L18.63 31.03M22.85 28.82L21.31 27.54M25.71 25.71L24.29 24.29M28.82 22.85L27.54 21.31M32.18 20.27L31.03 18.63M35.75 18.00L33.75 14.53M39.50 16.04L38.66 14.23M43.41 14.42L42.73 12.55M47.45 13.15L46.93 11.22M51.58 12.24L51.23 10.27M55.77 11.68L55.60 9.69M60.00 11.50L60.00 7.50M64.23 11.68L64.40 9.69M68.42 12.24L68.77 10.27M72.55 13.15L73.07 11.22M76.59 14.42L77.27 12.55M80.50 16.04L81.34 14.23M84.25 18.00L86.25 14.53M87.82 20.27L88.97 18.63M91.18 22.85L92.46 21.31M94.29 25.71L95.71 24.29M97.15 28.82L98.69 27.54M99.73 32.18L101.37 31.03M102.00 35.75L105.47 33.75M103.96 39.50L105.77 38.66M105.58 43.41L107.45 42.73M106.85 47.45L108.78 46.93M107.76 51.58L109.73 51.23M108.32 55.77L110.31 55.60\" stroke=\"url(#vg2)\" stroke-width=\".7\" fill=\"none\"/><circle class=\"ring\" cx=\"60\" cy=\"60\" r=\"56\" fill=\"none\" stroke=\"#2ee59d\" stroke-width=\"1.6\" stroke-dasharray=\"38 50\"/><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"url(#vp)\" stroke=\"url(#vg2)\" stroke-width=\"1.8\"/><g fill=\"none\" stroke=\"#2ee59d\" stroke-width=\".7\" opacity=\".55\"><path d=\"M60 15v13l-9 9v8M70 17v12l10 10M50 17v8L38 37h-10M60 105V93l9-9v-8M50 103V91L40 81M70 103v-8l12-12h10\"/></g><path class=\"pulse\" d=\"M60 15v13l-9 9v8M70 17v12l10 10M50 17v8L38 37h-10M60 105V93l9-9v-8M50 103V91L40 81M70 103v-8l12-12h10\" fill=\"none\" stroke=\"#e6fff5\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-dasharray=\"3 27\"/><circle cx=\"60\" cy=\"60\" r=\"34\" fill=\"url(#vcore)\"/><g fill=\"#8af5ca\"><circle cx=\"51\" cy=\"45\" r=\"1.4\"/><circle cx=\"80\" cy=\"39\" r=\"1.4\"/><circle cx=\"28\" cy=\"37\" r=\"1.4\"/><circle cx=\"69\" cy=\"76\" r=\"1.4\"/><circle cx=\"40\" cy=\"81\" r=\"1.4\"/><circle cx=\"92\" cy=\"83\" r=\"1.4\"/></g><g class=\"lv\"><g transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(3.15 5.25)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.70 4.50)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.25 3.75)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.80 3.00)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.35 2.25)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.90 1.50)\"/><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.45 0.75)\"/><g filter=\"url(#vf)\"><path d=\"M8 42H20L30 68 40 42H52L35 80H25Z\" fill-rule=\"evenodd\" fill=\"url(#vg)\"/></g></g></g><g class=\"lb\"><g transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(3.15 5.25)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.70 4.50)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.25 3.75)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.80 3.00)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.35 2.25)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.90 1.50)\"/><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.45 0.75)\"/><g filter=\"url(#vf)\"><path d=\"M50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65Z\" fill-rule=\"evenodd\" fill=\"url(#vg)\"/></g></g></g><g class=\"lk\"><g transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(3.15 5.25)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.70 4.50)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(2.25 3.75)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.80 3.00)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#1c2b26\" transform=\"translate(1.35 2.25)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.90 1.50)\"/><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"#4d625a\" transform=\"translate(0.45 0.75)\"/><g filter=\"url(#vf)\"><path d=\"M79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" fill-rule=\"evenodd\" fill=\"url(#vg)\"/></g></g></g><clipPath id=\"vc\"><path d=\"M8 42H20L30 68 40 42H52L35 80H25ZM50 42H68L75 49V56L71 61 76 66V73L69 80H50ZM60 50V57H64L66 55V52L64 50ZM60 65V72H65L67 70V67L65 65ZM79 42H89V56L101 42H113L97 61 113 80H101L89 66V80H79Z\" clip-rule=\"evenodd\" transform=\"translate(60 60) scale(.76) translate(-60.5 -61)\"/></clipPath><g clip-path=\"url(#vc)\"><path d=\"M-30 30h11l-24 62h-11z\" fill=\"#fff\" opacity=\".7\"><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;220 0;220 0\" keyTimes=\"0;.3;1\" dur=\"5s\" repeatCount=\"indefinite\"/></path></g><path d=\"M36 81H84\" stroke=\"#2ee59d\" stroke-width=\"1.2\"/><path d=\"M60 86l4.5 5-4.5 5-4.5-5Z\" fill=\"url(#ve)\" stroke=\"#dffff1\" stroke-width=\".4\"/><path d=\"M16 52A45 45 0 0 1 104 52Q60 38 16 52Z\" fill=\"url(#vs)\"/>";
@@ -2809,8 +2810,25 @@ new MutationObserver(muts=>{
 }).observe(document.body,{childList:true,subtree:true});
 const fav=$('link');fav.rel='icon';fav.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs>'+defs+'</defs>'+mark+'</svg>');document.head.append(fav);
 
-const save=v=>{try{sessionStorage.setItem('vbkFx',v?'lite':'full')}catch(e){}};
-function apply(){R.classList.toggle('lite',lite);(document.getAnimations?document.getAnimations():[]).filter(a=>a.effect&&a.effect.getTiming().iterations===Infinity).forEach((a,i)=>lite&&i%3?a.pause():a.play())}
+const save=v=>{try{localStorage.setItem('vbkGfxMode',v?'low':'on')}catch(e){}};
+let __vbkBgRepaint=null;
+function apply(){
+  R.classList.toggle('lite',lite);
+  R.classList.toggle('vbk-gfx-low',lite);
+  R.classList.toggle('calm',false);
+  if(document.getAnimations){
+    document.getAnimations().forEach((a,i)=>{
+      const tm=a.effect&&a.effect.getTiming();
+      if(tm&&tm.iterations===Infinity){
+        if(lite){if(i%4!==0)a.pause();else a.play();}
+        else a.play();
+      }
+    });
+  }
+  if(__vbkBgRepaint)__vbkBgRepaint();
+}
+window.__vbkSetGfx=function(on){lite=!on;save(lite);apply();};
+window.__vbkGetGfx=function(){return !lite;};
 function sheet(x,y,z,done){
  if(document.querySelector('.vnote'))return;
  const d=$('div','vnote','<p>This is a high-graphics website</p><div class="vsw"><span data-v="0">Not allow</span><button type="button" role="switch" aria-label="Allow graphics"></button><span data-v="1">Allow</span></div>');
@@ -2944,21 +2962,23 @@ void main(){
  const at=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
  const U=n=>gl.getUniformLocation(pg,n),ur=U('res'),ut=U('t'),us=U('rise'),ub=U('boost'),ud=U('dim');
  /* smart render scale: smooth bilinear upscale looks identical, 3.5x faster & ZERO lag! */
- let q=(page?(weak?.38:.48):(weak?.45:.58));
+ let q=(page?(weak?.32:.40):(weak?.45:.58));
  const fit=()=>{cv.width=Math.max(320,Math.round(innerWidth*q));cv.height=Math.max(200,Math.round(innerHeight*q));gl.viewport(0,0,cv.width,cv.height)};fit();
  cv.style.width='100%';cv.style.height='100%';
  page?o.append(cv):o.prepend(cv);
  cv.addEventListener('webglcontextlost',()=>{cv.remove();o.classList.remove('space')});
  const t0=performance.now();let last=t0,slow=0,hitAt=0,seen=false;
- const minGap=page?50:28;
+ const minGap=page?105:28;
+ if(page){__vbkBgRepaint=()=>{seen=false;};}
  (function f(now){
   if(!cv.isConnected){const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext();return}
   requestAnimationFrame(f);
   if(document.hidden||(page&&introActive))return;
+  if(page&&now<scrollBusyUntil&&seen)return;
   if(seen&&now-last<minGap)return;
   if(cv.width!==Math.max(320,Math.round(innerWidth*q))||(!page&&cv.height!==Math.max(200,Math.round(innerHeight*q)))){fit();seen=false}
   if(!hitAt&&o.classList.contains('vx-done'))hitAt=now+980;
-  const still=reduce||lite;if(still&&seen&&!hitAt)return;seen=true;
+  const still=page?lite:false;if(still&&seen&&!hitAt)return;seen=true;
   if(now-last>(page?110:70)&&++slow>6&&q>.3){q=Math.max(.3,q*.8);fit();slow=0}
   last=now;
   const s=(now-t0)/1000,e=still?1:1-Math.pow(1-Math.min(1,s/5.2),3);
@@ -2972,14 +2992,14 @@ void main(){
 function intro(){
  introActive=true;
  const o=$('div','vx');
- o.innerHTML='<canvas></canvas><canvas class="vx-p"></canvas><div class="vx-cap"><div class="vx-wd"></div><small></small></div><div class="vx-fin"><div class="vx-3d"><svg class="vlogo vx-join" viewBox="0 0 120 120">'+mark+'</svg></div><div class="vx-tag">VISION BUILDS KINGDOMS</div><small>VBK Technology &amp; Automation</small><p class="vx-q">We innovate the present, automate the hard work, and elevate every dream.</p></div><button class="vx-skip" type="button">Skip</button>';
+ o.innerHTML='<canvas></canvas><canvas class="vx-p"></canvas><div class="vx-cap"><div class="vx-wd"></div><small></small></div><div class="vx-fin"><div class="vx-3d"><svg class="vlogo vx-join" viewBox="0 0 120 120">'+mark+'</svg></div><div class="vx-tag">VISION BUILDS KINGDOMS</div><small>VBK Technology &amp; Automation</small><p class="vx-q">We innovate the present, automate the hard work, and elevate every dream.</p></div>';
  document.body.append(o);
  let timer,done=false;
  const end=()=>{if(o.done)return;o.done=1;clearTimeout(timer);R.classList.remove('vbk-boot');o.classList.add('vx-bye');setTimeout(()=>{o.remove();introActive=false;watch()},600)};
- const final=()=>{if(done){end();return}done=true;o.classList.add('vx-done');const sk=o.querySelector('.vx-skip');if(sk)sk.textContent='Enter →';join(o);
+ const final=()=>{if(done){end();return}done=true;o.classList.add('vx-done');join(o);
   /* smooth auto-enter — NEVER gets stuck waiting for Allow/Not allow sheet! */
   timer=setTimeout(end,3600)};
- o.querySelector('.vx-skip').onclick=()=>done?end():final();
+ 
  if(cine(o))o.querySelector('canvas:not([class])').remove();else{stars(o.querySelector('canvas'),lite?70:160,true,o);deepsky(o)}
 
  /* particles form V, B, K using fast 240x240 buffer + Fisher-Yates + crisp fillRect! */
@@ -2997,7 +3017,7 @@ function intro(){
  const one=Math.min(w*.011,h*.006),all=Math.min(w*.0085,h*.006);
  const shapes=[points([paths[0]],30,one),points([paths[1]],63,one),points([paths[2]],96,one)];
  const text=[['VISION','Vision guides it'],['BUILDS','Innovation builds it'],['KINGDOMS','Future rewards it']];
- const P=Array.from({length:N},()=>({x:w/2+(Math.random()-.5)*w*2.4,y:h/2+(Math.random()-.5)*h*2.4,s:.095+Math.random()*.085}));
+ const P=Array.from({length:N},()=>({x:w/2+(Math.random()-.5)*w*2.2,y:h/2+(Math.random()-.5)*h*2.2,s:.11+Math.random()*.09}));
  let phase=-1,t0=performance.now();const cap=o.querySelector('.vx-cap');
  let last=t0;(function f(now){if(done||!o.isConnected)return;const dt=Math.max(0,Math.min(80,now-last))/16.7;last=now;const k=Math.floor((now-t0)/1450);if(k>2)return final();
   requestAnimationFrame(f);
@@ -3020,10 +3040,16 @@ function stars(cv,n,warp,owner){
  (function f(now){
   if(owner?!cv.isConnected:false)return;requestAnimationFrame(f);
   if(document.hidden||(!owner&&introActive))return;
-  if(!owner&&now-last<32)return;last=now;
-  c.clearRect(0,0,w,h);const v=(warp?.011:.0028)*(lite?.35:1),cx=w/2-mx*70,cy=h/2-my*70,k=Math.max(w,h)*.22;
-  for(let i=0;i<S.length;i++){const s=S[i],pz=s.z+v*(lite?1:warp?5:3);s.z-=v;if(s.z<.04){Object.assign(s,make(1));continue}
-   const x=cx+s.x*k/s.z,y=cy+s.y*k/s.z;c.strokeStyle='rgba('+s.c+','+Math.min(1,1.15-s.z).toFixed(2)+')';c.lineWidth=Math.min(2,(1-s.z)*1.6+.3);c.lineCap='round';
+  if(!owner&&now<scrollBusyUntil)return;
+  const gap=owner?24:(lite?95:36);
+  if(!owner&&now-last<gap)return;last=now;
+  c.clearRect(0,0,w,h);
+  const v=(warp?.011:.0028)*(lite?.25:1);
+  const alphaMul=lite?.30:1;
+  const step=lite?3:1;
+  const cx=w/2-mx*(lite?20:70),cy=h/2-my*(lite?20:70),k=Math.max(w,h)*.22;
+  for(let i=0;i<S.length;i+=step){const s=S[i],pz=s.z+v*(lite?1:warp?5:3);s.z-=v;if(s.z<.04){Object.assign(s,make(1));continue}
+   const x=cx+s.x*k/s.z,y=cy+s.y*k/s.z;c.strokeStyle='rgba('+s.c+','+(Math.min(1,1.15-s.z)*alphaMul).toFixed(2)+')';c.lineWidth=Math.min(2,(1-s.z)*1.6+.3);c.lineCap='round';
    c.beginPath();c.moveTo(cx+s.x*k/pz,cy+s.y*k/pz);c.lineTo(x,y);c.stroke()}
  })(0);
 }
@@ -3036,10 +3062,200 @@ document.querySelectorAll('h2').forEach(h=>io.observe(h));
 document.querySelectorAll('article').forEach(a=>{a.addEventListener('pointermove',e=>{if(lite||e.pointerType!=='mouse')return;const r=a.getBoundingClientRect();a.style.transform=`perspective(800px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg)`},{passive:true});a.addEventListener('pointerleave',()=>a.style.transform='')});
 addEventListener('click',e=>{if(lite||!e.clientX||introActive)return;for(let i=0;i<8;i++){const p=$('i','spark'),a=i*.785;p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';document.body.append(p);p.animate([{},{transform:`translate(${Math.cos(a)*48}px,${Math.sin(a)*48}px) scale(0)`}],520).onfinish=()=>p.remove()}});
 
-const foot=document.querySelector('footer')||document.body,link=$('button','vset','Animation settings');link.type='button';link.onclick=()=>sheet('Animation settings','Switch 3D animation on or off.','Done');foot.append(link);
+/* .vset removed — replaced by sleek #vbkGfxToggle ON/OFF switch */
 apply();intro();
 })();
 </script>
 <!-- VBK_ORIG_SMOOTH_END -->
+
+
+
+
+<!-- VBK_V3_POLISH_START -->
+<style id="vbkV3PolishCss">
+  /* Remove legacy unwanted buttons completely */
+  #motionBtn, .vset, .vx-skip { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+
+  /* ENHANCED INTRO JOINING WORDS — razor-sharp, bright, unmistakable over space! */
+  .vx-cap {
+    top: 63% !important;
+    padding: 0 18px !important;
+    z-index: 6 !important;
+    pointer-events: none !important;
+  }
+  .vx-cap .vx-wd {
+    display: block !important;
+    width: fit-content !important;
+    margin: 0 auto !important;
+    font-size: clamp(28px, 7.8vw, 56px) !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.22em !important;
+    padding-left: 0.22em !important;
+    background: linear-gradient(180deg, #ffffff 0%, #d6fff0 52%, #5efcb9 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.98)) drop-shadow(0 0 22px rgba(46, 229, 157, 0.85)) !important;
+    -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.35);
+    line-height: 1.15 !important;
+  }
+  .vx-cap small {
+    display: block !important;
+    width: fit-content !important;
+    margin: 12px auto 0 !important;
+    padding: 6px 16px !important;
+    border-radius: 999px !important;
+    background: rgba(2, 16, 11, 0.72) !important;
+    border: 1px solid rgba(94, 252, 185, 0.42) !important;
+    color: #effff8 !important;
+    font-size: clamp(13px, 2.8vw, 17px) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    text-shadow: 0 2px 10px #000, 0 0 14px rgba(46, 229, 157, 0.55) !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  /* Enhanced finale text contrast too */
+  .vx-fin .vx-tag {
+    font-size: clamp(18px, 4.2vw, 30px) !important;
+    filter: drop-shadow(0 3px 14px #000) drop-shadow(0 0 20px rgba(46, 229, 157, 0.55)) !important;
+  }
+  .vx-fin small {
+    color: #ffe8ad !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.16em !important;
+    text-shadow: 0 2px 10px #000, 0 0 16px #000 !important;
+  }
+  .vx-fin .vx-q {
+    color: #e8fff5 !important;
+    font-weight: 600 !important;
+    padding: 0 20px !important;
+    max-width: 520px !important;
+    text-shadow: 0 2px 12px #000, 0 0 20px #000 !important;
+  }
+
+  /* Smooth GPU hints for zero scroll jank */
+  .bg, .bg canvas, #vsky { transform: translateZ(0); backface-visibility: hidden; }
+  section, footer { contain: layout style; }
+
+  /* 20-30% CALM GRAPHICS MODE (when ON/OFF toggle is OFF!) — still alive & pretty, ultra-fast! */
+  html.vbk-gfx-low .spark { display: none !important; }
+  html.vbk-gfx-low #vsky { opacity: 0.35 !important; }
+  html.vbk-gfx-low .bg canvas.vx-gl { opacity: 0.85 !important; }
+  html.vbk-gfx-low .bg { opacity: 0.72 !important; }
+  html.vbk-gfx-low article { transform: none !important; }
+  html.vbk-gfx-low *::before,
+  html.vbk-gfx-low *::after { animation-duration: 14s !important; }
+  html.vbk-gfx-low [class*="pulse"],
+  html.vbk-gfx-low [class*="glow"],
+  html.vbk-gfx-low [class*="orbit"] { opacity: 0.35 !important; }
+  html.vbk-gfx-low .card,
+  html.vbk-gfx-low header,
+  html.vbk-gfx-low nav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+  /* Sleek Built-In Graphics ON / OFF Toggle Switch */
+  #vbkGfxToggle {
+    position: fixed;
+    right: 14px;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index: 9000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(46, 229, 157, 0.45);
+    background: rgba(4, 18, 13, 0.84);
+    color: #e8fff5;
+    font: 700 11px/1 system-ui, -apple-system, Segoe UI, sans-serif;
+    letter-spacing: 0.06em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 14px rgba(46, 229, 157, 0.16);
+    cursor: pointer;
+    transition: opacity 0.3s ease, border-color 0.25s ease, transform 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 1100px) {
+    #vbkGfxToggle { bottom: 18px; right: 18px; }
+  }
+  #vbkGfxToggle:active { transform: scale(0.95); }
+  #vbkGfxToggle.gfx-hide { opacity: 0; pointer-events: none; transform: translateY(10px); }
+  #vbkGfxToggle .gfx-lbl { text-transform: uppercase; white-space: nowrap; }
+  #vbkGfxToggle .gfx-track {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    border-radius: 999px;
+    background: #23332d;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  #vbkGfxToggle .gfx-knob {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #9fb7ad;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease;
+  }
+  #vbkGfxToggle[aria-checked="true"] .gfx-track {
+    background: #10b981;
+    border-color: #6ee7b7;
+  }
+  #vbkGfxToggle[aria-checked="true"] .gfx-knob {
+    transform: translateX(16px);
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+  }
+  #vbkGfxToggle[aria-checked="false"] {
+    border-color: rgba(159, 183, 173, 0.38);
+    color: #b7cfc5;
+  }
+</style>
+
+<script id="vbkV3PolishJs">
+(function () {
+  if (window.__vbkV3PolishInit) return;
+  window.__vbkV3PolishInit = true;
+
+  var btn = document.createElement('button');
+  btn.id = 'vbkGfxToggle';
+  btn.type = 'button';
+  btn.setAttribute('role', 'switch');
+  btn.setAttribute('aria-label', 'Graphics & Animations ON/OFF');
+  btn.innerHTML = '<span class="gfx-lbl">Graphics ON</span><span class="gfx-track"><span class="gfx-knob"></span></span>';
+  document.body.appendChild(btn);
+
+  function syncUi() {
+    var on = window.__vbkGetGfx ? window.__vbkGetGfx() : (localStorage.getItem('vbkGfxMode') !== 'low');
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    btn.querySelector('.gfx-lbl').textContent = on ? 'Graphics ON' : 'Graphics 25%';
+    btn.title = on ? 'Tap to lower graphics to ~25% for max smoothness' : 'Tap to restore full 100% graphics';
+  }
+  syncUi();
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var cur = window.__vbkGetGfx ? window.__vbkGetGfx() : (localStorage.getItem('vbkGfxMode') !== 'low');
+    if (window.__vbkSetGfx) window.__vbkSetGfx(!cur);
+    syncUi();
+  });
+
+  // Hide toggle gracefully while intro plays, show cleanly right after intro closes!
+  function checkIntro() {
+    btn.classList.toggle('gfx-hide', !!document.querySelector('.vx'));
+  }
+  checkIntro();
+  var iv = setInterval(function () {
+    checkIntro();
+    if (!document.querySelector('.vx')) clearInterval(iv);
+  }, 250);
+  setTimeout(function () { btn.classList.remove('gfx-hide'); }, 9500);
+})();
+</script>
+<!-- VBK_V3_POLISH_END -->
+
 </body>
 </html>
