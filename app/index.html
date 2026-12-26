@@ -65450,6 +65450,581 @@ window.vbkCreateLiveMic = function (o) {
 })();
 </script>
 
+
+
+
+
+<style id="vbkCashierV17Style">
+  /* ===== V17: FULL SUB-ID SYNC + REAL LOOSE + UNIFIED BILLS/HISTORY + LIVE HW INDICATIONS ===== */
+  body.vbk-cashier-mode #vbkV15Root {
+    z-index: 120 !important;
+    background: radial-gradient(circle at 18% 10%, #0f4736 0%, #07261e 46%, #04130f 100%) !important;
+    opacity: 1 !important;
+  }
+  /* Crisp dark text inside portaled #simSec_loose and #advSec_history white cards */
+  .v16-portal-wrap #simSec_loose .glass-card,
+  .v16-portal-wrap #simSec_loose .glass-card h3,
+  .v16-portal-wrap #simSec_loose .glass-card label,
+  .v16-portal-wrap #simSec_loose .glass-card [class*="text-white"],
+  .v16-portal-wrap #advSec_history .bg-white h3,
+  .v16-portal-wrap #advSec_history .bg-white p {
+    color: #0f172a !important;
+  }
+  .v16-portal-wrap #simSec_loose .bg-slate-900,
+  .v16-portal-wrap #simSec_loose [class*="bg-slate-950"] {
+    color: #ecfdf5 !important;
+  }
+  /* Strictly hide duplicate History sidebar button (unified into Bills & History tab) */
+  #v15Sidebar [onclick*="v15Nav('history')"] {
+    display: none !important;
+  }
+  .v17-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .v17-kpi {
+    padding: 9px 11px;
+    border-radius: 14px;
+    background: rgba(6, 26, 21, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .v17-kpi small { font-size: 9.5px; font-weight: 800; color: #6ee7b7; text-transform: uppercase; letter-spacing: .04em; }
+  .v17-kpi b { font-size: 16px; font-weight: 900; color: #ecfdf5; }
+  .v17-kpi.warn b { color: #fda4af; }
+  .v17-kpi.gold b { color: #fde68a; }
+
+  .v17-quick-add {
+    display: grid;
+    grid-template-columns: 1.6fr .8fr .55fr auto;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 14px;
+    background: rgba(4, 18, 14, 0.82);
+    border: 1px solid rgba(139, 92, 246, 0.34);
+    margin-bottom: 10px;
+  }
+  .v17-qa-inp {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(52,211,153,0.22);
+    background: rgba(255,255,255,0.06);
+    color: #ecfdf5;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+    min-width: 0;
+  }
+  .v17-qa-inp:focus { border-color: #a78bfa; }
+  .v17-qa-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Live Hardware Status Chips inside Voice AI / Scan / Loose / Bill Cart */
+  .v17-hw-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .v17-hw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    border: 1px solid rgba(148,163,184,0.3);
+    background: rgba(15,23,42,0.55);
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+  .v17-hw-chip.on {
+    border-color: rgba(52,211,153,0.65);
+    background: rgba(16,185,129,0.2);
+    color: #6ee7b7;
+    box-shadow: 0 0 12px -4px rgba(52,211,153,0.7);
+  }
+  .v17-hw-chip .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #64748b;
+  }
+  .v17-hw-chip.on .dot {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+
+  /* Unified Bills & History Switcher */
+  .v17-unified-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .v17-utab {
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(52,211,153,0.25);
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .v17-utab.active {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    border-color: #c4b5fd;
+    color: #fff;
+  }
+  /* Portal real #simSec_loose and #advSec_history cleanly */
+  .v16-portal-wrap > #simSec_loose {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .v16-portal-wrap #advSec_history .bg-white {
+    color: #0f172a !important;
+  }
+  .v17-sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(16,185,129,0.16);
+    border: 1px solid rgba(52,211,153,0.35);
+    color: #6ee7b7;
+  }
+  .v17-sync-badge.warn {
+    background: rgba(245,158,11,0.18);
+    border-color: rgba(245,158,11,0.45);
+    color: #fde68a;
+  }
+  @media (max-width: 720px) {
+    .v17-kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .v17-quick-add { grid-template-columns: 1fr 1fr; }
+    .v17-qa-btn { grid-column: 1 / -1; }
+  }
+</style>
+
+
+<script id="vbkCashierV17Script">
+(function () {
+  'use strict';
+
+  var v17 = {
+    historySubTab: 'bills', // 'bills' | 'batches'
+    syncStatus: 'Live',
+    syncWarn: false,
+    rtChannel: null,
+    looseHome: null,
+    activeTab: 'billing'
+  };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(v, d) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : (d == null ? 0 : d);
+  }
+  function getSb() { return window.supabaseClient || null; }
+  function getSess() {
+    try { return JSON.parse(localStorage.getItem('vbk_cashier_session_v1') || 'null'); } catch (_) { return null; }
+  }
+  function getRole() {
+    var s = getSess();
+    if (s && s.cashier) return s.cashier.role === 'cashier_manager' ? 'cashier_manager' : 'cashier';
+    return 'owner';
+  }
+  function isCashierMode() {
+    return document.body.classList.contains('vbk-cashier-mode') && getRole() !== 'owner';
+  }
+
+  // =========================================================================
+  // 1) LIVE HARDWARE STATE HELPER (Reads real main hardwareConnections!)
+  // =========================================================================
+  function getLiveHw() {
+    var hw = (window.currentUser && window.currentUser.hardwareConnections) || {};
+    function isOn(keys) {
+      return keys.some(function (k) {
+        var v = hw[k];
+        return v === true || (v && (v.connected === true || v.status === 'connected'));
+      });
+    }
+    return {
+      printer: isOn(['printer', 'thermal_printer', 'bt_printer', 'usb_printer']),
+      camera:  isOn(['camera', 'ext_camera', 'webcam', 'external_camera']),
+      mic:     isOn(['mic', 'ext_mic', 'microphone', 'external_mic']),
+      barcode: isOn(['barcode', 'scanner', 'barcode_scanner', 'barcode_gun']),
+      upi:     isOn(['upi', 'payment', 'soundbox', 'upi_machine', 'card_machine']),
+      scale:   isOn(['scale', 'weight', 'weighing_scale', 'weight_scale'])
+    };
+  }
+  function countConnectedHw() {
+    var h = getLiveHw();
+    return Object.keys(h).filter(function (k) { return h[k]; }).length;
+  }
+  function hwChipHtml(label, icon, connected) {
+    return '<button type="button" class="v17-hw-chip' + (connected ? ' on' : '') + '" onclick="window.v15Nav(\'hardware\')">' +
+      '<span class="dot"></span>' + icon + ' ' + esc(label) + ': ' + (connected ? 'Connected' : 'Tap to connect') + '</button>';
+  }
+
+  // =========================================================================
+  // 2) FULL REAL SUPABASE SUB-ID SYNC (Owner <-> All Cashiers & Managers!)
+  // =========================================================================
+  function startV17Realtime(ownerId) {
+    var sb = getSb();
+    if (!sb || !ownerId || typeof sb.channel !== 'function') return;
+    try {
+      if (v17.rtChannel) sb.removeChannel(v17.rtChannel);
+      v17.rtChannel = sb.channel('vbk-v17-sub-' + ownerId)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_inventory', filter: 'user_id=eq.' + ownerId }, function () {
+          window.vbkFullCashierSync(true);
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_sales', filter: 'user_id=eq.' + ownerId }, function () {
+          window.vbkFullCashierSync(true);
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'stock_update_batches', filter: 'owner_id=eq.' + ownerId }, function () {
+          if (typeof window.vbkRefreshStockBatches === 'function') window.vbkRefreshStockBatches();
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+
+  window.vbkFullCashierSync = async function (silent) {
+    var sess = getSess();
+    var sb = getSb();
+    if (!sess || !sess.token || !sb) {
+      v17.syncStatus = 'Offline (Local)';
+      v17.syncWarn = true;
+      updateSyncBadge();
+      return;
+    }
+    var prevHw = (window.currentUser && window.currentUser.hardwareConnections) || {};
+    var prevCart = (window.currentUser && window.currentUser.cart) || [];
+    try {
+      var r = await Promise.race([
+        sb.rpc('cashier_get_store_data', { p_session_token: sess.token }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('Sync timeout')); }, 5000); })
+      ]);
+      if (r.error) throw new Error(r.error.message || 'RPC error');
+      if (!r.data || !r.data.ok) throw new Error('Session expired or store not linked');
+
+      var ls = r.data.linked_store || {};
+      var prods = (r.data.products || []).map(function (p) {
+        var norm = num(p.normal_price || p.sell_price, 0);
+        return Object.assign({}, p, {
+          id: p.id || p.client_product_id,
+          buy: num(p.buy_price, 0),
+          sell: norm,
+          normalRate: norm,
+          normal_price: norm,
+          dealerRate: num(p.dealer_price, 0),
+          agentRate: num(p.agent_price, 0),
+          wholesaleRate: num(p.wholesale_price, 0),
+          vicRate: num(p.vic_price, 0),
+          ratePerKg: num(p.price_per_kg, 0),
+          image: p.image_url || '',
+          stock: num(p.stock, 0),
+          unit: p.unit || 'pc',
+          category: p.category || 'General'
+        });
+      });
+      var sales = (r.data.sales || []).map(function (s) {
+        return Object.assign({}, s, {
+          id: s.id || s.client_sale_id,
+          mode: s.payment_mode || 'Cash',
+          ts: num(s.sale_ts, Date.now()),
+          time: s.sale_time || '',
+          items: Array.isArray(s.items) ? s.items : []
+        });
+      });
+
+      // Keep updated linked store name!
+      if (ls.shop_name) {
+        sess.cashier.shop_name = ls.shop_name;
+        localStorage.setItem('vbk_cashier_session_v1', JSON.stringify(sess));
+      }
+
+      window.currentUser = Object.assign({}, window.currentUser || {}, {
+        uniqueId: 'CASHIER:' + (sess.cashier.cashier_id || ''),
+        supabaseUserId: sess.cashier.owner_id,
+        name: sess.cashier.name,
+        shopName: ls.shop_name || sess.cashier.shop_name || 'My Shop',
+        storeCategory: ls.store_category || 'Retail Shop',
+        role: sess.cashier.role,
+        products: prods,
+        sales: sales,
+        cart: prevCart,
+        heldBills: (window.currentUser && Array.isArray(window.currentUser.heldBills)) ? window.currentUser.heldBills : [],
+        hardwareConnections: prevHw,
+        isCashierSession: true
+      });
+
+      if (Array.isArray(r.data.stock_batches)) {
+        try { localStorage.setItem('vbk_stock_batches_v1:' + sess.cashier.owner_id, JSON.stringify(r.data.stock_batches)); } catch (_) {}
+      }
+
+      v17.syncStatus = prods.length + ' items synced';
+      v17.syncWarn = false;
+      startV17Realtime(sess.cashier.owner_id);
+      if (typeof window.renderAll === 'function') { try { window.renderAll(); } catch (_) {} }
+      if (typeof window.v15Render === 'function') window.v15Render();
+    } catch (e) {
+      v17.syncStatus = 'Sync error';
+      v17.syncWarn = true;
+      if (!silent) console.warn('[VBK V17 Sync]', e.message);
+    }
+    updateSyncBadge();
+  };
+
+  // Override vbkSyncCashierNow to use our full V17 sync!
+  window.vbkSyncCashierNow = function () { window.vbkFullCashierSync(false); };
+
+  function updateSyncBadge() {
+    var top = document.querySelector('#v15Topbar .v15-top-actions');
+    if (!top) return;
+    var badge = document.getElementById('v17SyncStatusPill');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'v17SyncStatusPill';
+      top.insertBefore(badge, top.firstChild);
+    }
+    badge.className = 'v17-sync-badge' + (v17.syncWarn ? ' warn' : '');
+    badge.textContent = (v17.syncWarn ? '⚠ ' : '● ') + v17.syncStatus;
+  }
+
+  // =========================================================================
+  // 3) QUICK ADD CUSTOM ITEM (Non-inventory items inside Billing!)
+  // =========================================================================
+  window.v17QuickAddCustom = function () {
+    var n = (document.getElementById('v17QA_name')?.value || '').trim();
+    var p = num(document.getElementById('v17QA_price')?.value, 0);
+    var q = Math.max(0.01, num(document.getElementById('v17QA_qty')?.value, 1));
+    if (!n || p <= 0) return;
+    window.currentUser = window.currentUser || { products: [], cart: [], sales: [], heldBills: [] };
+    window.currentUser.cart = Array.isArray(window.currentUser.cart) ? window.currentUser.cart : [];
+    window.currentUser.cart.push({ productId: 'custom-' + Date.now(), name: n, qty: q, buy: 0, price: p, isOverridePrice: true });
+    document.getElementById('v17QA_name').value = '';
+    document.getElementById('v17QA_price').value = '';
+    document.getElementById('v17QA_qty').value = '1';
+    if (typeof window.v15Render === 'function') window.v15Render();
+  };
+
+  // =========================================================================
+  // 4) CREATIVE BILLING ENHANCEMENTS + REAL LOOSE + UNIFIED BILLS/HISTORY
+  // =========================================================================
+  function restoreLoosePortal() {
+    var el = document.getElementById('simSec_loose');
+    if (el && v17.looseHome && v17.looseHome.parent && el.parentNode !== v17.looseHome.parent) {
+      el.classList.add('hidden');
+      if (v17.looseHome.next && v17.looseHome.next.parentNode === v17.looseHome.parent) {
+        v17.looseHome.parent.insertBefore(el, v17.looseHome.next);
+      } else {
+        v17.looseHome.parent.appendChild(el);
+      }
+    }
+  }
+
+  function enhanceV17Screen(tab) {
+    if (!isCashierMode()) return;
+    var scr = document.getElementById('v15Screen');
+    if (!scr) return;
+    var hw = getLiveHw();
+
+    // Unify History & Bills in Sidebar (hide duplicate "History" icon so it's ONE clean "Bills & History" tab!)
+    var sb = document.getElementById('v15Sidebar');
+    if (sb) {
+      Array.from(sb.querySelectorAll('.v15-nav-btn')).forEach(function (b) {
+        var txt = (b.textContent || '').trim();
+        if (txt === 'History') b.style.display = 'none';
+        if (txt === 'Bills' || b.getAttribute('onclick') === "window.v15Nav('bills')") {
+          var sp = b.querySelectorAll('span')[1];
+          if (sp) sp.textContent = 'History';
+        }
+      });
+    }
+
+    // Add live Hardware pills inside Current Bill right panel!
+    var billPanel = document.getElementById('v15BillPanel');
+    if (billPanel && !document.getElementById('v17BillHwRow')) {
+      var head = billPanel.querySelector('.v15-bill-head');
+      if (head) {
+        var row = document.createElement('div');
+        row.id = 'v17BillHwRow';
+        row.className = 'v17-hw-row';
+        row.style.margin = '0';
+        row.innerHTML = hwChipHtml('Printer', '🖨️', hw.printer) + hwChipHtml('UPI/Card', '💳', hw.upi);
+        head.insertAdjacentElement('afterend', row);
+      }
+    }
+
+    // Update topbar sync pill
+    updateSyncBadge();
+
+    if (tab === 'billing') {
+      restoreLoosePortal();
+      if (!document.getElementById('v17BillingKpis')) {
+        var prods = (window.currentUser && window.currentUser.products) || [];
+        var sales = (window.currentUser && window.currentUser.sales) || [];
+        var lowCnt = prods.filter(function (p) { return num(p.stock, 0) <= 5; }).length;
+        var todayTotal = sales.reduce(function (a, s) { return a + num(s.total, 0); }, 0);
+        var wrap = document.createElement('div');
+        wrap.id = 'v17BillingKpis';
+        wrap.innerHTML =
+          '<div class="v17-kpi-strip">' +
+            '<div class="v17-kpi"><small>Counter Bills</small><b>' + sales.length + '</b></div>' +
+            '<div class="v17-kpi gold"><small>Sales Total</small><b>₹' + Math.round(todayTotal).toLocaleString('en-IN') + '</b></div>' +
+            '<div class="v17-kpi' + (lowCnt > 0 ? ' warn' : '') + '"><small>Low Stock</small><b>' + lowCnt + '</b></div>' +
+            '<div class="v17-kpi"><small>Hardware On</small><b>' + countConnectedHw() + ' / 6</b></div>' +
+          '</div>' +
+          '<div class="v17-quick-add">' +
+            '<input id="v17QA_name" class="v17-qa-inp" placeholder="Quick custom item name..." />' +
+            '<input id="v17QA_price" type="number" step="any" class="v17-qa-inp" placeholder="Price ₹" />' +
+            '<input id="v17QA_qty" type="number" step="any" class="v17-qa-inp" value="1" placeholder="Qty" />' +
+            '<button type="button" class="v17-qa-btn" onclick="window.v17QuickAddCustom()">+ Add</button>' +
+          '</div>';
+        scr.insertBefore(wrap, scr.firstChild);
+      }
+      return;
+    }
+
+    if (tab === 'voice') {
+      restoreLoosePortal();
+      var vp = scr.querySelector('.v15-voice-panel');
+      if (vp && !document.getElementById('v17VoiceHwRow')) {
+        var vr = document.createElement('div');
+        vr.id = 'v17VoiceHwRow';
+        vr.className = 'v17-hw-row';
+        vr.style.justifyContent = 'center';
+        vr.innerHTML = hwChipHtml('External Mic', '🎙️', hw.mic);
+        vp.insertBefore(vr, vp.firstChild);
+      }
+      return;
+    }
+
+    if (tab === 'scan') {
+      restoreLoosePortal();
+      var spn = scr.querySelector('.v15-scan-panel');
+      if (spn && !document.getElementById('v17ScanHwRow')) {
+        var sr = document.createElement('div');
+        sr.id = 'v17ScanHwRow';
+        sr.className = 'v17-hw-row';
+        sr.innerHTML = hwChipHtml('Scanner Gun', '🔍', hw.barcode) + hwChipHtml('External Cam', '📷', hw.camera);
+        spn.insertBefore(sr, spn.firstChild);
+      }
+      return;
+    }
+
+    if (tab === 'loose') {
+      // Mount REAL #simSec_loose so Cashier/Manager gets full weighing calculator & loose stocks!
+      var looseEl = document.getElementById('simSec_loose');
+      if (looseEl) {
+        if (!v17.looseHome && looseEl.parentNode) {
+          v17.looseHome = { parent: looseEl.parentNode, next: looseEl.nextSibling };
+        }
+        scr.innerHTML =
+          '<div class="v17-hw-row">' + hwChipHtml('Weight Scale', '⚖️', hw.scale) + '</div>' +
+          '<div class="v16-portal-wrap" id="v17LooseHost"></div>';
+        looseEl.classList.remove('hidden');
+        looseEl.style.display = 'block';
+        document.getElementById('v17LooseHost').appendChild(looseEl);
+      }
+      return;
+    }
+
+    if (tab === 'bills' || tab === 'history') {
+      restoreLoosePortal();
+      var isMgr = getRole() === 'cashier_manager';
+      if (tab === 'history' && isMgr) v17.historySubTab = 'batches';
+      var switcher =
+        '<div class="v17-unified-tabs">' +
+          '<button type="button" class="v17-utab' + (v17.historySubTab === 'bills' ? ' active' : '') + '" onclick="window.v17SetHistorySub(\'bills\')">📜 Bill History</button>' +
+          (isMgr ? '<button type="button" class="v17-utab' + (v17.historySubTab === 'batches' ? ' active' : '') + '" onclick="window.v17SetHistorySub(\'batches\')">🕒 Stock Batch History</button>' : '') +
+        '</div>';
+      var existingWrap = scr.querySelector('.v16-portal-wrap');
+      if (existingWrap && !document.getElementById('v17UnifiedSwitch')) {
+        var holder = document.createElement('div');
+        holder.id = 'v17UnifiedSwitch';
+        holder.innerHTML = switcher;
+        scr.insertBefore(holder, scr.firstChild);
+      }
+    }
+  }
+
+  window.v17SetHistorySub = function (sub) {
+    v17.historySubTab = sub;
+    if (sub === 'batches' && getRole() === 'cashier_manager') window.v15Nav('history');
+    else window.v15Nav('bills');
+  };
+
+  function installV17Hooks() {
+    if (typeof window.v15Nav === 'function' && !window.v15Nav._v17Wrapped) {
+      var origNav = window.v15Nav;
+      window.v15Nav = function (tab) {
+        v17.activeTab = tab;
+        var res = origNav.apply(this, arguments);
+        setTimeout(function () { enhanceV17Screen(tab); }, 20);
+        return res;
+      };
+      window.v15Nav._v17Wrapped = true;
+    }
+    if (typeof window.v15Render === 'function' && !window.v15Render._v17Wrapped) {
+      var origR = window.v15Render;
+      window.v15Render = function () {
+        var res = origR.apply(this, arguments);
+        if (isCashierMode()) enhanceV17Screen(v17.activeTab);
+        else restoreLoosePortal();
+        return res;
+      };
+      window.v15Render._v17Wrapped = true;
+    }
+    if (typeof window.vbkLogoutCashier === 'function' && !window.vbkLogoutCashier._v17Wrapped) {
+      var origL = window.vbkLogoutCashier;
+      window.vbkLogoutCashier = async function () {
+        restoreLoosePortal();
+        return await origL.apply(this, arguments);
+      };
+      window.vbkLogoutCashier._v17Wrapped = true;
+    }
+  }
+
+  function bootV17() {
+    installV17Hooks();
+    if (isCashierMode()) {
+      window.vbkFullCashierSync(true);
+      enhanceV17Screen(v17.activeTab);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV17);
+  else bootV17();
+  window.addEventListener('load', function () { setTimeout(bootV17, 650); });
+  new MutationObserver(function () {
+    installV17Hooks();
+    if (isCashierMode()) enhanceV17Screen(v17.activeTab);
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+
 </body>
 
 </html>
