@@ -66213,6 +66213,615 @@ window.vbkCreateLiveMic = function (o) {
 })();
 </script>
 
+
+
+<style id="vbkCashierV19Style">
+  /* =========================================================================
+     V19 MASTER FIX:
+     1) Fix z-index so Voice AI, Camera Scanner, Photo AI, External Cam,
+        Receipt, Sketch, Split Pay & HW Permission modals ALWAYS appear ON TOP!
+     2) Bigger Right Bill Cart (440px–470px on laptop/desktop)!
+     3) Zero black-flash / zero "Loading..." persistent tab slots!
+     4) Billing Search + Filter + Sort bar!
+     5) Owner Cashier History section inside ADVANCE -> Cashiers!
+     ========================================================================= */
+
+  /* Lower V15 shell below ALL real modals! */
+  body.vbk-cashier-mode #vbkV15Root {
+    z-index: 35 !important;
+  }
+  /* Force ALL real app modals / scanners / voice / photo overlays ABOVE V15! */
+  #vbkFullBillingAiModal,
+  #vbkBarcodeModal,
+  #vbkPhotoBillingModal,
+  #vbkFullPhotoLiveModalV73,
+  #vbkExternalCamModal,
+  #hwPermissionModal,
+  #receiptModal,
+  #sketchNotesModal,
+  #splitPayModal,
+  #vbkSiriAiModal,
+  #vbkDailyRateModal,
+  #customerDisplayModal,
+  #checkAiModal,
+  #vbkAddCustomerModal,
+  #vbkCustomerStatusModal,
+  #vbkScanStagingModal,
+  #vbkCoinLedgerModal,
+  #v15PaidOverlay {
+    z-index: 99950 !important;
+  }
+
+  /* Bigger, more comfortable Current Bill panel on Laptop / Desktop */
+  @media (min-width: 960px) {
+    body.vbk-cashier-mode #vbkV15Root {
+      grid-template-columns: 84px minmax(0, 1fr) 440px !important;
+    }
+  }
+  @media (min-width: 1280px) {
+    body.vbk-cashier-mode #vbkV15Root {
+      grid-template-columns: 86px minmax(0, 1fr) 470px !important;
+    }
+  }
+
+  /* Persistent tab panes — hidden with display:none, NEVER destroyed! (0ms revisit!) */
+  #vbkV19PortalPark { display: none !important; }
+  .v19-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .v19-fchip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(52,211,153,0.28);
+    background: rgba(6,26,21,0.75);
+    color: #a7f3d0;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .v19-fchip.active {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #6ee7b7;
+    color: #03150e;
+  }
+  .v19-sort-sel {
+    margin-left: auto;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(52,211,153,0.3);
+    background: rgba(4,18,14,0.9);
+    color: #ecfdf5;
+    font-size: 11px;
+    font-weight: 800;
+    outline: none;
+  }
+
+  /* Session-Only Cashier Bills Card */
+  .v19-sess-bill-card {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(6,26,21,0.88);
+    border: 1px solid rgba(52,211,153,0.22);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .v19-sess-bill-card:hover { border-color: #8b5cf6; }
+
+  /* External Barcode Gun Live Banner */
+  #v19HidToast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100040;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #03150e;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 0 10px 26px -8px rgba(16,185,129,0.85);
+    display: none;
+  }
+
+  /* Owner Cashier History Panel inside ADVANCE -> Cashiers */
+  #vbkOwnerCashierHistoryPanel {
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #0d1424 0%, #161f35 100%);
+    border: 1px solid rgba(245, 208, 118, 0.28);
+    color: #f8fafc;
+  }
+  .v19-och-card {
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(15,23,42,0.75);
+    border: 1px solid rgba(148,163,184,0.22);
+    margin-top: 8px;
+  }
+  .v19-och-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .v19-och-bills {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148,163,184,0.16);
+    display: grid;
+    gap: 5px;
+  }
+  .v19-och-bill-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.04);
+    font-size: 11.5px;
+  }
+</style>
+
+
+<script id="vbkCashierV19Script">
+(function () {
+  'use strict';
+
+  var SESSION_BILLS_KEY = 'vbk_this_counter_session_bills_v1';
+  var v19 = {
+    stockFilter: 'all',  // all | instock | low
+    sortBy: 'az',        // az | price_asc | price_desc | stock_desc
+    sessionBills: [],
+    expandedCashier: {},
+    hidBuf: '',
+    hidTimer: null
+  };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(v, d) { var n = Number(v); return Number.isFinite(n) ? n : (d == null ? 0 : d); }
+  function getSess() {
+    try { return JSON.parse(localStorage.getItem('vbk_cashier_session_v1') || 'null'); } catch (_) { return null; }
+  }
+  function isCashierMode() {
+    var s = getSess();
+    return Boolean(document.body.classList.contains('vbk-cashier-mode') && s && s.cashier);
+  }
+  function getRole() {
+    var s = getSess();
+    if (s && s.cashier) return s.cashier.role === 'cashier_manager' ? 'cashier_manager' : 'cashier';
+    return 'owner';
+  }
+  function loadSessionBills() {
+    var s = getSess();
+    var k = SESSION_BILLS_KEY + ':' + ((s && s.token) ? s.token.slice(0, 16) : 'local');
+    try { v19.sessionBills = JSON.parse(sessionStorage.getItem(k) || '[]') || []; } catch (_) { v19.sessionBills = []; }
+  }
+  function saveSessionBills() {
+    var s = getSess();
+    var k = SESSION_BILLS_KEY + ':' + ((s && s.token) ? s.token.slice(0, 16) : 'local');
+    try { sessionStorage.setItem(k, JSON.stringify(v19.sessionBills.slice(0, 200))); } catch (_) {}
+  }
+
+  // Record every bill made in THIS cashier session (also synced to Main Supabase vbk_sales!)
+  function wrapCheckoutForSessionHistory() {
+    if (typeof window.checkoutBill !== 'function' || window.checkoutBill._v19SessWrapped) return;
+    var orig = window.checkoutBill;
+    window.checkoutBill = function (mode) {
+      var res = orig.apply(this, arguments);
+      var sale = window.lastGeneratedSaleObj;
+      if (sale && isCashierMode()) {
+        loadSessionBills();
+        v19.sessionBills.unshift({
+          id: sale.id,
+          total: num(sale.total, 0),
+          mode: mode || sale.mode || 'Cash',
+          price_tier: sale.price_tier || (window.vbkGetActivePriceTier ? window.vbkGetActivePriceTier() : 'normal'),
+          time: sale.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          items: Array.isArray(sale.items) ? sale.items : []
+        });
+        saveSessionBills();
+      }
+      return res;
+    };
+    window.checkoutBill._v19SessWrapped = true;
+  }
+
+  // =========================================================================
+  // 1) GLOBAL EXTERNAL BARCODE SCANNER GUN (USB/BT HID WEDGE) LISTENER
+  //    Works automatically from ANY Cashier tab — adds straight to Bill Cart!
+  // =========================================================================
+  function showHidBanner(msg) {
+    var el = document.getElementById('v19HidToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'v19HidToast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.style.display = 'none'; }, 2400);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!isCashierMode()) return;
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    // Ignore normal typing inside input fields / textareas
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'Enter') {
+      var code = v19.hidBuf.trim();
+      v19.hidBuf = '';
+      if (code.length >= 3) {
+        var prods = (window.currentUser && window.currentUser.products) || [];
+        var hit = prods.find(function (p) { return String(p.barcode || '').trim() === code; });
+        if (hit && typeof window.v15AddProd === 'function') {
+          window.v15AddProd(hit.id, document.getElementById('v15BillPanel'));
+          showHidBanner('🔍 Scanned & Added: ' + hit.name);
+        } else if (typeof window.handleScannedBarcodeValue === 'function') {
+          window.handleScannedBarcodeValue(code);
+        }
+      }
+      return;
+    }
+    if (e.key && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      v19.hidBuf += e.key;
+      clearTimeout(v19.hidTimer);
+      v19.hidTimer = setTimeout(function () { v19.hidBuf = ''; }, 140);
+    }
+  });
+
+  // =========================================================================
+  // 2) FIX VOICE AI & CAMERA MODALS SO THEY ALWAYS OPEN DIRECTLY IN CASHIER MODE
+  // =========================================================================
+  window.v15TriggerVoiceMic = function () {
+    // Open the real full-screen Voice Billing AI modal cleanly above V15!
+    if (typeof window.openFullBillingAiModalV62 === 'function') {
+      window.openFullBillingAiModalV62();
+      return;
+    }
+    var modal = document.getElementById('vbkFullBillingAiModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+    var btn = document.getElementById('btnBillingAiStart');
+    if (btn) btn.click();
+    else if (typeof window.toggleBillingAiStart === 'function') window.toggleBillingAiStart();
+  };
+
+  // Helper to ensure External Camera connect works directly inside Scan/Photo
+  window.v19ConnectExternalCam = function () {
+    if (typeof window.openExternalCameraConnectModal === 'function') {
+      window.openExternalCameraConnectModal('barcode');
+    } else if (typeof window.v15Nav === 'function') {
+      window.v15Nav('hardware');
+    }
+  };
+
+  // =========================================================================
+  // 3) PERSISTENT PORTAL PARK (ZERO BLACK FLASH / ZERO "LOADING..." ON REVISIT!)
+  // =========================================================================
+  function getPark() {
+    var pk = document.getElementById('vbkV19PortalPark');
+    if (!pk) {
+      pk = document.createElement('div');
+      pk.id = 'vbkV19PortalPark';
+      document.body.appendChild(pk);
+    }
+    return pk;
+  }
+
+  function showOnlyPortalInScreen(elId, hostId, prepFn) {
+    var scr = document.getElementById('v15Screen');
+    if (!scr) return;
+    var park = getPark();
+    ['advSec_stocks', 'advSec_scan', 'advSec_history', 'simSec_loose', 'leftHubToolPanel'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n && id !== elId && n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('v16-portal-wrap')) {
+        park.appendChild(n);
+      }
+    });
+    var host = document.getElementById(hostId);
+    if (!host) {
+      scr.innerHTML = '<div class="v16-portal-wrap" id="' + hostId + '"></div>';
+      host = document.getElementById(hostId);
+    }
+    var target = document.getElementById(elId);
+    if (target) {
+      target.classList.remove('hidden');
+      target.style.display = 'block';
+      if (target.parentNode !== host) host.appendChild(target);
+      if (typeof prepFn === 'function') prepFn(target);
+    }
+  }
+
+  // Override v15Nav cleanly so revisiting ANY tab is 0ms INSTANT!
+  function installV19NavOverride() {
+    if (typeof window.v15Nav !== 'function' || window.v15Nav._v19Final) return;
+    var prevNav = window.v15Nav;
+    window.v15Nav = function (tab) {
+      var role = getRole();
+      if (role === 'cashier' && tab === 'stock_update') tab = 'stocks';
+
+      // Call base nav ONLY for billing / voice / scan (clean lightweight renders)
+      if (tab === 'billing' || tab === 'voice' || tab === 'scan') {
+        var r = prevNav.apply(this, [tab]);
+        if (tab === 'billing') injectBillingFilters();
+        if (tab === 'scan') injectExtCamButton();
+        return r;
+      }
+
+      // Update sidebar active highlight directly
+      var sb = document.getElementById('v15Sidebar');
+      if (sb) {
+        Array.from(sb.querySelectorAll('.v15-nav-btn')).forEach(function (b) {
+          var oc = b.getAttribute('onclick') || '';
+          b.classList.toggle('active', oc.indexOf("'" + tab + "'") >= 0);
+        });
+      }
+
+      if (tab === 'stocks') {
+        showOnlyPortalInScreen('advSec_stocks', 'v19StocksHost', function () {
+          if (typeof window.vbkToggleStockSubView === 'function') window.vbkToggleStockSubView('inv');
+        });
+      } else if (tab === 'stock_update' && role === 'cashier_manager') {
+        showOnlyPortalInScreen('advSec_scan', 'v19UpdateHost', function () {
+          if (typeof window.renderBulkStockGrid === 'function' && !document.querySelector('#vbkBulkStockGridBody tr')) {
+            try { window.renderBulkStockGrid(); } catch (_) {}
+          }
+        });
+      } else if (tab === 'loose') {
+        showOnlyPortalInScreen('simSec_loose', 'v19LooseHost');
+      } else if (tab === 'hardware') {
+        showOnlyPortalInScreen('leftHubToolPanel', 'v19HwHost', function () {
+          if (typeof window.renderHardwareHubPanelNow === 'function') {
+            try { window.renderHardwareHubPanelNow(); } catch (_) {}
+          }
+        });
+      } else if (tab === 'bills' || tab === 'history') {
+        renderSessionOnlyBillsTab(tab === 'history' && role === 'cashier_manager' ? 'batches' : 'session');
+      }
+    };
+    window.v15Nav._v19Final = true;
+  }
+
+  // =========================================================================
+  // 4) SESSION-ONLY CASHIER BILLS TAB (NOT mixed with Main Owner history!)
+  // =========================================================================
+  function renderSessionOnlyBillsTab(sub) {
+    var scr = document.getElementById('v15Screen');
+    if (!scr) return;
+    loadSessionBills();
+    var isMgr = getRole() === 'cashier_manager';
+    var total = v19.sessionBills.reduce(function (a, b) { return a + num(b.total, 0); }, 0);
+
+    var headerHtml =
+      '<div class="v17-unified-tabs">' +
+        '<button type="button" class="v17-utab' + (sub === 'session' ? ' active' : '') + '" onclick="window.v19ShowBillsSub(\'session\')">🧾 This Session Bills (' + v19.sessionBills.length + ')</button>' +
+        (isMgr ? '<button type="button" class="v17-utab' + (sub === 'batches' ? ' active' : '') + '" onclick="window.v19ShowBillsSub(\'batches\')">🕒 Stock Batch History</button>' : '') +
+      '</div>';
+
+    if (sub === 'batches' && isMgr) {
+      scr.innerHTML = headerHtml + '<div class="v16-portal-wrap" id="v19BatchOnlyHost"></div>';
+      var bHost = document.getElementById('v19BatchOnlyHost');
+      var bp = document.getElementById('vbkBatchHistoryPanel');
+      if (bp) {
+        bp.classList.add('open');
+        bp.style.display = 'block';
+        bHost.appendChild(bp);
+        if (typeof window.vbkRefreshStockBatches === 'function') window.vbkRefreshStockBatches();
+      }
+      return;
+    }
+
+    var listHtml = v19.sessionBills.length
+      ? v19.sessionBills.map(function (b) {
+          var itemNames = (b.items || []).map(function (i) { return esc(i.name) + ' ×' + i.qty; }).join(', ');
+          return '<div class="v19-sess-bill-card">' +
+            '<div><b>' + esc(b.id) + '</b> · <span style="color:#6ee7b7">' + esc(b.mode) + '</span> · <span style="font-size:10.5px;color:#fde68a">' + esc(String(b.price_tier || 'normal').toUpperCase()) + '</span>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:2px">' + esc(b.time) + (itemNames ? ' · ' + itemNames : '') + '</div></div>' +
+            '<b style="font-size:16px;color:#fde68a">₹' + Math.round(num(b.total, 0)) + '</b></div>';
+        }).join('')
+      : '<div style="text-align:center;color:#94a3b8;padding:34px 16px;border:1px dashed rgba(52,211,153,.3);border-radius:16px">No bills created in <b>this counter session</b> yet.<br><span style="font-size:11px">All bills you create here are automatically sent to the Main Store Cashier History!</span></div>';
+
+    scr.innerHTML =
+      headerHtml +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px 14px;border-radius:14px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.3)">' +
+        '<span style="font-size:12px;color:#a7f3d0;font-weight:800">Session Summary · Saved live to Main Account</span>' +
+        '<b style="font-size:15px;color:#fde68a">' + v19.sessionBills.length + ' bill(s) · ₹' + Math.round(total).toLocaleString('en-IN') + '</b>' +
+      '</div>' +
+      '<div style="display:grid;gap:8px">' + listHtml + '</div>';
+  }
+  window.v19ShowBillsSub = function (sub) { renderSessionOnlyBillsTab(sub); };
+
+  // =========================================================================
+  // 5) BILLING PAGE SEARCH + STOCK FILTER + SORT BAR
+  // =========================================================================
+  function injectBillingFilters() {
+    var scr = document.getElementById('v15Screen');
+    var grid = scr && scr.querySelector('.v15-prod-grid');
+    if (!scr || !grid || document.getElementById('v19FilterRow')) return;
+    var row = document.createElement('div');
+    row.id = 'v19FilterRow';
+    row.className = 'v19-filter-row';
+    row.innerHTML =
+      '<button type="button" class="v19-fchip' + (v19.stockFilter==='all'?' active':'') + '" onclick="window.v19SetFilter(\'all\')">All Items</button>' +
+      '<button type="button" class="v19-fchip' + (v19.stockFilter==='instock'?' active':'') + '" onclick="window.v19SetFilter(\'instock\')">✓ In Stock</button>' +
+      '<button type="button" class="v19-fchip' + (v19.stockFilter==='low'?' active':'') + '" onclick="window.v19SetFilter(\'low\')">⚠ Low Stock</button>' +
+      '<select class="v19-sort-sel" onchange="window.v19SetSort(this.value)">' +
+        '<option value="az"' + (v19.sortBy==='az'?' selected':'') + '>Sort: A → Z</option>' +
+        '<option value="price_asc"' + (v19.sortBy==='price_asc'?' selected':'') + '>Price: Low → High</option>' +
+        '<option value="price_desc"' + (v19.sortBy==='price_desc'?' selected':'') + '>Price: High → Low</option>' +
+        '<option value="stock_desc"' + (v19.sortBy==='stock_desc'?' selected':'') + '>Stock: High → Low</option>' +
+      '</select>';
+    grid.insertAdjacentElement('beforebegin', row);
+    applyGridFilterAndSort(grid);
+  }
+  function applyGridFilterAndSort(grid) {
+    var cards = Array.from(grid.querySelectorAll('.v15-prod-card'));
+    if (!cards.length) return;
+    cards.forEach(function (card) {
+      var stkTxt = (card.querySelector('.v15-prod-stk')?.textContent || '0');
+      var stkVal = parseFloat(stkTxt) || 0;
+      var show = true;
+      if (v19.stockFilter === 'instock') show = stkVal > 0;
+      else if (v19.stockFilter === 'low') show = stkVal <= 5;
+      card.style.display = show ? '' : 'none';
+    });
+    cards.sort(function (a, b) {
+      var pa = parseFloat((a.querySelector('.v15-prod-price')?.textContent || '0').replace(/[^\d.]/g, '')) || 0;
+      var pb = parseFloat((b.querySelector('.v15-prod-price')?.textContent || '0').replace(/[^\d.]/g, '')) || 0;
+      var sa = parseFloat(a.querySelector('.v15-prod-stk')?.textContent || '0') || 0;
+      var sb = parseFloat(b.querySelector('.v15-prod-stk')?.textContent || '0') || 0;
+      var na = (a.querySelector('.v15-prod-name')?.textContent || '').toLowerCase();
+      var nb = (b.querySelector('.v15-prod-name')?.textContent || '').toLowerCase();
+      if (v19.sortBy === 'price_asc') return pa - pb;
+      if (v19.sortBy === 'price_desc') return pb - pa;
+      if (v19.sortBy === 'stock_desc') return sb - sa;
+      return na.localeCompare(nb);
+    });
+    cards.forEach(function (c) { grid.appendChild(c); });
+  }
+  window.v19SetFilter = function (f) {
+    v19.stockFilter = f;
+    document.querySelectorAll('#v19FilterRow .v19-fchip').forEach(function (b, idx) {
+      b.classList.toggle('active', ['all','instock','low'][idx] === f);
+    });
+    var grid = document.querySelector('#v15Screen .v15-prod-grid');
+    if (grid) applyGridFilterAndSort(grid);
+  };
+  window.v19SetSort = function (s) {
+    v19.sortBy = s;
+    var grid = document.querySelector('#v15Screen .v15-prod-grid');
+    if (grid) applyGridFilterAndSort(grid);
+  };
+
+  function injectExtCamButton() {
+    var box = document.querySelector('#v15Screen .v15-cam-box');
+    if (!box || document.getElementById('v19ExtCamPickBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'v19ExtCamPickBtn';
+    b.type = 'button';
+    b.className = 'v15-icon-pill';
+    b.style.zIndex = '2';
+    b.onclick = window.v19ConnectExternalCam;
+    b.textContent = '📹 Use External Camera / Phone Cam';
+    box.appendChild(b);
+  }
+
+  // =========================================================================
+  // 6) OWNER "CASHIER HISTORY" PANEL (Per-Cashier Bills, Totals & Payment Split!)
+  // =========================================================================
+  async function renderOwnerCashierHistory() {
+    var sec = document.getElementById('advSec_cashiers');
+    if (!sec || isCashierMode()) return;
+    var panel = document.getElementById('vbkOwnerCashierHistoryPanel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'vbkOwnerCashierHistoryPanel';
+      sec.appendChild(panel);
+    }
+    var sales = (window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : [];
+    var sb = window.supabaseClient || null;
+    var cashierSales = sales.filter(function (s) { return s && s.created_by_cashier_id; });
+
+    // Pull latest cashier-tagged bills from Supabase if online
+    if (sb && window.currentUser && !window.currentUser.isCashierSession) {
+      try {
+        var r = await Promise.race([
+          sb.from('vbk_sales').select('*').not('created_by_cashier_id', 'is', null).order('sale_ts', { ascending: false }).limit(200),
+          new Promise(function (_, rej) { setTimeout(function () { rej(new Error('t')); }, 2500); })
+        ]);
+        if (r && !r.error && Array.isArray(r.data)) cashierSales = r.data;
+      } catch (_) {}
+    }
+
+    // Group by cashier ID
+    var byCashier = {};
+    cashierSales.forEach(function (s) {
+      var cid = String(s.created_by_cashier_id || 'unknown');
+      if (!byCashier[cid]) byCashier[cid] = { id: cid, bills: [], total: 0, cash: 0, upi: 0, card: 0, kadan: 0 };
+      var g = byCashier[cid];
+      var amt = num(s.total, 0);
+      g.bills.push(s);
+      g.total += amt;
+      var m = String(s.payment_mode || s.mode || 'Cash').toLowerCase();
+      if (m.includes('upi')) g.upi += amt;
+      else if (m.includes('card')) g.card += amt;
+      else if (m.includes('kadan')) g.kadan += amt;
+      else g.cash += amt;
+    });
+
+    var groups = Object.values(byCashier);
+    var cards = groups.length
+      ? groups.map(function (g) {
+          var isOpen = Boolean(v19.expandedCashier[g.id]);
+          var rows = isOpen ? g.bills.map(function (b) {
+            return '<div class="v19-och-bill-row">' +
+              '<span><b>' + esc(b.client_sale_id || b.id) + '</b> · ' + esc(b.sale_time || b.time || '') + ' · <span style="color:#6ee7b7">' + esc(b.payment_mode || b.mode || 'Cash') + '</span></span>' +
+              '<b style="color:#fde68a">₹' + Math.round(num(b.total, 0)) + '</b></div>';
+          }).join('') : '';
+          return '<div class="v19-och-card">' +
+            '<div class="v19-och-head" onclick="window.v19ToggleOwnerCashier(\'' + esc(g.id) + '\')">' +
+              '<div><b style="font-size:13.5px;color:#f5d076">🧑‍💼 Cashier ID: ' + esc(g.id.slice(0, 12)) + '</b>' +
+              '<div style="font-size:11px;color:#94a3b8;margin-top:2px">Cash ₹' + Math.round(g.cash) + ' · UPI ₹' + Math.round(g.upi) + ' · Card ₹' + Math.round(g.card) + ' · Kadan ₹' + Math.round(g.kadan) + '</div></div>' +
+              '<div style="text-align:right"><b style="color:#34d399;font-size:15px">₹' + Math.round(g.total).toLocaleString('en-IN') + '</b>' +
+              '<div style="font-size:10.5px;color:#cbd5e1">' + g.bills.length + ' bill(s) ' + (isOpen ? '▲' : '▼') + '</div></div>' +
+            '</div>' +
+            (isOpen ? '<div class="v19-och-bills">' + rows + '</div>' : '') +
+          '</div>';
+        }).join('')
+      : '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:12px">No cashier bills recorded yet. Every bill created from any Cashier / Manager counter appears here grouped by cashier.</div>';
+
+    panel.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<div><h3 style="margin:0;font-size:16px;font-weight:900;color:#f5d076">📜 Cashier History (Counter-Wise)</h3>' +
+        '<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8">See exactly which cashier billed how many bills, payment split &amp; full bill list.</p></div>' +
+        '<button type="button" class="vbk-s12-btn vbk-s12-btn-dark" onclick="window.v19RefreshOwnerCashierHistory()">🔄 Refresh</button>' +
+      '</div>' + cards;
+  }
+  window.v19ToggleOwnerCashier = function (id) {
+    v19.expandedCashier[id] = !v19.expandedCashier[id];
+    renderOwnerCashierHistory();
+  };
+  window.v19RefreshOwnerCashierHistory = renderOwnerCashierHistory;
+
+  function bootV19() {
+    wrapCheckoutForSessionHistory();
+    installV19NavOverride();
+    if (!isCashierMode() && document.getElementById('advSec_cashiers')) {
+      renderOwnerCashierHistory();
+    }
+    if (isCashierMode()) injectBillingFilters();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV19);
+  else bootV19();
+  window.addEventListener('load', function () { setTimeout(bootV19, 700); });
+  setInterval(function () {
+    wrapCheckoutForSessionHistory();
+    installV19NavOverride();
+    if (!isCashierMode() && document.getElementById('advSec_cashiers') && !document.getElementById('advSec_cashiers').classList.contains('hidden') && !document.getElementById('vbkOwnerCashierHistoryPanel')) {
+      renderOwnerCashierHistory();
+    }
+  }, 900);
+})();
+</script>
+
 </body>
 
 </html>
