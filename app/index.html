@@ -63460,6 +63460,542 @@ window.vbkCreateLiveMic = function (o) {
 })();
 </script>
 
+
+
+
+
+
+
+<style id="vbkPosV14Style">
+  /* ===== V14: CLASSIC FULL-SCREEN SPLIT POS COUNTER & ANIMATED WELCOME ===== */
+
+  /* 1) Animated Welcome Overlay (after Cashier / Manager Login) */
+  #vbkCounterWelcome {
+    position: fixed;
+    inset: 0;
+    z-index: 100020;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 40%, #0b2c38 0%, #050b14 70%);
+    backdrop-filter: blur(14px);
+    color: #f8fafc;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  #vbkCounterWelcome.manager {
+    background: radial-gradient(circle at 50% 40%, #241a4a 0%, #080714 72%);
+  }
+  #vbkCounterWelcome.show {
+    display: flex;
+    opacity: 1;
+  }
+  #vbkCounterWelcome.fadeout {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .vbk-wc-card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+    padding: 36px 28px;
+    border-radius: 28px;
+    background: rgba(10, 16, 28, 0.82);
+    border: 1.5px solid rgba(34, 211, 238, 0.48);
+    box-shadow: 0 32px 80px -20px rgba(0,0,0,0.85), 0 0 60px -18px rgba(34,211,238,0.45);
+    animation: vbkWcPop 0.58s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  }
+  #vbkCounterWelcome.manager .vbk-wc-card {
+    border-color: rgba(245, 208, 118, 0.55);
+    box-shadow: 0 32px 80px -20px rgba(0,0,0,0.85), 0 0 60px -18px rgba(245,208,118,0.45);
+  }
+  @keyframes vbkWcPop {
+    0% { opacity: 0; transform: scale(0.84) translateY(18px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .vbk-wc-ring {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 36px;
+    background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(16,185,129,0.2));
+    border: 2px solid rgba(34,211,238,0.65);
+    box-shadow: 0 0 28px rgba(34,211,238,0.45);
+    animation: vbkWcPulse 1.6s ease-in-out infinite;
+  }
+  #vbkCounterWelcome.manager .vbk-wc-ring {
+    background: linear-gradient(135deg, rgba(245,208,118,0.22), rgba(99,102,241,0.25));
+    border-color: rgba(245,208,118,0.7);
+    box-shadow: 0 0 28px rgba(245,208,118,0.45);
+  }
+  @keyframes vbkWcPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+  .vbk-wc-eyebrow {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #67e8f9;
+    margin-bottom: 6px;
+  }
+  #vbkCounterWelcome.manager .vbk-wc-eyebrow { color: #fde68a; }
+  .vbk-wc-store {
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin: 0;
+    background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #34d399 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  #vbkCounterWelcome.manager .vbk-wc-store {
+    background: linear-gradient(90deg, #fff8dc 0%, #f5d076 55%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .vbk-wc-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #22d3ee, #10b981);
+    color: #031518;
+  }
+  #vbkCounterWelcome.manager .vbk-wc-role {
+    background: linear-gradient(135deg, #fff4cc, #f5d076, #d4af37);
+    color: #130f25;
+  }
+  .vbk-wc-progress {
+    width: 100%;
+    height: 4px;
+    margin-top: 24px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .vbk-wc-progress > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22d3ee, #10b981);
+    animation: vbkWcBar 2.1s linear forwards;
+  }
+  #vbkCounterWelcome.manager .vbk-wc-progress > i {
+    background: linear-gradient(90deg, #f5d076, #818cf8);
+  }
+  @keyframes vbkWcBar { to { width: 100%; } }
+
+  /* 2) Full-Screen Classic POS Counter Background & Width */
+  body.vbk-role-cashier {
+    background: radial-gradient(circle at 12% 10%, #072630 0%, #06131a 46%, #050a10 100%) !important;
+  }
+  body.vbk-role-cashier_manager {
+    background: radial-gradient(circle at 12% 10%, #1b1536 0%, #0c0d1c 48%, #060811 100%) !important;
+  }
+  body.vbk-cashier-mode #vbkCounterTabShell {
+    max-width: 1560px !important;
+    padding: 0 14px !important;
+  }
+  body.vbk-cashier-mode #simpleView,
+  body.vbk-cashier-mode #advanceView {
+    max-width: 1560px !important;
+    width: 100% !important;
+    padding: 10px 14px 16px !important;
+  }
+
+  /* 3) Classic 2-Column Split POS Billing Layout (Left: Selected Mode | Right: Sticky Live Bill Cart) */
+  @media (min-width: 960px) {
+    body.vbk-cashier-mode #simSec_billing {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.28fr) minmax(380px, 0.92fr) !important;
+      gap: 16px !important;
+      align-items: start !important;
+    }
+    body.vbk-cashier-mode #simSec_billing > #billingAiHeroStage {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      margin-top: 0 !important;
+    }
+    body.vbk-cashier-mode #simSec_billing > #vbkInstantScanCard {
+      grid-column: 1 !important;
+      grid-row: 2 !important;
+      margin-top: 0 !important;
+    }
+    body.vbk-cashier-mode #simSec_billing > #vbkStocksBillingLaunch {
+      grid-column: 1 !important;
+      grid-row: 3 !important;
+      margin-top: 0 !important;
+    }
+    body.vbk-cashier-mode #simSec_billing > #vbkMainBillCartCard {
+      grid-column: 2 !important;
+      grid-row: 1 / span 6 !important;
+      position: sticky !important;
+      top: 74px !important;
+      max-height: calc(100vh - 165px) !important;
+      overflow-y: auto !important;
+      z-index: 6 !important;
+      margin-top: 0 !important;
+    }
+  }
+  /* Hide ALL non-billing clutter inside Counter Mode (clean classic POS!) */
+  body.vbk-cashier-mode #v6QuickBar,
+  body.vbk-cashier-mode #billingTopSalesTodayBar,
+  body.vbk-cashier-mode #vbkCarNoticeLane,
+  body.vbk-cashier-mode #vbkMiniDashboard,
+  body.vbk-cashier-mode #simSec_billing .vbk-playing-cards-wrap,
+  body.vbk-cashier-mode #simSec_billing [id*="PlayingCard"],
+  body.vbk-cashier-mode #simSec_billing [id*="LowStockTow"],
+  body.vbk-cashier-mode #simSec_billing [onclick*="goLowStocks"],
+  body.vbk-cashier-mode .vbk-empty-mode-divider {
+    display: none !important;
+  }
+
+  /* 4) Ultra-clean Bottom Action Bar (Go to Stocks / Hardware / Bills) */
+  #vbkCounterBottomStrip {
+    display: none;
+    position: relative;
+    margin: 14px auto 22px;
+    width: fit-content;
+    z-index: 20;
+    padding: 6px 10px;
+    border-radius: 999px;
+    gap: 8px;
+    align-items: center;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 40px -12px rgba(0,0,0,0.85);
+    max-width: 96vw;
+    overflow-x: auto;
+  }
+  body.vbk-cashier-mode #vbkCounterBottomStrip { display: flex; }
+  body.vbk-role-cashier #vbkCounterBottomStrip {
+    background: rgba(5, 30, 40, 0.94);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+  }
+  body.vbk-role-cashier_manager #vbkCounterBottomStrip {
+    background: rgba(20, 15, 42, 0.94);
+    border: 1px solid rgba(245, 208, 118, 0.48);
+  }
+  .vbk-cb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.08);
+    color: #f8fafc;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .15s ease, background .18s ease;
+  }
+  .vbk-cb-btn:active { transform: scale(0.95); }
+  .vbk-cb-btn.primary {
+    background: linear-gradient(135deg, #22d3ee, #10b981);
+    color: #031518;
+    border-color: transparent;
+  }
+  body.vbk-role-cashier_manager .vbk-cb-btn.primary {
+    background: linear-gradient(135deg, #fff4cc, #f5d076, #d4af37);
+    color: #130f25;
+  }
+
+  /* 5) Ultra-Clean Drawers: Hide ALL unnecessary owner cards/tools inside 3-dot & UID drawers! */
+  body.vbk-cashier-mode #profileDrawerPanel > .overflow-y-auto > *:not(#vbkProfileBranchCard):not(#vbkDrawerHwCard),
+  body.vbk-cashier-mode #leftHubPanel > .overflow-y-auto > *:not(#vbkHubBranchCard):not(#vbkHubHwQuickBtn):not(#leftHubToolView):not(#leftHubLiveContent):not(.vbk-hw-keep) {
+    display: none !important;
+  }
+  /* When user explicitly opens Hardware tool inside leftHubDrawer, show the live tool panel cleanly! */
+  body.vbk-cashier-mode #leftHubPanel.vbk-hw-open > .overflow-y-auto > #leftHubToolContent,
+  body.vbk-cashier-mode #leftHubPanel.vbk-hw-open > .overflow-y-auto > [id*="hub"],
+  body.vbk-cashier-mode #leftHubPanel.vbk-hw-open > .overflow-y-auto > [id*="Hub"],
+  body.vbk-cashier-mode #leftHubPanel.vbk-hw-open > .overflow-y-auto > div {
+    display: block !important;
+  }
+
+  /* Hardware Setup shortcut card inside right drawer */
+  .vbk-hw-card-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    background: linear-gradient(135deg, rgba(14,116,144,0.28), rgba(15,23,42,0.9));
+    color: #e0f2fe;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-weight: 800;
+  }
+  .vbk-hw-card-btn:hover { border-color: #38bdf8; }
+
+  /* Billing Mode Selector Pill inside Top Bar */
+  .vbk-c14-mode-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding-right: 6px;
+    border-right: 1px solid rgba(255,255,255,0.14);
+  }
+  @media (max-width: 640px) {
+    .vbk-c14-mode-group { border-right: none; padding-right: 0; }
+    .vbk-cb-btn { padding: 7px 11px; font-size: 11px; }
+  }
+</style>
+
+
+<script id="vbkPosV14Script">
+(function () {
+  'use strict';
+
+  var welcomeTimer = null;
+  var activeBillingMode = 'all'; // 'all' | 'voice' | 'scan' | 'loose'
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function getCashierSess() {
+    try { return JSON.parse(localStorage.getItem('vbk_cashier_session_v1') || 'null'); } catch (_) { return null; }
+  }
+  function getRole() {
+    var s = getCashierSess();
+    if (s && s.cashier) return s.cashier.role === 'cashier_manager' ? 'cashier_manager' : 'cashier';
+    return 'owner';
+  }
+
+  // =========================================================================
+  // 1) ANIMATED WELCOME SPLASH: "Welcome (Store Name) Cashier / (Manager)"
+  // =========================================================================
+  window.vbkShowCounterWelcome = function (storeName, role) {
+    var el = document.getElementById('vbkCounterWelcome');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'vbkCounterWelcome';
+      el.addEventListener('click', function () { dismissWelcome(); });
+      document.body.appendChild(el);
+    }
+    var isMgr = role === 'cashier_manager';
+    var cleanStore = String(storeName || 'VSmart Store').trim();
+    el.className = isMgr ? 'manager' : '';
+    el.innerHTML =
+      '<div class="vbk-wc-card">' +
+        '<div class="vbk-wc-ring">' + (isMgr ? '🧑‍💼' : '🧾') + '</div>' +
+        '<div class="vbk-wc-eyebrow">WELCOME TO</div>' +
+        '<h1 class="vbk-wc-store">' + esc(cleanStore) + '</h1>' +
+        '<div class="vbk-wc-role">' + (isMgr ? 'Cashier (Manager)' : 'Cashier Counter') + '</div>' +
+        '<p style="margin:14px 0 0;font-size:12px;color:#94a3b8;font-weight:700">' +
+          (isMgr ? 'Linked Store · Billing, Stocks &amp; Batch History Ready' : 'Linked Store · Live Bill Counter Ready') +
+        '</p>' +
+        '<div class="vbk-wc-progress"><i></i></div>' +
+        '<div style="margin-top:10px;font-size:10.5px;color:#64748b">Tap anywhere to start immediately</div>' +
+      '</div>';
+
+    requestAnimationFrame(function () { el.classList.add('show'); });
+    clearTimeout(welcomeTimer);
+    welcomeTimer = setTimeout(dismissWelcome, 2250);
+  };
+
+  function dismissWelcome() {
+    var el = document.getElementById('vbkCounterWelcome');
+    if (!el) return;
+    clearTimeout(welcomeTimer);
+    el.classList.add('fadeout');
+    setTimeout(function () { el.classList.remove('show', 'fadeout'); }, 450);
+  }
+
+  // Trigger welcome splash automatically right after real Cashier Login!
+  var _origSubmit = window.vbkSubmitCashierLogin;
+  function hookCashierLoginWelcome() {
+    if (typeof window.vbkSubmitCashierLogin !== 'function' || window.vbkSubmitCashierLogin._v14Welcome) return;
+    var orig = window.vbkSubmitCashierLogin;
+    window.vbkSubmitCashierLogin = async function () {
+      var res = await orig.apply(this, arguments);
+      var s = getCashierSess();
+      if (s && s.cashier) {
+        window.vbkShowCounterWelcome(s.cashier.shop_name || 'VSmart Store', s.cashier.role);
+        setTimeout(function () { applyV14PosPolish(); }, 180);
+      }
+      return res;
+    };
+    window.vbkSubmitCashierLogin._v14Welcome = true;
+  }
+
+  // =========================================================================
+  // 2) HARDWARE CONNECTION HUB OPENER (Available for BOTH Cashier & Manager!)
+  // =========================================================================
+  window.vbkOpenCounterHardwareHub = function () {
+    if (typeof window.closeProfileDrawer === 'function') window.closeProfileDrawer();
+    var lp = document.getElementById('leftHubPanel');
+    if (lp) lp.classList.add('vbk-hw-open');
+    if (typeof window.openLeftHubDrawer === 'function') window.openLeftHubDrawer();
+    if (typeof window.openLeftHubTool === 'function') window.openLeftHubTool('printer');
+  };
+
+  // =========================================================================
+  // 3) FOCUS SELECTED BILLING MODE ON LEFT SIDE (Cart stays sticky on RIGHT!)
+  // =========================================================================
+  window.vbkFocusBillingMode = function (mode) {
+    activeBillingMode = mode || 'all';
+    if (typeof window.vbkSelectCounterTab === 'function') {
+      if (mode === 'loose') {
+        var simple = document.getElementById('simpleView');
+        var adv = document.getElementById('advanceView');
+        if (typeof window.setAppMode === 'function') window.setAppMode('simple');
+        if (simple) { simple.classList.remove('hidden', 'vbk-c13-hide'); simple.style.display = 'block'; }
+        if (adv) { adv.classList.add('hidden'); adv.classList.remove('vbk-c13-show'); adv.style.display = 'none'; }
+        if (typeof window.setSimpleTab === 'function') window.setSimpleTab('loose');
+        return;
+      }
+      window.vbkSelectCounterTab('billing');
+    }
+    var sec = document.getElementById('simSec_billing');
+    if (!sec) return;
+    var aiEl = document.getElementById('billingAiHeroStage');
+    var scEl = document.getElementById('vbkInstantScanCard');
+    var lnEl = document.getElementById('vbkStocksBillingLaunch');
+    if (aiEl) aiEl.style.display = (mode === 'all' || mode === 'voice') ? '' : 'none';
+    if (scEl) scEl.style.display = (mode === 'all' || mode === 'scan') ? '' : 'none';
+    if (lnEl) lnEl.style.display = (mode === 'all') ? '' : 'none';
+    document.querySelectorAll('[data-vbk-bmode]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-vbk-bmode') === mode);
+    });
+  };
+
+  // =========================================================================
+  // 4) BOTTOM QUICK STRIP ("Go to Stocks", "Hardware", "Bills")
+  // =========================================================================
+  function ensureBottomStrip() {
+    var role = getRole();
+    var el = document.getElementById('vbkCounterBottomStrip');
+    if (role === 'owner') {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'vbkCounterBottomStrip';
+      document.body.appendChild(el);
+    }
+    if (role === 'cashier_manager') {
+      el.innerHTML =
+        '<button type="button" class="vbk-cb-btn primary" onclick="window.vbkSelectCounterTab(\'billing\')">🧾 Billing</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkSelectCounterTab(\'stocks\')">📦 Stocks</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkSelectCounterTab(\'update\')">➕ Stock Update</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkSelectCounterTab(\'batches\')">🕒 Recent Stocks</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkSelectCounterTab(\'bills\')">📜 Bills</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkOpenCounterHardwareHub()">🔌 Hardware</button>';
+    } else {
+      el.innerHTML =
+        '<button type="button" class="vbk-cb-btn primary" onclick="window.vbkSelectCounterTab(\'billing\')">🧾 Billing</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkSelectCounterTab(\'stocks\')">📦 Go to Stocks</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkSelectCounterTab(\'bills\')">📜 My Bills</button>' +
+        '<button type="button" class="vbk-cb-btn" onclick="window.vbkOpenCounterHardwareHub()">🔌 Hardware</button>';
+    }
+  }
+
+  // =========================================================================
+  // 5) HARDWARE CARD INSIDE CLEANED 3-DOT & UID DRAWERS
+  // =========================================================================
+  function ensureDrawerHardwareShortcuts() {
+    var role = getRole();
+    var dCard = document.getElementById('vbkDrawerHwCard');
+    var hCard = document.getElementById('vbkHubHwQuickBtn');
+    if (role === 'owner') {
+      if (dCard) dCard.remove();
+      if (hCard) hCard.remove();
+      return;
+    }
+    var btnHtml =
+      '<button type="button" class="vbk-hw-card-btn" onclick="window.vbkOpenCounterHardwareHub()">' +
+        '<div>' +
+          '<div style="font-size:13px">🔌 Hardware Setup</div>' +
+          '<div style="font-size:10.5px;color:#93c5fd;font-weight:700">Printer · Barcode · Camera · UPI · Scale · Mic</div>' +
+        '</div>' +
+        '<span style="font-size:16px">→</span>' +
+      '</button>';
+    var pBody = document.querySelector('#profileDrawerPanel > .overflow-y-auto');
+    if (pBody) {
+      if (!dCard) { dCard = document.createElement('div'); dCard.id = 'vbkDrawerHwCard'; pBody.appendChild(dCard); }
+      dCard.innerHTML = btnHtml;
+    }
+    var hBody = document.querySelector('#leftHubPanel > .overflow-y-auto');
+    if (hBody) {
+      if (!hCard) { hCard = document.createElement('div'); hCard.id = 'vbkHubHwQuickBtn'; hBody.appendChild(hCard); }
+      hCard.innerHTML = btnHtml;
+    }
+  }
+
+  // =========================================================================
+  // 6) UPGRADE TOP BAR WITH BILLING MODE SWITCHERS + HARDWARE BUTTON
+  // =========================================================================
+  function enhanceTopCounterBar() {
+    var role = getRole();
+    if (role === 'owner') return;
+    var tabsWrap = document.querySelector('#vbkCounterTabShell .vbk-c13-tabs');
+    if (!tabsWrap || document.getElementById('vbkC14ModeRow')) return;
+
+    var modeRow = document.createElement('div');
+    modeRow.id = 'vbkC14ModeRow';
+    modeRow.className = 'vbk-c14-mode-group';
+    modeRow.innerHTML =
+      '<button type="button" data-vbk-bmode="all" class="vbk-c13-tab active" onclick="window.vbkFocusBillingMode(\'all\')">⚡ All Modes</button>' +
+      '<button type="button" data-vbk-bmode="voice" class="vbk-c13-tab" onclick="window.vbkFocusBillingMode(\'voice\')">🎙️ Voice AI</button>' +
+      '<button type="button" data-vbk-bmode="scan" class="vbk-c13-tab" onclick="window.vbkFocusBillingMode(\'scan\')">🔍 Barcode / Photo</button>' +
+      '<button type="button" data-vbk-bmode="loose" class="vbk-c13-tab" onclick="window.vbkFocusBillingMode(\'loose\')">⚖️ Loose</button>';
+
+    tabsWrap.insertBefore(modeRow, tabsWrap.firstChild);
+
+    // Add Hardware Setup button right next to mode chip on top bar
+    var bar = document.querySelector('#vbkCounterTabShell .vbk-c13-bar');
+    if (bar && !document.getElementById('vbkTopHwBtn')) {
+      var hwBtn = document.createElement('button');
+      hwBtn.id = 'vbkTopHwBtn';
+      hwBtn.type = 'button';
+      hwBtn.className = 'vbk-c13-tab';
+      hwBtn.style.cssText = 'border-color:rgba(56,189,248,0.45);color:#7dd3fc;';
+      hwBtn.onclick = function () { window.vbkOpenCounterHardwareHub(); };
+      hwBtn.innerHTML = '🔌 Hardware';
+      bar.appendChild(hwBtn);
+    }
+  }
+
+  function applyV14PosPolish() {
+    hookCashierLoginWelcome();
+    ensureBottomStrip();
+    ensureDrawerHardwareShortcuts();
+    enhanceTopCounterBar();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyV14PosPolish);
+  else applyV14PosPolish();
+  window.addEventListener('load', function () { setTimeout(applyV14PosPolish, 500); });
+  new MutationObserver(function () { applyV14PosPolish(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  setInterval(function () { if (getRole() !== 'owner' && !document.getElementById('vbkC14ModeRow')) enhanceTopCounterBar(); }, 600);
+})();
+</script>
+
 </body>
 
 </html>
