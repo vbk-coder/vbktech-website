@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:15px -apple-system,sans-serif;padding:16px;word-break:break-word}</style>
+<h3>Live voice connection test</h3><div id="o">Testing...</div>
+<script>
+const out = document.getElementById('o');
+const log = t => { const d = document.createElement('p'); d.textContent = t; out.appendChild(d); };
+async function test(ver, cfg, name) {
+  const j = await (await fetch('https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token', { method: 'POST' })).json();
+  if (!j.token) return log(name + ': TOKEN ERROR ' + j.error);
+  await new Promise(done => {
+    const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.' + ver + '.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
+    const end = t => { log(name + ': ' + t); ws.onclose = null; ws.close(); done(); };
+    const timer = setTimeout(() => end('NO REPLY'), 8000);
+    ws.onopen = () => ws.send(JSON.stringify({ setup: Object.assign({ model: 'models/gemini-3.5-transcribe-live' }, cfg) }));
+    ws.onmessage = async e => { const t = typeof e.data === 'string' ? e.data : await e.data.text(); clearTimeout(timer); end(t.includes('setupComplete') ? 'OK ✅' : t.slice(0, 200)); };
+    ws.onclose = e => { clearTimeout(timer); log(name + ': CLOSED ' + e.code + ' ' + e.reason); done(); };
+  });
+}
+(async () => {
+  const full = { generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: ['ta-IN'] } };
+  const small = { inputAudioTranscription: {} };
+  for (const v of ['v1beta', 'v1alpha']) { await test(v, full, v + ' A').catch(e => log(e.message)); await test(v, small, v + ' B').catch(e => log(e.message)); }
+  log('Mudinjadhu. Screenshot anuppunga.');
+})();
+</script>
