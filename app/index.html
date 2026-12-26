@@ -42097,8 +42097,8 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const hasMediaMicApi = Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
                 let handledIosEngine = false;
                 const vbkIosDev = typeof isVbkIosDevice === 'function' && isVbkIosDevice();
-                // Safari tab on iPhone: use native live dictation (instant words). Home Screen app keeps the recorder.
-                const vbkIosNativeLive = vbkIosDev && Boolean(window.webkitSpeechRecognition) && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches;
+                // iPhone: live mic everywhere; Safari dictation only while live is failing.
+                const vbkIosNativeLive = vbkIosDev && window._vbkLiveFailed && Boolean(window.webkitSpeechRecognition) && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches;
                 const useContinuousAudioMic = (vbkIosDev && !vbkIosNativeLive) || (typeof window.isVbkElectronApp === 'function' && window.isVbkElectronApp());
                 if (hasMediaMicApi && useContinuousAudioMic && typeof window.vbkCreateIosContinuousMic === 'function') {
                     handledIosEngine = true;
@@ -59779,8 +59779,6 @@ window.vbkOpenLiveSocket = async function (lang) {
 // iPhone: keep one connection ready while the billing screen is open
 setInterval(() => {
     if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
-    // Safari tab uses the phone's own speech engine, so no connection is needed there
-    if (window.webkitSpeechRecognition && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches) return;
     const modal = document.getElementById('vbkFullBillingAiModal');
     const w = window._vbkWarm;
     const open = modal && !modal.classList.contains('hidden') && !document.hidden && !window._vbkLiveFailed;
