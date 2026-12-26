@@ -28798,10 +28798,11 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                                 }
 
                                 // Strict desktop noise-floor protection prevents phantom AI billing from silence/fan hiss
-                                const speechRmsGate = Math.max(isDesktopElectron ? 0.012 : 0.0038, noiseFloorRms * (isDesktopElectron ? 2.4 : 1.45));
-                                const speechPeakGate = Math.max(isDesktopElectron ? 0.042 : 0.014, noiseFloorRms * (isDesktopElectron ? 4.2 : 3.0));
+                                const speechRmsGate = Math.max(isDesktopElectron ? 0.012 : ((typeof isVbkIosDevice === 'function' && isVbkIosDevice()) ? 0.012 : 0.0038), noiseFloorRms * (isDesktopElectron ? 2.4 : ((typeof isVbkIosDevice === 'function' && isVbkIosDevice()) ? 2.2 : 1.45)));
+                                const speechPeakGate = Math.max(isDesktopElectron ? 0.042 : ((typeof isVbkIosDevice === 'function' && isVbkIosDevice()) ? 0.045 : 0.014), noiseFloorRms * (isDesktopElectron ? 4.2 : 3.0));
                                 const isVoiceEnergy = (rms > speechRmsGate || peakAmp > speechPeakGate) && voiceBandOk;
-                                const needConsecFrames = isDesktopElectron ? 2 : 1;
+                                const needConsecFrames = (isDesktopElectron || (typeof isVbkIosDevice === 'function' && isVbkIosDevice())) ? 2 : 1;
+                                if (peakAmp >= 0.016) window._vbkVadAlive = true;
 
                                 if (isVoiceEnergy) {
                                     speechFrameCount++;
@@ -28841,7 +28842,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                                 // ALWAYS discard the clip instead of uploading room noise (stops phantom cart items completely!).
                                 if (!hasSpeechInCycle && elapsed >= (isDesktopElectron ? 2000 : 2400)) {
                                     window._vbkIosIdleFlushCount = (window._vbkIosIdleFlushCount || 0) + 1;
-                                    const vadDead = typeof isVbkIosDevice === 'function' && isVbkIosDevice() && cycleMaxPeak < 0.008;
+                                    const vadDead = typeof isVbkIosDevice === 'function' && isVbkIosDevice() && cycleMaxPeak < 0.008 && !window._vbkVadAlive;
                                     skipNextIdleClip = !wavMode && !vadDead; // flat analyser on iPhone: still send the clip
                                     if (wavMode && !vadDead) { wavSamples = []; wavSampleCount = 0; }
                                     speechFrameCount = 0;
@@ -42088,7 +42089,10 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 // On iPhone/iPad AND Electron Desktop (.exe has no Google WebSpeech key), run continuous MediaStream VAD + Audio AI loop
                 const hasMediaMicApi = Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
                 let handledIosEngine = false;
-                const useContinuousAudioMic = (typeof isVbkIosDevice === 'function' && isVbkIosDevice()) || (typeof window.isVbkElectronApp === 'function' && window.isVbkElectronApp());
+                const vbkIosDev = typeof isVbkIosDevice === 'function' && isVbkIosDevice();
+                // Safari tab on iPhone: use native live dictation (instant words). Home Screen app keeps the recorder.
+                const vbkIosNativeLive = vbkIosDev && Boolean(window.webkitSpeechRecognition) && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches;
+                const useContinuousAudioMic = (vbkIosDev && !vbkIosNativeLive) || (typeof window.isVbkElectronApp === 'function' && window.isVbkElectronApp());
                 if (hasMediaMicApi && useContinuousAudioMic && typeof window.vbkCreateIosContinuousMic === 'function') {
                     handledIosEngine = true;
                     if (v83Mic.iosVadController) { try { v83Mic.iosVadController.stop(); } catch (_) { } v83Mic.iosVadController = null; }
