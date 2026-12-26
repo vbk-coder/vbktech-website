@@ -8,27 +8,27 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Crect x=%278%27 y=%278%27 width=%27104%27 height=%27104%27 rx=%2728%27 fill=%27%230b3d28%27/%3E%3Cpath d=%27M24 36 L36 78 L48 36%27 stroke=%27%236ee7b7%27 stroke-width=%279%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M56 78 V36 h8c7 0 10 4 10 9 0 4-2 7-6 8 5 1 8 5 8 10 0 7-4 11-11 11h-9%27 stroke=%27%23e9c46a%27 stroke-width=%278%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M84 36 V78 M98 36 L86 56 L100 78%27 stroke=%27%23eafff3%27 stroke-width=%279%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <title>VBK Technology & Automation — VSmart Store Voice Billing App | Download for Android & Windows</title>
-<meta name="description" content="VBK Technology and Automation, founded by V. Bharath Kumar. Download VSmart Store v1.11 — multilingual voice billing, photo vision AI, weigh & bill and B2B suite for retail shops and wholesale traders. Smart Home Automation, B2B, AI and custom software. Trusted by 42+ active shops.">
+<meta name="description" content="VBK Technology and Automation, founded by V. Bharath Kumar. Download VSmart Store v1.12 — multilingual voice billing, photo vision AI, weigh & bill and B2B suite for retail shops and wholesale traders. Smart Home Automation, B2B, AI and custom software. Trusted by 42+ active shops.">
 <meta name="keywords" content="VBK, vbktech.in, VSmart Store, voice billing app, billing software Tamil, retail billing, wholesale B2B, smart home automation, AI software, download billing app">
 <meta name="author" content="V. Bharath Kumar, VBK Technology and Automation">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://vbktech.in/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VBK Technology and Automation">
-<meta property="og:title" content="VSmart Store v1.11 — Speak. Bill. Grow.">
+<meta property="og:title" content="VSmart Store v1.12 — Speak. Bill. Grow.">
 <meta property="og:description" content="Multilingual voice billing + photo vision AI + B2B suite for shops and wholesale traders. Download for Android (4.0 MB) and Windows (84.8 MB).">
 <meta property="og:url" content="https://vbktech.in/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="VBK Technology & Automation — VSmart Store">
-<meta name="twitter:description" content="Voice billing, photo vision AI and B2B tools for modern shops. Download VSmart Store v1.11 for Android & Windows.">
+<meta name="twitter:description" content="Voice billing, photo vision AI and B2B tools for modern shops. Download VSmart Store v1.12 for Android & Windows.">
 <meta name="theme-color" content="#05140e">
 <link rel="preconnect" href="https://vbktech.in" crossorigin>
-<link rel="prefetch" href="https://vbktech.in/app/?v=20261222-2010" as="document">
+<link rel="prefetch" href="https://vbktech.in/app/?v=20261226-1200" as="document">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"VBK Technology and Automation","url":"https://vbktech.in/","email":"vbktechautomations@gmail.com","founder":{"@type":"Person","name":"V. Bharath Kumar"},"description":"Smart Home Automation, B2B Market, AI and Software Development. Makers of VSmart Store voice billing software."}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"VSmart Store","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows","softwareVersion":"1.11","description":"Multilingual voice billing, photo vision AI, weigh & bill and B2B suite for retail shops and wholesale traders.","author":{"@type":"Organization","name":"VBK Technology and Automation"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"VSmart Store","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows","softwareVersion":"1.12.0","description":"Multilingual voice billing, photo vision AI, weigh & bill and B2B suite for retail shops and wholesale traders.","author":{"@type":"Organization","name":"VBK Technology and Automation"}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -816,6 +816,79 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
   }
 </style>
 <!-- VBK_LINEUP_FIX_END -->
+
+
+<!-- VBK_DEC26_WEB_PATCH_START -->
+<style id="vbkDec26WebCss">
+  /* =====================================================================
+     VBK DEC 26 WEBSITE ALIGNMENT & RESPONSIVE CARD GRID PATCH
+     Separate media queries for Phone (<=760px), Tablet (761-1099px), Laptop/PC (>=1100px)
+     ===================================================================== */
+
+  /* Hero title ALWAYS visible immediately on frame 1 (no missing/delayed headline!) */
+  .hero2 h1, .hero2 .sub, .hero2 .badge, .hero2 .cta, .hero2 .device-note, .hero2 .alt-dl {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  /* Tables never overflow horizontally on any phone or tablet */
+  .table-wrap, .version-table, .compare {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    max-width: 100% !important;
+  }
+  table { min-width: 520px; width: 100%; border-collapse: collapse; }
+  @media (min-width: 761px) {
+    table { min-width: 0; }
+  }
+
+  /* PHONE (<= 760px): 1 column cards, notch & bottom safe area, easy tap targets */
+  @media (max-width: 760px) {
+    html, body { overflow-x: hidden !important; max-width: 100% !important; }
+    .dl-grid, .proj-grid, .tool-grid, .show-grid, .demo-grid, .pricing-grid, .services-grid, .feat-grid, .contact-grid, .guide, .founder-zone {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 14px !important;
+    }
+    header.nav {
+      padding-top: env(safe-area-inset-top, 0px) !important;
+    }
+    footer, #downloadView, main {
+      padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .btn, .nav-webapp, .lang-btn, .tab-btn {
+      min-height: 42px !important;
+    }
+    .lang-menu {
+      max-width: calc(100vw - 24px) !important;
+      right: 12px !important;
+    }
+  }
+
+  /* TABLET (761px - 1099px, portrait & landscape): 2 column cards */
+  @media (min-width: 761px) and (max-width: 1099px) {
+    .dl-grid, .proj-grid, .tool-grid, .show-grid, .pricing-grid, .services-grid, .feat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+  }
+
+  /* LAPTOP & WINDOWS PC (>= 1100px): 3 or 4 column cards aligned cleanly with header */
+  @media (min-width: 1100px) {
+    .dl-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 18px !important;
+    }
+    .proj-grid, .pricing-grid, .services-grid, .feat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 20px !important;
+    }
+    header.nav > .wrap {
+      max-width: min(1760px, calc(100% - 48px)) !important;
+      margin-inline: auto !important;
+    }
+  }
+</style>
+<!-- VBK_DEC26_WEB_PATCH_END -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="vbkCore" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".45" stop-color="#0b3d28"/><stop offset=".78" stop-color="#07231a"/><stop offset="1" stop-color="#2a2110"/></linearGradient><linearGradient id="vbkRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14f1a6"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#ffc940"/></linearGradient><linearGradient id="vbkLetterV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#14f1a6"/></linearGradient><linearGradient id="vbkLetterB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset="1" stop-color="#d9a93f"/></linearGradient><linearGradient id="vbkLetterK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff3"/><stop offset="1" stop-color="#34d399"/></linearGradient><linearGradient id="vbkScan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc940" stop-opacity="0"/><stop offset=".5" stop-color="#ffc940"/><stop offset="1" stop-color="#ffc940" stop-opacity="0"/></linearGradient><linearGradient id="vbkShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="vbkClip"><rect x="21" y="21" width="78" height="78" rx="23"/></clipPath></defs></svg><div class="bg" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 1200 800" preserveAspectRatio="none" fill="none"><defs><linearGradient id="rb"><stop stop-color="#14f1a6"/><stop offset=".5" stop-color="#3fd697"/><stop offset="1" stop-color="#6de0b0"/></linearGradient></defs><g stroke="url(#rb)"><path d="M-60 620 C 260 80, 760 20, 1260 440" stroke-width="2" opacity="0.9" style="animation-delay:-0s"/><path d="M-60 646 C 260 124, 760 72, 1260 470" stroke-width="26" opacity="0.13" style="animation-delay:-2s"/><path d="M-60 672 C 260 168, 760 124, 1260 500" stroke-width="6" opacity="0.4" style="animation-delay:-4s"/><path d="M-60 698 C 260 212, 760 176, 1260 530" stroke-width="1.5" opacity="0.8" style="animation-delay:-6s"/><path d="M-60 724 C 260 256, 760 228, 1260 560" stroke-width="48" opacity="0.08" style="animation-delay:-8s"/><path d="M-60 750 C 260 300, 760 280, 1260 590" stroke-width="3" opacity="0.6" style="animation-delay:-10s"/></g></svg></div><header class="nav" id="nav">
@@ -825,7 +898,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <span class="anim-logo " aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" role="img" aria-label="VBK logo"><circle class="ring" cx="60" cy="60" r="56.5" stroke="url(#vbkRing)" stroke-width="2.6" stroke-dasharray="11 13" stroke-linecap="round"/><circle class="ring-rev" cx="60" cy="60" r="50" stroke="rgba(233,196,106,.55)" stroke-width="1.7" stroke-dasharray="2.5 7.5" stroke-linecap="round"/><g class="orbit"><circle cx="60" cy="3.5" r="4.2" fill="#ffc940" stroke="#07160f" stroke-width="1.6"/><circle cx="116.5" cy="60" r="3.6" fill="#34d399" stroke="#07160f" stroke-width="1.6"/><circle cx="60" cy="116.5" r="4.2" fill="#34d399" stroke="#07160f" stroke-width="1.6"/><circle cx="3.5" cy="60" r="3.6" fill="#ffc940" stroke="#07160f" stroke-width="1.6"/></g><g class="core"><rect x="21" y="21" width="78" height="78" rx="23" fill="url(#vbkCore)"/><rect x="21" y="21" width="78" height="78" rx="23" stroke="url(#vbkRing)" stroke-width="1.8"/><rect x="26.5" y="26.5" width="67" height="67" rx="18" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/><path class="circuit" d="M29 90h9l5-5h9M91 31h-8l-5 5h-8" stroke="rgba(110,231,183,.6)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="90" r="2.4" fill="#14f1a6"/><circle cx="52" cy="85" r="2.2" fill="#ffc940"/><circle cx="91" cy="31" r="2.4" fill="#ffc940"/><circle cx="70" cy="36" r="2.2" fill="#14f1a6"/><g clip-path="url(#vbkClip)"><rect class="scanline" x="21" y="22" width="78" height="4.5" rx="2" fill="url(#vbkScan)"/><rect class="logo-shine" x="-30" y="10" width="26" height="105" fill="url(#vbkShine)" transform="rotate(18 60 60)"/></g><path class="letter l-v" d="M29 38 L38.5 70 L48 38" stroke="url(#vbkLetterV)" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/><path class="letter l-b" d="M53.5 70 V38 h6.8c5.4 0 8.4 3.2 8.4 7.6 0 3.6-2 6.2-5.1 7.4 3.9 1 6.3 3.9 6.3 7.8 0 5-3.5 9.2-9.5 9.2h-6.9" stroke="url(#vbkLetterB)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="letter l-k" d="M76.5 38 V70 M89.5 38 L78 53.5 L91 70" stroke="url(#vbkLetterK)" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/><g class="bars"><rect class="bar b1" x="33" y="85" width="5.4" height="8" rx="1.8" fill="#34d399"/><rect class="bar b2" x="41.5" y="81" width="5.4" height="12" rx="1.8" fill="#14f1a6"/><rect class="bar b3" x="50" y="77" width="5.4" height="16" rx="1.8" fill="#ffc940"/></g><g class="receipt" stroke="rgba(234,255,243,.85)" stroke-width="2.6" stroke-linecap="round"><path class="r-line rl1" d="M63 79h23"/><path class="r-line rl2" d="M63 85h17"/><path class="r-line rl3" d="M63 91h20"/></g><path class="spark" d="M28.5 22.5l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z" fill="#f6dc9a"/><g class="gear" stroke="#ffc940" stroke-width="2.7" stroke-linecap="round"><circle cx="92" cy="28.5" r="5.6" fill="rgba(7,22,15,.55)"/><path d="M92 19.5v3.4M92 34.1v3.4M83 28.5h3.4M97.6 28.5H101M85.6 22.1l2.4 2.4M96 32.5l2.4 2.4M98.4 22.1 96 24.5M88 32.5l-2.4 2.4"/><circle cx="92" cy="28.5" r="1.9" fill="#ffc940" stroke="none"/></g></g></svg></span>
         <span class="logo-text"><b>VBK</b><span>Technology &amp; Automation</span></span>
       </a>
-      <nav class="tabbar" role="tablist" aria-label="VBK sections"><span class="tab-indicator" aria-hidden="true"></span><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="vision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5-3.2-7-6.6-7-10.5C5 6.6 8.1 4 12 4s7 2.6 7 6.5c0 3.9-2.5 7.3-7 10.5Z"/><circle cx="12" cy="10.5" r="3"/></svg><span data-i18n="vision">Vision</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span data-i18n="home">Home</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg><span data-i18n="demo">Demo</span></button><button class="tab-btn dl" type="button" role="tab" aria-selected="false" data-tab="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="download">Download</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span data-i18n="features">Features</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="founder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg><span data-i18n="founder">Founder</span></button></nav><a class="nav-webapp" href="https://vbktech.in/app/?v=20261222-2010" aria-label="Open VSmart Store Web App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.7 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.7-3.9-9S9.4 5.6 12 3Z"/></svg><span class="wa-full" data-i18n="webapp">Open Web App</span><span class="wa-short" data-i18n="webapp_short">Web App</span></a><a class="nav-dl" id="smartDlNav" href="#download" aria-label="Download VSmart Store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="download">Download</span></a><div class="lang-wrap">
+      <nav class="tabbar" role="tablist" aria-label="VBK sections"><span class="tab-indicator" aria-hidden="true"></span><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="vision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5-3.2-7-6.6-7-10.5C5 6.6 8.1 4 12 4s7 2.6 7 6.5c0 3.9-2.5 7.3-7 10.5Z"/><circle cx="12" cy="10.5" r="3"/></svg><span data-i18n="vision">Vision</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span data-i18n="home">Home</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg><span data-i18n="demo">Demo</span></button><button class="tab-btn dl" type="button" role="tab" aria-selected="false" data-tab="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="download">Download</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span data-i18n="features">Features</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="founder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg><span data-i18n="founder">Founder</span></button></nav><a class="nav-webapp" href="https://vbktech.in/app/?v=20261226-1200" aria-label="Open VSmart Store Web App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.7 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.7-3.9-9S9.4 5.6 12 3Z"/></svg><span class="wa-full" data-i18n="webapp">Open Web App</span><span class="wa-short" data-i18n="webapp_short">Web App</span></a><a class="nav-dl" id="smartDlNav" href="#download" aria-label="Download VSmart Store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="download">Download</span></a><div class="lang-wrap">
         <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Choose your language">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.7 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.7-3.9-9S9.4 5.6 12 3Z"/></svg>
           <span id="langCurrent" class="notranslate" translate="no">English</span>
@@ -842,17 +915,17 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
 
 <!-- ============ HERO ============ -->
 <section class="hero2" data-view="home"><div class="wrap">
-<span class="badge"><span class="dot"></span>VSmart Store <span class="ver">v1.11</span><span data-i18n="now_available">Now available</span></span>
+<span class="badge"><span class="dot"></span>VSmart Store <span class="ver">v1.12</span><span data-i18n="now_available">Now available</span></span>
 <h1><span data-i18n="h1a">Speak. Bill.</span><br><span class="grad" data-i18n="h1b">Grow your shop.</span></h1>
 <p class="sub" data-i18n="hero_sub">Just speak — your bill is ready.</p><div class="cta smart-wrap">
-<a class="btn btn-smart" id="smartDlHero" href="#download"><span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.11</small></span></a>
-<a class="btn btn-webapp" href="https://vbktech.in/app/?v=20261222-2010"><span class="btn-txt"><span data-i18n="webapp">Open Web App</span><small data-i18n="webapp_hero_sub">No install · Use VSmart Store in your browser</small></span></a></div>
+<a class="btn btn-smart" id="smartDlHero" href="#download"><span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.12</small></span></a>
+<a class="btn btn-webapp" href="https://vbktech.in/app/?v=20261226-1200"><span class="btn-txt"><span data-i18n="webapp">Open Web App</span><small data-i18n="webapp_hero_sub">No install · Use VSmart Store in your browser</small></span></a></div>
 <p class="device-note"><span class="live-dot"></span><span class="device-note-txt" data-i18n="device_check">Checking your device… one tap, correct file.</span></p>
-<div class="alt-dl"><a href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">Android APK · 4.0 MB</a><a href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe">Windows 64-bit EXE · 84.8 MB</a><a href="#demo" data-i18n="watch_demo">▶ Watch live demo — voice, photo AI, weigh &amp; bill</a></div></div>
+<div class="alt-dl"><a href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">Android APK · 4.0 MB</a><a href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.12.0/VSmart-Store-Setup-x64.exe">Windows 64-bit EXE · 84.8 MB</a><a href="#demo" data-i18n="watch_demo">▶ Watch live demo — voice, photo AI, weigh &amp; bill</a></div></div>
 <div class="lineup"><div class="dv pc" role="img" aria-label="VSmart Store on Windows PC"><div class="scr" aria-hidden="true"><div class="ui"><div class="u-head"><span>VSmart Store · Dashboard</span><em>● LIVE</em></div><div class="kpis"><div class="kpi"><small>Today's sales</small><b class="sales">₹18,460</b></div><div class="kpi"><small>Voice bills</small><b>86</b></div><div class="kpi"><small>B2B orders</small><b>7</b></div></div><div class="chart"><i style="height:42%;animation-delay:-0.0s"></i><i style="height:58%;animation-delay:-0.3s"></i><i style="height:47%;animation-delay:-0.6s"></i><i style="height:72%;animation-delay:-0.9s"></i><i style="height:60%;animation-delay:-1.2s"></i><i style="height:85%;animation-delay:-1.5s"></i><i style="height:68%;animation-delay:-1.8s"></i><i style="height:95%;animation-delay:-2.1s"></i><i style="height:78%;animation-delay:-2.4s"></i><i style="height:100%;animation-delay:-2.7s"></i></div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Photo scanned item</span><b>₹149</b></div></div></div></div><div class="dv laptop" role="img" aria-label="VSmart Store on Laptop"><div class="scr" aria-hidden="true"><div class="ui"><div class="u-head"><span>B2B Suite</span><em>Wholesale</em></div><div class="steps"><span>1 · Trader order received<b>✓</b></span><span>2 · Bulk bill generated<b>₹48,650</b></span><span>3 · Stock updated<b>✓</b></span><span>4 · Trader account updated<b>✓</b></span><span>5 · Ready for dispatch<b>✓</b></span></div></div></div></div><div class="dv tablet" role="img" aria-label="VSmart Store on Tablet"><div class="scr" aria-hidden="true"><div class="ui tab-ui"><div class="u-head"><span>Weigh &amp; Bill</span><em>Scale ●</em></div><div class="scale">Rice · ₹65/kg<b class="wt">750 g</b><span class="pr">₹49</span></div><div class="items"><span>Rice</span><span>Sugar</span><span>Onion</span></div><div class="u-row"><span>Sugar — 1 kg</span><b>₹45</b></div><div class="u-row"><span>Onion — 1 kg</span><b>₹38</b></div><div class="u-row"><span>Tomato — 2 kg</span><b>₹76</b></div><div class="u-total"><span>Total</span><span>₹208</span></div></div></div></div><div class="dv android" role="img" aria-label="VSmart Store on Android phone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Photo Vision AI</span><em>AI</em></div><div class="tiles"><span>Rice Bag</span><span>Oil Bottle</span><span>Tea Pack</span><span>Biscuits</span></div><div class="u-row"><span>Rice Bag 5kg</span><b>₹325</b></div><div class="u-row"><span>Oil 1L</span><b>₹145</b></div><div class="u-total"><span>AI total</span><span>₹710</span></div></div></div></div><div class="dv iphone" role="img" aria-label="VSmart Store on iPhone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Voice Billing</span><em>Web</em></div><div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say">“Arisi 5 kilo”</div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Sugar 1 kg</span><b>₹45</b></div><div class="u-total"><span>Total</span><span>₹370</span></div></div></div></div></div>
 <p class="tap-note">Tap a device to enlarge</p><div class="wrap names"><span>Windows PC</span><span>Laptop</span><span>Android Tablet</span><span>Android Phone</span><span>iPhone · Web App</span></div></section><section class="story" data-view="home" id="story"><div class="st-pin"><div class="st-scene"><div class="st-copy"><div class="st-num">01 · <span data-i18n="f_voice">Multilingual Voice Billing</span></div><h2>Just speak.<br><span class="grad">Bill is ready.</span></h2><p>Say the item and quantity in your own language. The bill fills itself.</p><div class="chips"><span>Tamil + multilingual</span><span>No typing</span><span>iPhone via Web App</span></div></div><div class="st-dev"><div class="dv iphone" role="img" aria-label="VSmart Store on iPhone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Voice Billing</span><em>Web</em></div><div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say">“Arisi 5 kilo”</div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Sugar 1 kg</span><b>₹45</b></div><div class="u-total"><span>Total</span><span>₹370</span></div></div></div></div></div></div><div class="st-scene"><div class="st-copy"><div class="st-num">02 · <span data-i18n="f_photo">Photo Vision AI</span></div><h2>Show it.<br><span class="grad">AI finds it.</span></h2><p>Even without a barcode, the camera recognises the product.</p><div class="chips"><span>Loose items</span><span>Packed items</span><span>Camera scan</span></div></div><div class="st-dev"><div class="dv android" role="img" aria-label="VSmart Store on Android phone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Photo Vision AI</span><em>AI</em></div><div class="tiles"><span>Rice Bag</span><span>Oil Bottle</span><span>Tea Pack</span><span>Biscuits</span></div><div class="u-row"><span>Rice Bag 5kg</span><b>₹325</b></div><div class="u-row"><span>Oil 1L</span><b>₹145</b></div><div class="u-total"><span>AI total</span><span>₹710</span></div></div></div></div></div></div><div class="st-scene"><div class="st-copy"><div class="st-num">03 · <span data-i18n="f_weigh">Weigh &amp; Bill</span></div><h2>Weigh it.<br><span class="grad">Priced.</span></h2><p>Exact grams, exact price — no calculator needed.</p><div class="chips"><span>Groceries</span><span>Vegetables</span><span>Phone + tablet</span></div></div><div class="st-dev"><div class="dv tablet" role="img" aria-label="VSmart Store on Tablet"><div class="scr" aria-hidden="true"><div class="ui tab-ui"><div class="u-head"><span>Weigh &amp; Bill</span><em>Scale ●</em></div><div class="scale">Rice · ₹65/kg<b class="wt">750 g</b><span class="pr">₹49</span></div><div class="items"><span>Rice</span><span>Sugar</span><span>Onion</span></div><div class="u-row"><span>Sugar — 1 kg</span><b>₹45</b></div><div class="u-row"><span>Onion — 1 kg</span><b>₹38</b></div><div class="u-row"><span>Tomato — 2 kg</span><b>₹76</b></div><div class="u-total"><span>Total</span><span>₹208</span></div></div></div></div></div></div><div class="st-scene"><div class="st-copy"><div class="st-num">04 · <span data-i18n="f_b2b">B2B Suite</span></div><h2>Wholesale.<br><span class="grad">One flow.</span></h2><p>Bulk bill, stock update and trader account in one place.</p><div class="chips"><span>Bulk orders</span><span>Trader accounts</span><span>Dispatch</span></div></div><div class="st-dev"><div class="dv laptop" role="img" aria-label="VSmart Store on Laptop"><div class="scr" aria-hidden="true"><div class="ui"><div class="u-head"><span>B2B Suite</span><em>Wholesale</em></div><div class="steps"><span>1 · Trader order received<b>✓</b></span><span>2 · Bulk bill generated<b>₹48,650</b></span><span>3 · Stock updated<b>✓</b></span><span>4 · Trader account updated<b>✓</b></span><span>5 · Ready for dispatch<b>✓</b></span></div></div></div></div></div></div><div class="st-scene"><div class="st-copy"><div class="st-num">05 · <span data-i18n="features">Features</span></div><h2>Full control.<br><span class="grad">Big screen.</span></h2><p>Sales, stock, B2B and reports on the counter PC.</p><div class="chips"><span>Windows 64-bit</span><span>Windows 32-bit</span><span>Reports</span></div></div><div class="st-dev"><div class="dv pc" role="img" aria-label="VSmart Store on Windows PC"><div class="scr" aria-hidden="true"><div class="ui"><div class="u-head"><span>VSmart Store · Dashboard</span><em>● LIVE</em></div><div class="kpis"><div class="kpi"><small>Today's sales</small><b class="sales">₹18,460</b></div><div class="kpi"><small>Voice bills</small><b>86</b></div><div class="kpi"><small>B2B orders</small><b>7</b></div></div><div class="chart"><i style="height:42%;animation-delay:-0.0s"></i><i style="height:58%;animation-delay:-0.3s"></i><i style="height:47%;animation-delay:-0.6s"></i><i style="height:72%;animation-delay:-0.9s"></i><i style="height:60%;animation-delay:-1.2s"></i><i style="height:85%;animation-delay:-1.5s"></i><i style="height:68%;animation-delay:-1.8s"></i><i style="height:95%;animation-delay:-2.1s"></i><i style="height:78%;animation-delay:-2.4s"></i><i style="height:100%;animation-delay:-2.7s"></i></div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Photo scanned item</span><b>₹149</b></div></div></div></div></div></div><div class="st-dots"><i></i><i></i><i></i><i></i><i></i></div></div></section><section class="words" id="words" data-view="home" aria-label="Speak, scan, weigh, bill"><div class="wd-pin"><h2>Speak.</h2><h2>Scan.</h2><h2>Weigh.</h2><h2><span class="grad">Bill.</span></h2><div class="dv iphone" role="img" aria-label="VSmart Store on iPhone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Voice Billing</span><em>Web</em></div><div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say">“Arisi 5 kilo”</div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Sugar 1 kg</span><b>₹45</b></div><div class="u-total"><span>Total</span><span>₹370</span></div></div></div></div><div class="dv android" role="img" aria-label="VSmart Store on Android phone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Photo Vision AI</span><em>AI</em></div><div class="tiles"><span>Rice Bag</span><span>Oil Bottle</span><span>Tea Pack</span><span>Biscuits</span></div><div class="u-row"><span>Rice Bag 5kg</span><b>₹325</b></div><div class="u-row"><span>Oil 1L</span><b>₹145</b></div><div class="u-total"><span>AI total</span><span>₹710</span></div></div></div></div><div class="dv tablet" role="img" aria-label="VSmart Store on Tablet"><div class="scr" aria-hidden="true"><div class="ui tab-ui"><div class="u-head"><span>Weigh &amp; Bill</span><em>Scale ●</em></div><div class="scale">Rice · ₹65/kg<b class="wt">750 g</b><span class="pr">₹49</span></div><div class="items"><span>Rice</span><span>Sugar</span><span>Onion</span></div><div class="u-row"><span>Sugar — 1 kg</span><b>₹45</b></div><div class="u-row"><span>Onion — 1 kg</span><b>₹38</b></div><div class="u-row"><span>Tomato — 2 kg</span><b>₹76</b></div><div class="u-total"><span>Total</span><span>₹208</span></div></div></div></div><div class="dv laptop" role="img" aria-label="VSmart Store on Laptop"><div class="scr" aria-hidden="true"><div class="ui"><div class="u-head"><span>B2B Suite</span><em>Wholesale</em></div><div class="steps"><span>1 · Trader order received<b>✓</b></span><span>2 · Bulk bill generated<b>₹48,650</b></span><span>3 · Stock updated<b>✓</b></span><span>4 · Trader account updated<b>✓</b></span><span>5 · Ready for dispatch<b>✓</b></span></div></div></div></div></div></section><section class="flowsec" data-view="home"><div class="wrap"><span class="kicker">Screens in motion</span><h2>Always <span class="grad">moving.</span></h2><p class="tap-note">Tap a screen to enlarge</p></div><div class="cols"><div class="col"><div class="dv iphone" role="img" aria-label="VSmart Store on iPhone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Voice Billing</span><em>Web</em></div><div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say">“Arisi 5 kilo”</div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Sugar 1 kg</span><b>₹45</b></div><div class="u-total"><span>Total</span><span>₹370</span></div></div></div></div><div class="dv tablet" role="img" aria-label="VSmart Store on Tablet"><div class="scr" aria-hidden="true"><div class="ui tab-ui"><div class="u-head"><span>Weigh &amp; Bill</span><em>Scale ●</em></div><div class="scale">Rice · ₹65/kg<b class="wt">750 g</b><span class="pr">₹49</span></div><div class="items"><span>Rice</span><span>Sugar</span><span>Onion</span></div><div class="u-row"><span>Sugar — 1 kg</span><b>₹45</b></div><div class="u-row"><span>Onion — 1 kg</span><b>₹38</b></div><div class="u-row"><span>Tomato — 2 kg</span><b>₹76</b></div><div class="u-total"><span>Total</span><span>₹208</span></div></div></div></div><div class="dv android" role="img" aria-label="VSmart Store on Android phone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Photo Vision AI</span><em>AI</em></div><div class="tiles"><span>Rice Bag</span><span>Oil Bottle</span><span>Tea Pack</span><span>Biscuits</span></div><div class="u-row"><span>Rice Bag 5kg</span><b>₹325</b></div><div class="u-row"><span>Oil 1L</span><b>₹145</b></div><div class="u-total"><span>AI total</span><span>₹710</span></div></div></div></div></div><div class="col"><div class="dv android" role="img" aria-label="VSmart Store on Android phone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Photo Vision AI</span><em>AI</em></div><div class="tiles"><span>Rice Bag</span><span>Oil Bottle</span><span>Tea Pack</span><span>Biscuits</span></div><div class="u-row"><span>Rice Bag 5kg</span><b>₹325</b></div><div class="u-row"><span>Oil 1L</span><b>₹145</b></div><div class="u-total"><span>AI total</span><span>₹710</span></div></div></div></div><div class="dv iphone" role="img" aria-label="VSmart Store on iPhone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Voice Billing</span><em>Web</em></div><div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say">“Arisi 5 kilo”</div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Sugar 1 kg</span><b>₹45</b></div><div class="u-total"><span>Total</span><span>₹370</span></div></div></div></div><div class="dv tablet" role="img" aria-label="VSmart Store on Tablet"><div class="scr" aria-hidden="true"><div class="ui tab-ui"><div class="u-head"><span>Weigh &amp; Bill</span><em>Scale ●</em></div><div class="scale">Rice · ₹65/kg<b class="wt">750 g</b><span class="pr">₹49</span></div><div class="items"><span>Rice</span><span>Sugar</span><span>Onion</span></div><div class="u-row"><span>Sugar — 1 kg</span><b>₹45</b></div><div class="u-row"><span>Onion — 1 kg</span><b>₹38</b></div><div class="u-row"><span>Tomato — 2 kg</span><b>₹76</b></div><div class="u-total"><span>Total</span><span>₹208</span></div></div></div></div></div><div class="col"><div class="dv tablet" role="img" aria-label="VSmart Store on Tablet"><div class="scr" aria-hidden="true"><div class="ui tab-ui"><div class="u-head"><span>Weigh &amp; Bill</span><em>Scale ●</em></div><div class="scale">Rice · ₹65/kg<b class="wt">750 g</b><span class="pr">₹49</span></div><div class="items"><span>Rice</span><span>Sugar</span><span>Onion</span></div><div class="u-row"><span>Sugar — 1 kg</span><b>₹45</b></div><div class="u-row"><span>Onion — 1 kg</span><b>₹38</b></div><div class="u-row"><span>Tomato — 2 kg</span><b>₹76</b></div><div class="u-total"><span>Total</span><span>₹208</span></div></div></div></div><div class="dv android" role="img" aria-label="VSmart Store on Android phone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Photo Vision AI</span><em>AI</em></div><div class="tiles"><span>Rice Bag</span><span>Oil Bottle</span><span>Tea Pack</span><span>Biscuits</span></div><div class="u-row"><span>Rice Bag 5kg</span><b>₹325</b></div><div class="u-row"><span>Oil 1L</span><b>₹145</b></div><div class="u-total"><span>AI total</span><span>₹710</span></div></div></div></div><div class="dv iphone" role="img" aria-label="VSmart Store on iPhone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Voice Billing</span><em>Web</em></div><div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say">“Arisi 5 kilo”</div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Sugar 1 kg</span><b>₹45</b></div><div class="u-total"><span>Total</span><span>₹370</span></div></div></div></div></div></div></section><section class="screens" data-view="home"><div class="wrap"><span class="kicker">Every screen</span><h2>One store. <span class="grad">Five screens.</span></h2><div class="pick" role="group" aria-label="Choose a device"><button type="button" data-d="pc">Windows PC</button><button type="button" data-d="laptop">Laptop</button><button type="button" data-d="tablet">Tablet</button><button type="button" data-d="iphone">iPhone</button><button type="button" data-d="android">Android phone</button></div><div class="one"><div class="dv pc" role="img" aria-label="VSmart Store on Windows PC"><div class="scr" aria-hidden="true"><div class="ui"><div class="u-head"><span>VSmart Store · Dashboard</span><em>● LIVE</em></div><div class="kpis"><div class="kpi"><small>Today's sales</small><b class="sales">₹18,460</b></div><div class="kpi"><small>Voice bills</small><b>86</b></div><div class="kpi"><small>B2B orders</small><b>7</b></div></div><div class="chart"><i style="height:42%;animation-delay:-0.0s"></i><i style="height:58%;animation-delay:-0.3s"></i><i style="height:47%;animation-delay:-0.6s"></i><i style="height:72%;animation-delay:-0.9s"></i><i style="height:60%;animation-delay:-1.2s"></i><i style="height:85%;animation-delay:-1.5s"></i><i style="height:68%;animation-delay:-1.8s"></i><i style="height:95%;animation-delay:-2.1s"></i><i style="height:78%;animation-delay:-2.4s"></i><i style="height:100%;animation-delay:-2.7s"></i></div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Photo scanned item</span><b>₹149</b></div></div></div></div><div class="dv laptop" role="img" aria-label="VSmart Store on Laptop"><div class="scr" aria-hidden="true"><div class="ui"><div class="u-head"><span>B2B Suite</span><em>Wholesale</em></div><div class="steps"><span>1 · Trader order received<b>✓</b></span><span>2 · Bulk bill generated<b>₹48,650</b></span><span>3 · Stock updated<b>✓</b></span><span>4 · Trader account updated<b>✓</b></span><span>5 · Ready for dispatch<b>✓</b></span></div></div></div></div><div class="dv tablet" role="img" aria-label="VSmart Store on Tablet"><div class="scr" aria-hidden="true"><div class="ui tab-ui"><div class="u-head"><span>Weigh &amp; Bill</span><em>Scale ●</em></div><div class="scale">Rice · ₹65/kg<b class="wt">750 g</b><span class="pr">₹49</span></div><div class="items"><span>Rice</span><span>Sugar</span><span>Onion</span></div><div class="u-row"><span>Sugar — 1 kg</span><b>₹45</b></div><div class="u-row"><span>Onion — 1 kg</span><b>₹38</b></div><div class="u-row"><span>Tomato — 2 kg</span><b>₹76</b></div><div class="u-total"><span>Total</span><span>₹208</span></div></div></div></div><div class="dv iphone" role="img" aria-label="VSmart Store on iPhone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Voice Billing</span><em>Web</em></div><div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="say">“Arisi 5 kilo”</div><div class="u-row"><span>Rice 5 kg</span><b>₹325</b></div><div class="u-row"><span>Sugar 1 kg</span><b>₹45</b></div><div class="u-total"><span>Total</span><span>₹370</span></div></div></div></div><div class="dv android" role="img" aria-label="VSmart Store on Android phone"><div class="scr" aria-hidden="true"><div class="ui phone-ui"><div class="u-head"><span>Photo Vision AI</span><em>AI</em></div><div class="tiles"><span>Rice Bag</span><span>Oil Bottle</span><span>Tea Pack</span><span>Biscuits</span></div><div class="u-row"><span>Rice Bag 5kg</span><b>₹325</b></div><div class="u-row"><span>Oil 1L</span><b>₹145</b></div><div class="u-total"><span>AI total</span><span>₹710</span></div></div></div></div></div><p class="one-note" aria-live="polite"></p></div></section><section data-view="home" class="screens" style="padding-top:10px"><div class="wrap stats">
 <div class="stat reveal"><b><span data-count="42">42</span>+</b><span data-i18n="stat_shops">Active retail shops &amp; wholesale traders</span></div>
-<div class="stat reveal d1"><b>v1.11</b><span data-i18n="stat_version">Latest VSmart Store version</span></div>
+<div class="stat reveal d1"><b>v1.12</b><span data-i18n="stat_version">Latest VSmart Store version</span></div>
 <div class="stat reveal d2"><b>4.0 MB</b><span data-i18n="stat_light">Light Android app — fast download</span></div>
 <div class="stat reveal d3"><b><span data-count="2">2</span></b><span data-i18n="stat_platforms">Platforms — Android &amp; Windows</span></div></div>
 <p class="wrap" style="margin-top:18px;color:var(--muted)" data-i18n="trust">Trusted by 42+ active retail shops &amp; wholesale traders who bill faster every day.</p></section><nav class="wrap next-bar" data-view="home" aria-label="Quick shortcuts"><a class="sc-chip" href="#demo" data-i18n="demo">Demo</a><a class="sc-chip" href="#features" data-i18n="features">Features</a><a class="sc-chip" href="#vision" data-i18n="vision">Vision</a><a class="sc-chip gold" href="#download" data-i18n="download">Download</a><a class="sc-chip" href="#pricing" data-i18n="pricing">Pricing</a><a class="sc-chip" href="#founder" data-i18n="founder">Founder</a><a class="sc-chip" href="#faq" data-i18n="faq">FAQ</a></nav><div class="wrap scene-wrap" data-view="home">
@@ -1037,7 +1110,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
       <div class="phone-zone reveal">
         <div class="phone3d" id="phone3d" aria-label="Interactive 3D view of VSmart Store on a phone. Drag to rotate.">
           <div class="phone-screen">
-            <div class="ps-head"><div>VSmart Store<small>VBK Technology &amp; Automation</small></div><span class="ai-tag">v1.11</span></div>
+            <div class="ps-head"><div>VSmart Store<small>VBK Technology &amp; Automation</small></div><span class="ai-tag">v1.12</span></div>
             <div class="ps-sales"><small>Today's sales</small><b id="psSales">₹18,460</b>
               <div class="bars"><i style="height:38%"></i><i style="height:55%;animation-delay:.2s"></i><i style="height:44%;animation-delay:.4s"></i><i style="height:70%;animation-delay:.6s"></i><i style="height:62%;animation-delay:.8s"></i><i style="height:88%;animation-delay:1s"></i><i style="height:100%;animation-delay:1.2s"></i></div>
             </div>
@@ -1070,7 +1143,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
           <article class="card"><h3>Android · 4.0 MB</h3><p>Light app, fast install. Billing, photo scan and voice on your phone — everything.</p></article>
           <article class="card"><h3>Windows · 84.8 MB</h3><p>Full setup for the counter PC. B2B + reports are easy on the big screen.</p></article>
           <article class="card"><h3>42+ shops live</h3><p>A proven app used daily by retail and wholesale traders.</p></article>
-          <article class="card"><h3>v1.11 latest</h3><p>Voice + Photo Vision AI + Weigh &amp; Bill + B2B — all in one.</p></article>
+          <article class="card"><h3>v1.12 latest</h3><p>Voice + Photo Vision AI + Weigh &amp; Bill + B2B — all in one.</p></article>
         </div>
         <div class="hero-cta" style="margin-top:24px">
           <a class="btn btn-gold" href="#download" data-i18n="open_dl_tab">Open Download Tab</a>
@@ -1181,10 +1254,10 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
       <article class="card explorer-card reveal" data-cat="ai billing"><h3 data-i18n="f_photo">Photo Vision AI</h3><p>Show the camera, AI recognises it.</p><div class="more">Show loose / packed items without barcodes to the camera, and AI finds the product and adds it to the bill with its price. Manual price-entry mistakes go down.</div><button class="explore-btn" type="button">Full details +</button></article>
       <article class="card explorer-card reveal" data-cat="billing"><h3 data-i18n="f_weigh">Weigh &amp; Bill</h3><p>Weight = exact price, auto.</p><div class="more">Weigh loose items like rice, sugar and vegetables, and the exact price for the grams is calculated automatically and added to the bill. Saves both calculator work and typing.</div><button class="explore-btn" type="button">Full details +</button></article>
       <article class="card explorer-card reveal" data-cat="b2b"><h3 data-i18n="f_b2b">B2B Suite</h3><p>Wholesale orders + trader accounts.</p><div class="more">Bulk orders, wholesale rates, trader balances and dispatch flow — together with the retail counter in one app. No separate book or software needed.</div><button class="explore-btn" type="button">Full details +</button></article>
-      <article class="card explorer-card reveal" data-cat="platform"><h3>Android App · 4.0 MB</h3><p>Light + fast for phone &amp; tablet.</p><div class="more">VSmart-Store.apk v1.11, just 4.0 MB. Download, install and start billing. Allow mic permission for voice and camera permission for photo AI.</div><button class="explore-btn" type="button">Full details +</button></article>
-      <article class="card explorer-card reveal" data-cat="platform"><h3>Windows App · 84.8 MB</h3><p>Full power for the counter PC.</p><div class="more">VSmart-Store-Setup-x64.exe v1.11, for 64-bit Windows. Handle billing, B2B and reports comfortably.</div><button class="explore-btn" type="button">Full details +</button></article>
+      <article class="card explorer-card reveal" data-cat="platform"><h3>Android App · 4.0 MB</h3><p>Light + fast for phone &amp; tablet.</p><div class="more">VSmart-Store.apk v1.12, just 4.0 MB. Download, install and start billing. Allow mic permission for voice and camera permission for photo AI.</div><button class="explore-btn" type="button">Full details +</button></article>
+      <article class="card explorer-card reveal" data-cat="platform"><h3>Windows App · 84.8 MB</h3><p>Full power for the counter PC.</p><div class="more">VSmart-Store-Setup-x64.exe v1.12, for 64-bit Windows. Handle billing, B2B and reports comfortably.</div><button class="explore-btn" type="button">Full details +</button></article>
       <article class="card explorer-card reveal" data-cat="billing b2b"><h3>Retail + Wholesale Together</h3><p>One app, both businesses.</p><div class="more">Morning retail rush, afternoon wholesale orders — manage both separately and clearly in VSmart Store. 42+ shops &amp; traders already use it.</div><button class="explore-btn" type="button">Full details +</button></article>
-      <article class="card explorer-card reveal" data-cat="ai platform"><h3>VBK Support &amp; Updates</h3><p>v1.11 — always improving.</p><div class="more">Direct support from Founder V. Bharath Kumar's team by email: vbktechautomations@gmail.com. The app keeps updating based on features shop owners ask for.</div><button class="explore-btn" type="button">Full details +</button></article>
+      <article class="card explorer-card reveal" data-cat="ai platform"><h3>VBK Support &amp; Updates</h3><p>v1.12 — always improving.</p><div class="more">Direct support from Founder V. Bharath Kumar's team by email: vbktechautomations@gmail.com. The app keeps updating based on features shop owners ask for.</div><button class="explore-btn" type="button">Full details +</button></article>
     </div>
   </div>
 </section>
@@ -1265,7 +1338,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
     </div>
     <div class="compare reveal">
       <table>
-        <thead><tr><th scope="col">At the counter</th><th scope="col">Old POS / manual billing</th><th scope="col">VSmart Store v1.11</th></tr></thead>
+        <thead><tr><th scope="col">At the counter</th><th scope="col">Old POS / manual billing</th><th scope="col">VSmart Store v1.12</th></tr></thead>
         <tbody>
           <tr><td>Adding items</td><td>Search, type, scroll — every single item</td><td>Just speak the item &amp; quantity</td></tr>
           <tr><td>No barcode</td><td>Manual price entry, mistakes happen</td><td>Photo Vision AI recognises the product</td></tr>
@@ -1291,7 +1364,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
       <article class="card reveal d2">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.3M21 4v5h-5"/></svg></span>
         <h3>Always improving</h3>
-        <p>Now at v1.11 with voice, vision and B2B together. VBK keeps updating based on what shops actually ask for.</p>
+        <p>Now at v1.12 with voice, vision and B2B together. VBK keeps updating based on what shops actually ask for.</p>
       </article>
     </div>
   </div>
@@ -1375,7 +1448,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
       <div class="smart-wrap" style="max-width:560px;margin:26px auto 0;text-align:start">
         <a class="btn btn-smart" id="smartDlVision" href="#download">
           <span class="dl-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
-          <span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.11</small></span>
+          <span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.12</small></span>
         </a>
         <p class="device-note" style="justify-content:center"><span class="live-dot" aria-hidden="true"></span><span class="device-note-txt" data-i18n="device_check">Checking your device… one tap, correct file.</span></p>
       </div>
@@ -1398,8 +1471,8 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <div class="proj-img"><img width="1280" height="609" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-vbk-img="0" decoding="async" alt="Smart retail shop counter running VSmart Store voice billing" loading="eager" decoding="async"></div>
         <div class="proj-body">
           <div class="proj-top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 5.6 4h12.8L20 10.5a3.4 3.4 0 0 1-6.6 1 3.6 3.6 0 0 1-6.8 0 3.4 3.4 0 0 1-2.6-1Z"/><path d="M5 14v6h14v-6M9.5 20v-4.5h5V20"/></svg></span><h3>VSmart Store</h3><span class="status live">● Live</span></div>
-          <p>Our flagship product — multilingual voice billing, photo vision AI, weigh &amp; bill and B2B suite. v1.11 running in 42+ active shops &amp; wholesale traders, Android + Windows.</p>
-          <div class="stage-dots" aria-label="Stage: live and growing"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><span>Live · v1.11</span></div>
+          <p>Our flagship product — multilingual voice billing, photo vision AI, weigh &amp; bill and B2B suite. v1.12 running in 42+ active shops &amp; wholesale traders, Android + Windows.</p>
+          <div class="stage-dots" aria-label="Stage: live and growing"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><span>Live · v1.12</span></div>
         </div>
       </article>
 
@@ -1468,7 +1541,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
       <h2>Now. Next. <span class="grad">Future.</span></h2>
     </div>
     <div class="roadmap">
-      <div class="road reveal in"><span class="r-dot">1</span><h3>Now — Smart Shops</h3><p>VSmart Store v1.11 live in 42+ shops: voice billing, photo vision AI, weigh &amp; bill and B2B, in your language.</p></div>
+      <div class="road reveal in"><span class="r-dot">1</span><h3>Now — Smart Shops</h3><p>VSmart Store v1.12 live in 42+ shops: voice billing, photo vision AI, weigh &amp; bill and B2B, in your language.</p></div>
       <div class="road reveal in"><span class="r-dot">2</span><h3>Next — Connected Trade</h3><p>Specified B2B Market expansion and AI Installments — traders, dues and orders managed automatically.</p></div>
       <div class="road reveal in"><span class="r-dot">3</span><h3>Future — Smart Everything</h3><p>Smart homes, AI automation and custom software for every business — Innovate, Automate, Elevate, everywhere.</p></div>
     </div>
@@ -1493,7 +1566,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <p>VBK is not just a billing app — <b style="color:var(--text)">Smart Home Automation, B2B Market, AI Solutions, Custom Software</b> — a technology company making daily life smarter.</p>
         <div class="founder-points">
           <div><b>42+</b><span>Active shops &amp; wholesale traders</span></div>
-          <div><b>v1.11</b><span>Latest VSmart Store release</span></div>
+          <div><b>v1.12</b><span>Latest VSmart Store release</span></div>
           <div><b>4</b><span>Verticals — Retail, B2B, Home, AI</span></div>
           <div><b>2</b><span>Platforms — Android &amp; Windows</span></div>
         </div>
@@ -1531,7 +1604,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <div class="hero-cta" style="margin-bottom:0">
           <a class="btn btn-gold" href="#download">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            Download VSmart Store v1.11
+            Download VSmart Store v1.12
           </a>
         </div>
       </div>
@@ -1607,7 +1680,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
 </div>
 <!-- VBK_DL_ARROW_END -->
     <div class="dl-choose" id="downloadCards">
-      <span class="badge"><span class="dot" aria-hidden="true"></span><span data-i18n="now_available">Now available</span><span class="ver notranslate">VSmart Store v1.11</span></span>
+      <span class="badge"><span class="dot" aria-hidden="true"></span><span data-i18n="now_available">Now available</span><span class="ver notranslate">VSmart Store v1.12</span></span>
       <h1 data-i18n="select_device">Select your device</h1>
       <p data-i18n="select_sub">Android phone → APK · Windows computer (64-bit / 32-bit) → EXE. Press the big button on your device card — the download starts right here.</p>
     </div>
@@ -1619,9 +1692,9 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
           <div><h3 data-i18n="webapp_title">Web App (Browser)</h3><p data-i18n="webapp_card_sub">vbktech.in/app — iPhone, Android &amp; computer</p></div>
         </div>
         <p class="dl-press gold" data-i18n="webapp_press">No install — use VSmart Store right in your browser</p>
-        <a class="btn btn-gold" href="https://vbktech.in/app/?v=20261222-2010"><span data-i18n="webapp_btn">Open Web App — No Install</span></a>
+        <a class="btn btn-gold" href="https://vbktech.in/app/?v=20261226-1200"><span data-i18n="webapp_btn">Open Web App — No Install</span></a>
         <p class="dl-install-line" data-i18n="webapp_line">No install needed: tap and start billing in your browser. Works on iPhone, Android and computer.</p>
-        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.11</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">0 MB</b></div><div><small data-i18n="meta_file">File</small><b data-i18n="webapp_file">Browser</b></div></div>
+        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.12</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">0 MB</b></div><div><small data-i18n="meta_file">File</small><b data-i18n="webapp_file">Browser</b></div></div>
       </article>
       <article class="dl-card" id="dlCardAndroid">
         <span class="rec-badge" data-i18n="rec_device">★ Correct for your device</span>
@@ -1632,7 +1705,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <p class="dl-press" data-i18n="press_android">For an Android phone, press this button</p>
         <a class="btn btn-green" href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk"><span data-i18n="dl_apk_btn">⬇ Download APK — 4.0 MB</span></a>
         <p class="dl-install-line" data-i18n="android_install_line">Install: open the downloaded file, tap Install, then Open.</p>
-        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.11</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">4.0 MB</b></div><div><small data-i18n="meta_file">File</small><b class="notranslate">APK</b></div></div>
+        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.12</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">4.0 MB</b></div><div><small data-i18n="meta_file">File</small><b class="notranslate">APK</b></div></div>
       </article>
       <article class="dl-card" id="dlCardWindows">
         <span class="rec-badge" data-i18n="rec_device">★ Correct for your device</span>
@@ -1641,9 +1714,9 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
           <div><h3 data-i18n="windows_pc">Windows Computer (64-bit)</h3><p data-i18n="windows_card_sub">VSmart-Store-Setup-x64.exe — counter PC / laptop</p></div>
         </div>
         <p class="dl-press gold" data-i18n="press_windows">For a Windows computer, press this button</p>
-        <a class="btn btn-gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe"><span data-i18n="dl_exe_btn">⬇ Download EXE (64-bit) — 84.8 MB</span></a>
+        <a class="btn btn-gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.12.0/VSmart-Store-Setup-x64.exe"><span data-i18n="dl_exe_btn">⬇ Download EXE (64-bit) — 84.8 MB</span></a>
         <p class="dl-install-line" data-i18n="windows_install_line">Install: double-click the downloaded setup file, then Next → Install → Finish. Needs 64-bit Windows 10/11.</p>
-        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.11</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">84.8 MB</b></div><div><small data-i18n="meta_file">File</small><b class="notranslate">EXE 64-bit</b></div></div>
+        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.12</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">84.8 MB</b></div><div><small data-i18n="meta_file">File</small><b class="notranslate">EXE 64-bit</b></div></div>
       </article>
       <article class="dl-card" id="dlCardWindows32">
         <div class="dl-top">
@@ -1651,9 +1724,9 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
           <div><h3 data-i18n="windows32_pc">Windows Computer (32-bit)</h3><p data-i18n="windows32_card_sub">VSmart-Store-Setup-x86.exe — older / 32-bit PC &amp; laptop</p></div>
         </div>
         <p class="dl-press gold" data-i18n="press_windows32">For a 32-bit Windows computer, press this button</p>
-        <a class="btn btn-gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x86.exe"><span data-i18n="dl_exe32_btn">⬇ Download EXE (32-bit) — 56.5 MB</span></a>
+        <a class="btn btn-gold" href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.12.0/VSmart-Store-Setup-x86.exe"><span data-i18n="dl_exe32_btn">⬇ Download EXE (32-bit) — 56.5 MB</span></a>
         <p class="dl-install-line" data-i18n="windows32_install_line">Install: double-click the downloaded setup file, then Next → Install → Finish. For 32-bit Windows 10.</p>
-        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.11</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">56.5 MB</b></div><div><small data-i18n="meta_file">File</small><b class="notranslate">EXE 32-bit</b></div></div>
+        <div class="meta"><div><small data-i18n="meta_version">Version</small><b class="notranslate">v1.12</b></div><div><small data-i18n="meta_size">Size</small><b class="notranslate">56.5 MB</b></div><div><small data-i18n="meta_file">File</small><b class="notranslate">EXE 32-bit</b></div></div>
       </article>
     </div>
     <div class="dl-below-actions">
@@ -1677,7 +1750,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <p class="lead" data-i18n="smart_lead">No confusion — we detect your device and give the right download automatically. Android phone-na APK, Windows PC-na EXE.</p>
         <a class="btn btn-smart" id="smartDlMain" href="#download">
           <span class="dl-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
-          <span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.11</small></span>
+          <span class="btn-txt"><span class="smart-label" data-i18n="smart_dl">Download VSmart Store</span><small class="smart-sub">Android · Windows · v1.12</small></span>
         </a>
         <p class="device-note"><span class="live-dot" aria-hidden="true"></span><span class="device-note-txt" data-i18n="device_check">Checking your device… one tap, correct file.</span></p>
         <div class="share-row">
@@ -1734,7 +1807,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <thead><tr><th scope="col">Version details</th><th scope="col">Android</th><th scope="col">Windows</th></tr></thead>
         <tbody>
           <tr><td>App</td><td>VSmart Store</td><td>VSmart Store</td></tr>
-          <tr><td>Version</td><td>v1.11</td><td>v1.11</td></tr>
+          <tr><td>Version</td><td>v1.12</td><td>v1.12</td></tr>
           <tr><td>File</td><td>VSmart-Store.apk</td><td>VSmart-Store-Setup-x64.exe</td></tr>
           <tr><td>Size</td><td>4.0 MB</td><td>84.8 MB</td></tr>
           <tr><td>Best for</td><td>Phone billing, photo scan, voice</td><td>Counter PC, B2B, reports</td></tr>
@@ -1754,7 +1827,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
 
 <!-- sticky smart download bar (always visible, hides on Download tab) -->
 <div class="smart-bar" id="smartBar">
-  <span class="sb-txt"><b>VSmart Store v1.11</b><small class="sb-sub">Android · Windows · v1.11</small></span>
+  <span class="sb-txt"><b>VSmart Store v1.12</b><small class="sb-sub">Android · Windows · v1.12</small></span>
   <a class="btn btn-green" id="smartDlBar" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="smart-label" data-i18n="smart_dl_short">Download Now</span></a>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1781,7 +1854,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
         <h4 data-i18n="download">Download</h4>
         <div class="foot-links">
           <a href="/downloads/VSmart-Store.apk" download="VSmart-Store.apk" data-dl="apk">Android APK · 4.0 MB</a>
-          <a href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe">Windows 64-bit EXE · 84.8 MB</a>
+          <a href="https://github.com/vbk-coder/vbktech-website/releases/download/v1.12.0/VSmart-Store-Setup-x64.exe">Windows 64-bit EXE · 84.8 MB</a>
           <a href="#install">Install guide</a>
           <a href="#faq">Download FAQ</a>
         </div>
@@ -1809,7 +1882,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
     </div>
     <div class="foot-bottom">
       <span>© <span id="year">2026</span> VBK Technology and Automation. All rights reserved.</span>
-      <span>VSmart Store v1.11 · Android &amp; Windows</span>
+      <span>VSmart Store v1.12 · Android &amp; Windows</span>
     </div>
   </div>
 </footer>
@@ -1818,7 +1891,7 @@ html.calm .col,html.calm .scr::before,html.calm .cols{animation:none;rotate:none
   "use strict";
   document.documentElement.classList.add("js");
   var APK = "/downloads/VSmart-Store.apk";
-  var EXE = "https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe";
+  var EXE = "https://github.com/vbk-coder/vbktech-website/releases/download/v1.12.0/VSmart-Store-Setup-x64.exe";
 
   /* navbar scroll state */
   var nav = document.getElementById("nav"), navTick = false, navState = null;
@@ -1933,7 +2006,7 @@ window.addEventListener("scroll",function(){
 progUpdate();
 
 /* marquee */
-var items=["Voice Billing","Photo Vision AI","Weigh & Bill","B2B Suite","Smart Home Automation","42+ Shops Live","Android + Windows","VSmart Store v1.11","VBK Technology and Automation"];
+var items=["Voice Billing","Photo Vision AI","Weigh & Bill","B2B Suite","Smart Home Automation","42+ Shops Live","Android + Windows","VSmart Store v1.12","VBK Technology and Automation"];
 var track=$("marqueeTrack");
 if(track){var html="";for(var r=0;r<2;r++){items.forEach(function(t){html+="<span><i></i>"+t+"</span>";});}track.innerHTML=html;}
 
@@ -2237,7 +2310,7 @@ function renderQuiz(){
     else{plan="Retail Shop Plan";desc="Voice billing + photo vision AI + weigh & bill — counter speed doubles.";subject="VSmart%20Store%20Retail%20Enquiry";}
     var device=qAns[2]==="windows"?"Windows EXE (84.8 MB)":qAns[2]==="both"?"Android + Windows both":"Android APK (4.0 MB)";
     body.innerHTML="<p class='quiz-q'>Your recommendation: <span style='color:var(--gold2)'>"+plan+"</span></p>"+
-      "<p style='color:var(--muted);margin-bottom:18px'>"+desc+"<br><b style='color:var(--text)'>Suggested download:</b> "+device+" · v1.11</p>"+
+      "<p style='color:var(--muted);margin-bottom:18px'>"+desc+"<br><b style='color:var(--text)'>Suggested download:</b> "+device+" · v1.12</p>"+
       "<div style='display:flex;gap:12px;flex-wrap:wrap'><a class='btn btn-gold' href='#download'>Go to Download Tab</a>"+
       "<a class='btn btn-ghost' href='mailto:vbktechautomations@gmail.com?subject="+subject+"'>"+(window.VBK_T?window.VBK_T("enquire"):"Enquire by Email")+"</a>"+
       "<button class='btn btn-ghost' type='button' id='quizRestart'>Restart quiz</button></div>";
@@ -2478,7 +2551,7 @@ fromHash();
 })();
 
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ===== v4: particles, smart download, copy/share, QR, autoplay demo ===== */
 (function(){
@@ -2486,8 +2559,8 @@ fromHash();
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var APK="/downloads/VSmart-Store.apk"; /* same-domain: downloads on this page, no Drive/GitHub hop */
 var APK_ABS="https://vbktech.in/downloads/VSmart-Store.apk"; /* absolute, for copy/share only */
-var EXE="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x64.exe";
-var EXE32="https://github.com/vbk-coder/vbktech-website/releases/download/v1.11.0/VSmart-Store-Setup-x86.exe";
+var EXE="https://github.com/vbk-coder/vbktech-website/releases/download/v1.12.0/VSmart-Store-Setup-x64.exe";
+var EXE32="https://github.com/vbk-coder/vbktech-website/releases/download/v1.12.0/VSmart-Store-Setup-x86.exe";
 var DL_PAGE="https://vbktech.in/#download";
 function T(k){return window.VBK_T?window.VBK_T(k):k;}
 function $(id){return document.getElementById(id);}
@@ -2554,9 +2627,9 @@ var isAndroid=/Android/i.test(ua);
 var isWindows=/Windows/i.test(ua);
 function applySmart(){
   var href,label,sub,note,dlKind=null,dlFile=null;
-  if(isAndroid){href=APK;dlKind="apk";dlFile="VSmart-Store.apk";label=T("smart_android");sub="VSmart-Store.apk · 4.0 MB · v1.11";note=T("device_android");}
-  else if(isWindows){href=EXE;dlKind="exe";dlFile="VSmart-Store-Setup-x64.exe";label=T("smart_windows");sub="VSmart-Store-Setup-x64.exe · 84.8 MB · v1.11";note=T("device_windows");}
-  else{href="#download";label=T("smart_choose");sub="Android APK 4.0 MB · Windows EXE 84.8 MB · v1.11";note=T("device_other");}
+  if(isAndroid){href=APK;dlKind="apk";dlFile="VSmart-Store.apk";label=T("smart_android");sub="VSmart-Store.apk · 4.0 MB · v1.12";note=T("device_android");}
+  else if(isWindows){href=EXE;dlKind="exe";dlFile="VSmart-Store-Setup-x64.exe";label=T("smart_windows");sub="VSmart-Store-Setup-x64.exe · 84.8 MB · v1.12";note=T("device_windows");}
+  else{href="#download";label=T("smart_choose");sub="Android APK 4.0 MB · Windows EXE 84.8 MB · v1.12";note=T("device_other");}
   ["smartDlHero","smartDlMain","smartDlBar","smartDlVision","smartDlNav"].forEach(function(id){
     var a=$(id);if(!a)return;
     a.removeAttribute("target");a.removeAttribute("rel");
@@ -2580,7 +2653,7 @@ function applySmart(){
   });
   document.querySelectorAll(".device-note-txt").forEach(function(el){el.textContent=note;});
   var sbSub=document.querySelector(".sb-sub");
-  if(sbSub)sbSub.textContent=isAndroid?"Android APK · 4.0 MB · v1.11":isWindows?"Windows EXE · 84.8 MB · v1.11":"Android · Windows · v1.11";
+  if(sbSub)sbSub.textContent=isAndroid?"Android APK · 4.0 MB · v1.12":isWindows?"Windows EXE · 84.8 MB · v1.12":"Android · Windows · v1.12";
 }
 applySmart();
 /* re-apply after language switch (applyLang rewrites labels) */
