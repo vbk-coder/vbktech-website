@@ -42119,7 +42119,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     let vbkUseLive = vbkIosDev && !window._vbkLiveFailed && typeof window.vbkCreateLiveMic === 'function'; // iPhone: live words, old recorder if it fails
                     let vbkCapSeq = 0;
                     const vbkCaption = async (t) => {
-                        const n = ++vbkCapSeq, out = vbkUseLive ? await window.vbkToSelectedLang(t) : t;
+                        const n = ++vbkCapSeq, out = t; // shown at once, no translation step
                         if (n === vbkCapSeq) v83SetLiveWordsDisplay('🎤 ' + out);
                     };
                     const vbkMicOpts = {
@@ -59773,7 +59773,7 @@ window.vbkOpenLiveSocket = async function (lang) {
     return new Promise((resolve, reject) => {
         const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
         const timer = setTimeout(() => { ws.close(); reject(new Error('no reply')); }, 6000);
-        ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: [] } } }));
+        ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: /^[a-z]{2}-IN$/.test(lang) ? [lang] : ['ta-IN'] } } }));
         ws.onmessage = async (e) => {
             const t = typeof e.data === 'string' ? e.data : await e.data.text();
             if (t.includes('setupComplete')) { clearTimeout(timer); resolve(ws); }
@@ -59788,7 +59788,7 @@ setInterval(() => {
     const w = window._vbkWarm;
     const open = modal && !modal.classList.contains('hidden') && !document.hidden && !window._vbkLiveFailed;
     const lang = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
-    if (open && w && Date.now() - w.at < 45000) return;
+    if (open && w && w.lang === lang && Date.now() - w.at < 45000) return;
     if (w) { window._vbkWarm = null; w.p.then(x => x.close(), () => { }); }
     if (!open) return;
     const p = window.vbkOpenLiveSocket(lang); p.catch(() => { });
@@ -59813,7 +59813,7 @@ window.vbkCreateLiveMic = function (o) {
         try {
             const w = window._vbkWarm; window._vbkWarm = null;
             let s = null;
-            if (w && Date.now() - w.at < 45000) s = await w.p.catch(() => null);
+            if (w && w.lang === o.langHint && Date.now() - w.at < 45000) s = await w.p.catch(() => null);
             else if (w) w.p.then(x => x.close(), () => { });
             if (!s || s.readyState !== 1) s = await window.vbkOpenLiveSocket(o.langHint);
             if (!on || my !== gen) return s.close();
@@ -59922,7 +59922,7 @@ window.vbkCreateLiveMic = function (o) {
             return true;
         } catch (err) { fail(err.message); return false; }
     }
-    return { start, stop, pause: () => { paused = true; queue = []; }, resume: () => { paused = false; pending = 0; reopen(); }, isRunning: () => on, isLive: true, setLang: (l) => { o.langHint = l; } };
+    return { start, stop, pause: () => { paused = true; queue = []; }, resume: () => { paused = false; pending = 0; reopen(); }, isRunning: () => on, isLive: true, setLang: (l) => { if (l !== o.langHint) { o.langHint = l; if (on) connect(); } } };
 };
 </script>
 </body>
