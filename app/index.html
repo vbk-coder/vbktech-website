@@ -41960,7 +41960,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 else window.billingMicLang = next;
             };
             window._v83RestartMicForLang = function () {
-                if (v83Mic.iosVadController && v83Mic.iosVadController.isLive) return (typeof billingMicLang !== 'undefined' && billingMicLang) || 'auto'; // live mic keeps running
+                if (v83Mic.iosVadController && v83Mic.iosVadController.isLive) { const l = (typeof billingMicLang !== 'undefined' && billingMicLang) || 'auto'; v83Mic.iosVadController.setLang(l); return l; } // mic stays on, only the connection changes
                 const cur = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
                 if (window._vbkSuppressLangRestart) return cur;
                 if (v83Mic.active && !v83Mic.paused) {
@@ -59768,7 +59768,7 @@ window.vbkOpenLiveSocket = async function (lang) {
     return new Promise((resolve, reject) => {
         const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
         const timer = setTimeout(() => { ws.close(); reject(new Error('no reply')); }, 6000);
-        ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: [] } } }));
+        ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: /^[a-z]{2}-IN$/.test(lang) ? [lang] : [lang === 'tanglish' ? 'en-IN' : 'ta-IN'] } } }));
         ws.onmessage = async (e) => {
             const t = typeof e.data === 'string' ? e.data : await e.data.text();
             if (t.includes('setupComplete')) { clearTimeout(timer); resolve(ws); }
@@ -59783,7 +59783,7 @@ setInterval(() => {
     const w = window._vbkWarm;
     const open = modal && !modal.classList.contains('hidden') && !document.hidden && !window._vbkLiveFailed;
     const lang = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
-    if (open && w && Date.now() - w.at < 45000) return;
+    if (open && w && w.lang === lang && Date.now() - w.at < 45000) return;
     if (w) { window._vbkWarm = null; w.p.then(x => x.close(), () => { }); }
     if (!open) return;
     const p = window.vbkOpenLiveSocket(lang); p.catch(() => { });
@@ -59791,23 +59791,25 @@ setInterval(() => {
 }, 1000);
 window.vbkCreateLiveMic = function (o) {
     const BASE = 'https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token';
-    let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], wake = null, voiceAt = 0, loud = 0, pre = [];
+    let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], wake = null, lastAudio = 0, pending = 0, healing = false, voiceAt = 0, loud = 0, pre = [];
     const fail = (m) => { stop(); o.onError && o.onError('⚠️ Live mic: ' + m); };
     async function connect() {
         const my = ++gen; ready = false;
         try {
             const w = window._vbkWarm; window._vbkWarm = null;
             let s = null;
-            if (w && Date.now() - w.at < 45000) s = await w.p.catch(() => null);
+            if (w && w.lang === o.langHint && Date.now() - w.at < 45000) s = await w.p.catch(() => null);
             else if (w) w.p.then(x => x.close(), () => { });
             if (!s || s.readyState !== 1) s = await window.vbkOpenLiveSocket(o.langHint);
             if (!on || my !== gen) return s.close();
+            if (ws && ws !== s) ws.close();
             ws = s;
             ws.onmessage = async (e) => {
                 const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
                 if (my !== gen) return;
                 const c = m.serverContent || {};
                 const spoke = Date.now() - voiceAt < 6000;
+                if (c.interimInputTranscription || c.inputTranscription) pending = 0;
                 if (spoke && c.interimInputTranscription) o.onInterim && o.onInterim(c.interimInputTranscription.text || '');
                 if (spoke && c.inputTranscription && c.inputTranscription.text) o.onTranscript && o.onTranscript(c.inputTranscription.text.trim());
             };
@@ -59826,26 +59828,21 @@ window.vbkCreateLiveMic = function (o) {
         try { stream && stream.getTracks().forEach(t => t.stop()); } catch (_) { }
         ws = node = src = stream = null; queue = [];
     }
-    async function start() {
-        on = true; paused = false; window._vbkLiveOn = true;
-        o.onStatus && o.onStatus('⏳ Connecting...');
-        try {
-            ctx = (window._vbkBeepCtx && window._vbkBeepCtx.state !== 'closed') ? window._vbkBeepCtx : new (window.AudioContext || window.webkitAudioContext)();
-            ctx.resume();
-            clearInterval(wake); wake = setInterval(() => { if (on && !paused && ctx.state !== 'running') ctx.resume(); }, 1000);
-            connect(); // connect while the mic opens
+    async function openMic() {
+        lastAudio = Date.now();
             stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-            if (!on) { stream.getTracks().forEach(t => t.stop()); return false; }
+            if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
             src = ctx.createMediaStreamSource(stream);
             node = ctx.createScriptProcessor(2048, 1, 1);
             node.onaudioprocess = (e) => {
+                lastAudio = Date.now();
                 if (paused || !on) return;
                 const d = e.inputBuffer.getChannelData(0), r = ctx.sampleRate / 16000;
                 const out = new Int16Array(Math.floor(d.length / r));
                 // Voice gate: only near, clear speech is sent; background becomes silence
                 let sq = 0; for (let i = 0; i < d.length; i++) sq += d[i] * d[i];
                 loud = Math.sqrt(sq / d.length) > 0.018 ? loud + 1 : 0;
-                if (loud >= 2) voiceAt = Date.now();
+                if (loud >= 2) { voiceAt = Date.now(); if (!pending) pending = voiceAt; }
                 const open = Date.now() - voiceAt < 900;
                 for (let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, d[Math.floor(i * r)])) * 32767;
                 let chunks = [out];
@@ -59860,10 +59857,37 @@ window.vbkCreateLiveMic = function (o) {
                 }
             };
             src.connect(node); node.connect(ctx.destination);
+    }
+    // Repair a stuck mic or connection without reloading the page
+    async function heal() {
+        if (!on || paused || healing || document.hidden || !stream) return;
+        if (ctx.state !== 'running') ctx.resume();
+        const track = stream.getAudioTracks()[0];
+        if (!track || track.readyState === 'ended' || Date.now() - lastAudio > 4000) {
+            healing = true;
+            try {
+                node && node.disconnect(); src && src.disconnect(); stream.getTracks().forEach(x => x.stop());
+                await openMic();
+            } catch (err) { fail(err.message); }
+            healing = false;
+        } else if (ready && ws && (ws.readyState !== 1 || (pending && Date.now() - pending > 8000))) {
+            pending = 0; connect();
+        }
+    }
+    async function start() {
+        on = true; paused = false; window._vbkLiveOn = true;
+        o.onStatus && o.onStatus('⏳ Connecting...');
+        try {
+            ctx = (window._vbkBeepCtx && window._vbkBeepCtx.state !== 'closed') ? window._vbkBeepCtx : new (window.AudioContext || window.webkitAudioContext)();
+            ctx.resume();
+            clearInterval(wake); wake = setInterval(() => { heal(); }, 1000);
+            connect(); // connect while the mic opens
+            await openMic();
+            if (!on) return false;
             return true;
         } catch (err) { fail(err.message); return false; }
     }
-    return { start, stop, pause: () => { paused = true; queue = []; }, resume: () => { paused = false; ctx && ctx.resume(); }, isRunning: () => on, isLive: true };
+    return { start, stop, pause: () => { paused = true; queue = []; }, resume: () => { paused = false; pending = 0; lastAudio = Date.now(); ctx && ctx.resume(); }, isRunning: () => on, isLive: true, setLang: (l) => { if (l !== o.langHint) { o.langHint = l; if (on) connect(); } } };
 };
 </script>
 </body>
