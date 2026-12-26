@@ -42115,8 +42115,8 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         _lastAudioPhraseAt = now;
                         return true;
                     };
-                    const vbkUseLive = false; // live streaming off until its connection error is fixed
-                    v83Mic.iosVadController = (vbkUseLive ? window.vbkCreateLiveMic : window.vbkCreateIosContinuousMic)({
+                    let vbkUseLive = vbkIosDev && !window._vbkLiveFailed && typeof window.vbkCreateLiveMic === 'function'; // iPhone: live words, old recorder if it fails
+                    const vbkMicOpts = {
                         onInterim: (t) => { if (v83Mic.active && !v83Mic.paused) { v83Mic.lastEventAt = Date.now(); v83SetLiveWordsDisplay('🎤 ' + t); } },
                         langHint: curLang,
                         targetMode: 'billing',
@@ -42155,6 +42155,14 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                             v83UpdateVoiceDiagUi();
                         },
                         onError: (msg) => {
+                            if (vbkUseLive) { // live failed: switch to the old recorder
+                                vbkUseLive = false; window._vbkLiveFailed = true;
+                                console.warn(msg); window._vbkVoiceDiag.errors.push(msg);
+                                if (!v83Mic.active || v83Mic.paused) { v83Mic.iosVadController = null; return; }
+                                v83Mic.iosVadController = window.vbkCreateIosContinuousMic(vbkMicOpts);
+                                v83Mic.iosVadController.start();
+                                return;
+                            }
                             v83Mic.active = false;
                             v83Mic.paused = true;
                             window._vbkVoiceDiag.listening = false;
@@ -42179,7 +42187,8 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                                 v83UpdateVoiceDiagUi();
                             }
                         }
-                    });
+                    };
+                    v83Mic.iosVadController = (vbkUseLive ? window.vbkCreateLiveMic : window.vbkCreateIosContinuousMic)(vbkMicOpts);
                     const ok = await v83Mic.iosVadController.start();
                     window._vbkVoiceDiag.listening = Boolean(ok);
                     v83UpdateVoiceDiagUi();
@@ -59762,6 +59771,7 @@ window.vbkCreateLiveMic = function (o) {
             if (!on || my !== gen) return;
             if (!j.token) return fail(j.error || 'token failed');
             ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
+            setTimeout(() => { if (on && my === gen && !ready) fail('no reply'); }, 6000);
             ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: /^[a-z]{2}-IN$/.test(o.langHint) ? [o.langHint] : [] } } }));
             ws.onmessage = async (e) => {
                 const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
