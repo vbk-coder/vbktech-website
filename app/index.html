@@ -62597,6 +62597,869 @@ window.vbkCreateLiveMic = function (o) {
 })();
 </script>
 
+
+
+
+
+
+
+
+
+<style id="vbkCounterV13Style">
+  /* ===== V13: Remove distracting top sticky banner in Cashier / Manager mode ===== */
+  body.vbk-cashier-mode #advanceView.vbk-c13-show { display: block !important; }
+  body.vbk-cashier-mode #simpleView.vbk-c13-hide { display: none !important; }
+  #vbkCashierBanner,
+  body.vbk-cashier-mode #vbkCashierBanner {
+    display: none !important;
+  }
+
+  /* Hide Owner-only SIMPLE/ADVANCE switcher & clutter when in Counter Mode */
+  body.vbk-cashier-mode .mode-switch-wrap,
+  body.vbk-cashier-mode .vbk-cashier-banner,
+  body.vbk-cashier-mode #modeToggleTrack,
+  body.vbk-cashier-mode .vbk-tab-rail-simple,
+  body.vbk-cashier-mode .vbk-tab-rail-advance,
+  body.vbk-cashier-mode #modeToggleContainer,
+  body.vbk-cashier-mode button[onclick*="switchMode("],
+  body.vbk-cashier-mode #hdrTrialBadge,
+  body.vbk-cashier-mode #drawerTrialStatusPill,
+  body.vbk-cashier-mode #simTab_billing,
+  body.vbk-cashier-mode #simTab_loose,
+  body.vbk-cashier-mode #simTab_stocks_ai,
+  body.vbk-cashier-mode #simTab_profit,
+  body.vbk-cashier-mode nav.tab-bar-advance,
+  body.vbk-cashier-mode #advModeTab_analysis,
+  body.vbk-cashier-mode #advModeTab_b2b,
+  body.vbk-cashier-mode #advModeTab_cashiers,
+  body.vbk-cashier-mode #advModeTab_customers,
+  body.vbk-cashier-mode #advModeTab_stocks,
+  body.vbk-cashier-mode #advModeTab_scan,
+  body.vbk-cashier-mode #advModeTab_history {
+    display: none !important;
+  }
+
+  /* Also hide owner-only controls inside 3-dot leftHubDrawer & right profileDrawer */
+  body.vbk-cashier-mode [onclick*="openAdmin"],
+  body.vbk-cashier-mode [onclick*="openUpgrade"],
+  body.vbk-cashier-mode [onclick*="openOfficial"],
+  body.vbk-cashier-mode [onclick*="setAdvanceTab('analysis')"],
+  body.vbk-cashier-mode [onclick*="setAdvanceTab('b2b')"],
+  body.vbk-cashier-mode [onclick*="setAdvanceTab('cashiers')"],
+  body.vbk-cashier-mode [onclick*="setAdvanceTab('customers')"],
+  body.vbk-cashier-mode [onclick*="setSimpleTab('profit')"],
+  body.vbk-cashier-mode [onclick*="openB2B"],
+  body.vbk-cashier-mode [onclick*="openPersonalSettings"],
+  body.vbk-cashier-mode #profileMoreToolsSub,
+  body.vbk-cashier-mode #profileMoreToolsArrow,
+  body.vbk-cashier-mode #drawerPostsBadge,
+  body.vbk-cashier-mode #profileDrawerPanel [onclick*="openVsmartPro"],
+  body.vbk-cashier-mode #profileDrawerPanel [onclick*="openVsmartPayHub"],
+  body.vbk-cashier-mode #profileDrawerPanel [onclick*="openPersonal"],
+  body.vbk-cashier-mode #profileDrawerPanel [onclick*="openPrivacy"],
+  body.vbk-cashier-mode #profileDrawerPanel .vbk-drawer-owner-card {
+    display: none !important;
+  }
+
+  /* Distinct Counter Workspace Accent (Cashier = Cyan/Emerald, Manager = Gold/Indigo) */
+  body.vbk-role-cashier .vbk-top-bar {
+    background: linear-gradient(90deg, #041b24 0%, #06303d 55%, #041b24 100%) !important;
+    border-bottom: 1.5px solid rgba(34, 211, 238, 0.5) !important;
+  }
+  body.vbk-role-cashier_manager .vbk-top-bar {
+    background: linear-gradient(90deg, #131029 0%, #24194a 55%, #131029 100%) !important;
+    border-bottom: 1.5px solid rgba(245, 208, 118, 0.58) !important;
+  }
+
+  /* Animated Counter Tab Bar */
+  #vbkCounterTabShell {
+    display: none;
+    max-width: 1180px;
+    margin: 10px auto 6px;
+    padding: 0 10px;
+    animation: vbkV13SlideIn 0.32s cubic-bezier(.22,1,.36,1);
+  }
+  body.vbk-cashier-mode #vbkCounterTabShell { display: block; }
+  @keyframes vbkV13SlideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .vbk-c13-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 18px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 14px 32px -18px rgba(0,0,0,0.65);
+  }
+  body.vbk-role-cashier .vbk-c13-bar {
+    background: linear-gradient(135deg, rgba(6,34,46,0.95), rgba(8,52,66,0.92));
+    border: 1px solid rgba(34, 211, 238, 0.36);
+  }
+  body.vbk-role-cashier_manager .vbk-c13-bar {
+    background: linear-gradient(135deg, rgba(22,18,44,0.95), rgba(38,26,72,0.92));
+    border: 1px solid rgba(245, 208, 118, 0.38);
+  }
+  .vbk-c13-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+  .vbk-c13-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .16s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+    white-space: nowrap;
+  }
+  .vbk-c13-tab:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  .vbk-c13-tab:active { transform: scale(0.95); }
+  body.vbk-role-cashier .vbk-c13-tab.active {
+    background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
+    color: #031518;
+    box-shadow: 0 8px 20px -8px rgba(34,211,238,0.65);
+  }
+  body.vbk-role-cashier_manager .vbk-c13-tab.active {
+    background: linear-gradient(135deg, #fff4cc 0%, #f5d076 55%, #d4af37 100%);
+    color: #130f25;
+    box-shadow: 0 8px 20px -8px rgba(245,208,118,0.65);
+  }
+  .vbk-c13-mode-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  body.vbk-role-cashier .vbk-c13-mode-chip {
+    background: rgba(34,211,238,0.16);
+    border: 1px solid rgba(34,211,238,0.45);
+    color: #67e8f9;
+  }
+  body.vbk-role-cashier_manager .vbk-c13-mode-chip {
+    background: rgba(245,208,118,0.16);
+    border: 1px solid rgba(245,208,118,0.45);
+    color: #fde68a;
+  }
+  .vbk-c13-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    animation: vbkV13Pulse 1.8s infinite;
+  }
+  @keyframes vbkV13Pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .45; transform: scale(.82); }
+  }
+
+  /* Smooth Drawer Branch Card (inside left 3-dot Hub + right UID Profile Drawer) */
+  .vbk-c13-drawer-card {
+    padding: 13px;
+    border-radius: 16px;
+    background: linear-gradient(150deg, #0c1426 0%, #16213b 100%);
+    border: 1px solid rgba(245, 208, 118, 0.34);
+    color: #f8fafc;
+    display: grid;
+    gap: 9px;
+    box-shadow: 0 12px 26px -14px rgba(0,0,0,0.65);
+    animation: vbkV13SlideIn 0.25s ease;
+  }
+  .vbk-c13-drawer-card.cashier-theme {
+    background: linear-gradient(150deg, #05202a 0%, #0b3342 100%);
+    border-color: rgba(34, 211, 238, 0.42);
+  }
+  .vbk-c13-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .vbk-c13-stat {
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .vbk-c13-stat small { display: block; font-size: 9.5px; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .vbk-c13-stat b { font-size: 14px; color: #f8fafc; }
+
+  /* Batch-wise Recent Stock History UI */
+  #vbkBatchHistToggleBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid rgba(245,208,118,0.28);
+    color: #f8fafc;
+  }
+  #vbkBatchHistoryPanel {
+    display: none;
+    padding: 14px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #0b1220 0%, #131c30 100%);
+    border: 1px solid rgba(245,208,118,0.25);
+    color: #f8fafc;
+    animation: vbkV13SlideIn .28s cubic-bezier(.22,1,.36,1);
+  }
+  #vbkBatchHistoryPanel.open { display: block; }
+  .vbk-bh-card {
+    border-radius: 14px;
+    background: rgba(15,23,42,0.8);
+    border: 1px solid rgba(148,163,184,0.2);
+    overflow: hidden;
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .vbk-bh-card:hover { border-color: rgba(245,208,118,0.45); }
+  .vbk-bh-head {
+    padding: 11px 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .vbk-bh-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .03em;
+  }
+  .vbk-bh-body {
+    display: none;
+    padding: 0 12px 12px;
+    border-top: 1px solid rgba(148,163,184,0.14);
+    overflow-x: auto;
+  }
+  .vbk-bh-card.expanded .vbk-bh-body { display: block; }
+  .vbk-bh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    margin-top: 8px;
+  }
+  .vbk-bh-table th {
+    text-align: left;
+    padding: 6px 6px;
+    color: #f5d076;
+    font-weight: 800;
+    border-bottom: 1px solid rgba(245,208,118,0.22);
+    white-space: nowrap;
+  }
+  .vbk-bh-table td {
+    padding: 6px 6px;
+    border-bottom: 1px solid rgba(148,163,184,0.1);
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .vbk-c13-tab { padding: 7px 10px; font-size: 11px; }
+    .vbk-c13-bar { padding: 6px 8px; }
+  }
+</style>
+
+
+<script id="vbkCounterV13Script">
+(function () {
+  'use strict';
+
+  var BATCH_KEY = 'vbk_stock_batches_v1';
+  var v13 = {
+    activeCounterTab: 'billing',
+    batches: [],
+    filterMethod: 'all',
+    filterQuery: '',
+    expanded: {}
+  };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(v, d) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : (d == null ? 0 : d);
+  }
+  function getSb() { return window.supabaseClient || null; }
+  function getCashierSess() {
+    try { return JSON.parse(localStorage.getItem('vbk_cashier_session_v1') || 'null'); } catch (_) { return null; }
+  }
+  function getRole() {
+    var s = getCashierSess();
+    if (s && s.cashier) return s.cashier.role === 'cashier_manager' ? 'cashier_manager' : 'cashier';
+    return 'owner';
+  }
+  function getStoreOwnerKey() {
+    var s = getCashierSess();
+    if (s && s.cashier && s.cashier.owner_id) return s.cashier.owner_id;
+    return (window.currentUser && (window.currentUser.supabaseUserId || window.currentUser.uniqueId)) || 'default';
+  }
+  function loadBatches() {
+    try { v13.batches = JSON.parse(localStorage.getItem(BATCH_KEY + ':' + getStoreOwnerKey()) || '[]') || []; } catch (_) { v13.batches = []; }
+  }
+  function saveBatches() {
+    try { localStorage.setItem(BATCH_KEY + ':' + getStoreOwnerKey(), JSON.stringify(v13.batches.slice(0, 120))); } catch (_) {}
+  }
+
+  // =========================================================================
+  // 1. RECORD & SYNC BATCH-WISE STOCK HISTORY (Owner + Cashier Manager!)
+  // =========================================================================
+  window.vbkRecordStockBatch = async function (method, items) {
+    var role = getRole();
+    if (role === 'cashier') return; // regular cashier never modifies stock
+    var cleanItems = (Array.isArray(items) ? items : []).filter(function (x) { return x && x.name; }).map(function (it) {
+      var buy = num(it.buy, 0);
+      var normal = num(it.normal, 0) || num(it.sell, 0);
+      var dealer = num(it.dealer, 0);
+      var agent = num(it.agent, 0);
+      var ws = num(it.wholesale, 0);
+      var vic = num(it.vic, 0);
+      var belowBuy = buy > 0 && [normal, dealer, agent, ws, vic].some(function (r) { return r > 0 && r < buy; });
+      var beforeQty = num(it.beforeQty, 0);
+      var afterQty = num(it.afterQty, beforeQty);
+      return {
+        name: String(it.name),
+        beforeQty: beforeQty,
+        afterQty: afterQty,
+        delta: Number((it.delta != null ? num(it.delta, 0) : (afterQty - beforeQty)).toFixed(3)),
+        buy: buy,
+        normal: normal,
+        dealer: dealer || null,
+        agent: agent || null,
+        wholesale: ws || null,
+        vic: vic || null,
+        belowBuy: belowBuy
+      };
+    });
+    if (!cleanItems.length) return;
+
+    var now = new Date();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    var code = 'BATCH-' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    var sess = getCashierSess();
+    var actorName = sess && sess.cashier
+      ? (sess.cashier.name + ' (' + sess.cashier.cashier_id + ')')
+      : ((window.currentUser && (window.currentUser.name || window.currentUser.shopName)) || 'Owner');
+    var totalDelta = cleanItems.reduce(function (a, x) { return a + num(x.delta, 0); }, 0);
+    var belowCount = cleanItems.filter(function (x) { return x.belowBuy; }).length;
+
+    var batch = {
+      id: 'local-' + Date.now(),
+      batch_code: code,
+      method: method || 'manual',
+      updated_by_name: actorName,
+      updated_by_role: role,
+      total_items: cleanItems.length,
+      total_qty_delta: Number(totalDelta.toFixed(3)),
+      below_buy_count: belowCount,
+      items_json: cleanItems,
+      created_at: now.toISOString()
+    };
+
+    loadBatches();
+    v13.batches.unshift(batch);
+    saveBatches();
+    renderBatchHistoryPanel();
+
+    var sb = getSb();
+    if (sb) {
+      try {
+        await sb.rpc('record_stock_batch', {
+          p_batch_code: code,
+          p_method: method || 'manual',
+          p_items_json: cleanItems,
+          p_updated_by_name: actorName,
+          p_session_token: sess ? sess.token : null
+        });
+      } catch (_) {}
+    }
+  };
+
+  async function refreshBatchesFromCloud() {
+    var sb = getSb();
+    if (!sb) return;
+    var sess = getCashierSess();
+    try {
+      var r = await Promise.race([
+        sb.rpc('get_stock_batches', { p_limit: 80, p_session_token: sess ? sess.token : null }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 2200); })
+      ]);
+      if (r && !r.error && r.data && Array.isArray(r.data.batches)) {
+        v13.batches = r.data.batches;
+        saveBatches();
+        renderBatchHistoryPanel();
+      }
+    } catch (_) {}
+  }
+
+  // Upgrade cashier product sync to send ALL real vbk_inventory columns (including stock!)
+  window.vbkFullSyncProductToOwner = async function (prod) {
+    var sess = getCashierSess();
+    var sb = getSb();
+    if (!sess || !sess.token || !sb || !prod) return;
+    if (sess.cashier && sess.cashier.role !== 'cashier_manager') return;
+    try {
+      await sb.rpc('cashier_upsert_product', {
+        p_session_token: sess.token,
+        p_client_prod_id: String(prod.id),
+        p_name: String(prod.name || 'Item'),
+        p_stock: num(prod.stock, 0),
+        p_normal_price: num(prod.normal_price || prod.normalRate || prod.sell, 0),
+        p_dealer_price: num(prod.dealer_price || prod.dealerRate, 0) || null,
+        p_agent_price: num(prod.agent_price || prod.agentRate, 0) || null,
+        p_wholesale_price: num(prod.wholesale_price || prod.wholesaleRate, 0) || null,
+        p_vic_price: num(prod.vic_price || prod.vicRate, 0) || null,
+        p_category: String(prod.category || 'General'),
+        p_barcode: String(prod.barcode || ''),
+        p_buy_price: num(prod.buy || prod.buy_price, 0),
+        p_unit: String(prod.unit || 'pc'),
+        p_expiry: String(prod.expiry || '')
+      });
+    } catch (_) {}
+  };
+
+  // Wrap ALL 5 stock workflows to log a clean Batch-wise History entry + sync to Main ID!
+  function wrapStockWorkflowsForBatches() {
+    if (typeof window.addNewProduct === 'function' && !window.addNewProduct._vbkV13Batch) {
+      var oAdd = window.addNewProduct;
+      window.addNewProduct = function () {
+        var name = (document.getElementById('newProdName')?.value || '').trim();
+        var existing = (window.currentUser && window.currentUser.products || []).find(function (p) { return String(p.name || '').toLowerCase() === name.toLowerCase(); });
+        var beforeQty = existing ? num(existing.stock, 0) : 0;
+        var res = oAdd.apply(this, arguments);
+        var updated = (window.currentUser && window.currentUser.products || []).find(function (p) { return String(p.name || '').toLowerCase() === name.toLowerCase(); });
+        if (updated) {
+          window.vbkFullSyncProductToOwner(updated);
+          window.vbkRecordStockBatch('manual', [{
+            name: updated.name, beforeQty: beforeQty, afterQty: num(updated.stock, 0),
+            delta: num(updated.stock, 0) - beforeQty, buy: updated.buy, normal: updated.normal_price || updated.sell,
+            dealer: updated.dealer_price || updated.dealerRate, agent: updated.agent_price || updated.agentRate,
+            wholesale: updated.wholesale_price || updated.wholesaleRate, vic: updated.vic_price || updated.vicRate
+          }]);
+        }
+        return res;
+      };
+      window.addNewProduct._vbkV13Batch = true;
+    }
+
+    if (typeof window.commitBulkStockGrid === 'function' && !window.commitBulkStockGrid._vbkV13Batch) {
+      var oBulk = window.commitBulkStockGrid;
+      window.commitBulkStockGrid = function () {
+        var beforeMap = {};
+        ((window.currentUser && window.currentUser.products) || []).forEach(function (p) { beforeMap[String(p.name || '').toLowerCase()] = num(p.stock, 0); });
+        var names = (window.bulkStockRowsState || []).map(function (r) { return String(r && r.name || '').trim(); }).filter(Boolean);
+        var res = oBulk.apply(this, arguments);
+        var batchItems = [];
+        names.forEach(function (nm) {
+          var p = ((window.currentUser && window.currentUser.products) || []).find(function (x) { return String(x.name || '').toLowerCase() === nm.toLowerCase(); });
+          if (p) {
+            var bq = beforeMap[nm.toLowerCase()] || 0;
+            window.vbkFullSyncProductToOwner(p);
+            batchItems.push({
+              name: p.name, beforeQty: bq, afterQty: num(p.stock, 0), delta: num(p.stock, 0) - bq,
+              buy: p.buy, normal: p.normal_price || p.sell, dealer: p.dealer_price || p.dealerRate,
+              agent: p.agent_price || p.agentRate, wholesale: p.wholesale_price || p.wholesaleRate, vic: p.vic_price || p.vicRate
+            });
+          }
+        });
+        if (batchItems.length) window.vbkRecordStockBatch('bulk', batchItems);
+        return res;
+      };
+      window.commitBulkStockGrid._vbkV13Batch = true;
+    }
+
+    if (typeof window.vbkCommitStagingToStocks === 'function' && !window.vbkCommitStagingToStocks._vbkV13Batch) {
+      var oStage = window.vbkCommitStagingToStocks;
+      window.vbkCommitStagingToStocks = function () {
+        var beforeMap = {};
+        ((window.currentUser && window.currentUser.products) || []).forEach(function (p) { beforeMap[String(p.name || '').toLowerCase()] = num(p.stock, 0); });
+        var rows = Array.from(document.querySelectorAll('#vbkStagingGridBody tr')).map(function (tr) {
+          var inps = tr.querySelectorAll('input');
+          return inps.length ? String(inps[0].value || '').trim() : '';
+        }).filter(Boolean);
+        var res = oStage.apply(this, arguments);
+        var batchItems = [];
+        rows.forEach(function (nm) {
+          var p = ((window.currentUser && window.currentUser.products) || []).find(function (x) { return String(x.name || '').toLowerCase() === nm.toLowerCase(); });
+          if (p) {
+            var bq = beforeMap[nm.toLowerCase()] || 0;
+            window.vbkFullSyncProductToOwner(p);
+            batchItems.push({
+              name: p.name, beforeQty: bq, afterQty: num(p.stock, 0), delta: num(p.stock, 0) - bq,
+              buy: p.buy, normal: p.normal_price || p.sell, dealer: p.dealer_price || p.dealerRate,
+              agent: p.agent_price || p.agentRate, wholesale: p.wholesale_price || p.wholesaleRate, vic: p.vic_price || p.vicRate
+            });
+          }
+        });
+        if (batchItems.length) window.vbkRecordStockBatch('scan', batchItems);
+        return res;
+      };
+      window.vbkCommitStagingToStocks._vbkV13Batch = true;
+    }
+
+    if (typeof window.parseStockAiUtterance === 'function' && !window.parseStockAiUtterance._vbkV13Batch) {
+      var oVoice = window.parseStockAiUtterance;
+      window.parseStockAiUtterance = function (rawText) {
+        var beforeTop = (window.currentUser && window.currentUser.products && window.currentUser.products[0])
+          ? { name: window.currentUser.products[0].name, stock: num(window.currentUser.products[0].stock, 0) } : null;
+        var res = oVoice.apply(this, arguments);
+        var afterTop = window.currentUser && window.currentUser.products && window.currentUser.products[0];
+        if (afterTop && (!beforeTop || beforeTop.name !== afterTop.name || num(afterTop.stock, 0) !== beforeTop.stock)) {
+          window.vbkFullSyncProductToOwner(afterTop);
+          window.vbkRecordStockBatch('voice', [{
+            name: afterTop.name,
+            beforeQty: (beforeTop && beforeTop.name === afterTop.name) ? beforeTop.stock : 0,
+            afterQty: num(afterTop.stock, 0),
+            buy: afterTop.buy, normal: afterTop.normal_price || afterTop.sell,
+            dealer: afterTop.dealer_price || afterTop.dealerRate, agent: afterTop.agent_price || afterTop.agentRate,
+            wholesale: afterTop.wholesale_price || afterTop.wholesaleRate, vic: afterTop.vic_price || afterTop.vicRate
+          }]);
+        }
+        return res;
+      };
+      window.parseStockAiUtterance._vbkV13Batch = true;
+    }
+  }
+
+  // =========================================================================
+  // 2. RECENT STOCK HISTORY TAB INSIDE ADVANCE -> STOCKS (Owner + Manager)
+  // =========================================================================
+  function injectBatchHistoryUi() {
+    var stkSec = document.getElementById('advSec_stocks');
+    if (!stkSec || document.getElementById('vbkBatchHistToggleBar')) return;
+
+    var bar = document.createElement('div');
+    bar.id = 'vbkBatchHistToggleBar';
+    bar.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<span style="font-size:12.5px;font-weight:900;color:#f5d076">📦 Stock Control</span>' +
+        '<button type="button" id="btnStkViewInventory" class="vbk-s12-btn vbk-s12-btn-gold" style="padding:6px 11px;font-size:11px" onclick="window.vbkToggleStockSubView(\'inv\')">All Stocks</button>' +
+        '<button type="button" id="btnStkViewBatches" class="vbk-s12-btn vbk-s12-btn-dark" style="padding:6px 11px;font-size:11px" onclick="window.vbkToggleStockSubView(\'batches\')">🕒 Recent Stock History</button>' +
+      '</div>' +
+      '<button type="button" class="vbk-s12-btn vbk-s12-btn-dark" style="padding:5px 10px;font-size:10.5px" onclick="window.vbkRefreshStockBatches()">🔄 Refresh</button>';
+
+    var panel = document.createElement('div');
+    panel.id = 'vbkBatchHistoryPanel';
+    stkSec.insertBefore(panel, stkSec.firstChild);
+    stkSec.insertBefore(bar, panel);
+    loadBatches();
+    renderBatchHistoryPanel();
+  }
+
+  window.vbkToggleStockSubView = function (mode) {
+    var panel = document.getElementById('vbkBatchHistoryPanel');
+    var list = document.getElementById('proStockList');
+    var stkSec = document.getElementById('advSec_stocks');
+    if (stkSec) {
+      Array.from(stkSec.children).forEach(function (ch) {
+        if (ch.id === 'vbkBatchHistToggleBar' || ch.id === 'vbkBatchHistoryPanel') return;
+        ch.style.display = (mode === 'batches') ? 'none' : '';
+      });
+    }
+    var bInv = document.getElementById('btnStkViewInventory');
+    var bBat = document.getElementById('btnStkViewBatches');
+    var showBatch = mode === 'batches';
+    if (panel) panel.classList.toggle('open', showBatch);
+    if (list) list.style.display = showBatch ? 'none' : '';
+    if (bInv) bInv.className = 'vbk-s12-btn ' + (showBatch ? 'vbk-s12-btn-dark' : 'vbk-s12-btn-gold');
+    if (bBat) bBat.className = 'vbk-s12-btn ' + (showBatch ? 'vbk-s12-btn-gold' : 'vbk-s12-btn-dark');
+    if (showBatch) {
+      loadBatches();
+      renderBatchHistoryPanel();
+      refreshBatchesFromCloud();
+    }
+  };
+  window.vbkRefreshStockBatches = function () {
+    loadBatches();
+    renderBatchHistoryPanel();
+    refreshBatchesFromCloud();
+  };
+  window.vbkFilterBatches = function () {
+    v13.filterMethod = (document.getElementById('vbkBH_method')?.value || 'all');
+    v13.filterQuery = (document.getElementById('vbkBH_search')?.value || '').toLowerCase();
+    renderBatchHistoryPanel();
+  };
+  window.vbkToggleBatchExpand = function (id) {
+    v13.expanded[id] = !v13.expanded[id];
+    renderBatchHistoryPanel();
+  };
+
+  function methodMeta(m) {
+    var map = {
+      manual: { label: 'Manual Entry', bg: 'rgba(56,189,248,.18)', fg: '#7dd3fc' },
+      voice:  { label: 'Voice AI',     bg: 'rgba(16,185,129,.18)', fg: '#6ee7b7' },
+      bulk:   { label: 'Bulk Grid',    bg: 'rgba(245,208,118,.18)', fg: '#fde68a' },
+      excel:  { label: 'Excel/CSV',    bg: 'rgba(167,139,250,.2)', fg: '#ddd6fe' },
+      scan:   { label: 'Invoice Scan', bg: 'rgba(251,146,60,.18)', fg: '#fdba74' }
+    };
+    return map[m] || { label: String(m || 'Update'), bg: 'rgba(148,163,184,.18)', fg: '#cbd5e1' };
+  }
+
+  function renderBatchHistoryPanel() {
+    var panel = document.getElementById('vbkBatchHistoryPanel');
+    if (!panel) return;
+    var filtered = v13.batches.filter(function (b) {
+      if (v13.filterMethod !== 'all' && b.method !== v13.filterMethod) return false;
+      if (!v13.filterQuery) return true;
+      var hay = (b.batch_code + ' ' + b.updated_by_name + ' ' + b.method + ' ' + JSON.stringify(b.items_json || [])).toLowerCase();
+      return hay.includes(v13.filterQuery);
+    });
+
+    var cardsHtml = filtered.length
+      ? filtered.map(function (b, idx) {
+          var id = String(b.id || b.batch_code || idx);
+          var isExp = Boolean(v13.expanded[id] != null ? v13.expanded[id] : idx === 0);
+          var mm = methodMeta(b.method);
+          var dt = b.created_at ? new Date(b.created_at).toLocaleString([], { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+          var items = Array.isArray(b.items_json) ? b.items_json : [];
+          var roleBadge = b.updated_by_role === 'cashier_manager'
+            ? '<span class="vbk-bh-badge" style="background:rgba(245,208,118,.18);color:#fde68a">🧑‍💼 Manager</span>'
+            : '<span class="vbk-bh-badge" style="background:rgba(52,211,153,.18);color:#6ee7b7">👑 Owner</span>';
+          var d = num(b.total_qty_delta, 0);
+          var rows = items.map(function (it) {
+            var delta = num(it.delta, 0);
+            return '<tr' + (it.belowBuy ? ' style="background:rgba(244,63,94,.08)"' : '') + '>' +
+              '<td><b>' + esc(it.name) + '</b>' + (it.belowBuy ? ' <span style="color:#fda4af;font-size:10px">⚠ Low</span>' : '') + '</td>' +
+              '<td>' + num(it.beforeQty, 0) + ' → <b>' + num(it.afterQty, 0) + '</b></td>' +
+              '<td style="color:' + (delta >= 0 ? '#34d399' : '#fb7185') + ';font-weight:900">' + (delta >= 0 ? '+' : '') + delta + '</td>' +
+              '<td>₹' + num(it.buy, 0) + '</td>' +
+              '<td>₹' + num(it.normal, 0) + '</td>' +
+              '<td>' + (it.dealer ? '₹' + it.dealer : '—') + '</td>' +
+              '<td>' + (it.agent ? '₹' + it.agent : '—') + '</td>' +
+              '<td>' + (it.wholesale ? '₹' + it.wholesale : '—') + '</td>' +
+              '<td>' + (it.vic ? '₹' + it.vic : '—') + '</td>' +
+            '</tr>';
+          }).join('');
+
+          return '<div class="vbk-bh-card' + (isExp ? ' expanded' : '') + '">' +
+            '<div class="vbk-bh-head" onclick="window.vbkToggleBatchExpand(\'' + esc(id) + '\')">' +
+              '<div style="display:flex;flex-direction:column;gap:3px">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+                  '<b style="font-size:12.5px;color:#f8fafc;font-family:monospace">' + esc(b.batch_code) + '</b>' +
+                  '<span class="vbk-bh-badge" style="background:' + mm.bg + ';color:' + mm.fg + '">' + esc(mm.label) + '</span>' +
+                  roleBadge +
+                '</div>' +
+                '<div style="font-size:11px;color:#94a3b8">🕒 ' + esc(dt) + ' · Updated by <b style="color:#e2e8f0">' + esc(b.updated_by_name || 'Owner') + '</b></div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+                '<span class="vbk-bh-badge" style="background:rgba(255,255,255,.08);color:#e2e8f0">' + num(b.total_items, items.length) + ' item(s)</span>' +
+                '<span class="vbk-bh-badge" style="background:rgba(16,185,129,.16);color:#6ee7b7">' + (d >= 0 ? '+' : '') + d + ' qty</span>' +
+                (num(b.below_buy_count, 0) > 0 ? '<span class="vbk-bh-badge" style="background:rgba(244,63,94,.2);color:#fda4af">⚠ ' + b.below_buy_count + ' below buy</span>' : '') +
+                '<span style="color:#f5d076;font-size:12px">' + (isExp ? '▲' : '▼') + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="vbk-bh-body">' +
+              '<table class="vbk-bh-table"><thead><tr><th>Item</th><th>Qty Change</th><th>Delta</th><th>Buy</th><th>Normal</th><th>Dealer</th><th>Agent</th><th>WS</th><th>VIC</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+            '</div>' +
+          '</div>';
+        }).join('')
+      : '<div style="text-align:center;color:#94a3b8;padding:24px;font-size:12px">No stock update batches yet. Add or update stock via Manual, Voice, Bulk, Excel, or Scan to see batch-wise history here!</div>';
+
+    panel.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+        '<div><h3 style="margin:0;font-size:16px;font-weight:900;color:#f5d076">🕒 Recent Stock History (Batch-Wise)</h3>' +
+        '<p style="margin:2px 0 0;font-size:11px;color:#94a3b8">Every stock update by Main Owner or Linked Cashier Managers grouped by exact time &amp; batch.</p></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<input id="vbkBH_search" class="vbk-s12-input" style="width:180px;padding:6px 10px;font-size:11.5px" placeholder="Search item / staff..." value="' + esc(v13.filterQuery) + '" oninput="window.vbkFilterBatches()" />' +
+          '<select id="vbkBH_method" class="vbk-s12-input" style="width:130px;padding:6px 8px;font-size:11.5px" onchange="window.vbkFilterBatches()">' +
+            '<option value="all"' + (v13.filterMethod==='all'?' selected':'') + '>All Methods</option>' +
+            '<option value="manual"' + (v13.filterMethod==='manual'?' selected':'') + '>Manual</option>' +
+            '<option value="voice"' + (v13.filterMethod==='voice'?' selected':'') + '>Voice AI</option>' +
+            '<option value="bulk"' + (v13.filterMethod==='bulk'?' selected':'') + '>Bulk Grid</option>' +
+            '<option value="excel"' + (v13.filterMethod==='excel'?' selected':'') + '>Excel/CSV</option>' +
+            '<option value="scan"' + (v13.filterMethod==='scan'?' selected':'') + '>Invoice Scan</option>' +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:grid;gap:8px">' + cardsHtml + '</div>';
+  }
+
+  // =========================================================================
+  // 3. DEDICATED COUNTER TAB BAR + DRAWER BRANCH CARDS (NO TOP BANNER!)
+  // =========================================================================
+  function ensureCounterTabShell() {
+    var role = getRole();
+    if (role === 'owner') return;
+    var header = document.querySelector('#mainApp header');
+    if (!header) return;
+    var shell = document.getElementById('vbkCounterTabShell');
+    if (!shell) {
+      shell = document.createElement('div');
+      shell.id = 'vbkCounterTabShell';
+      header.insertAdjacentElement('afterend', shell);
+    }
+    var isMgr = role === 'cashier_manager';
+    var tabs = isMgr
+      ? [
+          { key: 'billing', label: '🧾 Billing Counter' },
+          { key: 'stocks',  label: '📦 Check Stocks' },
+          { key: 'update',  label: '➕ Stock Update' },
+          { key: 'batches', label: '🕒 Recent Stock History' },
+          { key: 'bills',   label: '📜 Bills' }
+        ]
+      : [
+          { key: 'billing', label: '🧾 Billing Counter' },
+          { key: 'stocks',  label: '📦 Check Stocks' },
+          { key: 'bills',   label: '📜 My Bills' }
+        ];
+    var sess = getCashierSess() || {};
+    var c = sess.cashier || {};
+    shell.innerHTML =
+      '<div class="vbk-c13-bar">' +
+        '<div class="vbk-c13-tabs">' +
+          tabs.map(function (t) {
+            return '<button type="button" class="vbk-c13-tab' + (v13.activeCounterTab === t.key ? ' active' : '') + '" onclick="window.vbkSelectCounterTab(\'' + t.key + '\')">' + esc(t.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<span class="vbk-c13-mode-chip"><span class="vbk-c13-dot"></span>' + (isMgr ? 'MANAGER COUNTER' : 'BILL COUNTER') + ' · ' + esc(c.name || c.cashier_id || '') + '</span>' +
+      '</div>';
+  }
+
+  window.vbkSelectCounterTab = function (tabKey) {
+    var role = getRole();
+    if (role === 'cashier' && (tabKey === 'update' || tabKey === 'batches')) tabKey = 'billing';
+    v13.activeCounterTab = tabKey;
+    ensureCounterTabShell();
+
+    var simple = document.getElementById('simpleView');
+    var adv = document.getElementById('advanceView');
+    if (tabKey === 'billing') {
+      if (typeof window.setAppMode === 'function') window.setAppMode('simple');
+      if (simple) { simple.classList.remove('hidden', 'vbk-c13-hide'); simple.style.display = 'block'; }
+      if (adv) { adv.classList.add('hidden'); adv.classList.remove('vbk-c13-show'); adv.style.display = 'none'; }
+      if (typeof window.setSimpleTab === 'function') window.setSimpleTab('billing');
+    } else {
+      if (typeof window.setAppMode === 'function') window.setAppMode('advance');
+      if (simple) { simple.classList.add('hidden', 'vbk-c13-hide'); simple.style.display = 'none'; }
+      if (adv) { adv.classList.remove('hidden'); adv.classList.add('vbk-c13-show'); adv.style.display = 'block'; }
+      if (tabKey === 'stocks') {
+        if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('stocks');
+        window.vbkToggleStockSubView('inv');
+      } else if (tabKey === 'update') {
+        if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('scan');
+      } else if (tabKey === 'batches') {
+        if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('stocks');
+        injectBatchHistoryUi();
+        window.vbkToggleStockSubView('batches');
+      } else if (tabKey === 'bills') {
+        if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('history');
+      }
+    }
+  };
+
+  function buildDrawerCardHtml() {
+    var sess = getCashierSess();
+    if (!sess || !sess.cashier) return '';
+    var c = sess.cashier;
+    var isMgr = c.role === 'cashier_manager';
+    var sales = (window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : [];
+    var mine = isMgr ? sales : sales.filter(function (s) { return s.created_by_cashier_id === c.id; });
+    var total = mine.reduce(function (a, s) { return a + num(s.total, 0); }, 0);
+    return '<div class="vbk-c13-drawer-card' + (isMgr ? '' : ' cashier-theme') + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+        '<span style="font-size:10px;font-weight:900;letter-spacing:.05em;padding:3px 9px;border-radius:999px;background:' + (isMgr ? '#f5d076;color:#130f25' : '#22d3ee;color:#031518') + '">' + (isMgr ? '🧑‍💼 CASHIER MANAGER' : '🧾 CASHIER COUNTER') + '</span>' +
+        '<span style="font-size:10px;color:#6ee7b7;font-weight:800;display:inline-flex;align-items:center;gap:4px"><span class="vbk-c13-dot"></span>LINKED</span>' +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:14.5px;font-weight:900">' + esc(c.name || c.cashier_id) + '</div>' +
+        '<div style="font-size:11px;color:#cbd5e1">Counter ID: <b>' + esc(c.cashier_id) + '</b></div>' +
+        '<div style="font-size:11px;color:#94a3b8;margin-top:2px">Main Store: <b style="color:#f5d076">' + esc(c.shop_name || 'VSmart Store') + '</b></div>' +
+      '</div>' +
+      '<div class="vbk-c13-stat-row">' +
+        '<div class="vbk-c13-stat"><small>Shift Bills</small><b>' + mine.length + '</b></div>' +
+        '<div class="vbk-c13-stat"><small>Shift Sales</small><b>₹' + Math.round(total).toLocaleString('en-IN') + '</b></div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' +
+        '<button type="button" style="padding:8px;border-radius:11px;font-size:11px;font-weight:800;cursor:pointer;background:#0f766e!important;color:#ffffff!important;border:1px solid #2dd4bf!important;" onclick="if(window.vbkSyncCashierNow)window.vbkSyncCashierNow();">🔄 Sync Stocks</button>' +
+        '<button type="button" style="padding:8px;border-radius:11px;font-size:11px;font-weight:800;cursor:pointer;background:#be123c!important;color:#ffffff!important;border:1px solid #fb7185!important;" onclick="if(window.vbkLogoutCashier)window.vbkLogoutCashier();">🚪 Logout</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function injectDrawerBranchCards() {
+    var role = getRole();
+    var pSlot = document.getElementById('vbkProfileBranchCard');
+    var hSlot = document.getElementById('vbkHubBranchCard');
+    if (role === 'owner') {
+      if (pSlot) pSlot.remove();
+      if (hSlot) hSlot.remove();
+      return;
+    }
+    var cardHtml = buildDrawerCardHtml();
+    var pBody = document.querySelector('#profileDrawerPanel > .overflow-y-auto');
+    if (pBody) {
+      if (!pSlot) { pSlot = document.createElement('div'); pSlot.id = 'vbkProfileBranchCard'; pBody.insertBefore(pSlot, pBody.firstChild); }
+      pSlot.innerHTML = cardHtml;
+    }
+    var hBody = document.querySelector('#leftHubPanel > .overflow-y-auto');
+    if (hBody) {
+      if (!hSlot) { hSlot = document.createElement('div'); hSlot.id = 'vbkHubBranchCard'; hBody.insertBefore(hSlot, hBody.firstChild); }
+      hSlot.innerHTML = cardHtml;
+    }
+  }
+
+  function bootV13() {
+    injectBatchHistoryUi();
+    wrapStockWorkflowsForBatches();
+    if (getRole() !== 'owner') {
+      ensureCounterTabShell();
+      injectDrawerBranchCards();
+    }
+    var mo = new MutationObserver(function () {
+      injectBatchHistoryUi();
+      wrapStockWorkflowsForBatches();
+      if (getRole() !== 'owner') {
+        ensureCounterTabShell();
+        injectDrawerBranchCards();
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: false });
+    // Also refresh drawer card whenever body classes change (login/logout!)
+    new MutationObserver(function () {
+      if (getRole() !== 'owner') {
+        ensureCounterTabShell();
+        injectDrawerBranchCards();
+        window.vbkSelectCounterTab(v13.activeCounterTab || 'billing');
+      } else {
+        var sh = document.getElementById('vbkCounterTabShell');
+        if (sh) sh.remove();
+        injectDrawerBranchCards();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV13);
+  else bootV13();
+  window.addEventListener('load', function () { setTimeout(bootV13, 450); });
+})();
+</script>
+
 </body>
 
 </html>
