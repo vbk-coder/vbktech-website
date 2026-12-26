@@ -28798,10 +28798,10 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                                 }
 
                                 // Strict desktop noise-floor protection prevents phantom AI billing from silence/fan hiss
-                                const speechRmsGate = Math.max(isDesktopElectron ? 0.012 : ((typeof isVbkIosDevice === 'function' && isVbkIosDevice()) ? 0.012 : 0.0038), noiseFloorRms * (isDesktopElectron ? 2.4 : ((typeof isVbkIosDevice === 'function' && isVbkIosDevice()) ? 2.2 : 1.45)));
-                                const speechPeakGate = Math.max(isDesktopElectron ? 0.042 : ((typeof isVbkIosDevice === 'function' && isVbkIosDevice()) ? 0.045 : 0.014), noiseFloorRms * (isDesktopElectron ? 4.2 : 3.0));
+                                const speechRmsGate = Math.max(isDesktopElectron ? 0.012 : 0.0038, noiseFloorRms * (isDesktopElectron ? 2.4 : 1.45));
+                                const speechPeakGate = Math.max(isDesktopElectron ? 0.042 : 0.014, noiseFloorRms * (isDesktopElectron ? 4.2 : 3.0));
                                 const isVoiceEnergy = (rms > speechRmsGate || peakAmp > speechPeakGate) && voiceBandOk;
-                                const needConsecFrames = (isDesktopElectron || (typeof isVbkIosDevice === 'function' && isVbkIosDevice())) ? 2 : 1;
+                                const needConsecFrames = isDesktopElectron ? 2 : 1;
                                 if (peakAmp >= 0.016) window._vbkVadAlive = true;
 
                                 if (isVoiceEnergy) {
@@ -42115,7 +42115,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         _lastAudioPhraseAt = now;
                         return true;
                     };
-                    const vbkUseLive = vbkIosDev && curLang !== 'en-IN';
+                    const vbkUseLive = false; // live streaming off until its connection error is fixed
                     v83Mic.iosVadController = (vbkUseLive ? window.vbkCreateLiveMic : window.vbkCreateIosContinuousMic)({
                         onInterim: (t) => { if (v83Mic.active && !v83Mic.paused) { v83Mic.lastEventAt = Date.now(); v83SetLiveWordsDisplay('🎤 ' + t); } },
                         langHint: curLang,
@@ -59743,12 +59743,14 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 })();
 </script>
 <!-- VBK_MOB_LUX_END -->
-<style>div:has(> #fsAiMicMeterBar){visibility:hidden}
+<style>div:has(> #fsAiMicMeterBar){display:none !important}
+#fsAiStockCountHint{margin-left:auto}
+#fsAiMobSectionRow{grid-template-columns:minmax(0,1fr) !important}
 #fsAiMobileMoreBtn, #fsAiMobSecBtn_tools{display:none !important}</style>
 <script>
 try { VBK_VOICE_LANG_META['te-IN'] = Object.assign({}, VBK_VOICE_LANG_META['ta-IN'], { shortLbl: 'TE' }); } catch (_) { }
 // iPhone live speech-to-text (Gemini Live Transcription)
-if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) fetch('https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token', { method: 'OPTIONS' }).catch(() => { });
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) Promise.resolve().catch(() => { });
 window.vbkCreateLiveMic = function (o) {
     const BASE = 'https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token';
     let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], voiceAt = 0, loud = 0, pre = [];
