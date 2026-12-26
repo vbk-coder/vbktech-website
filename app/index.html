@@ -59760,6 +59760,34 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 try { VBK_VOICE_LANG_META['te-IN'] = Object.assign({}, VBK_VOICE_LANG_META['ta-IN'], { shortLbl: 'TE' }); } catch (_) { }
 // iPhone live speech-to-text (Gemini Live Transcription)
 if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) Promise.resolve().catch(() => { });
+// Opens a Gemini Live socket and resolves once it is ready for audio
+window.vbkOpenLiveSocket = async function (lang) {
+    const j = await (await fetch('https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token', { method: 'POST' })).json();
+    if (!j.token) throw new Error(j.error || 'token failed');
+    return new Promise((resolve, reject) => {
+        const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
+        const timer = setTimeout(() => { ws.close(); reject(new Error('no reply')); }, 6000);
+        ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: /^[a-z]{2}-IN$/.test(lang) ? [lang] : [] } } }));
+        ws.onmessage = async (e) => {
+            const t = typeof e.data === 'string' ? e.data : await e.data.text();
+            if (t.includes('setupComplete')) { clearTimeout(timer); resolve(ws); }
+        };
+        ws.onclose = (e) => { clearTimeout(timer); reject(new Error(e.reason || ('closed ' + e.code))); };
+    });
+};
+// iPhone: keep one connection ready while the billing screen is open
+setInterval(() => {
+    if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+    const modal = document.getElementById('vbkFullBillingAiModal');
+    const w = window._vbkWarm;
+    const open = modal && !modal.classList.contains('hidden') && !document.hidden && !window._vbkLiveFailed;
+    const lang = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
+    if (open && w && w.lang === lang && Date.now() - w.at < 45000) return;
+    if (w) { window._vbkWarm = null; w.p.then(x => x.close(), () => { }); }
+    if (!open || window._vbkLiveOn) return;
+    const p = window.vbkOpenLiveSocket(lang); p.catch(() => { });
+    window._vbkWarm = { lang, at: Date.now(), p };
+}, 1000);
 window.vbkCreateLiveMic = function (o) {
     const BASE = 'https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token';
     let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], voiceAt = 0, loud = 0, pre = [];
@@ -59767,16 +59795,16 @@ window.vbkCreateLiveMic = function (o) {
     async function connect() {
         const my = ++gen; ready = false;
         try {
-            const j = await (await fetch(BASE, { method: 'POST' })).json();
-            if (!on || my !== gen) return;
-            if (!j.token) return fail(j.error || 'token failed');
-            ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
-            setTimeout(() => { if (on && my === gen && !ready) fail('no reply'); }, 6000);
-            ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: /^[a-z]{2}-IN$/.test(o.langHint) ? [o.langHint] : [] } } }));
+            const w = window._vbkWarm; window._vbkWarm = null;
+            let s = null;
+            if (w && w.lang === o.langHint && Date.now() - w.at < 45000) s = await w.p.catch(() => null);
+            else if (w) w.p.then(x => x.close(), () => { });
+            if (!s || s.readyState !== 1) s = await window.vbkOpenLiveSocket(o.langHint);
+            if (!on || my !== gen) return s.close();
+            ws = s;
             ws.onmessage = async (e) => {
                 const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
                 if (my !== gen) return;
-                if (m.setupComplete) { queue.splice(0).forEach(a => ws.send(a)); ready = true; fails = 0; o.onStatus && o.onStatus('🟢 Live'); }
                 const c = m.serverContent || {};
                 const spoke = Date.now() - voiceAt < 6000;
                 if (spoke && c.interimInputTranscription) o.onInterim && o.onInterim(c.interimInputTranscription.text || '');
@@ -59787,17 +59815,18 @@ window.vbkCreateLiveMic = function (o) {
                 if (++fails > 3) return fail(e.reason || ('closed ' + e.code));
                 setTimeout(() => { if (on && my === gen) connect(); }, 500);
             };
+            queue.splice(0).forEach(x => ws.send(x)); ready = true; fails = 0; o.onStatus && o.onStatus('🟢 Live');
         } catch (err) { if (on && my === gen) fail(err.message); }
     }
     function stop() {
-        on = false; gen++; ready = false;
+        on = false; gen++; ready = false; window._vbkLiveOn = false;
         try { ws && ws.close(); } catch (_) { }
         try { node && node.disconnect(); src && src.disconnect(); } catch (_) { }
         try { stream && stream.getTracks().forEach(t => t.stop()); } catch (_) { }
         ws = node = src = stream = null; queue = [];
     }
     async function start() {
-        on = true; paused = false;
+        on = true; paused = false; window._vbkLiveOn = true;
         o.onStatus && o.onStatus('⏳ Connecting...');
         try {
             ctx = window._vbkBeepCtx || new (window.AudioContext || window.webkitAudioContext)();
