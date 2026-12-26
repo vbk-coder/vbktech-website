@@ -28841,9 +28841,10 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                                 // ALWAYS discard the clip instead of uploading room noise (stops phantom cart items completely!).
                                 if (!hasSpeechInCycle && elapsed >= (isDesktopElectron ? 2000 : 2400)) {
                                     window._vbkIosIdleFlushCount = (window._vbkIosIdleFlushCount || 0) + 1;
-                                    skipNextIdleClip = !wavMode; // never upload silent clips
-                                    if (wavMode) { wavSamples = []; wavSampleCount = 0; }
-                                                                        speechFrameCount = 0;
+                                    const vadDead = typeof isVbkIosDevice === 'function' && isVbkIosDevice() && cycleMaxPeak < 0.008;
+                                    skipNextIdleClip = !wavMode && !vadDead; // flat analyser on iPhone: still send the clip
+                                    if (wavMode && !vadDead) { wavSamples = []; wavSampleCount = 0; }
+                                    speechFrameCount = 0;
                                     cycleMaxRms = 0;
                                     cycleMaxPeak = 0;
                                     cycleStartAt = now;
@@ -56171,6 +56172,10 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       var orig = window.openFullBillingAiV62;
       window._origOpenFullBillingAiV62 = orig;
       var wrapped = async function () {
+        if (typeof window.isVbkIosDevice === 'function' ? window.isVbkIosDevice() : /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          if (window.vbkUnlockVoiceAudioSession) window.vbkUnlockVoiceAudioSession();
+          return orig.apply(this, arguments);
+        }
         var ok = await vbkRequestAndStartMic(false);
         var r = orig.apply(this, arguments);
         if (!ok) {
