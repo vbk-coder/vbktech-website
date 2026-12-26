@@ -64738,7 +64738,7 @@ window.vbkCreateLiveMic = function (o) {
     var isMgr = c.role === 'cashier_manager';
     el.innerHTML =
       '<div style="min-width:0">' +
-        '<h1 class="v15-store-name">' + esc(c.shop_name || (window.currentUser && window.currentUser.shopName) || 'VSmart Store') + '</h1>' +
+        '<h1 class="v15-store-name">' + esc((window.vbkGetRealShopName ? window.vbkGetRealShopName() : (c.shop_name || (window.currentUser && (window.currentUser.shopName || window.currentUser.displayName)) || c.owner_unique_id || 'Store'))) + '</h1>' +
         '<div class="v15-cashier-sub"><span class="v15-live-dot"></span><span>' + esc(c.name || c.cashier_id || 'Cashier') + '</span>' +
         '<span class="v15-role-pill' + (isMgr ? ' mgr' : '') + '">' + (isMgr ? 'CASHIER MANAGER' : 'CASHIER') + '</span></div>' +
       '</div>' +
@@ -65114,6 +65114,339 @@ window.vbkCreateLiveMic = function (o) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV15);
   else bootV15();
   window.addEventListener('load', function () { setTimeout(bootV15, 450); });
+})();
+</script>
+
+
+
+
+
+<style id="vbkCashierV16Style">
+  /* ===== V16: FULL MAIN-APP PARITY INSIDE V15 EMERALD-GREEN CASHIER POS ===== */
+  .v16-portal-wrap {
+    padding: 12px;
+    border-radius: 18px;
+    background: rgba(6, 26, 21, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    color: #ecfdf5;
+    min-height: 220px;
+  }
+  /* Ensure portaled real sections display cleanly inside V15 middle pane */
+  .v16-portal-wrap > #advSec_stocks,
+  .v16-portal-wrap > #advSec_scan,
+  .v16-portal-wrap > #advSec_history,
+  .v16-portal-wrap > #leftHubToolPanel {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  /* Clean dark readability for portaled white cards inside emerald POS */
+  .v16-portal-wrap #leftHubToolPanel {
+    color: #f8fafc !important;
+  }
+  .v16-portal-wrap #leftHubToolPanel button {
+    cursor: pointer;
+  }
+  /* Extra Cart Tools Grid (Draw, Override, Discount, Split, Extra -10/+10) */
+  .v16-cart-tools {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .v16-tool-btn {
+    padding: 6px 3px;
+    border-radius: 9px;
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    color: #d1fae5;
+    font-size: 9.8px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s ease, transform .12s ease;
+  }
+  .v16-tool-btn:hover { background: rgba(139, 92, 246, 0.28); border-color: #a78bfa; color: #fff; }
+  .v16-tool-btn:active { transform: scale(0.95); }
+  .v16-extra-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: #a7f3d0;
+    font-weight: 800;
+  }
+  .v16-extra-btns { display: flex; gap: 4px; align-items: center; }
+  .v16-extra-btn {
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(52,211,153,0.3);
+    background: rgba(16,185,129,0.16);
+    color: #ecfdf5;
+    font-size: 10.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  /* 4 Payment modes (Cash | UPI | Card | Kadan) */
+  body.vbk-cashier-mode .v15-pay-modes {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+  /* Crisp dark text inside portaled white cards (Bulk Grid & Bill Photo Scanner!) */
+  .v16-portal-wrap .bg-white,
+  .v16-portal-wrap #vbkBulkGridCard,
+  .v16-portal-wrap #vbkBulkGridCard h3,
+  .v16-portal-wrap #vbkBulkGridCard label,
+  .v16-portal-wrap #advSec_scan .bg-white h3,
+  .v16-portal-wrap #advSec_scan .bg-white p {
+    color: #0f172a !important;
+  }
+  /* Hide Owner Profit summary tile inside Stocks for Cashiers & Managers */
+  body.vbk-cashier-mode #advSec_stocks .grid > div:has(#advStkValProfit),
+  body.vbk-cashier-mode #advSec_stocks .grid > div:nth-child(3) {
+    display: none !important;
+  }
+  /* Cashier Manager Stock Update tab highlight */
+  body.vbk-role-cashier #advSec_stocks [onclick*="deleteStockProduct"],
+  body.vbk-role-cashier #advSec_stocks [onclick*="addNewProduct"],
+  body.vbk-role-cashier #advSec_stocks [onclick*="editStock"],
+  body.vbk-role-cashier #advSec_stocks [onclick*="vbkStockImport"],
+  body.vbk-role-cashier #advSec_stocks .vbk-stock-io,
+  body.vbk-role-cashier #advSec_stocks #vbkBulkGridCard,
+  body.vbk-role-cashier #advSec_stocks #vbkManualStockCard {
+    display: none !important;
+  }
+</style>
+
+
+<script id="vbkCashierV16Script">
+(function () {
+  'use strict';
+
+  // Track original DOM homes so portaled real sections always return cleanly on Logout/Owner!
+  var _homes = {};
+
+  function getSess() {
+    try { return JSON.parse(localStorage.getItem('vbk_cashier_session_v1') || 'null'); } catch (_) { return null; }
+  }
+  function getRole() {
+    var s = getSess();
+    if (s && s.cashier) return s.cashier.role === 'cashier_manager' ? 'cashier_manager' : 'cashier';
+    return 'owner';
+  }
+  function isCashierMode() {
+    return document.body.classList.contains('vbk-cashier-mode') && getRole() !== 'owner';
+  }
+
+  // Real linked store name resolver (NEVER hardcodes "VBK Store" / "VSmart Store"!)
+  window.vbkGetRealShopName = function () {
+    var s = getSess();
+    var c = s && s.cashier;
+    var u = window.currentUser || {};
+    var name = (c && c.shop_name) || u.shopName || u.displayName || (c && c.owner_unique_id) || '';
+    // Strip stale placeholder if user already has a real name
+    if (!name || /^vbk\s*store$/i.test(String(name).trim())) {
+      name = u.shopName || u.displayName || (c && c.owner_unique_id) || u.uniqueId || 'My Shop';
+    }
+    return String(name).trim();
+  };
+
+  function rememberAndMove(elId, hostEl) {
+    var el = document.getElementById(elId);
+    if (!el || !hostEl) return null;
+    if (!_homes[elId] && el.parentNode) {
+      _homes[elId] = { parent: el.parentNode, next: el.nextSibling };
+    }
+    el.classList.remove('hidden');
+    el.style.display = 'block';
+    hostEl.appendChild(el);
+    return el;
+  }
+
+  function restoreAllPortals() {
+    Object.keys(_homes).forEach(function (elId) {
+      var el = document.getElementById(elId);
+      var home = _homes[elId];
+      if (el && home && home.parent && el.parentNode !== home.parent) {
+        try {
+          if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(el, home.next);
+          else home.parent.appendChild(el);
+        } catch (_) { home.parent.appendChild(el); }
+      }
+    });
+  }
+
+  // Enhance Sidebar for Cashier Manager to include full "Stock Update" tab!
+  function enhanceSidebarWithStockUpdate() {
+    var sb = document.getElementById('v15Sidebar');
+    if (!sb || getRole() !== 'cashier_manager') return;
+    if (sb.querySelector('[data-v16-stockupdate]')) return;
+    var stocksBtn = Array.from(sb.querySelectorAll('.v15-nav-btn')).find(function (b) {
+      return (b.textContent || '').includes('Stocks');
+    });
+    if (stocksBtn) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v15-nav-btn';
+      btn.setAttribute('data-v16-stockupdate', '1');
+      btn.onclick = function () { window.v15Nav('stock_update'); };
+      btn.innerHTML = '<span class="v15-ic">➕</span><span>Update</span>';
+      stocksBtn.insertAdjacentElement('afterend', btn);
+    }
+  }
+
+  // Enhance Right Current Bill Panel with ALL Main Bill Cart Tools + Kadan!
+  function enhanceBillPanelTools() {
+    var panel = document.getElementById('v15BillPanel');
+    if (!panel || document.getElementById('v16CartToolsRow')) return;
+    var custRow = panel.querySelector('.v15-cust-row');
+    if (custRow) {
+      var tools = document.createElement('div');
+      tools.id = 'v16CartToolsRow';
+      tools.className = 'v16-cart-tools';
+      tools.innerHTML =
+        '<button type="button" class="v16-tool-btn" onclick="if(window.openSketchPad)window.openSketchPad(\'bill\');">✏️ Draw</button>' +
+        '<button type="button" class="v16-tool-btn" onclick="if(window.vbkToggleCartOverrideBox)window.vbkToggleCartOverrideBox(\'main\');">✎ Override</button>' +
+        '<button type="button" class="v16-tool-btn" onclick="if(window.applyQuickCartDiscount)window.applyQuickCartDiscount();">% Discount</button>' +
+        '<button type="button" class="v16-tool-btn" onclick="if(window.openSplitPaymentModal)window.openSplitPaymentModal();">⚖ Split</button>';
+      custRow.insertAdjacentElement('afterend', tools);
+    }
+    var payModes = panel.querySelector('.v15-pay-modes');
+    if (payModes && !payModes.querySelector('[data-v16-kadan]')) {
+      var kBtn = document.createElement('button');
+      kBtn.type = 'button';
+      kBtn.className = 'v15-pay-pill';
+      kBtn.setAttribute('data-v16-kadan', '1');
+      kBtn.textContent = 'Kadan';
+      kBtn.onclick = function () { window.v15SetPay('Kadan'); };
+      payModes.appendChild(kBtn);
+    }
+    var totalBox = panel.querySelector('.v15-total-box');
+    if (totalBox && !document.getElementById('v16ExtraRow')) {
+      var extraVal = (window.currentUser && Number(window.currentUser.extraCharge || 0)) || 0;
+      var ex = document.createElement('div');
+      ex.id = 'v16ExtraRow';
+      ex.className = 'v16-extra-row';
+      ex.innerHTML =
+        '<span>Extra Charge: <b>₹' + extraVal + '</b></span>' +
+        '<div class="v16-extra-btns">' +
+          '<button type="button" class="v16-extra-btn" onclick="if(window.adjustExtraCharge){window.adjustExtraCharge(-10);window.v15Render();}">−10</button>' +
+          '<button type="button" class="v16-extra-btn" onclick="if(window.adjustExtraCharge){window.adjustExtraCharge(10);window.v15Render();}">+10</button>' +
+        '</div>';
+      totalBox.insertAdjacentElement('beforebegin', ex);
+    }
+  }
+
+  // Mount REAL Main App Sections inside V15 middle panel for 100% functional parity!
+  function mountRealTabIfNeeded(tab) {
+    var scr = document.getElementById('v15Screen');
+    if (!scr || !isCashierMode()) return;
+
+    // Return previously portaled sections before mounting the new one
+    restoreAllPortals();
+
+    if (tab === 'stocks') {
+      scr.innerHTML = '<div class="v16-portal-wrap" id="v16StocksHost"></div>';
+      var host = document.getElementById('v16StocksHost');
+      if (typeof window.renderAll === 'function') { try { window.renderAll(); } catch (_) {} }
+      var stk = rememberAndMove('advSec_stocks', host);
+      if (!stk) scr.innerHTML = '<div class="v16-portal-wrap">Stocks loading...</div>';
+      if (typeof window.vbkToggleStockSubView === 'function') window.vbkToggleStockSubView('inv');
+    } else if (tab === 'stock_update' && getRole() === 'cashier_manager') {
+      scr.innerHTML = '<div class="v16-portal-wrap" id="v16StockUpdateHost"></div>';
+      var suHost = document.getElementById('v16StockUpdateHost');
+      rememberAndMove('advSec_scan', suHost);
+      if (typeof window.renderBulkStockGrid === 'function') { try { window.renderBulkStockGrid(); } catch (_) {} }
+    } else if (tab === 'history' && getRole() === 'cashier_manager') {
+      scr.innerHTML = '<div class="v16-portal-wrap" id="v16BatchHost"></div>';
+      var bHost = document.getElementById('v16BatchHost');
+      rememberAndMove('advSec_stocks', bHost);
+      if (typeof window.vbkToggleStockSubView === 'function') window.vbkToggleStockSubView('batches');
+    } else if (tab === 'bills') {
+      scr.innerHTML = '<div class="v16-portal-wrap" id="v16BillsHost"></div>';
+      var hHost = document.getElementById('v16BillsHost');
+      if (typeof window.renderBillingHistory === 'function') { try { window.renderBillingHistory(); } catch (_) {} }
+      rememberAndMove('advSec_history', hHost);
+    } else if (tab === 'hardware') {
+      scr.innerHTML = '<div class="v16-portal-wrap" id="v16HwHost"></div>';
+      var hwHost = document.getElementById('v16HwHost');
+      var panel = rememberAndMove('leftHubToolPanel', hwHost);
+      if (panel && typeof window.renderHardwareHubPanelNow === 'function') {
+        try { window.renderHardwareHubPanelNow(); } catch (_) {}
+      }
+    }
+  }
+
+  // Wrap v15Nav & v15Render cleanly so real portals stay mounted & active state highlights properly!
+  var _currentV16Tab = 'billing';
+  function installV16Wrappers() {
+    if (typeof window.v15Nav === 'function' && !window.v15Nav._v16Wrapped) {
+      var origNav = window.v15Nav;
+      window.v15Nav = function (tab) {
+        if (tab === 'stock_update' && getRole() !== 'cashier_manager') tab = 'stocks';
+        _currentV16Tab = tab;
+        var res = origNav.apply(this, arguments);
+        enhanceSidebarWithStockUpdate();
+        enhanceBillPanelTools();
+        if (['stocks', 'stock_update', 'history', 'bills', 'hardware'].indexOf(tab) >= 0) {
+          mountRealTabIfNeeded(tab);
+        } else {
+          restoreAllPortals();
+        }
+        // Highlight Stock Update button cleanly when active
+        var sb = document.getElementById('v15Sidebar');
+        if (sb) {
+          var suBtn = sb.querySelector('[data-v16-stockupdate]');
+          if (suBtn) suBtn.classList.toggle('active', tab === 'stock_update');
+        }
+        return res;
+      };
+      window.v15Nav._v16Wrapped = true;
+    }
+
+    if (typeof window.v15Render === 'function' && !window.v15Render._v16Wrapped) {
+      var origRender = window.v15Render;
+      window.v15Render = function () {
+        var res = origRender.apply(this, arguments);
+        if (!isCashierMode()) { restoreAllPortals(); return res; }
+        enhanceSidebarWithStockUpdate();
+        enhanceBillPanelTools();
+        // Ensure real shop name in topbar
+        var stEl = document.querySelector('#v15Topbar .v15-store-name');
+        if (stEl) stEl.textContent = window.vbkGetRealShopName();
+        if (['stocks', 'stock_update', 'history', 'bills', 'hardware'].indexOf(_currentV16Tab) >= 0) {
+          mountRealTabIfNeeded(_currentV16Tab);
+        }
+        return res;
+      };
+      window.v15Render._v16Wrapped = true;
+    }
+
+    // Wrap logout to restore all real DOM portals cleanly back to Owner app!
+    if (typeof window.vbkLogoutCashier === 'function' && !window.vbkLogoutCashier._v16Wrapped) {
+      var origLogout = window.vbkLogoutCashier;
+      window.vbkLogoutCashier = async function () {
+        _currentV16Tab = 'billing';
+        restoreAllPortals();
+        return await origLogout.apply(this, arguments);
+      };
+      window.vbkLogoutCashier._v16Wrapped = true;
+    }
+  }
+
+  function bootV16() {
+    installV16Wrappers();
+    if (isCashierMode()) {
+      enhanceSidebarWithStockUpdate();
+      enhanceBillPanelTools();
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV16);
+  else bootV16();
+  window.addEventListener('load', function () { setTimeout(bootV16, 480); });
+  new MutationObserver(function () {
+    installV16Wrappers();
+    if (!isCashierMode()) restoreAllPortals();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 
