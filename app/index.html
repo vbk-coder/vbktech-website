@@ -41960,6 +41960,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 else window.billingMicLang = next;
             };
             window._v83RestartMicForLang = function () {
+                if (v83Mic.iosVadController && v83Mic.iosVadController.isLive) return (typeof billingMicLang !== 'undefined' && billingMicLang) || 'auto'; // live mic keeps running
                 const cur = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
                 if (window._vbkSuppressLangRestart) return cur;
                 if (v83Mic.active && !v83Mic.paused) {
@@ -42097,7 +42098,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 let handledIosEngine = false;
                 const vbkIosDev = typeof isVbkIosDevice === 'function' && isVbkIosDevice();
                 // Safari tab on iPhone: use native live dictation (instant words). Home Screen app keeps the recorder.
-                const vbkIosNativeLive = vbkIosDev && curLang === 'en-IN' && Boolean(window.webkitSpeechRecognition) && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches;
+                const vbkIosNativeLive = vbkIosDev && Boolean(window.webkitSpeechRecognition) && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches;
                 const useContinuousAudioMic = (vbkIosDev && !vbkIosNativeLive) || (typeof window.isVbkElectronApp === 'function' && window.isVbkElectronApp());
                 if (hasMediaMicApi && useContinuousAudioMic && typeof window.vbkCreateIosContinuousMic === 'function') {
                     handledIosEngine = true;
@@ -42156,7 +42157,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         },
                         onError: (msg) => {
                             if (vbkUseLive) { // live failed: switch to the old recorder
-                                vbkUseLive = false; window._vbkLiveFailed = true;
+                                vbkUseLive = false; window._vbkLiveFailed = true; setTimeout(() => { window._vbkLiveFailed = false; }, 20000);
                                 console.warn(msg); window._vbkVoiceDiag.errors.push(msg);
                                 if (!v83Mic.active || v83Mic.paused) { v83Mic.iosVadController = null; return; }
                                 v83Mic.iosVadController = window.vbkCreateIosContinuousMic(vbkMicOpts);
@@ -59767,7 +59768,7 @@ window.vbkOpenLiveSocket = async function (lang) {
     return new Promise((resolve, reject) => {
         const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
         const timer = setTimeout(() => { ws.close(); reject(new Error('no reply')); }, 6000);
-        ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: /^[a-z]{2}-IN$/.test(lang) ? [lang] : [] } } }));
+        ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: [] } } }));
         ws.onmessage = async (e) => {
             const t = typeof e.data === 'string' ? e.data : await e.data.text();
             if (t.includes('setupComplete')) { clearTimeout(timer); resolve(ws); }
@@ -59778,26 +59779,28 @@ window.vbkOpenLiveSocket = async function (lang) {
 // iPhone: keep one connection ready while the billing screen is open
 setInterval(() => {
     if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+    // Safari tab uses the phone's own speech engine, so no connection is needed there
+    if (window.webkitSpeechRecognition && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches) return;
     const modal = document.getElementById('vbkFullBillingAiModal');
     const w = window._vbkWarm;
     const open = modal && !modal.classList.contains('hidden') && !document.hidden && !window._vbkLiveFailed;
     const lang = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
-    if (open && w && w.lang === lang && Date.now() - w.at < 45000) return;
+    if (open && w && Date.now() - w.at < 45000) return;
     if (w) { window._vbkWarm = null; w.p.then(x => x.close(), () => { }); }
-    if (!open || window._vbkLiveOn) return;
+    if (!open) return;
     const p = window.vbkOpenLiveSocket(lang); p.catch(() => { });
     window._vbkWarm = { lang, at: Date.now(), p };
 }, 1000);
 window.vbkCreateLiveMic = function (o) {
     const BASE = 'https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token';
-    let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], voiceAt = 0, loud = 0, pre = [];
+    let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], wake = null, voiceAt = 0, loud = 0, pre = [];
     const fail = (m) => { stop(); o.onError && o.onError('⚠️ Live mic: ' + m); };
     async function connect() {
         const my = ++gen; ready = false;
         try {
             const w = window._vbkWarm; window._vbkWarm = null;
             let s = null;
-            if (w && w.lang === o.langHint && Date.now() - w.at < 45000) s = await w.p.catch(() => null);
+            if (w && Date.now() - w.at < 45000) s = await w.p.catch(() => null);
             else if (w) w.p.then(x => x.close(), () => { });
             if (!s || s.readyState !== 1) s = await window.vbkOpenLiveSocket(o.langHint);
             if (!on || my !== gen) return s.close();
@@ -59812,14 +59815,14 @@ window.vbkCreateLiveMic = function (o) {
             };
             ws.onclose = (e) => {
                 if (!on || my !== gen) return;
-                if (++fails > 3) return fail(e.reason || ('closed ' + e.code));
+                if (++fails > 8) return fail(e.reason || ('closed ' + e.code));
                 setTimeout(() => { if (on && my === gen) connect(); }, 500);
             };
             queue.splice(0).forEach(x => ws.send(x)); ready = true; fails = 0; o.onStatus && o.onStatus('🟢 Live');
         } catch (err) { if (on && my === gen) fail(err.message); }
     }
     function stop() {
-        on = false; gen++; ready = false; window._vbkLiveOn = false;
+        on = false; gen++; ready = false; window._vbkLiveOn = false; clearInterval(wake);
         try { ws && ws.close(); } catch (_) { }
         try { node && node.disconnect(); src && src.disconnect(); } catch (_) { }
         try { stream && stream.getTracks().forEach(t => t.stop()); } catch (_) { }
@@ -59829,8 +59832,9 @@ window.vbkCreateLiveMic = function (o) {
         on = true; paused = false; window._vbkLiveOn = true;
         o.onStatus && o.onStatus('⏳ Connecting...');
         try {
-            ctx = window._vbkBeepCtx || new (window.AudioContext || window.webkitAudioContext)();
+            ctx = (window._vbkBeepCtx && window._vbkBeepCtx.state !== 'closed') ? window._vbkBeepCtx : new (window.AudioContext || window.webkitAudioContext)();
             ctx.resume();
+            clearInterval(wake); wake = setInterval(() => { if (on && !paused && ctx.state !== 'running') ctx.resume(); }, 1000);
             connect(); // connect while the mic opens
             stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
             if (!on) { stream.getTracks().forEach(t => t.stop()); return false; }
@@ -59861,7 +59865,7 @@ window.vbkCreateLiveMic = function (o) {
             return true;
         } catch (err) { fail(err.message); return false; }
     }
-    return { start, stop, pause: () => { paused = true; queue = []; }, resume: () => { paused = false; ctx && ctx.resume(); }, isRunning: () => on };
+    return { start, stop, pause: () => { paused = true; queue = []; }, resume: () => { paused = false; ctx && ctx.resume(); }, isRunning: () => on, isLive: true };
 };
 </script>
 </body>
