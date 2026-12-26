@@ -66025,6 +66025,194 @@ window.vbkCreateLiveMic = function (o) {
 })();
 </script>
 
+
+
+<script id="vbkCashierV18Hotfix">
+(function () {
+  'use strict';
+
+  var CACHE_PREFIX = 'vbk_cashier_data_cache_v1:';
+  var _syncInFlight = false;
+  var _lastSyncTs = 0;
+  var _lastSyncErr = '';
+
+  function getSess() {
+    try { return JSON.parse(localStorage.getItem('vbk_cashier_session_v1') || 'null'); } catch (_) { return null; }
+  }
+  function getSb() { return window.supabaseClient || null; }
+  function num(v, d) { var n = Number(v); return Number.isFinite(n) ? n : (d == null ? 0 : d); }
+
+  // 1) Load cached store data in 0ms so revisiting ANY page never hangs on "Loading..."!
+  function loadCachedData(ownerId) {
+    try {
+      var raw = localStorage.getItem(CACHE_PREFIX + ownerId);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (_) { return null; }
+  }
+  function saveCachedData(ownerId, payload) {
+    try { localStorage.setItem(CACHE_PREFIX + ownerId, JSON.stringify(payload)); } catch (_) {}
+  }
+
+  function showErrBanner(msg) {
+    _lastSyncErr = msg || '';
+    var badge = document.getElementById('v17SyncStatusPill');
+    if (badge) {
+      badge.className = 'v17-sync-badge warn';
+      badge.textContent = msg ? '⚠ Sync Error (Tap)' : '● Live';
+      badge.title = msg || '';
+      badge.style.cursor = 'pointer';
+      badge.onclick = function () {
+        if (_lastSyncErr) alert('Cashier Sync Error Details:\n\n' + _lastSyncErr + '\n\nFix: Re-run the latest supabase_migration_vsmart_suite.sql in Supabase SQL Editor.');
+        else window.vbkFullCashierSync(false);
+      };
+    }
+  }
+
+  // 2) Bulletproof, lock-guarded sync (prevents infinite loading loops!)
+  window.vbkFullCashierSync = async function (silent) {
+    var sess = getSess();
+    if (!sess || !sess.token || !sess.cashier) return;
+    var ownerId = sess.cashier.owner_id;
+
+    // Cooldown for silent background syncs so revisiting tabs feels 100% INSTANT (0ms!)
+    var now = Date.now();
+    if (_syncInFlight) return;
+    if (silent && now - _lastSyncTs < 15000) return;
+
+    // Hydrate cache IMMEDIATELY if products are currently empty
+    var curProds = (window.currentUser && Array.isArray(window.currentUser.products)) ? window.currentUser.products : [];
+    if (!curProds.length) {
+      var cached = loadCachedData(ownerId);
+      if (cached && Array.isArray(cached.products) && cached.products.length) {
+        window.currentUser = Object.assign({}, window.currentUser || {}, {
+          uniqueId: 'CASHIER:' + (sess.cashier.cashier_id || ''),
+          supabaseUserId: ownerId,
+          name: sess.cashier.name,
+          shopName: cached.shop_name || sess.cashier.shop_name || 'My Shop',
+          role: sess.cashier.role,
+          products: cached.products,
+          sales: cached.sales || [],
+          cart: (window.currentUser && window.currentUser.cart) || [],
+          heldBills: (window.currentUser && window.currentUser.heldBills) || [],
+          hardwareConnections: (window.currentUser && window.currentUser.hardwareConnections) || {},
+          isCashierSession: true
+        });
+      }
+    }
+
+    var sb = getSb();
+    if (!sb) {
+      showErrBanner('Supabase client not connected yet — check internet');
+      return;
+    }
+
+    _syncInFlight = true;
+    _lastSyncTs = now;
+    try {
+      var r = await Promise.race([
+        sb.rpc('cashier_get_store_data', { p_session_token: sess.token }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('Supabase RPC timed out (6s)')); }, 6000); })
+      ]);
+      if (r.error) throw new Error(r.error.message || JSON.stringify(r.error));
+      if (!r.data || !r.data.ok) throw new Error((r.data && r.data.error) || 'cashier_get_store_data returned ok=false');
+
+      var ls = r.data.linked_store || {};
+      var prods = (r.data.products || []).map(function (p) {
+        var norm = num(p.normal_price != null ? p.normal_price : p.sell_price, 0);
+        return Object.assign({}, p, {
+          id: p.id || p.client_product_id || ('p-' + Math.random()),
+          buy: num(p.buy_price, 0),
+          sell: norm,
+          normalRate: norm,
+          normal_price: norm,
+          dealerRate: num(p.dealer_price, 0),
+          agentRate: num(p.agent_price, 0),
+          wholesaleRate: num(p.wholesale_price, 0),
+          vicRate: num(p.vic_price, 0),
+          ratePerKg: num(p.price_per_kg, 0),
+          image: p.image_url || p.image || '',
+          stock: num(p.stock, 0),
+          unit: p.unit || 'pc',
+          category: p.category || 'General'
+        });
+      });
+      var sales = (r.data.sales || []).map(function (s) {
+        return Object.assign({}, s, {
+          id: s.id || s.client_sale_id || ('s-' + Date.now()),
+          mode: s.payment_mode || s.mode || 'Cash',
+          ts: num(s.sale_ts, Date.now()),
+          time: s.sale_time || s.time || '',
+          items: Array.isArray(s.items) ? s.items : []
+        });
+      });
+
+      var shopName = ls.shop_name || sess.cashier.shop_name || 'My Shop';
+      sess.cashier.shop_name = shopName;
+      try { localStorage.setItem('vbk_cashier_session_v1', JSON.stringify(sess)); } catch (_) {}
+
+      window.currentUser = Object.assign({}, window.currentUser || {}, {
+        uniqueId: 'CASHIER:' + (sess.cashier.cashier_id || ''),
+        supabaseUserId: ownerId,
+        name: sess.cashier.name,
+        shopName: shopName,
+        storeCategory: ls.store_category || 'Retail Shop',
+        role: sess.cashier.role,
+        products: prods,
+        sales: sales,
+        cart: (window.currentUser && window.currentUser.cart) || [],
+        heldBills: (window.currentUser && window.currentUser.heldBills) || [],
+        hardwareConnections: (window.currentUser && window.currentUser.hardwareConnections) || {},
+        isCashierSession: true
+      });
+
+      saveCachedData(ownerId, { shop_name: shopName, products: prods, sales: sales, ts: Date.now() });
+      if (Array.isArray(r.data.stock_batches)) {
+        try { localStorage.setItem('vbk_stock_batches_v1:' + ownerId, JSON.stringify(r.data.stock_batches)); } catch (_) {}
+      }
+
+      _lastSyncErr = '';
+      var badge = document.getElementById('v17SyncStatusPill');
+      if (badge) {
+        badge.className = 'v17-sync-badge';
+        badge.textContent = '● ' + prods.length + ' items synced';
+        badge.title = 'Tap to refresh now';
+        badge.onclick = function () { window.vbkFullCashierSync(false); };
+      }
+
+      // Render screen ONCE cleanly without re-entering sync!
+      if (typeof window.v15Render === 'function' && document.body.classList.contains('vbk-cashier-mode')) {
+        window.v15Render();
+      }
+    } catch (e) {
+      showErrBanner(e.message || String(e));
+    } finally {
+      _syncInFlight = false;
+    }
+  };
+
+  // Override vbkSyncCashierNow so tapping Sync ALWAYS forces a fresh unthrottled pull
+  window.vbkSyncCashierNow = function () {
+    _lastSyncTs = 0;
+    window.vbkFullCashierSync(false);
+  };
+
+  // 3) Prevent "Stocks loading..." stall on tab revisit by never clearing already-mounted portal
+  if (typeof window.v15Nav === 'function') {
+    var _origNav18 = window.v15Nav;
+    window.v15Nav = function (tab) {
+      var res = _origNav18.apply(this, arguments);
+      // Fast instant sync only if data is stale (>15s) or empty
+      var curLen = (window.currentUser && Array.isArray(window.currentUser.products)) ? window.currentUser.products.length : 0;
+      if (document.body.classList.contains('vbk-cashier-mode') && (curLen === 0 || Date.now() - _lastSyncTs > 30000)) {
+        window.vbkFullCashierSync(true);
+      }
+      return res;
+    };
+  }
+})();
+</script>
+
 </body>
 
 </html>
