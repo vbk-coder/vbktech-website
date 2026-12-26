@@ -63996,6 +63996,1127 @@ window.vbkCreateLiveMic = function (o) {
 })();
 </script>
 
+
+
+<style id="vbkCashierV15Style">
+  /* =========================================================================
+     V15 CASHIER & CASHIER MANAGER POS — STRICTLY CASHIER-ONLY!
+     ZERO changes to Owner screens. Classic Premium Emerald-Green Background
+     + Left Dark Icon Sidebar with PURPLE Active State.
+     ========================================================================= */
+
+  /* HARD RULE: Login page MUST NEVER show behind the app in Cashier Mode! */
+  body.vbk-cashier-mode #authScreen,
+  body.vbk-cashier-mode #loginScreen,
+  body.vbk-cashier-mode #splashScreen {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Hide old V13/V14 chrome & normal main app chrome when V15 Cashier POS shell is active */
+  body.vbk-cashier-mode #mainApp {
+    display: none !important;
+  }
+
+  /* Classic Premium Emerald-Green Background for Cashier & Cashier Manager */
+  body.vbk-cashier-mode {
+    background: radial-gradient(circle at 15% 8%, #0f4736 0%, #07261e 42%, #04130f 100%) !important;
+    color: #ecfdf5 !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+  }
+
+  #vbkV15Root {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: radial-gradient(circle at 18% 10%, #0f4736 0%, #07261e 46%, #04130f 100%);
+    color: #ecfdf5;
+    font-family: inherit;
+    overflow: hidden;
+  }
+  body.vbk-cashier-mode #vbkV15Root {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 390px;
+    grid-template-rows: 1fr;
+  }
+
+  /* ----- LEFT DARK SIDEBAR (Icons + Purple Active State) ----- */
+  .v15-sidebar {
+    background: linear-gradient(180deg, #071612 0%, #040d0b 100%);
+    border-right: 1px solid rgba(52, 211, 153, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 6px;
+    gap: 6px;
+    overflow-y: auto;
+    z-index: 5;
+  }
+  .v15-brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 18px;
+    color: #031912;
+    background: linear-gradient(135deg, #6ee7b7 0%, #10b981 55%, #059669 100%);
+    box-shadow: 0 8px 20px -8px rgba(16,185,129,0.7);
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  .v15-nav-btn {
+    width: 68px;
+    padding: 9px 4px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #94a3b8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, transform .15s ease, box-shadow .2s ease;
+    flex-shrink: 0;
+  }
+  .v15-nav-btn:hover { color: #ecfdf5; background: rgba(255,255,255,0.06); }
+  .v15-nav-btn:active { transform: scale(0.94); }
+  .v15-nav-btn .v15-ic { font-size: 19px; line-height: 1; }
+  /* ACTIVE = PURPLE! */
+  .v15-nav-btn.active {
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #ffffff;
+    border-color: rgba(196, 181, 253, 0.55);
+    box-shadow: 0 10px 22px -8px rgba(139, 92, 246, 0.78);
+  }
+  .v15-nav-spacer { flex: 1; }
+  .v15-nav-logout { color: #fda4af; }
+  .v15-nav-logout:hover { background: rgba(225,29,72,0.18); color: #fff; }
+
+  /* ----- MIDDLE COLUMN (Store Header, Search, Categories, Colour Product Cards) ----- */
+  .v15-mid {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .v15-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: rgba(6, 26, 21, 0.78);
+    border: 1px solid rgba(52, 211, 153, 0.22);
+    backdrop-filter: blur(12px);
+    flex-shrink: 0;
+  }
+  .v15-store-name {
+    font-size: 17px;
+    font-weight: 900;
+    color: #ecfdf5;
+    line-height: 1.15;
+    margin: 0;
+  }
+  .v15-cashier-sub {
+    font-size: 11.5px;
+    color: #6ee7b7;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .v15-live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #34d399; box-shadow: 0 0 8px #34d399;
+    display: inline-block;
+  }
+  .v15-top-actions { display: flex; align-items: center; gap: 6px; }
+  .v15-role-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    background: rgba(139, 92, 246, 0.25);
+    border: 1px solid rgba(167, 139, 250, 0.5);
+    color: #ede9fe;
+  }
+  .v15-role-pill.mgr {
+    background: rgba(245, 208, 118, 0.2);
+    border-color: rgba(245, 208, 118, 0.55);
+    color: #fef08a;
+  }
+  .v15-icon-pill {
+    padding: 6px 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(52,211,153,0.28);
+    background: rgba(16,185,129,0.12);
+    color: #d1fae5;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .v15-icon-pill:hover { background: rgba(16,185,129,0.24); }
+
+  .v15-screen {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    animation: v15FadeIn .22s cubic-bezier(.22,1,.36,1);
+    padding-bottom: 16px;
+  }
+  @keyframes v15FadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .v15-search {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    background: rgba(4, 18, 14, 0.85);
+    color: #ecfdf5;
+    font-size: 13.5px;
+    font-weight: 600;
+    outline: none;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+  }
+  .v15-search:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,0.22); }
+  .v15-cats {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .v15-cats::-webkit-scrollbar { display: none; }
+  .v15-cat-chip {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(52,211,153,0.22);
+    background: rgba(7, 30, 24, 0.82);
+    color: #a7f3d0;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background .16s ease, color .16s ease;
+  }
+  .v15-cat-chip.active {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    border-color: #c4b5fd;
+    color: #fff;
+  }
+
+  .v15-prod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .v15-prod-card {
+    position: relative;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #f8fafc;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    transition: transform .14s ease, border-color .16s ease, box-shadow .16s ease;
+    overflow: hidden;
+  }
+  .v15-prod-card:hover { transform: translateY(-2px); border-color: rgba(167,139,250,0.65); box-shadow: 0 12px 24px -14px rgba(0,0,0,0.7); }
+  .v15-prod-card:active { transform: scale(0.95); }
+  .v15-pc-c0 { background: linear-gradient(155deg, #0e4a38 0%, #07281e 100%); }
+  .v15-pc-c1 { background: linear-gradient(155deg, #1b3b5c 0%, #0b2036 100%); }
+  .v15-pc-c2 { background: linear-gradient(155deg, #3c265c 0%, #1d1230 100%); }
+  .v15-pc-c3 { background: linear-gradient(155deg, #523b16 0%, #261b0a 100%); }
+  .v15-pc-c4 { background: linear-gradient(155deg, #12484d 0%, #082629 100%); }
+  .v15-pc-c5 { background: linear-gradient(155deg, #542237 0%, #29101a 100%); }
+  .v15-prod-cat { font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: .82; }
+  .v15-prod-name { font-size: 13px; font-weight: 900; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
+  .v15-prod-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: 4px; }
+  .v15-prod-price { font-size: 15.5px; font-weight: 900; color: #fde68a; }
+  .v15-prod-stk { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,0.32); color: #6ee7b7; }
+  .v15-prod-stk.low { color: #fda4af; background: rgba(225,29,72,0.28); }
+
+  /* ----- RIGHT COLUMN (Current Bill Panel) ----- */
+  .v15-bill {
+    background: linear-gradient(180deg, #071915 0%, #04100d 100%);
+    border-left: 1px solid rgba(52, 211, 153, 0.2);
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    gap: 10px;
+    overflow: hidden;
+    z-index: 6;
+  }
+  .v15-bill-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .v15-bill-title { font-size: 16px; font-weight: 900; color: #ecfdf5; margin: 0; }
+  .v15-bill-close {
+    display: none;
+    width: 32px; height: 32px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+    color: #fff; font-weight: 900; cursor: pointer;
+  }
+  .v15-tiers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .v15-tier-btn {
+    padding: 6px 2px;
+    border-radius: 9px;
+    border: 1px solid rgba(52,211,153,0.22);
+    background: rgba(255,255,255,0.05);
+    color: #cbd5e1;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .v15-tier-btn.active {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #fff;
+    border-color: #c4b5fd;
+  }
+  .v15-cust-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .v15-cust-btn {
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(52,211,153,0.26);
+    background: rgba(16,185,129,0.12);
+    color: #a7f3d0;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .v15-bill-items {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 2px;
+  }
+  .v15-cart-row {
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(52,211,153,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .v15-qty-box { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .v15-qty-btn {
+    width: 26px; height: 26px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1);
+    color: #fff; font-weight: 900; font-size: 14px; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .v15-pay-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .v15-pay-pill {
+    padding: 8px 4px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.05);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .v15-pay-pill.active {
+    background: rgba(16,185,129,0.28);
+    border-color: #34d399;
+    color: #ecfdf5;
+  }
+  .v15-util-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .v15-util-btn {
+    padding: 7px 4px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .v15-util-btn.danger { color: #fda4af; border-color: rgba(244,63,94,0.35); background: rgba(225,29,72,0.12); }
+  .v15-total-box {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(52,211,153,0.32);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .v15-total-amt { font-size: 26px; font-weight: 900; color: #fde68a; }
+  .v15-paid-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #03150e;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: .03em;
+    cursor: pointer;
+    box-shadow: 0 14px 28px -10px rgba(16,185,129,0.72);
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .v15-paid-btn:active { transform: scale(0.97); }
+  .v15-paid-btn.paid-anim { animation: v15PaidTick .65s cubic-bezier(.22,1.5,.36,1); background: linear-gradient(135deg, #6ee7b7, #10b981); }
+  @keyframes v15PaidTick {
+    0% { transform: scale(.92); }
+    45% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  /* ----- DARK VOICE AI SCREEN (Moving Sound Bars + Round Mic Button) ----- */
+  .v15-voice-panel {
+    padding: 28px 20px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #061714 0%, #030b09 100%);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+  .v15-wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 68px;
+  }
+  .v15-wave i {
+    display: block;
+    width: 7px;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #a78bfa, #34d399);
+    animation: v15Bar 1.1s ease-in-out infinite;
+  }
+  .v15-wave i:nth-child(2) { animation-delay: .12s; }
+  .v15-wave i:nth-child(3) { animation-delay: .24s; }
+  .v15-wave i:nth-child(4) { animation-delay: .36s; }
+  .v15-wave i:nth-child(5) { animation-delay: .48s; }
+  .v15-wave i:nth-child(6) { animation-delay: .22s; }
+  .v15-wave i:nth-child(7) { animation-delay: .08s; }
+  @keyframes v15Bar {
+    0%, 100% { height: 18px; opacity: .55; }
+    50% { height: 62px; opacity: 1; }
+  }
+  .v15-mic-round {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: 2px solid #c4b5fd;
+    background: linear-gradient(135deg, #8b5cf6 0%, #059669 100%);
+    color: #fff;
+    font-size: 32px;
+    cursor: pointer;
+    box-shadow: 0 0 36px -4px rgba(139, 92, 246, 0.72);
+    transition: transform .15s ease;
+  }
+  .v15-mic-round:active { transform: scale(0.92); }
+  .v15-spoken-box {
+    width: 100%;
+    max-width: 520px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(52,211,153,0.22);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #a7f3d0;
+    min-height: 46px;
+  }
+  .v15-added-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(16,185,129,0.2);
+    border: 1px solid rgba(52,211,153,0.45);
+    color: #6ee7b7;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  /* ----- DARK SCAN SCREEN (Moving Green Laser + Camera / Photo / Type Tabs) ----- */
+  .v15-scan-panel {
+    padding: 20px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #061714 0%, #030b09 100%);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    display: grid;
+    gap: 14px;
+  }
+  .v15-scan-tabs { display: flex; gap: 8px; }
+  .v15-scan-tab {
+    flex: 1; padding: 9px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+    color: #cbd5e1; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .v15-scan-tab.active {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    border-color: #c4b5fd; color: #fff;
+  }
+  .v15-cam-box {
+    position: relative;
+    height: 220px;
+    border-radius: 18px;
+    background: radial-gradient(circle, #0d2b22 0%, #030a08 100%);
+    border: 2px solid rgba(52, 211, 153, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .v15-laser {
+    position: absolute;
+    left: 8%; right: 8%;
+    height: 3px;
+    border-radius: 999px;
+    background: #34d399;
+    box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.8);
+    animation: v15Laser 2.2s ease-in-out infinite;
+  }
+  @keyframes v15Laser {
+    0% { top: 14%; }
+    50% { top: 82%; }
+    100% { top: 14%; }
+  }
+
+  /* Flying Item Orb to Bill */
+  .v15-fly-orb {
+    position: fixed;
+    z-index: 99999;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a78bfa, #34d399);
+    box-shadow: 0 0 16px rgba(139,92,246,0.9);
+    pointer-events: none;
+    transition: transform .48s cubic-bezier(.22,.9,.32,1), opacity .48s ease;
+  }
+
+  /* Paid Success Tick Overlay (STRICTLY on clicking Paid!) */
+  #v15PaidOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100030;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 12, 9, 0.72);
+    backdrop-filter: blur(8px);
+  }
+  #v15PaidOverlay.show { display: flex; }
+  .v15-paid-card {
+    padding: 32px 42px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, #072c21, #041510);
+    border: 2px solid #34d399;
+    text-align: center;
+    box-shadow: 0 30px 70px -20px rgba(0,0,0,0.85), 0 0 50px -12px rgba(52,211,153,0.6);
+    animation: v15PaidTick .55s cubic-bezier(.22,1.5,.36,1);
+  }
+  .v15-paid-circle {
+    width: 74px; height: 74px; margin: 0 auto 12px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: #03150e;
+    display: grid; place-items: center;
+    font-size: 38px; font-weight: 900;
+  }
+
+  /* Phone Bottom Total Button (hidden on laptop) */
+  #v15MobileBillBtn { display: none; }
+
+  /* ----- RESPONSIVE: PHONE / SMALL TABLET (< 960px) ----- */
+  @media (max-width: 959px) {
+    body.vbk-cashier-mode #vbkV15Root {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+    }
+    .v15-sidebar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 62px;
+      flex-direction: row;
+      justify-content: flex-start;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      border-right: none;
+      border-top: 1px solid rgba(52,211,153,0.22);
+      overflow-x: auto;
+      overflow-y: hidden;
+      z-index: 50;
+    }
+    .v15-brand-mark, .v15-nav-spacer { display: none; }
+    .v15-nav-btn { width: auto; min-width: 60px; padding: 6px 8px; font-size: 9.5px; }
+    .v15-mid { padding: 10px 10px 132px; }
+    .v15-prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .v15-bill {
+      position: fixed;
+      left: 0; right: 0; bottom: 0; top: 8%;
+      border-left: none;
+      border-top: 2px solid rgba(52,211,153,0.4);
+      border-radius: 22px 22px 0 0;
+      transform: translateY(104%);
+      transition: transform .26s cubic-bezier(.22,1,.36,1);
+      z-index: 80;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+    .v15-bill.open { transform: translateY(0); }
+    .v15-bill-close { display: grid; place-items: center; }
+    #v15MobileBillBtn {
+      display: flex;
+      position: fixed;
+      left: 10px; right: 10px;
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      z-index: 48;
+      padding: 11px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(110,231,183,0.5);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #03150e;
+      font-weight: 900;
+      font-size: 13.5px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px -8px rgba(16,185,129,0.75);
+      cursor: pointer;
+    }
+  }
+
+  /* ----- STRICT PREFERS-REDUCED-MOTION SUPPORT ----- */
+  @media (prefers-reduced-motion: reduce) {
+    .v15-wave i, .v15-laser, .v15-screen, .v15-paid-btn.paid-anim, .v15-paid-card, .v15-fly-orb {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+
+<script id="vbkCashierV15Script">
+(function () {
+  'use strict';
+
+  var v15 = {
+    tab: 'billing',        // billing | voice | scan | loose | stocks | history | bills
+    scanTab: 'camera',     // camera | photo | type
+    payMode: 'Cash',       // Cash | UPI | Card
+    search: '',
+    category: 'All',
+    lastScanned: null,
+    recentAdded: '',
+    billOpenMobile: false,
+    reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(v, d) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : (d == null ? 0 : d);
+  }
+  function getSess() {
+    try { return JSON.parse(localStorage.getItem('vbk_cashier_session_v1') || 'null'); } catch (_) { return null; }
+  }
+  function getRole() {
+    var s = getSess();
+    if (s && s.cashier) return s.cashier.role === 'cashier_manager' ? 'cashier_manager' : 'cashier';
+    return 'owner';
+  }
+  function isCashierMode() {
+    return document.body.classList.contains('vbk-cashier-mode') && getRole() !== 'owner';
+  }
+  function getTier() {
+    return typeof window.vbkGetActivePriceTier === 'function' ? window.vbkGetActivePriceTier() : 'normal';
+  }
+  function priceOf(p) {
+    if (typeof window.vbkGetTierPrice === 'function') return window.vbkGetTierPrice(p, getTier());
+    return num(p.normal_price || p.sell_price || p.sell, 0);
+  }
+  function colorIdx(cat) {
+    var s = String(cat || 'General');
+    var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return Math.abs(h) % 6;
+  }
+
+  function ensureShell() {
+    if (document.getElementById('vbkV15Root')) return;
+    var root = document.createElement('div');
+    root.id = 'vbkV15Root';
+    root.innerHTML =
+      '<aside class="v15-sidebar" id="v15Sidebar" aria-label="Cashier Navigation"></aside>' +
+      '<main class="v15-mid">' +
+        '<header class="v15-topbar" id="v15Topbar"></header>' +
+        '<section class="v15-screen" id="v15Screen"></section>' +
+      '</main>' +
+      '<section class="v15-bill" id="v15BillPanel" aria-label="Current Bill"></section>' +
+      '<button type="button" id="v15MobileBillBtn" onclick="window.v15ToggleMobileBill(true)"></button>' +
+      '<div id="v15PaidOverlay" onclick="this.classList.remove(\'show\')">' +
+        '<div class="v15-paid-card">' +
+          '<div class="v15-paid-circle">✓</div>' +
+          '<div style="font-size:22px;font-weight:900;color:#ecfdf5">PAID!</div>' +
+          '<div id="v15PaidMeta" style="font-size:12.5px;color:#6ee7b7;margin-top:4px"></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(root);
+  }
+
+  function renderSidebar() {
+    var el = document.getElementById('v15Sidebar');
+    if (!el) return;
+    var isMgr = getRole() === 'cashier_manager';
+    var items = [
+      { key: 'billing',  ic: '🧾', label: 'Billing' },
+      { key: 'voice',    ic: '🎙️', label: 'Voice AI' },
+      { key: 'scan',     ic: '🔍', label: 'Scan' },
+      { key: 'loose',    ic: '⚖️', label: 'Loose' },
+      { key: 'stocks',   ic: '📦', label: 'Stocks' }
+    ];
+    if (isMgr) items.push({ key: 'history', ic: '🕒', label: 'History' });
+    items.push({ key: 'bills', ic: '📜', label: 'Bills' });
+    items.push({ key: 'hardware', ic: '🔌', label: 'Hardware' });
+
+    el.innerHTML =
+      '<div class="v15-brand-mark">V</div>' +
+      items.map(function (it) {
+        var act = v15.tab === it.key ? ' active' : '';
+        return '<button type="button" class="v15-nav-btn' + act + '" onclick="window.v15Nav(\'' + it.key + '\')">' +
+          '<span class="v15-ic">' + it.ic + '</span><span>' + esc(it.label) + '</span></button>';
+      }).join('') +
+      '<div class="v15-nav-spacer"></div>' +
+      '<button type="button" class="v15-nav-btn v15-nav-logout" onclick="if(window.vbkLogoutCashier)window.vbkLogoutCashier();">' +
+        '<span class="v15-ic">🚪</span><span>Logout</span></button>';
+  }
+
+  function renderTopbar() {
+    var el = document.getElementById('v15Topbar');
+    if (!el) return;
+    var s = getSess() || {};
+    var c = s.cashier || {};
+    var isMgr = c.role === 'cashier_manager';
+    el.innerHTML =
+      '<div style="min-width:0">' +
+        '<h1 class="v15-store-name">' + esc(c.shop_name || (window.currentUser && window.currentUser.shopName) || 'VSmart Store') + '</h1>' +
+        '<div class="v15-cashier-sub"><span class="v15-live-dot"></span><span>' + esc(c.name || c.cashier_id || 'Cashier') + '</span>' +
+        '<span class="v15-role-pill' + (isMgr ? ' mgr' : '') + '">' + (isMgr ? 'CASHIER MANAGER' : 'CASHIER') + '</span></div>' +
+      '</div>' +
+      '<div class="v15-top-actions">' +
+        '<button type="button" class="v15-icon-pill" onclick="if(window.vbkSyncCashierNow)window.vbkSyncCashierNow();">🔄 Sync</button>' +
+        '<button type="button" class="v15-icon-pill" onclick="window.v15Nav(\'hardware\')">🔌 Hardware</button>' +
+      '</div>';
+  }
+
+  function renderScreen() {
+    var scr = document.getElementById('v15Screen');
+    if (!scr) return;
+    var prods = (window.currentUser && Array.isArray(window.currentUser.products)) ? window.currentUser.products : [];
+    var isMgr = getRole() === 'cashier_manager';
+
+    if (v15.tab === 'billing') {
+      var cats = ['All'];
+      prods.forEach(function (p) {
+        var cat = String(p.category || 'General').trim() || 'General';
+        if (cats.indexOf(cat) < 0) cats.push(cat);
+      });
+      var q = v15.search.toLowerCase();
+      var filtered = prods.filter(function (p) {
+        var cat = String(p.category || 'General').trim() || 'General';
+        if (v15.category !== 'All' && cat !== v15.category) return false;
+        if (!q) return true;
+        return String(p.name || '').toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+      });
+      var gridHtml = filtered.length
+        ? filtered.map(function (p) {
+            var pr = priceOf(p);
+            var st = num(p.stock, 0);
+            var cat = String(p.category || 'General');
+            return '<button type="button" class="v15-prod-card v15-pc-c' + colorIdx(cat) + '" onclick="window.v15AddProd(\'' + esc(p.id) + '\', this)">' +
+              '<span class="v15-prod-cat">' + esc(cat) + '</span>' +
+              '<span class="v15-prod-name">' + esc(p.name) + '</span>' +
+              '<div class="v15-prod-foot">' +
+                '<span class="v15-prod-price">₹' + pr + '</span>' +
+                '<span class="v15-prod-stk' + (st <= 5 ? ' low' : '') + '">' + st + ' ' + esc(p.unit || 'pc') + '</span>' +
+              '</div></button>';
+          }).join('')
+        : '<div style="grid-column:1/-1;text-align:center;padding:38px 16px;color:#94a3b8;font-size:13px;border:1px dashed rgba(52,211,153,.3);border-radius:16px">No products matched. Tap <b>🔄 Sync</b> to load real store stocks from the owner account.</div>';
+
+      scr.innerHTML =
+        '<input id="v15SearchInp" class="v15-search" placeholder="Search real store products, barcode or category..." value="' + esc(v15.search) + '" oninput="window.v15SetSearch(this.value)" />' +
+        '<div class="v15-cats">' +
+          cats.map(function (cat) {
+            return '<button type="button" class="v15-cat-chip' + (v15.category === cat ? ' active' : '') + '" onclick="window.v15SetCat(\'' + esc(cat) + '\')">' + esc(cat) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="v15-prod-grid">' + gridHtml + '</div>';
+      return;
+    }
+
+    if (v15.tab === 'voice') {
+      var capEl = document.getElementById('billingAiStatusText');
+      var spoken = capEl ? (capEl.textContent || 'Tap mic and speak product names...') : 'Tap mic and speak product names...';
+      scr.innerHTML =
+        '<div class="v15-voice-panel">' +
+          '<div style="font-size:11px;font-weight:900;letter-spacing:.18em;color:#a78bfa">VOICE AI BILLING</div>' +
+          '<div class="v15-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+          '<button type="button" class="v15-mic-round" aria-label="Start Voice Billing" onclick="window.v15TriggerVoiceMic()">🎙️</button>' +
+          '<div id="v15SpokenMirror" class="v15-spoken-box">' + esc(spoken) + '</div>' +
+          (v15.recentAdded ? '<div class="v15-added-pill">✓ ' + esc(v15.recentAdded) + '</div>' : '<div style="font-size:11.5px;color:#64748b">Uses your existing Tamil / English Voice AI engine safely</div>') +
+        '</div>';
+      return;
+    }
+
+    if (v15.tab === 'scan') {
+      var body = '';
+      if (v15.scanTab === 'camera') {
+        body =
+          '<div class="v15-cam-box">' +
+            '<div class="v15-laser"></div>' +
+            '<span style="font-size:32px;z-index:2">📷</span>' +
+            '<button type="button" class="v15-paid-btn" style="width:auto;padding:10px 22px;font-size:13.5px;z-index:2" onclick="if(window.openVbkBarcodeScanner)window.openVbkBarcodeScanner();">Open Live Barcode Camera</button>' +
+          '</div>';
+      } else if (v15.scanTab === 'photo') {
+        body =
+          '<div class="v15-cam-box">' +
+            '<span style="font-size:36px">🖼️</span>' +
+            '<button type="button" class="v15-paid-btn" style="width:auto;padding:10px 22px;font-size:13.5px" onclick="if(window.openPhotoBillingModal)window.openPhotoBillingModal();">Take / Upload Photo Bill</button>' +
+          '</div>';
+      } else {
+        body =
+          '<div style="display:flex;gap:8px">' +
+            '<input id="v15BarcodeTypeInp" class="v15-search" style="margin:0" placeholder="Type barcode or product code..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();window.v15SubmitTypedCode();}" />' +
+            '<button type="button" class="v15-icon-pill" style="background:#8b5cf6;border-color:#c4b5fd;color:#fff;padding:0 18px" onclick="window.v15SubmitTypedCode()">Add</button>' +
+          '</div>';
+      }
+      var last = v15.lastScanned
+        ? '<div style="padding:12px 14px;border-radius:14px;background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.35);display:flex;justify-content:space-between;align-items:center">' +
+            '<div><div style="font-size:10px;color:#6ee7b7;font-weight:900">LAST SCANNED</div><b>' + esc(v15.lastScanned.name) + '</b> · ₹' + priceOf(v15.lastScanned) + '</div>' +
+            '<button type="button" class="v15-icon-pill" onclick="window.v15AddProd(\'' + esc(v15.lastScanned.id) + '\', this)">+1</button></div>'
+        : '<div style="font-size:12px;color:#94a3b8;text-align:center">No item scanned yet in this session.</div>';
+
+      scr.innerHTML =
+        '<div class="v15-scan-panel">' +
+          '<div class="v15-scan-tabs">' +
+            '<button type="button" class="v15-scan-tab' + (v15.scanTab === 'camera' ? ' active' : '') + '" onclick="window.v15SetScanTab(\'camera\')">📷 Camera</button>' +
+            '<button type="button" class="v15-scan-tab' + (v15.scanTab === 'photo' ? ' active' : '') + '" onclick="window.v15SetScanTab(\'photo\')">🖼️ Photo</button>' +
+            '<button type="button" class="v15-scan-tab' + (v15.scanTab === 'type' ? ' active' : '') + '" onclick="window.v15SetScanTab(\'type\')">⌨️ Type</button>' +
+          '</div>' +
+          body + last +
+        '</div>';
+      return;
+    }
+
+    if (v15.tab === 'loose') {
+      var looseItems = prods.filter(function (p) { return /kg|g|l|ml|loose/i.test(String(p.unit || '')); });
+      var srcList = looseItems.length ? looseItems : prods;
+      scr.innerHTML =
+        '<div style="margin-bottom:10px;font-size:12px;color:#a7f3d0;font-weight:800">⚖️ Loose / Weight Items — enter weight (grams / kg) to add</div>' +
+        '<div class="v15-prod-grid">' +
+        (srcList.length ? srcList.map(function (p) {
+          var pr = priceOf(p);
+          return '<div class="v15-prod-card v15-pc-c' + colorIdx(p.category) + '" style="cursor:default">' +
+            '<span class="v15-prod-cat">' + esc(p.unit || 'kg') + ' · ₹' + pr + '</span>' +
+            '<span class="v15-prod-name">' + esc(p.name) + '</span>' +
+            '<div style="display:flex;gap:5px;margin-top:4px">' +
+              '<button type="button" class="v15-icon-pill" style="flex:1;padding:5px" onclick="window.v15AddLoose(\'' + esc(p.id) + '\',0.25)">250g</button>' +
+              '<button type="button" class="v15-icon-pill" style="flex:1;padding:5px" onclick="window.v15AddLoose(\'' + esc(p.id) + '\',0.5)">500g</button>' +
+              '<button type="button" class="v15-icon-pill" style="flex:1;padding:5px" onclick="window.v15AddLoose(\'' + esc(p.id) + '\',1)">1kg</button>' +
+            '</div></div>';
+        }).join('') : '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px">No loose items synced yet.</div>') +
+        '</div>';
+      return;
+    }
+
+    if (v15.tab === 'stocks') {
+      scr.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<b style="font-size:15px">📦 Store Stocks ' + (isMgr ? '(Manager Edit Enabled)' : '(View Only)') + '</b>' +
+          (isMgr ? '<button type="button" class="v15-icon-pill" style="background:#8b5cf6;border-color:#c4b5fd;color:#fff" onclick="window.v15OpenManagerStockModal()">➕ Add / Update Stock</button>' : '<span class="v15-role-pill">VIEW ONLY</span>') +
+        '</div>' +
+        '<input class="v15-search" placeholder="Filter stocks..." value="' + esc(v15.search) + '" oninput="window.v15SetSearch(this.value)" />' +
+        '<div style="display:grid;gap:7px">' +
+        prods.filter(function (p) { return !v15.search || String(p.name || '').toLowerCase().includes(v15.search.toLowerCase()); }).map(function (p) {
+          var st = num(p.stock, 0);
+          return '<div class="v15-cart-row">' +
+            '<div style="min-width:0"><div style="font-weight:900;font-size:13px">' + esc(p.name) + '</div>' +
+            '<div style="font-size:11px;color:#94a3b8">' + esc(p.category || 'General') + ' · Normal ₹' + num(p.normal_price || p.sell, 0) +
+            (p.dealer_price ? ' · D ₹' + p.dealer_price : '') + (p.wholesale_price ? ' · W ₹' + p.wholesale_price : '') + (p.vic_price ? ' · VIC ₹' + p.vic_price : '') + '</div></div>' +
+            '<span class="v15-prod-stk' + (st <= 5 ? ' low' : '') + '">' + st + ' ' + esc(p.unit || 'pc') + '</span></div>';
+        }).join('') +
+        '</div>';
+      return;
+    }
+
+    if (v15.tab === 'history' && isMgr) {
+      var batches = [];
+      try { batches = JSON.parse(localStorage.getItem('vbk_stock_batches_v1:' + ((getSess() && getSess().cashier && getSess().cashier.owner_id) || 'default')) || '[]') || []; } catch (_) {}
+      scr.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+          '<b style="font-size:15px">🕒 Recent Stock History (Batch-Wise)</b>' +
+          '<button type="button" class="v15-icon-pill" onclick="if(window.vbkRefreshStockBatches)window.vbkRefreshStockBatches();window.v15Render();">🔄 Refresh</button></div>' +
+        (batches.length ? '<div style="display:grid;gap:8px">' + batches.map(function (b) {
+          return '<div style="padding:12px;border-radius:14px;background:rgba(6,26,21,.85);border:1px solid rgba(52,211,153,.22)">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b style="font-family:monospace;color:#fde68a">' + esc(b.batch_code) + '</b><span style="font-size:11px;color:#6ee7b7">' + esc(b.method) + ' · ' + num(b.total_items, 0) + ' items</span></div>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:3px">By ' + esc(b.updated_by_name) + ' · ' + esc(b.created_at ? new Date(b.created_at).toLocaleString() : '') + '</div></div>';
+        }).join('') + '</div>' : '<div style="text-align:center;color:#94a3b8;padding:30px">No stock batches recorded yet.</div>');
+      return;
+    }
+
+    if (v15.tab === 'bills') {
+      var sales = (window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : [];
+      var cid = getSess() && getSess().cashier && getSess().cashier.id;
+      var mine = isMgr ? sales : sales.filter(function (s) { return !cid || s.created_by_cashier_id === cid; });
+      scr.innerHTML =
+        '<div style="font-weight:900;font-size:15px;margin-bottom:10px">📜 ' + (isMgr ? 'Store Bills' : 'My Shift Bills') + ' (' + mine.length + ')</div>' +
+        (mine.length ? '<div style="display:grid;gap:8px">' + mine.map(function (s) {
+          return '<div class="v15-cart-row">' +
+            '<div><b>' + esc(s.id) + '</b> · ' + esc(s.mode || 'Cash') + '<div style="font-size:11px;color:#94a3b8">' + esc(s.time || '') + (s.price_tier ? ' · ' + esc(String(s.price_tier).toUpperCase()) : '') + '</div></div>' +
+            '<b style="color:#fde68a;font-size:15px">₹' + Math.round(num(s.total, 0)) + '</b></div>';
+        }).join('') + '</div>' : '<div style="text-align:center;color:#94a3b8;padding:30px">No bills completed yet in this shift.</div>');
+      return;
+    }
+
+    if (v15.tab === 'hardware') {
+      scr.innerHTML =
+        '<div class="v15-scan-panel">' +
+          '<b style="font-size:16px">🔌 Hardware Connection Setup</b>' +
+          '<p style="font-size:12px;color:#a7f3d0;margin:0">Connect thermal printer, barcode scanner gun, external camera, UPI machine, weighing scale, or external mic.</p>' +
+          '<button type="button" class="v15-paid-btn" style="font-size:14px;padding:12px" onclick="if(window.vbkOpenCounterHardwareHub)window.vbkOpenCounterHardwareHub();else if(window.openLeftHubDrawer){window.openLeftHubDrawer();window.openLeftHubTool(\'printer\');}">Open Hardware Hub →</button>' +
+        '</div>';
+    }
+  }
+
+  function renderBill() {
+    var panel = document.getElementById('v15BillPanel');
+    var mobBtn = document.getElementById('v15MobileBillBtn');
+    if (!panel) return;
+    var cart = (window.currentUser && Array.isArray(window.currentUser.cart)) ? window.currentUser.cart : [];
+    var extra = (window.currentUser && num(window.currentUser.extraCharge, 0)) || 0;
+    var sub = cart.reduce(function (a, it) { return a + (it.customSubtotal ? num(it.customSubtotal, 0) : Math.round(num(it.qty, 0) * num(it.price, 0))); }, 0);
+    var total = sub + extra;
+    var curTier = getTier();
+    var tiers = [
+      { k: 'normal', l: 'Normal' }, { k: 'dealer', l: 'Dealer' },
+      { k: 'wholesale', l: 'Wholesale' }, { k: 'agent', l: 'Agent' }, { k: 'vic', l: 'VIC' }
+    ];
+    panel.classList.toggle('open', v15.billOpenMobile);
+
+    panel.innerHTML =
+      '<div class="v15-bill-head">' +
+        '<h2 class="v15-bill-title">Current Bill <span style="font-size:12px;color:#6ee7b7">(' + cart.length + ')</span></h2>' +
+        '<button type="button" class="v15-bill-close" onclick="window.v15ToggleMobileBill(false)">✕</button>' +
+      '</div>' +
+      '<div class="v15-tiers">' +
+        tiers.map(function (t) {
+          return '<button type="button" class="v15-tier-btn' + (curTier === t.k ? ' active' : '') + '" onclick="window.v15SetTier(\'' + t.k + '\')">' + t.l + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="v15-cust-row">' +
+        '<button type="button" class="v15-cust-btn" onclick="if(window.vbkOpenAddCustomerModal)window.vbkOpenAddCustomerModal();">➕ Customer</button>' +
+        '<button type="button" class="v15-cust-btn" onclick="if(window.vbkOpenCustomerStatusModal)window.vbkOpenCustomerStatusModal();">🪙 Coins</button>' +
+      '</div>' +
+      '<div class="v15-bill-items">' +
+        (cart.length ? cart.map(function (it, idx) {
+          var line = it.customSubtotal ? num(it.customSubtotal, 0) : Math.round(num(it.qty, 0) * num(it.price, 0));
+          return '<div class="v15-cart-row">' +
+            '<div style="min-width:0;flex:1"><div style="font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(it.name) + '</div>' +
+            '<div style="font-size:11px;color:#6ee7b7">₹' + num(it.price, 0) + ' × ' + num(it.qty, 0) + '</div></div>' +
+            '<div class="v15-qty-box">' +
+              '<button type="button" class="v15-qty-btn" onclick="window.v15Qty(' + idx + ',-1)">−</button>' +
+              '<b style="min-width:18px;text-align:center;font-size:12.5px">' + num(it.qty, 0) + '</b>' +
+              '<button type="button" class="v15-qty-btn" onclick="window.v15Qty(' + idx + ',1)">+</button>' +
+            '</div>' +
+            '<b style="min-width:48px;text-align:right;font-size:13px;color:#fde68a">₹' + line + '</b></div>';
+        }).join('') : '<div style="text-align:center;color:#64748b;padding:28px 10px;font-size:12.5px">Tap any product card to add it to this bill.</div>') +
+      '</div>' +
+      '<div class="v15-pay-modes">' +
+        ['Cash', 'UPI', 'Card'].map(function (m) {
+          return '<button type="button" class="v15-pay-pill' + (v15.payMode === m ? ' active' : '') + '" onclick="window.v15SetPay(\'' + m + '\')">' + m + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="v15-util-row">' +
+        '<button type="button" class="v15-util-btn" onclick="if(window.holdCurrentBill)window.holdCurrentBill();window.v15Render();">⏸ Hold</button>' +
+        '<button type="button" class="v15-util-btn" onclick="if(window.recallHeldBill)window.recallHeldBill();window.v15Render();">↩ Recall</button>' +
+        '<button type="button" class="v15-util-btn danger" onclick="if(window.clearCart)window.clearCart();window.v15Render();">Clear</button>' +
+      '</div>' +
+      '<div class="v15-total-box"><span style="font-size:12px;font-weight:900;color:#a7f3d0;letter-spacing:.06em">TOTAL</span><span class="v15-total-amt">₹' + Math.round(total) + '</span></div>' +
+      '<button type="button" id="v15BigPaidBtn" class="v15-paid-btn" onclick="window.v15ClickPaid()">✓ Paid — ₹' + Math.round(total) + '</button>';
+
+    if (mobBtn) {
+      mobBtn.innerHTML = '<span>🧾 ' + cart.length + ' item' + (cart.length === 1 ? '' : 's') + '</span><span>₹' + Math.round(total) + ' · View Bill →</span>';
+    }
+  }
+
+  function flyToBill(srcEl) {
+    if (v15.reducedMotion || !srcEl) return;
+    var dst = window.innerWidth >= 960 ? document.getElementById('v15BillPanel') : document.getElementById('v15MobileBillBtn');
+    if (!dst) return;
+    var r1 = srcEl.getBoundingClientRect();
+    var r2 = dst.getBoundingClientRect();
+    var orb = document.createElement('div');
+    orb.className = 'v15-fly-orb';
+    orb.style.left = (r1.left + r1.width / 2 - 9) + 'px';
+    orb.style.top = (r1.top + r1.height / 2 - 9) + 'px';
+    document.body.appendChild(orb);
+    requestAnimationFrame(function () {
+      orb.style.transform = 'translate(' + (r2.left + r2.width / 2 - r1.left - r1.width / 2) + 'px,' + (r2.top + 30 - r1.top - r1.height / 2) + 'px) scale(0.4)';
+      orb.style.opacity = '0';
+    });
+    setTimeout(function () { orb.remove(); }, 520);
+  }
+
+  // Public actions
+  window.v15Render = function () {
+    if (!isCashierMode()) return;
+    ensureShell();
+    renderSidebar();
+    renderTopbar();
+    renderScreen();
+    renderBill();
+  };
+  window.v15Nav = function (tab) { v15.tab = tab; v15.billOpenMobile = false; window.v15Render(); };
+  window.v15SetScanTab = function (t) { v15.scanTab = t; renderScreen(); };
+  window.v15SetSearch = function (v) { v15.search = v || ''; renderScreen(); };
+  window.v15SetCat = function (c) { v15.category = c || 'All'; renderScreen(); };
+  window.v15SetPay = function (m) { v15.payMode = m; renderBill(); };
+  window.v15ToggleMobileBill = function (open) { v15.billOpenMobile = Boolean(open); renderBill(); };
+  window.v15SetTier = function (t) {
+    if (typeof window.vbkSetPriceTier === 'function') window.vbkSetPriceTier(t);
+    renderScreen(); renderBill();
+  };
+  window.v15AddProd = function (id, btnEl) {
+    var prods = (window.currentUser && window.currentUser.products) || [];
+    var p = prods.find(function (x) { return String(x.id) === String(id); });
+    if (!p) return;
+    window.currentUser.cart = Array.isArray(window.currentUser.cart) ? window.currentUser.cart : [];
+    var ex = window.currentUser.cart.find(function (it) { return String(it.productId) === String(p.id) && !it.customSubtotal; });
+    var pr = priceOf(p);
+    if (ex) ex.qty = Number((num(ex.qty, 0) + 1).toFixed(3));
+    else window.currentUser.cart.push({ productId: p.id, name: p.name, qty: 1, buy: num(p.buy, 0), price: pr });
+    v15.lastScanned = p;
+    v15.recentAdded = 'Added: ' + p.name + ' (₹' + pr + ')';
+    flyToBill(btnEl);
+    renderBill();
+    if (v15.tab === 'voice' || v15.tab === 'scan') renderScreen();
+  };
+  window.v15AddLoose = function (id, qtyKg) {
+    var prods = (window.currentUser && window.currentUser.products) || [];
+    var p = prods.find(function (x) { return String(x.id) === String(id); });
+    if (!p) return;
+    var pr = priceOf(p);
+    window.currentUser.cart = Array.isArray(window.currentUser.cart) ? window.currentUser.cart : [];
+    window.currentUser.cart.push({ productId: p.id, name: p.name + ' (' + (qtyKg < 1 ? (qtyKg*1000)+'g' : '1kg') + ')', qty: qtyKg, buy: num(p.buy, 0), price: pr });
+    renderBill();
+  };
+  window.v15Qty = function (idx, d) {
+    var cart = (window.currentUser && window.currentUser.cart) || [];
+    if (!cart[idx]) return;
+    var nq = Number((num(cart[idx].qty, 0) + d).toFixed(3));
+    if (nq <= 0) cart.splice(idx, 1);
+    else cart[idx].qty = nq;
+    renderBill();
+  };
+  window.v15TriggerVoiceMic = function () {
+    var btn = document.getElementById('btnBillingAiStart');
+    if (btn) btn.click();
+    else if (typeof window.toggleBillingAiStart === 'function') window.toggleBillingAiStart();
+  };
+  window.v15SubmitTypedCode = function () {
+    var inp = document.getElementById('v15BarcodeTypeInp');
+    var code = (inp && inp.value || '').trim();
+    if (!code) return;
+    var prods = (window.currentUser && window.currentUser.products) || [];
+    var hit = prods.find(function (p) { return String(p.barcode || '').trim() === code || String(p.name || '').toLowerCase() === code.toLowerCase(); });
+    if (hit) { window.v15AddProd(hit.id, inp); inp.value = ''; }
+    else if (typeof window.handleScannedBarcodeValue === 'function') { window.handleScannedBarcodeValue(code); inp.value = ''; }
+  };
+  window.v15OpenManagerStockModal = function () {
+    if (getRole() !== 'cashier_manager') return;
+    if (typeof window.vbkOpenStagingGrid === 'function') window.vbkOpenStagingGrid([{ name: '', qty: 1, gstPct: 0, buy: '', normal_price: '' }]);
+  };
+  window.v15ClickPaid = function () {
+    var cart = (window.currentUser && window.currentUser.cart) || [];
+    if (!cart.length) return;
+    var btn = document.getElementById('v15BigPaidBtn');
+    if (btn) btn.classList.add('paid-anim');
+    var totalBefore = cart.reduce(function (a, it) { return a + (it.customSubtotal ? num(it.customSubtotal, 0) : Math.round(num(it.qty, 0) * num(it.price, 0))); }, 0);
+    if (typeof window.checkoutBill === 'function') {
+      window.checkoutBill(v15.payMode);
+    }
+    var ov = document.getElementById('v15PaidOverlay');
+    var meta = document.getElementById('v15PaidMeta');
+    if (meta) meta.textContent = v15.payMode + ' · ₹' + Math.round(totalBefore);
+    if (ov) {
+      ov.classList.add('show');
+      setTimeout(function () { ov.classList.remove('show'); }, 1500);
+    }
+    v15.billOpenMobile = false;
+    window.v15Render();
+  };
+
+  function bootV15() {
+    ensureShell();
+    if (isCashierMode()) window.v15Render();
+    new MutationObserver(function () {
+      if (isCashierMode()) window.v15Render();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    // Mirror real voice caption text safely without modifying any locked mic block!
+    var capEl = document.getElementById('billingAiStatusText');
+    if (capEl) {
+      new MutationObserver(function () {
+        var m = document.getElementById('v15SpokenMirror');
+        if (m) m.textContent = capEl.textContent || 'Listening...';
+      }).observe(capEl, { childList: true, characterData: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV15);
+  else bootV15();
+  window.addEventListener('load', function () { setTimeout(bootV15, 450); });
+})();
+</script>
+
 </body>
 
 </html>
