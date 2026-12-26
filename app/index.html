@@ -29526,7 +29526,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             }, 650);
         }
 
-        const VBK_ALLOWED_VOICE_LANGS = new Set(['auto', 'en-IN', 'ta-IN', 'hi-IN', 'ml-IN', 'kn-IN']);
+        const VBK_ALLOWED_VOICE_LANGS = new Set(['auto', 'en-IN', 'ta-IN', 'hi-IN', 'ml-IN', 'kn-IN', 'te-IN']);
         const VBK_VOICE_LANG_META = {
             'auto': { pillId: 'auto', shortLbl: '🌐 Auto', chipCls: 'bg-amber-300 text-slate-950' },
             'en-IN': { pillId: 'en', shortLbl: '🇬🇧 EN', chipCls: 'bg-cyan-300 text-slate-950' },
@@ -36464,6 +36464,7 @@ Instructions:
                 <button type="button" id="fsMicLang_auto" onclick="setBillingMicLang('auto')" class="px-2 py-0.5 rounded-lg bg-amber-300 text-slate-950 transition">🌐 Auto</button>
                 <button type="button" id="fsMicLang_en" onclick="setBillingMicLang('en-IN')" class="px-2 py-0.5 rounded-lg text-slate-200 transition">EN</button>
                 <button type="button" id="fsMicLang_ta" onclick="setBillingMicLang('ta-IN')" class="px-2 py-0.5 rounded-lg text-slate-200 transition">தமிழ்</button>
+                <button type="button" id="fsMicLang_te" onclick="setBillingMicLang('te-IN')" class="px-2 py-0.5 rounded-lg text-slate-200 transition">తెలుగు</button>
                 <button type="button" id="fsMicLang_hi" onclick="setBillingMicLang('hi-IN')" class="px-2 py-0.5 rounded-lg text-slate-200 transition">हिन्दी</button>
                 <button type="button" id="fsMicLang_ml" onclick="setBillingMicLang('ml-IN')" class="px-2 py-0.5 rounded-lg text-slate-200 transition">മലയാളം</button>
                 <button type="button" id="fsMicLang_kn" onclick="setBillingMicLang('kn-IN')" class="px-2 py-0.5 rounded-lg text-slate-200 transition">ಕನ್ನಡ</button>
@@ -41968,6 +41969,11 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         v83Mic.iosVadController = null;
                         if (wasIos) window.openFullBillingAiV62();
                         else v83StartRecorderFallback();
+                    } else if (cur !== 'en-IN' && typeof isVbkIosDevice === 'function' && isVbkIosDevice()) {
+                        // iPhone: non-English goes through the AI recorder
+                        clearTimeout(v83Mic.restart); v83Mic.restart = null;
+                        if (v83Mic.rec) { v83DetachRec(v83Mic.rec); try { v83Mic.rec.abort(); } catch (_) { } v83Mic.rec = null; }
+                        window.openFullBillingAiV62();
                     } else if (!v83Mic.forceRecorder) {
                         if (v83Mic.rec) { v83DetachRec(v83Mic.rec); try { v83Mic.rec.abort(); } catch (_) { } v83Mic.rec = null; }
                         v83ScheduleRestart(30);
@@ -42091,7 +42097,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 let handledIosEngine = false;
                 const vbkIosDev = typeof isVbkIosDevice === 'function' && isVbkIosDevice();
                 // Safari tab on iPhone: use native live dictation (instant words). Home Screen app keeps the recorder.
-                const vbkIosNativeLive = vbkIosDev && Boolean(window.webkitSpeechRecognition) && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches;
+                const vbkIosNativeLive = vbkIosDev && curLang === 'en-IN' && Boolean(window.webkitSpeechRecognition) && navigator.standalone !== true && !window.matchMedia('(display-mode: standalone)').matches;
                 const useContinuousAudioMic = (vbkIosDev && !vbkIosNativeLive) || (typeof window.isVbkElectronApp === 'function' && window.isVbkElectronApp());
                 if (hasMediaMicApi && useContinuousAudioMic && typeof window.vbkCreateIosContinuousMic === 'function') {
                     handledIosEngine = true;
@@ -42109,7 +42115,9 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         _lastAudioPhraseAt = now;
                         return true;
                     };
-                    v83Mic.iosVadController = window.vbkCreateIosContinuousMic({
+                    const vbkUseLive = vbkIosDev && ['ta-IN', 'te-IN', 'kn-IN', 'hi-IN'].includes(curLang);
+                    v83Mic.iosVadController = (vbkUseLive ? window.vbkCreateLiveMic : window.vbkCreateIosContinuousMic)({
+                        onInterim: (t) => { if (v83Mic.active && !v83Mic.paused) { v83Mic.lastEventAt = Date.now(); v83SetLiveWordsDisplay('🎤 ' + t); } },
                         langHint: curLang,
                         targetMode: 'billing',
                         onStatus: (s) => v83MicStatus(s),
@@ -59735,6 +59743,71 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 })();
 </script>
 <!-- VBK_MOB_LUX_END -->
+<style>div:has(> #fsAiMicMeterBar){visibility:hidden}</style>
+<script>
+try { VBK_VOICE_LANG_META['te-IN'] = Object.assign({}, VBK_VOICE_LANG_META['ta-IN'], { shortLbl: 'TE' }); } catch (_) { }
+// iPhone live speech-to-text (Gemini Live Transcription)
+window.vbkCreateLiveMic = function (o) {
+    const BASE = 'https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token';
+    let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0;
+    const fail = (m) => { stop(); o.onError && o.onError('⚠️ Live mic: ' + m); };
+    async function connect() {
+        const my = ++gen; ready = false;
+        try {
+            const j = await (await fetch(BASE, { method: 'POST' })).json();
+            if (!on || my !== gen) return;
+            if (!j.token) return fail(j.error || 'token failed');
+            ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
+            ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.5-transcribe-live', generationConfig: { responseModalities: ['TEXT'] }, inputAudioTranscription: { languageCodes: [o.langHint] } } }));
+            ws.onmessage = async (e) => {
+                const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
+                if (my !== gen) return;
+                if (m.setupComplete) { ready = true; fails = 0; o.onStatus && o.onStatus('🟢 Live'); }
+                const c = m.serverContent || {};
+                if (c.interimInputTranscription) o.onInterim && o.onInterim(c.interimInputTranscription.text || '');
+                if (c.inputTranscription && c.inputTranscription.text) o.onTranscript && o.onTranscript(c.inputTranscription.text.trim());
+            };
+            ws.onclose = (e) => {
+                if (!on || my !== gen) return;
+                if (++fails > 3) return fail(e.reason || ('closed ' + e.code));
+                setTimeout(() => { if (on && my === gen) connect(); }, 500);
+            };
+        } catch (err) { if (on && my === gen) fail(err.message); }
+    }
+    function stop() {
+        on = false; gen++; ready = false;
+        try { ws && ws.close(); } catch (_) { }
+        try { node && node.disconnect(); src && src.disconnect(); } catch (_) { }
+        try { stream && stream.getTracks().forEach(t => t.stop()); } catch (_) { }
+        ws = node = src = stream = null;
+    }
+    async function start() {
+        on = true; paused = false;
+        o.onStatus && o.onStatus('⏳ Connecting...');
+        try {
+            ctx = window._vbkBeepCtx || new (window.AudioContext || window.webkitAudioContext)();
+            ctx.resume();
+            stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+            if (!on) { stream.getTracks().forEach(t => t.stop()); return false; }
+            src = ctx.createMediaStreamSource(stream);
+            node = ctx.createScriptProcessor(2048, 1, 1);
+            node.onaudioprocess = (e) => {
+                if (!ready || paused || !ws || ws.readyState !== 1) return;
+                const d = e.inputBuffer.getChannelData(0), r = ctx.sampleRate / 16000;
+                const out = new Int16Array(Math.floor(d.length / r));
+                for (let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, d[Math.floor(i * r)])) * 32767;
+                const b = new Uint8Array(out.buffer); let t = '';
+                for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]);
+                ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(t), mimeType: 'audio/pcm;rate=16000' } } }));
+            };
+            src.connect(node); node.connect(ctx.destination);
+            connect();
+            return true;
+        } catch (err) { fail(err.message); return false; }
+    }
+    return { start, stop, pause: () => { paused = true; }, resume: () => { paused = false; ctx && ctx.resume(); }, isRunning: () => on };
+};
+</script>
 </body>
 
 </html>
