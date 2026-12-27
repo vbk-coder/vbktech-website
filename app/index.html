@@ -66856,7 +66856,7 @@ window.vbkCreateLiveMic = function (o) {
 
 <!-- VBK ROLE-BASED ACCESS v1 : Cashier / Stock Updater / Cashier Manager / Owner -->
 <style>
-body[data-vbk-role="cashier"]{--role-accent:#0ea5e9}body[data-vbk-role="stock"]{--role-accent:#f59e0b}
+body[data-vbk-role="cashier"]{--role-accent:#0ea5e9}body[data-vbk-role="stock"]{--role-accent:#22c55e}
 body[data-vbk-role="manager"]{--role-accent:#a855f7}body[data-vbk-role="owner"]{--role-accent:#10b981}
 #vbkRoleBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:99990;display:none;gap:6px;align-items:center;background:rgba(2,20,16,.92);border:1.5px solid var(--role-accent,#10b981);border-radius:999px;padding:6px 8px;color:#fff;font:700 12px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:96vw;flex-wrap:wrap;justify-content:center}
 #vbkRoleBar button{background:var(--role-accent,#10b981);color:#04150f;border:0;border-radius:999px;padding:7px 11px;font-weight:900;cursor:pointer}
@@ -66900,22 +66900,27 @@ addEventListener('online',flushQueue);
 function ownerUser(){try{const users=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'[]');const arr=Array.isArray(users)?users:Object.values(users);
  return arr.find(u=>String(u.id||u.userId||'')===String(db.ownerId))||arr.find(u=>u&&u.products)||null}catch(e){return null}}
 function setRoleTheme(){const r=session?session.role:(window.currentUser?'owner':'');if(r)document.body.dataset.vbkRole=r;else delete document.body.dataset.vbkRole;renderBar();gate()}
+let _barSig='';
 function renderBar(){const bar=document.getElementById('vbkRoleBar');if(!bar)return;
- if(!window.currentUser&&!session){bar.style.display='none';return}
- const a=actor();if(a.role==='owner'){bar.style.display='none';bar.innerHTML='';return}bar.style.display='flex';
+ if(!window.currentUser&&!session){bar.style.display='none';_barSig='';return}
+ const a=actor();if(a.role==='owner'){bar.style.display='none';if(_barSig!=='owner'){bar.innerHTML='';_barSig='owner'}return}
+ const sig=a.role+'|'+a.id+'|'+(a.counter||'')+'|'+db.queue.length+'|'+(session&&session.shiftId||'');
+ if(sig===_barSig&&bar.style.display==='flex')return;_barSig=sig;bar.style.display='flex';
  bar.innerHTML='<span>'+esc(ROLES[a.role]||a.role)+' • '+esc(a.id)+(a.counter?' • Counter '+esc(a.counter):'')+'</span>'+
  '<button onclick="vbkRoles.open()">📋 My Work</button>'+
  (a.role!=='owner'?'<button onclick="vbkRoles.returns()">↩️ Returns</button>':'')+
  '<button onclick="vbkRoles.syncNow()">☁️ Sync ('+db.queue.length+' waiting)</button>'+
  (session&&session.shiftId?'<button onclick="vbkRoles.closeShift()">⏹ Close Shift</button>':'')+
  (session?'<button onclick="vbkRoles.staffLogout()">Logout</button>':'');}
-const FORBID={cashier:['stock update','add product','edit stock','delete stock','analysis','b2b','my store','settings','profit','dealer','wholesale'],
- stock:['checkout','bill cart','voice billing','barcode billing','photo ai','customer book','kadan','analysis','b2b','my store'],
- manager:['checkout','add product','edit stock','delete stock','stock update','my store','voice billing']};
+const FORBID={cashier:['stock update','add product','edit stock','delete stock','analysis','b2b','my store','settings','profit'],
+ stock:['checkout','bill cart','voice billing','barcode billing','photo ai','customer book','kadan','analysis','b2b','my store','settings','profit'],
+ manager:['checkout','bill cart','add product','edit stock','delete stock','stock update','my store','voice billing','barcode billing','photo ai','customer book','kadan','settings']};
 function gate(){const r=session&&session.role;if(!r)return;const words=FORBID[r]||[];
  document.querySelectorAll('button,a,[role=button]').forEach(el=>{if(el.closest('#vbkRoleBar,#vbkRoleModal,#vbkStaffLogin'))return;
-  const t=(el.textContent||'').trim().toLowerCase();if(t&&words.some(w=>t===w||t.startsWith(w)))el.style.display='none';});}
-new MutationObserver(()=>{if(session)gate()}).observe(document.documentElement,{childList:true,subtree:true});
+  const t=(el.textContent||'').trim().toLowerCase();
+  if(t&&words.some(w=>t===w||t.startsWith(w))){el.dataset.vbkGated='1';el.style.display='none';}
+  else if(el.dataset.vbkGated){delete el.dataset.vbkGated;el.style.display='';}});}
+let _gateT=0;new MutationObserver(()=>{if(!session||_gateT)return;_gateT=setTimeout(()=>{_gateT=0;gate()},250)}).observe(document.documentElement,{childList:true,subtree:true});
 /* ---- staff login panel on auth screen ---- */
 function injectStaffLogin(){const auth=document.getElementById('authScreen');if(!auth||document.getElementById('vbkStaffLogin'))return;
  const d=document.createElement('div');d.id='vbkStaffLogin';
@@ -67179,6 +67184,54 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+
+<!-- VBK ROLE SCREENS v3 : Cashier blue / Stock Updater green / Manager purple premium themes -->
+<style id="vbkRoleV3">
+body[data-vbk-role="cashier"]{--role-accent:#0ea5e9;--role-accent2:#38bdf8;--role-deep:#04182e;--role-glow:rgba(14,165,233,.45)}
+body[data-vbk-role="stock"]{--role-accent:#22c55e;--role-accent2:#4ade80;--role-deep:#041f10;--role-glow:rgba(34,197,94,.45)}
+body[data-vbk-role="manager"]{--role-accent:#a855f7;--role-accent2:#c084fc;--role-deep:#1b0733;--role-glow:rgba(168,85,247,.45)}
+body[data-vbk-role="cashier"],body[data-vbk-role="stock"],body[data-vbk-role="manager"]{transition:background .6s ease}
+body[data-vbk-role="cashier"] #mainApp,body[data-vbk-role="stock"] #mainApp,body[data-vbk-role="manager"] #mainApp{
+ background:radial-gradient(1100px 520px at 85% -10%,var(--role-glow),transparent 60%),
+ radial-gradient(900px 480px at -10% 110%,var(--role-glow),transparent 55%),
+ linear-gradient(165deg,var(--role-deep),#05070d 70%);transition:background .6s ease}
+body[data-vbk-role="cashier"] .vbk-top-bar,body[data-vbk-role="stock"] .vbk-top-bar,body[data-vbk-role="manager"] .vbk-top-bar{
+ border-bottom:1.5px solid var(--role-accent);box-shadow:0 6px 28px var(--role-glow)}
+body[data-vbk-role="cashier"] #royalBottomNav,body[data-vbk-role="stock"] #royalBottomNav,body[data-vbk-role="manager"] #royalBottomNav{
+ border-top:1.5px solid var(--role-accent);box-shadow:0 -8px 30px var(--role-glow)}
+#vbkRoleBar{overflow:hidden;animation:vbkBarIn .55s cubic-bezier(.22,1,.36,1) both;
+ background:linear-gradient(120deg,var(--role-deep,#06231b),rgba(5,8,15,.94))!important}
+#vbkRoleBar::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);
+ transform:translateX(-120%);animation:vbkSheen 5.5s ease-in-out infinite}
+#vbkRoleBar button{background:linear-gradient(135deg,var(--role-accent2,#34d399),var(--role-accent,#10b981))!important;
+ color:#04120c!important;transition:transform .18s ease,box-shadow .18s ease}
+#vbkRoleBar button:hover{transform:translateY(-1px);box-shadow:0 6px 18px var(--role-glow,rgba(16,185,129,.4))}
+#vbkRoleBar button:active{transform:scale(.96)}
+#vbkRoleModal{animation:vbkFadeIn .3s ease both}
+.vbkRoleCard{animation:vbkCardIn .45s cubic-bezier(.22,1,.36,1) both;
+ background:linear-gradient(160deg,var(--role-deep,#06231b),#070b16)!important;
+ box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 42px var(--role-glow,rgba(16,185,129,.25))}
+.vbkRoleCard h3{color:var(--role-accent2,#fbbf24)!important}
+.vbkRoleTabs button{transition:transform .18s ease,background .25s ease,color .25s ease}
+.vbkRoleTabs button:hover{transform:translateY(-1px)}
+.vbkRoleTabs button.on{background:linear-gradient(135deg,var(--role-accent2,#fbbf24),var(--role-accent,#f59e0b))!important;color:#04120c!important}
+.vbkRoleBtn{background:linear-gradient(135deg,var(--role-accent2,#fbbf24),var(--role-accent,#f59e0b))!important;color:#04120c!important;
+ transition:transform .18s ease,box-shadow .18s ease}
+.vbkRoleBtn:hover{transform:translateY(-1px);box-shadow:0 8px 22px var(--role-glow,rgba(245,158,11,.4))}
+.vbkRoleBtn:active,.vbkRoleBtn2:active{transform:scale(.97)}
+.vbkRoleRow{transition:border-color .25s ease,background .25s ease}
+.vbkRoleRow:hover{border-color:var(--role-accent,#10b981)}
+.vbkRoleCard input:focus,.vbkRoleCard select:focus,.vbkRoleCard textarea:focus{
+ outline:none;border-color:var(--role-accent,#10b981)!important;box-shadow:0 0 0 3px var(--role-glow,rgba(16,185,129,.3))}
+@keyframes vbkBarIn{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes vbkCardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes vbkFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes vbkSheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){
+ #vbkRoleBar,#vbkRoleBar::after,#vbkRoleModal,.vbkRoleCard{animation:none!important}
+ #vbkRoleBar button,.vbkRoleBtn,.vbkRoleTabs button{transition:none!important}}
+</style>
 </body>
 
 </html>
