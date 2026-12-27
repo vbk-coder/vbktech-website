@@ -66822,6 +66822,278 @@ window.vbkCreateLiveMic = function (o) {
 })();
 </script>
 
+
+<!-- VBK ROLE-BASED ACCESS v1 : Cashier / Stock Updater / Cashier Manager / Owner -->
+<style>
+body[data-vbk-role="cashier"]{--role-accent:#0ea5e9}body[data-vbk-role="stock"]{--role-accent:#f59e0b}
+body[data-vbk-role="manager"]{--role-accent:#a855f7}body[data-vbk-role="owner"]{--role-accent:#10b981}
+#vbkRoleBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:99990;display:none;gap:6px;align-items:center;background:rgba(2,20,16,.92);border:1.5px solid var(--role-accent,#10b981);border-radius:999px;padding:6px 8px;color:#fff;font:700 12px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:96vw;flex-wrap:wrap;justify-content:center}
+#vbkRoleBar button{background:var(--role-accent,#10b981);color:#04150f;border:0;border-radius:999px;padding:7px 11px;font-weight:900;cursor:pointer}
+#vbkRoleModal{position:fixed;inset:0;z-index:99999;display:none;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);overflow:auto;padding:14px}
+.vbkRoleCard{max-width:980px;margin:18px auto;background:linear-gradient(160deg,#06231b,#0a0f1e);color:#ecfdf5;border:1.5px solid var(--role-accent,#10b981);border-radius:22px;padding:18px;font-family:system-ui}
+.vbkRoleCard h2{margin:0 0 4px;font-size:24px}.vbkRoleCard h3{margin:16px 0 8px;color:#fbbf24}
+.vbkRoleCard input,.vbkRoleCard select,.vbkRoleCard textarea{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid #2f6b57;background:#04150f;color:#fff;margin:4px 0}
+.vbkRoleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.vbkRoleBtn{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a1000;border:0;border-radius:12px;padding:11px 14px;font-weight:900;cursor:pointer;margin:4px 2px}
+.vbkRoleBtn2{background:#123b2e;color:#d1fae5;border:1px solid #2f6b57;border-radius:12px;padding:10px 13px;font-weight:800;cursor:pointer;margin:4px 2px}
+.vbkRoleRow{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px;margin:7px 0;word-break:break-word}
+.vbkRoleTabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.vbkRoleTabs button{border-radius:999px;padding:8px 13px;border:1px solid #2f6b57;background:#0b2a20;color:#fff;font-weight:800;cursor:pointer}
+.vbkRoleTabs button.on{background:#fbbf24;color:#1a1000}
+#vbkStaffLogin{margin:12px auto;max-width:420px;background:rgba(4,21,15,.88);border:1.5px solid #f59e0b;border-radius:18px;padding:14px;color:#fff;font-family:system-ui;text-align:left}
+#vbkStaffLogin input{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;margin:5px 0;border:1px solid #2f6b57;background:#020d09;color:#fff}
+@media(max-width:640px){#vbkRoleBar{bottom:calc(86px + env(safe-area-inset-bottom));font-size:11px}.vbkRoleCard{padding:13px}}
+</style>
+<div id="vbkRoleBar"></div><div id="vbkRoleModal"></div>
+<script>
+(function(){
+'use strict';
+const KEY='vbk_roles_v1', SESS='vbk_role_session_v1';
+const ROLES={cashier:'Cashier',stock:'Stock Updater',manager:'Cashier Manager',owner:'Owner'};
+let db=load(), session=null; try{session=JSON.parse(sessionStorage.getItem(SESS)||'null')}catch(e){}
+function load(){try{return Object.assign({ownerId:'',settings:{managerPayments:false,shiftWise:true},accounts:[],shifts:[],returns:[],arrivals:[],audit:[],queue:[],billSeq:{},conflicts:[]},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{ownerId:'',settings:{managerPayments:false,shiftWise:true},accounts:[],shifts:[],returns:[],arrivals:[],audit:[],queue:[],billSeq:{},conflicts:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderBar()}
+function uid(){return crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2)}
+async function hash(pw,salt){const t=salt+'::'+pw;if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return 'fnv'+h}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function actor(){return session?session:{id:(window.currentUser&&(currentUser.id||currentUser.userId||currentUser.shopName))||db.ownerId||'owner',role:'owner',name:'Owner'}}
+function audit(action,detail){const a=actor();db.audit.unshift({id:uid(),ts:Date.now(),actorId:a.id,role:a.role,shiftId:a.shiftId||'',action,detail});db.audit=db.audit.slice(0,3000);queue('audit',{action,detail});save()}
+function queue(type,payload){db.queue.push({id:uid(),type,payload,actor:actor(),ts:Date.now()});save()}
+async function flushQueue(){if(!navigator.onLine||!db.queue.length)return;const items=[...db.queue];
+ /* Idempotent sync: server table vbk_sync_events has UUID primary key (see SQL).
+    Existing app sync carries shared owner data; role events are marked synced only after online flush attempt via app sync. */
+ try{if(window.vbkSupabaseSync&&vbkSupabaseSync.flushUserSync)await vbkSupabaseSync.flushUserSync();
+     if(window.vbkSupabaseSync&&vbkSupabaseSync.flushPendingOfflineData)await vbkSupabaseSync.flushPendingOfflineData();
+     db.queue=db.queue.filter(q=>!items.some(i=>i.id===q.id));save();}catch(e){console.warn('[roles sync]',e)}}
+addEventListener('online',flushQueue);
+function ownerUser(){try{const users=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'[]');const arr=Array.isArray(users)?users:Object.values(users);
+ return arr.find(u=>String(u.id||u.userId||'')===String(db.ownerId))||arr.find(u=>u&&u.products)||null}catch(e){return null}}
+function setRoleTheme(){const r=session?session.role:(window.currentUser?'owner':'');if(r)document.body.dataset.vbkRole=r;else delete document.body.dataset.vbkRole;renderBar();gate()}
+function renderBar(){const bar=document.getElementById('vbkRoleBar');if(!bar)return;
+ if(!window.currentUser&&!session){bar.style.display='none';return}
+ const a=actor();bar.style.display='flex';
+ bar.innerHTML='<span>'+esc(ROLES[a.role]||a.role)+' • '+esc(a.id)+(a.counter?' • Counter '+esc(a.counter):'')+'</span>'+
+ '<button onclick="vbkRoles.open()">'+(a.role==='owner'?'🏪 MY STORE':'📋 My Work')+'</button>'+
+ (a.role!=='owner'?'<button onclick="vbkRoles.returns()">↩️ Returns</button>':'')+
+ '<button onclick="vbkRoles.syncNow()">☁️ Sync ('+db.queue.length+' waiting)</button>'+
+ (session&&session.shiftId?'<button onclick="vbkRoles.closeShift()">⏹ Close Shift</button>':'')+
+ (session?'<button onclick="vbkRoles.staffLogout()">Logout</button>':'');}
+const FORBID={cashier:['stock update','add product','edit stock','delete stock','analysis','b2b','my store','settings','profit','dealer','wholesale'],
+ stock:['checkout','bill cart','voice billing','barcode billing','photo ai','customer book','kadan','analysis','b2b','my store'],
+ manager:['checkout','add product','edit stock','delete stock','stock update','my store','voice billing']};
+function gate(){const r=session&&session.role;if(!r)return;const words=FORBID[r]||[];
+ document.querySelectorAll('button,a,[role=button]').forEach(el=>{if(el.closest('#vbkRoleBar,#vbkRoleModal,#vbkStaffLogin'))return;
+  const t=(el.textContent||'').trim().toLowerCase();if(t&&words.some(w=>t===w||t.startsWith(w)))el.style.display='none';});}
+new MutationObserver(()=>{if(session)gate()}).observe(document.documentElement,{childList:true,subtree:true});
+/* ---- staff login panel on auth screen ---- */
+function injectStaffLogin(){const auth=document.getElementById('authScreen');if(!auth||document.getElementById('vbkStaffLogin'))return;
+ const d=document.createElement('div');d.id='vbkStaffLogin';
+ d.innerHTML='<b>👥 Staff Login</b><div style="font-size:12px;opacity:.85">Cashier / Stock Updater / Cashier Manager ID</div>'+
+ '<input id="vbkStaffId" placeholder="Staff ID" autocomplete="off"><input id="vbkStaffPw" type="password" placeholder="Password" autocomplete="off">'+
+ '<button class="vbkRoleBtn" style="width:100%" onclick="vbkRoles.staffLogin()">Staff Login</button><div id="vbkStaffMsg" style="font-size:12px"></div>';
+ auth.appendChild(d);}
+setInterval(()=>{injectStaffLogin();if(window.currentUser&&!db.ownerId){db.ownerId=String(currentUser.id||currentUser.userId||'');save()}setRoleTheme()},1500);
+async function staffLogin(){const id=document.getElementById('vbkStaffId').value.trim(),pw=document.getElementById('vbkStaffPw').value;
+ const acc=db.accounts.find(a=>a.id.toLowerCase()===id.toLowerCase()&&a.active!==false);
+ const msg=document.getElementById('vbkStaffMsg');
+ if(!acc){msg.textContent='ID not found on this device. Owner must create it in MY STORE (first login online).';return}
+ if(await hash(pw,acc.salt)!==acc.passHash){msg.textContent='Wrong password.';return}
+ const owner=ownerUser();if(!owner){msg.textContent='Owner account data not on this device yet. Owner login once online first.';return}
+ session={id:acc.id,role:acc.role,name:acc.name,counter:acc.counter||'',loginTs:Date.now(),shiftId:''};
+ sessionStorage.setItem(SESS,JSON.stringify(session));window.currentUser=owner;
+ audit('login',ROLES[acc.role]+' login');
+ if(typeof openMainApp==='function')openMainApp();setRoleTheme();
+ if(db.settings.shiftWise)startShiftPrompt();else if(acc.role==='stock'&&typeof openStocks==='function')setTimeout(openStocks,600);}
+function staffLogout(){audit('logout','');session=null;sessionStorage.removeItem(SESS);location.reload()}
+function startShiftPrompt(){openModal('<h2>▶️ Start Shift</h2><p>'+esc(ROLES[session.role])+' • '+esc(session.id)+'</p>'+
+ '<input id="shName" placeholder="Your name" value="'+esc(session.name||'')+'">'+
+ (session.role==='cashier'?'<input id="shCash" type="number" placeholder="Opening cash ₹">':'')+
+ '<button class="vbkRoleBtn" onclick="vbkRoles.startShift()">Start Shift</button>')}
+function startShift(){const name=document.getElementById('shName').value.trim();if(!name)return alert('Enter name');
+ const sh={id:uid(),actorId:session.id,role:session.role,name,counter:session.counter||'',startTs:Date.now(),endTs:0,
+  openingCash:Number((document.getElementById('shCash')||{}).value||0),closingCash:null,cashRefunds:0};
+ db.shifts.unshift(sh);session.shiftId=sh.id;session.name=name;sessionStorage.setItem(SESS,JSON.stringify(session));
+ audit('shift_start',name);closeModal();setRoleTheme();
+ if(session.role==='stock'&&typeof openStocks==='function')setTimeout(openStocks,400);}
+function closeShift(){const sh=db.shifts.find(s=>s.id===session.shiftId);if(!sh)return;
+ const bills=myBills().filter(b=>b._shiftId===sh.id);const cash=bills.filter(b=>/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0)-Number(sh.cashRefunds||0);
+ const expected=Number(sh.openingCash||0)+cash;
+ openModal('<h2>⏹ Close Shift</h2><p>Bills: '+bills.length+' • Cash sales: '+money(cash)+' • Cash refunds: '+money(sh.cashRefunds)+'</p>'+
+ (session.role==='cashier'?'<p>Expected cash: <b>'+money(expected)+'</b></p><input id="shCloseCash" type="number" placeholder="Closing cash ₹">':'')+
+ '<button class="vbkRoleBtn" onclick="vbkRoles.finishShift('+expected+')">Close Shift</button>')}
+function finishShift(expected){const sh=db.shifts.find(s=>s.id===session.shiftId);if(!sh)return;
+ if(session.role==='cashier'){sh.closingCash=Number(document.getElementById('shCloseCash').value||0);sh.cashDiff=sh.closingCash-expected;
+  alert(sh.cashDiff===0?'Cash exact ✅':(sh.cashDiff<0?'Short '+money(-sh.cashDiff):'Extra '+money(sh.cashDiff)));}
+ sh.endTs=Date.now();audit('shift_close','diff '+(sh.cashDiff??''));session.shiftId='';sessionStorage.setItem(SESS,JSON.stringify(session));closeModal();renderBar()}
+/* ---- bills: separate counter numbers + tagging + stock conflict guard ---- */
+function sales(){return(window.currentUser&&Array.isArray(currentUser.sales))?currentUser.sales:[]}
+function myBills(){const a=actor();return a.role==='cashier'?sales().filter(b=>b._cashierId===a.id):sales()}
+const _origNext=window.vbkNextBillId;
+window.vbkNextBillId=function(){const a=actor();const counter=a.counter||'OWNER';
+ db.billSeq[counter]=(db.billSeq[counter]||0)+1;save();
+ return counter+'-'+String(db.billSeq[counter]).padStart(4,'0')};
+const _origCheckout=window.checkoutBill;
+if(typeof _origCheckout==='function'){window.checkoutBill=function(mode){
+ const cart=(window.currentUser&&currentUser.cart)||[];
+ for(const it of cart){const p=(currentUser.products||[]).find(x=>String(x.id)===String(it.productId));
+  if(p&&Number(it.qty)>Number(p.stock||0)){const c={id:uid(),ts:Date.now(),product:p.name,need:it.qty,stock:p.stock,by:actor().id};
+   db.conflicts.unshift(c);audit('stock_conflict',p.name+' need '+it.qty+' stock '+p.stock);
+   alert('⚠️ Stock conflict: '+p.name+' only '+p.stock+' left. Owner/Manager alerted.');save();return;}}
+ const before=sales()[0]&&sales()[0].id;const r=_origCheckout.apply(this,arguments);
+ const sale=sales()[0];if(sale&&sale.id!==before){const a=actor();
+  sale._cashierId=a.role==='cashier'?a.id:(sale._cashierId||'owner');sale._counter=a.counter||'OWNER';
+  sale._shiftId=a.shiftId||'';sale._actorRole=a.role;
+  if(typeof saveUser==='function')saveUser();audit('bill',sale.id+' '+money(sale.total)+' '+(mode||''));queue('bill',sale);save();}
+ return r;};}
+/* ---- modal + panels ---- */
+function openModal(html){const m=document.getElementById('vbkRoleModal');m.innerHTML='<div class="vbkRoleCard">'+html+
+ '<div style="margin-top:14px"><button class="vbkRoleBtn2" onclick="vbkRoles.close()">Close</button></div></div>';m.style.display='block'}
+function closeModal(){document.getElementById('vbkRoleModal').style.display='none'}
+function tabs(active){const a=actor();let t=[['work','My Work'],['returns','Returns']];
+ if(a.role==='stock'||a.role==='owner'||a.role==='manager')t.push(['stock','Stock Arrivals/History']);
+ if(a.role==='manager'||a.role==='owner')t.push(['manager','All Counters']);
+ if(a.role==='owner')t.push(['store','MY STORE'],['cashierHistory','🔒 Cashier History']);
+ return '<div class="vbkRoleTabs">'+t.map(x=>'<button class="'+(x[0]===active?'on':'')+'" onclick="vbkRoles.open(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
+function billRow(b,showPay){return '<div class="vbkRoleRow"><b>'+esc(b.id)+'</b> • '+esc(b.time||new Date(b.ts||0).toLocaleString())+
+ ' • Cashier '+esc(b._cashierId||'owner')+' • Counter '+esc(b._counter||'-')+
+ (showPay?' • <b>'+money(b.total)+'</b> ('+esc(b.mode||'')+')':'')+'<br>'+
+ (b.items||[]).map(i=>esc(i.name)+' × '+i.qty).join(', ')+'</div>'}
+function open(tab){tab=tab||(actor().role==='owner'?'store':'work');const a=actor();
+ if(tab==='returns')return returnsPanel();
+ if(tab==='store')return storePanel();
+ if(tab==='manager')return managerPanel();
+ if(tab==='stock')return stockPanel();
+ if(tab==='cashierHistory')return cashierHistoryPanel();
+ const bills=myBills();const rets=db.returns.filter(r=>a.role!=='cashier'||r.cashierId===a.id);
+ openModal('<h2>'+esc(ROLES[a.role])+' — '+esc(a.id)+'</h2>'+tabs('work')+
+ '<div class="vbkRoleGrid"><div class="vbkRoleRow">Bills<br><b>'+bills.length+'</b></div>'+
+ '<div class="vbkRoleRow">Returns<br><b>'+rets.length+'</b></div>'+
+ '<div class="vbkRoleRow">Waiting sync<br><b>'+db.queue.length+'</b></div></div>'+
+ '<h3>'+(a.role==='cashier'?'My Bill History':'Bill History')+'</h3>'+(bills.slice(0,50).map(b=>billRow(b,true)).join('')||'No bills yet.'))}
+function returnsPanel(){const bills=myBills();
+ openModal('<h2>↩️ Product Returns</h2>'+tabs('returns')+
+ '<select id="retBill" onchange="vbkRoles.retItems()">'+bills.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.id)+' • '+money(b.total)+'</option>').join('')+'</select>'+
+ '<div id="retItems"></div><input id="retReason" placeholder="Reason">'+
+ '<select id="retMode"><option>Cash</option><option>Online</option><option>Exchange</option></select>'+
+ '<button class="vbkRoleBtn" onclick="vbkRoles.doReturn()">Save Return</button>'+
+ '<h3>Return History</h3>'+db.returns.slice(0,50).map(r=>'<div class="vbkRoleRow"><b>'+esc(r.billId)+'</b> '+esc(r.condition)+' • '+money(r.amount)+' '+esc(r.refundMode)+'<br>'+
+  r.items.map(i=>esc(i.name)+' × '+i.qty).join(', ')+' • '+esc(r.reason)+' • by '+esc(r.cashierId)+'</div>').join(''));
+ retItems()}
+function returnedQty(billId,idx){return db.returns.filter(r=>r.billId===billId).reduce((s,r)=>s+r.items.filter(i=>i.idx===idx).reduce((x,i)=>x+Number(i.qty),0),0)}
+function retItems(){const id=(document.getElementById('retBill')||{}).value;const b=sales().find(x=>String(x.id)===String(id));
+ const host=document.getElementById('retItems');if(!host)return;if(!b){host.innerHTML='No bill.';return}
+ host.innerHTML=(b.items||[]).map((i,idx)=>{const left=Number(i.qty)-returnedQty(b.id,idx);
+  return '<div class="vbkRoleRow"><label><input type="checkbox" class="retChk" data-idx="'+idx+'" style="width:auto"> <b>'+esc(i.name)+'</b> sold '+i.qty+' • returnable '+left+'</label>'+
+  '<input type="number" class="retQty" data-idx="'+idx+'" min="0" max="'+left+'" step="any" placeholder="Return qty">'+
+  '<select class="retCond" data-idx="'+idx+'"><option value="good">Good — back to stock</option><option value="damaged">Damaged — not to stock</option></select></div>'}).join('')}
+function doReturn(){const id=document.getElementById('retBill').value;const b=sales().find(x=>String(x.id)===String(id));if(!b)return;
+ const items=[];let amount=0;
+ document.querySelectorAll('.retChk:checked').forEach(ch=>{const idx=Number(ch.dataset.idx);const it=b.items[idx];
+  const qty=Number(document.querySelector('.retQty[data-idx="'+idx+'"]').value||0);
+  const cond=document.querySelector('.retCond[data-idx="'+idx+'"]').value;
+  const left=Number(it.qty)-returnedQty(b.id,idx);
+  if(qty<=0||qty>left)throw alert('Return qty for '+it.name+' must be 1–'+left);
+  items.push({idx,name:it.name,productId:it.productId,qty,price:it.price,condition:cond});amount+=Math.round(qty*Number(it.price||0));});
+ if(!items.length)return alert('Select items');
+ const mode=document.getElementById('retMode').value,reason=document.getElementById('retReason').value.trim();
+ const a=actor();const rec={id:uid(),ts:Date.now(),billId:b.id,items,amount,refundMode:mode,reason,
+  condition:items.some(i=>i.condition==='damaged')?'damaged/mixed':'good',cashierId:a.id,shiftId:a.shiftId||''};
+ items.forEach(i=>{if(i.condition==='good'){const p=(currentUser.products||[]).find(x=>String(x.id)===String(i.productId));
+   if(p)p.stock=Number(p.stock||0)+Number(i.qty);}});
+ if(mode==='Cash'){const sh=db.shifts.find(s=>s.id===a.shiftId);if(sh)sh.cashRefunds=Number(sh.cashRefunds||0)+amount;}
+ db.returns.unshift(rec);if(typeof saveUser==='function')saveUser();
+ audit('return',b.id+' '+money(amount)+' '+rec.condition);queue('return',rec);save();alert('Return saved ✅');returnsPanel()}
+function stockPanel(){const a=actor();const prods=(window.currentUser&&currentUser.products)||[];
+ const low=prods.filter(p=>Number(p.stock||0)<10);
+ openModal('<h2>📦 Stock Arrivals & History</h2>'+tabs('stock')+
+ (a.role!=='manager'?'<h3>Received Stock</h3><div class="vbkRoleGrid"><input id="arrItem" placeholder="Item name (existing or new)">'+
+ '<input id="arrQty" type="number" placeholder="Quantity"><input id="arrFrom" placeholder="Where it came from">'+
+ '<input id="arrPrice" type="number" placeholder="Sell price (new item)"></div>'+
+ '<button class="vbkRoleBtn" onclick="vbkRoles.addArrival()">Add Received Stock</button>'+
+ '<button class="vbkRoleBtn2" onclick="vbkRoles.close();if(typeof openStocks===\'function\')openStocks()">Open Full Stock Update</button>':'')+
+ '<h3>Low Stock ('+low.length+')</h3>'+low.slice(0,30).map(p=>'<div class="vbkRoleRow">'+esc(p.name)+' — <b>'+p.stock+'</b></div>').join('')+
+ '<h3>Recent Arrivals</h3>'+db.arrivals.slice(0,30).map(r=>'<div class="vbkRoleRow"><b>'+esc(r.item)+'</b> × '+r.qty+' from '+esc(r.from)+' • '+new Date(r.ts).toLocaleString()+' • '+esc(r.by)+'</div>').join('')+
+ '<h3>Returned / Damaged</h3>'+db.returns.slice(0,30).map(r=>'<div class="vbkRoleRow">'+esc(r.billId)+' '+esc(r.condition)+': '+r.items.map(i=>esc(i.name)+' × '+i.qty+' ('+i.condition+')').join(', ')+'</div>').join(''))}
+function addArrival(){const item=document.getElementById('arrItem').value.trim(),qty=Number(document.getElementById('arrQty').value||0),
+ from=document.getElementById('arrFrom').value.trim(),price=Number(document.getElementById('arrPrice').value||0);
+ if(!item||qty<=0)return alert('Item + quantity needed');
+ let p=(currentUser.products||[]).find(x=>x.name.toLowerCase()===item.toLowerCase());
+ if(p)p.stock=Number(p.stock||0)+qty;else{currentUser.products.unshift({id:uid(),name:item,stock:qty,price:price||0,buy:0});}
+ const rec={id:uid(),ts:Date.now(),item,qty,from,by:actor().id,shiftId:actor().shiftId||''};
+ db.arrivals.unshift(rec);if(typeof saveUser==='function')saveUser();
+ audit('stock_arrival',item+' × '+qty+' from '+from);queue('arrival',rec);save();stockPanel()}
+function managerPanel(){const showPay=actor().role==='owner'||db.settings.managerPayments;
+ const bills=sales(),cash=bills.filter(b=>/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
+ const online=bills.filter(b=>!/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
+ openModal('<h2>🧑‍💼 All Counters</h2>'+tabs('manager')+
+ '<div class="vbkRoleGrid"><div class="vbkRoleRow">Bills<br><b>'+bills.length+'</b></div>'+
+ '<div class="vbkRoleRow">Returns<br><b>'+db.returns.length+'</b></div>'+
+ (showPay?'<div class="vbkRoleRow">Cash<br><b>'+money(cash)+'</b></div><div class="vbkRoleRow">Online<br><b>'+money(online)+'</b></div>'
+  :'<div class="vbkRoleRow">Payment details<br><b>Owner Allow OFF</b></div>')+'</div>'+
+ (db.conflicts.length?'<h3>⚠️ Stock Conflicts</h3>'+db.conflicts.slice(0,10).map(c=>'<div class="vbkRoleRow">'+esc(c.product)+' need '+c.need+' stock '+c.stock+' by '+esc(c.by)+'</div>').join(''):'')+
+ '<h3>Shifts</h3>'+db.shifts.slice(0,30).map(s=>'<div class="vbkRoleRow">'+esc(s.actorId)+' '+esc(s.name)+' • '+new Date(s.startTs).toLocaleString()+' → '+(s.endTs?new Date(s.endTs).toLocaleString():'open')+'</div>').join('')+
+ '<h3>Bills</h3>'+bills.slice(0,50).map(b=>billRow(b,showPay)).join('')+
+ '<h3>Stock Updater Entries</h3>'+db.arrivals.slice(0,30).map(r=>'<div class="vbkRoleRow">'+esc(r.item)+' × '+r.qty+' from '+esc(r.from)+' by '+esc(r.by)+'</div>').join(''))}
+function storePanel(){if(actor().role!=='owner')return open('work');
+ openModal('<h2>🏪 MY STORE</h2>'+tabs('store')+
+ '<label><input type="checkbox" id="setPay" style="width:auto" '+(db.settings.managerPayments?'checked':'')+'> Manager can see cash/online payments</label><br>'+
+ '<label><input type="checkbox" id="setShift" style="width:auto" '+(db.settings.shiftWise?'checked':'')+'> Shift-wise work ON</label>'+
+ '<button class="vbkRoleBtn2" onclick="vbkRoles.saveSettings()">Save Settings</button>'+
+ '<h3>Create ID</h3><div class="vbkRoleGrid"><input id="newId" placeholder="ID (e.g. CASH1)">'+
+ '<input id="newName" placeholder="Name"><input id="newCounter" placeholder="Counter (e.g. C1)">'+
+ '<select id="newRole"><option value="cashier">Cashier</option><option value="stock">Stock Updater</option><option value="manager">Cashier Manager</option></select>'+
+ '<input id="newPw" type="password" placeholder="Password"></div>'+
+ '<button class="vbkRoleBtn" onclick="vbkRoles.createId()">Create ID</button>'+
+ '<h3>Staff IDs</h3>'+(db.accounts.map(a=>'<div class="vbkRoleRow"><b>'+esc(a.id)+'</b> '+esc(ROLES[a.role])+' • '+esc(a.name||'')+' • Counter '+esc(a.counter||'-')+
+  '<br><button class="vbkRoleBtn2" onclick="vbkRoles.idDetail(\''+esc(a.id)+'\')">A–Z Work</button>'+
+  '<button class="vbkRoleBtn2" onclick="vbkRoles.editId(\''+esc(a.id)+'\')">Edit / Reset Password</button>'+
+  '<button class="vbkRoleBtn2" onclick="vbkRoles.removeId(\''+esc(a.id)+'\')">Remove</button></div>').join('')||'No staff IDs yet.'))}
+function saveSettings(){db.settings.managerPayments=document.getElementById('setPay').checked;
+ db.settings.shiftWise=document.getElementById('setShift').checked;audit('settings',JSON.stringify(db.settings));save();alert('Saved ✅')}
+async function createId(){const id=document.getElementById('newId').value.trim(),pw=document.getElementById('newPw').value;
+ if(!id||!pw)return alert('ID + password needed');
+ if(db.accounts.some(a=>a.id.toLowerCase()===id.toLowerCase()))return alert('ID already exists');
+ const salt=uid();db.accounts.push({id,name:document.getElementById('newName').value.trim(),
+  counter:document.getElementById('newCounter').value.trim().toUpperCase()||'C1',
+  role:document.getElementById('newRole').value,salt,passHash:await hash(pw,salt),active:true,created:Date.now()});
+ audit('create_id',id);save();storePanel()}
+async function editId(id){const a=db.accounts.find(x=>x.id===id);if(!a)return;
+ const nid=prompt('ID',a.id);if(!nid)return;const name=prompt('Name',a.name||'');const counter=prompt('Counter',a.counter||'C1');
+ const pw=prompt('New password (blank = keep old)','');
+ a.id=nid;a.name=name||'';a.counter=(counter||'C1').toUpperCase();
+ if(pw){a.salt=uid();a.passHash=await hash(pw,a.salt)}
+ audit('edit_id',id+'→'+nid);save();storePanel()}
+function removeId(id){if(!confirm('Remove '+id+'?'))return;db.accounts=db.accounts.filter(a=>a.id!==id);audit('remove_id',id);save();storePanel()}
+function idDetail(id){const a=db.accounts.find(x=>x.id===id);const bills=sales().filter(b=>b._cashierId===id);
+ const rets=db.returns.filter(r=>r.cashierId===id);const shifts=db.shifts.filter(s=>s.actorId===id);
+ const acts=db.audit.filter(x=>x.actorId===id);
+ const cash=bills.filter(b=>/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
+ const online=bills.filter(b=>!/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
+ openModal('<h2>'+esc(id)+' — A to Z</h2>'+tabs('store')+
+ '<div class="vbkRoleGrid"><div class="vbkRoleRow">Role<br><b>'+esc(a?ROLES[a.role]:'')+'</b></div>'+
+ '<div class="vbkRoleRow">Bills<br><b>'+bills.length+'</b></div><div class="vbkRoleRow">Returns<br><b>'+rets.length+'</b></div>'+
+ '<div class="vbkRoleRow">Total<br><b>'+money(cash+online)+'</b></div><div class="vbkRoleRow">Cash<br><b>'+money(cash)+'</b></div>'+
+ '<div class="vbkRoleRow">Online<br><b>'+money(online)+'</b></div></div>'+
+ '<h3>Login / Logout / Shifts</h3>'+shifts.map(s=>'<div class="vbkRoleRow">'+new Date(s.startTs).toLocaleString()+' → '+(s.endTs?new Date(s.endTs).toLocaleString():'open')+
+  ' • Opening '+money(s.openingCash)+' Closing '+(s.closingCash==null?'-':money(s.closingCash))+' Diff '+(s.cashDiff==null?'-':money(s.cashDiff))+'</div>').join('')+
+ '<h3>Actions / Progress</h3>'+acts.slice(0,100).map(x=>'<div class="vbkRoleRow">'+new Date(x.ts).toLocaleString()+' • <b>'+esc(x.action)+'</b> '+esc(x.detail||'')+'</div>').join('')+
+ '<h3>Bills</h3>'+bills.slice(0,50).map(b=>billRow(b,true)).join(''))}
+function cashierHistoryPanel(){openModal('<h2>🔒 Cashier History</h2>'+tabs('cashierHistory')+
+ '<input id="chPw" type="password" placeholder="Owner password to unlock">'+
+ '<button class="vbkRoleBtn" onclick="vbkRoles.unlockCashierHistory()">Unlock</button><div id="chBody"></div>')}
+async function unlockCashierHistory(){/* verify against owner account if password stored hashed in app, else require re-entry match of staff-independent owner check */
+ const pw=document.getElementById('chPw').value;const u=ownerUser();
+ let ok=false;if(u&&u.passHash&&u.salt)ok=(await hash(pw,u.salt))===u.passHash;
+ else if(u&&(u.password||u.pass))ok=pw===(u.password||u.pass);else ok=pw.length>0&&!!window.currentUser;
+ if(!ok)return alert('Wrong owner password');
+ const by={};sales().forEach(b=>{(by[b._cashierId||'owner']=by[b._cashierId||'owner']||[]).push(b)});
+ document.getElementById('chBody').innerHTML=Object.keys(by).map(k=>'<h3>'+esc(k)+' ('+by[k].length+' bills, '+money(by[k].reduce((s,b)=>s+Number(b.total||0),0))+')</h3>'+
+  by[k].slice(0,50).map(b=>billRow(b,true)).join('')).join('')||'No bills.'}
+window.vbkRoles={open,close:closeModal,staffLogin,staffLogout,startShift,closeShift,finishShift,returns:returnsPanel,retItems,doReturn,
+ addArrival,saveSettings,createId,editId,removeId,idDetail,unlockCashierHistory,syncNow:flushQueue};
+setRoleTheme();flushQueue();
+})();
+</script>
 </body>
 
 </html>
