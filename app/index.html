@@ -67232,6 +67232,44 @@ body[data-vbk-role="cashier"] #royalBottomNav,body[data-vbk-role="stock"] #royal
  #vbkRoleBar,#vbkRoleBar::after,#vbkRoleModal,.vbkRoleCard{animation:none!important}
  #vbkRoleBar button,.vbkRoleBtn,.vbkRoleTabs button{transition:none!important}}
 </style>
+
+<!-- VBK CASHIER CENTER v4 : clean separation old vs new, functions untouched -->
+<style id="vbkCenterV4Style">
+#vbkCenterV4Tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:8px;border-radius:16px;background:rgba(2,20,16,.85);border:1px solid rgba(245,208,118,.35)}
+#vbkCenterV4Tabs button{flex:1 1 160px;padding:12px 10px;border-radius:12px;border:1px solid #2f6b57;background:#0b2a20;color:#d1fae5;font-weight:900;cursor:pointer;font-size:13px}
+#vbkCenterV4Tabs button.on{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1000;border-color:#fbbf24}
+#vbkCenterV4Note{flex:1 1 100%;font-size:11.5px;color:#a7f3d0}
+.vbkV4Hidden{display:none!important}
+@media(max-width:640px){#vbkCenterV4Tabs button{flex:1 1 100%}}
+</style>
+<script id="vbkCenterV4Script">
+(function(){'use strict';
+var current='new';
+var PANELS={new:'vbkRolesCenterPanel',old:'vbkCashierCenterRoot',history:'vbkOwnerCashierHistoryPanel'};
+function apply(){
+ var sec=document.getElementById('advSec_cashiers');if(!sec)return;
+ var tabs=document.getElementById('vbkCenterV4Tabs');
+ if(!tabs){
+  tabs=document.createElement('div');tabs.id='vbkCenterV4Tabs';
+  tabs.innerHTML='<button type="button" data-v4="new">🏪 MY STORE — Roles (New)</button>'+
+   '<button type="button" data-v4="old">🧑‍💼 Old Cashier Center</button>'+
+   '<button type="button" data-v4="history">📜 Old Cashier History</button>'+
+   '<div id="vbkCenterV4Note">Oru time-la oru section mattum. New role IDs MY STORE-la create pannunga; pazhaya cashier functions Old tab-la appadiye irukku.</div>';
+  sec.insertBefore(tabs,sec.firstChild);
+  tabs.addEventListener('click',function(e){var b=e.target.closest('button[data-v4]');if(!b)return;current=b.dataset.v4;apply();});
+ }
+ if(sec.firstChild!==tabs)sec.insertBefore(tabs,sec.firstChild);
+ Object.keys(PANELS).forEach(function(k){
+  var el=document.getElementById(PANELS[k]);if(!el)return;
+  el.classList.toggle('vbkV4Hidden',k!==current);
+ });
+ tabs.querySelectorAll('button[data-v4]').forEach(function(b){b.classList.toggle('on',b.dataset.v4===current);});
+}
+setInterval(apply,600);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#advModeTab_cashiers'))setTimeout(apply,90);},true);
+window.vbkCenterV4={show:function(k){if(PANELS[k]){current=k;apply();}},apply:apply};
+})();
+</script>
 </body>
 
 </html>
