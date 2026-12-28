@@ -66481,6 +66481,199 @@ html body #mainApp .vbk-v32-wave{
   wrap('setAdvanceTab');
 })();
 </script>
+
+<!-- V36 ONLY: Role workspace options touch fix + each role premium unique design.
+     Root causes: (1) Barcode/Photo/Profile modals z-50..97, workspace z-9000
+     pinnadi maraindhuchu — touch work aanalum screen theriyala.
+     (2) Billing ulla Loose/Stocks options setSimpleTab/setAdvanceTab call panni
+     portal section-a hidden mainApp-kulla thalli vittuchu.
+     (3) Local team login / reload-la currentUser illama main functions fail aachu.
+     Vera edhuvum mathala — main app functions/design touch pannala. -->
+<style id="vbk-v36-role-workspace-css">
+/* Workspace interactive layer eppovum touch receive pannanum */
+#vteamWorkspaceShell.open{pointer-events:auto!important}
+#vteamWorkspaceShell.open .vt-ws-body,
+#vteamWorkspaceShell.open .vt-ws-body section{pointer-events:auto!important;visibility:visible!important;opacity:1!important}
+#vteamWorkspaceShell.open button,
+#vteamWorkspaceShell.open input,
+#vteamWorkspaceShell.open select,
+#vteamWorkspaceShell.open textarea,
+#vteamWorkspaceShell.open label,
+#vteamWorkspaceShell.open a{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}
+/* Clear premium letters — role page main app-lerundhu difference theriyanum */
+#vteamWorkspaceShell.open{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em}
+#vteamWorkspaceShell.open #vtWsBrand{font-size:16px!important;font-weight:950!important;letter-spacing:.02em!important;color:#fff!important}
+#vteamWorkspaceShell.open #vtWsName{font-size:14.5px!important;font-weight:900!important;color:#fff!important;letter-spacing:.015em}
+#vteamWorkspaceShell.open .vt-ws-nav button{font-size:13px!important;font-weight:900!important;letter-spacing:.02em;padding:11px 14px!important;border-radius:14px!important;color:#e2e8f0!important;min-height:46px}
+#vteamWorkspaceShell.open .vt-ws-body h1,
+#vteamWorkspaceShell.open .vt-ws-body h2,
+#vteamWorkspaceShell.open .vt-ws-body h3{letter-spacing:.015em;text-wrap:balance}
+#vteamWorkspaceShell.open .vt-ws-topbar{backdrop-filter:blur(14px);box-shadow:0 10px 30px -18px rgba(0,0,0,.9)}
+#vteamWorkspaceShell.open .vt-ws-body{scrollbar-width:thin}
+/* Cashier — premium blue counter */
+#vteamWorkspaceShell.vt-role-cashier{background:radial-gradient(900px 520px at 85% -10%,rgba(14,165,233,.34),transparent 60%),radial-gradient(700px 460px at -10% 110%,rgba(37,99,235,.28),transparent 60%),linear-gradient(160deg,#020617,#071633 58%,#020617)!important}
+#vteamWorkspaceShell.vt-role-cashier .vt-ws-sidebar{background:linear-gradient(180deg,rgba(8,47,99,.96),rgba(2,20,48,.98))!important;border-color:rgba(56,189,248,.42)!important;box-shadow:18px 0 44px -30px rgba(14,165,233,.85)}
+#vteamWorkspaceShell.vt-role-cashier .vt-ws-nav button.active{background:linear-gradient(135deg,#0284c7,#38bdf8)!important;color:#fff!important;border-color:rgba(186,230,253,.75)!important;box-shadow:0 12px 26px -12px rgba(14,165,233,.95)!important}
+#vteamWorkspaceShell.vt-role-cashier #vtWsRoleBadge>*{background:linear-gradient(135deg,#0ea5e9,#2563eb)!important;color:#fff!important;border:1px solid rgba(186,230,253,.7)!important;font-weight:950!important;letter-spacing:.06em}
+#vteamWorkspaceShell.vt-role-cashier .vt-ws-topbar{background:linear-gradient(90deg,rgba(3,32,71,.94),rgba(8,47,99,.88))!important;border-bottom:1px solid rgba(56,189,248,.4)!important}
+/* Manager — premium purple command */
+#vteamWorkspaceShell.vt-role-cashier_manager{background:radial-gradient(900px 520px at 85% -10%,rgba(168,85,247,.34),transparent 60%),radial-gradient(700px 460px at -10% 110%,rgba(124,58,237,.3),transparent 60%),linear-gradient(160deg,#12051f,#241047 58%,#0b0418)!important}
+#vteamWorkspaceShell.vt-role-cashier_manager .vt-ws-sidebar{background:linear-gradient(180deg,rgba(59,20,110,.96),rgba(24,8,52,.98))!important;border-color:rgba(192,132,252,.45)!important;box-shadow:18px 0 44px -30px rgba(168,85,247,.9)}
+#vteamWorkspaceShell.vt-role-cashier_manager .vt-ws-nav button.active{background:linear-gradient(135deg,#7c3aed,#c084fc)!important;color:#fff!important;border-color:rgba(233,213,255,.78)!important;box-shadow:0 12px 26px -12px rgba(168,85,247,.95)!important}
+#vteamWorkspaceShell.vt-role-cashier_manager #vtWsRoleBadge>*{background:linear-gradient(135deg,#9333ea,#7c3aed)!important;color:#fff!important;border:1px solid rgba(233,213,255,.72)!important;font-weight:950!important;letter-spacing:.06em}
+#vteamWorkspaceShell.vt-role-cashier_manager .vt-ws-topbar{background:linear-gradient(90deg,rgba(38,12,76,.94),rgba(76,29,149,.88))!important;border-bottom:1px solid rgba(192,132,252,.42)!important}
+/* Stock Updater — premium green godown */
+#vteamWorkspaceShell.vt-role-stock_updater{background:radial-gradient(900px 520px at 85% -10%,rgba(16,185,129,.34),transparent 60%),radial-gradient(700px 460px at -10% 110%,rgba(5,150,105,.3),transparent 60%),linear-gradient(160deg,#02120c,#063826 58%,#02100a)!important}
+#vteamWorkspaceShell.vt-role-stock_updater .vt-ws-sidebar{background:linear-gradient(180deg,rgba(6,78,59,.96),rgba(2,38,28,.98))!important;border-color:rgba(52,211,153,.45)!important;box-shadow:18px 0 44px -30px rgba(16,185,129,.9)}
+#vteamWorkspaceShell.vt-role-stock_updater .vt-ws-nav button.active{background:linear-gradient(135deg,#059669,#34d399)!important;color:#022c22!important;border-color:rgba(167,243,208,.8)!important;box-shadow:0 12px 26px -12px rgba(16,185,129,.95)!important}
+#vteamWorkspaceShell.vt-role-stock_updater #vtWsRoleBadge>*{background:linear-gradient(135deg,#10b981,#059669)!important;color:#fff!important;border:1px solid rgba(167,243,208,.72)!important;font-weight:950!important;letter-spacing:.06em}
+#vteamWorkspaceShell.vt-role-stock_updater .vt-ws-topbar{background:linear-gradient(90deg,rgba(3,48,36,.94),rgba(6,95,70,.88))!important;border-bottom:1px solid rgba(52,211,153,.42)!important}
+@media(prefers-reduced-motion:reduce){#vteamWorkspaceShell.open *{transition:none!important}}
+</style>
+<script id="vbk-v36-role-workspace-js">
+(function(){
+  'use strict';
+  if(window.__vbkV36RoleWorkspace)return;
+  window.__vbkV36RoleWorkspace=true;
+  function el(id){return document.getElementById(id);}
+  function wsOpen(){var w=el('vteamWorkspaceShell');return !!(w&&w.classList.contains('open'));}
+  function role(){
+    var w=el('vteamWorkspaceShell');if(!w)return '';
+    if(w.classList.contains('vt-role-cashier_manager'))return 'cashier_manager';
+    if(w.classList.contains('vt-role-stock_updater'))return 'stock_updater';
+    if(w.classList.contains('vt-role-cashier'))return 'cashier';
+    return '';
+  }
+  var ALLOWED={
+    cashier:['billing','loose','stocks'],
+    cashier_manager:['manager_home','billing','loose','stock_update','stocks','recent','payments'],
+    stock_updater:['stock_update','stocks','recent']
+  };
+  function mapTab(name,arg){
+    arg=String(arg||'');
+    if(name==='setAppMode')return arg==='advance'?(role()==='cashier'?'stocks':(role()==='stock_updater'?'stock_update':'manager_home')):(role()==='stock_updater'?'stock_update':'billing');
+    if(name==='setSimpleTab'){
+      if(arg==='billing')return 'billing';
+      if(arg==='loose')return 'loose';
+      if(arg==='stocks_ai'||arg==='stocks')return 'stocks';
+      if(arg==='profit')return role()==='cashier_manager'?'payments':'billing';
+      return 'billing';
+    }
+    if(name==='setAdvanceTab'){
+      if(arg==='scan'||arg==='stock_update')return 'stock_update';
+      if(arg==='stocks')return 'stocks';
+      if(arg==='history'||arg==='analysis'||arg==='b2b'||arg==='customers')return role()==='cashier_manager'?'manager_home':(role()==='stock_updater'?'recent':'stocks');
+      return role()==='stock_updater'?'stock_update':'stocks';
+    }
+    return '';
+  }
+  /* Main functions currentUser illama crash aagum. Local team login /
+     reload-la owner local data-va reuse pannu; cloud data irundha touch pannadha. */
+  function ensureCurrentUser(){
+    var u=window.currentUser;
+    if(u&&Array.isArray(u.products)&&Array.isArray(u.cart)&&Array.isArray(u.sales))return u;
+    var owner=null;
+    try{
+      var db=window.usersDb;
+      if(!db||!Object.keys(db).length){
+        db=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'{}')||{};
+        window.usersDb=db;
+      }
+      var active=localStorage.getItem('vbk_active_id_v9');
+      owner=(active&&db[active])||Object.values(db)[0]||null;
+    }catch(e){}
+    if(owner){
+      window.currentUser=owner;
+    }else if(!u){
+      window.currentUser={uniqueId:'VTEAM',name:'VTeam',shopName:'VSmart Store',products:[],sales:[],cart:[],heldBills:[],kadan:[],expenses:[],stockHistory:[],notes:[],extraCharge:0,lang:'en-IN'};
+    }
+    u=window.currentUser;
+    ['products','sales','cart','heldBills','kadan','expenses','stockHistory','notes'].forEach(function(k){if(!Array.isArray(u[k]))u[k]=[];});
+    if(typeof u.extraCharge!=='number')u.extraCharge=Number(u.extraCharge||0);
+    return u;
+  }
+  /* Modals/drawers workspace mela varanum. Direct body fixed elements
+     (Barcode z-77, Photo z-97, Profile z-50, dynamic modals) raise pannu.
+     Splash/login/workspace exclude. */
+  var EXCLUDE={vteamWorkspaceShell:1,vteamLoginScreen:1,authScreen:1,splashScreen:1,v7FreshSplash:1,v9Intro:1,loginOverlay:1,vStoreWelcomeOverlay:1};
+  function raiseModals(){
+    if(!wsOpen()||!document.body)return;
+    Array.prototype.forEach.call(document.body.children,function(node){
+      if(!node||node.nodeType!==1||EXCLUDE[node.id])return;
+      var st;
+      try{st=window.getComputedStyle(node);}catch(e){return;}
+      if(st.position!=='fixed')return;
+      var z=parseInt(st.zIndex,10);
+      if(isNaN(z)||z<10000)node.style.zIndex='12000';
+    });
+  }
+  function refreshPortal(){
+    ensureCurrentUser();
+    raiseModals();
+    var body=el('vtWsBody');
+    if(body){
+      Array.prototype.forEach.call(body.querySelectorAll('section'),function(sec){
+        sec.classList.remove('hidden');
+        sec.style.display='';
+        sec.style.pointerEvents='auto';
+      });
+    }
+    try{if(typeof window.renderCart==='function')window.renderCart();}catch(e){}
+  }
+  /* Workspace ulla main-app navigation calls role tab-ku map aagum.
+     Illana setSimpleTab('loose') billing portal-a hide panni,
+     loose-a hidden mainApp-la kaatum — touch work aagala feel. */
+  ['setAppMode','setSimpleTab','setAdvanceTab'].forEach(function(name){
+    var orig=window[name];
+    if(typeof orig!=='function'||orig._v36)return;
+    var wrapped=function(arg){
+      if(wsOpen()){
+        var target=mapTab(name,arg);
+        var allowed=ALLOWED[role()]||[];
+        if(target&&allowed.indexOf(target)===-1){
+          if(role()==='cashier'&&target==='stock_update')target='stocks';
+          else if(role()==='stock_updater'&&(target==='billing'||target==='loose'))target='stock_update';
+          else target=allowed[0];
+        }
+        if(target&&typeof window.vtSwitchWsTab==='function'){
+          ensureCurrentUser();
+          window.vtSwitchWsTab(target);
+          setTimeout(refreshPortal,60);
+          return;
+        }
+      }
+      return orig.apply(this,arguments);
+    };
+    wrapped._v36=true;
+    window[name]=wrapped;
+  });
+  if(typeof window.vtSwitchWsTab==='function'&&!window.vtSwitchWsTab._v36){
+    var origSwitch=window.vtSwitchWsTab;
+    var wrappedSwitch=function(tab){
+      ensureCurrentUser();
+      var r=origSwitch.apply(this,arguments);
+      refreshPortal();
+      setTimeout(refreshPortal,120);
+      return r;
+    };
+    wrappedSwitch._v36=true;
+    window.vtSwitchWsTab=wrappedSwitch;
+  }
+  /* Pudhu modal create aanalum workspace mela dhaan varanum */
+  try{
+    new MutationObserver(function(){if(wsOpen())raiseModals();})
+      .observe(document.body,{childList:true});
+  }catch(e){}
+  document.addEventListener('click',function(e){
+    if(!wsOpen())return;
+    ensureCurrentUser();
+    setTimeout(raiseModals,0);
+    setTimeout(raiseModals,180);
+  },true);
+  setInterval(function(){if(wsOpen()){ensureCurrentUser();raiseModals();}},900);
+  window.vbkV36RoleWorkspaceCheck={wsOpen:wsOpen,role:role,mapTab:mapTab,ensureCurrentUser:ensureCurrentUser,raiseModals:raiseModals};
+})();
+</script>
 </body>
 
 </html>
