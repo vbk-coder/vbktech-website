@@ -72668,6 +72668,250 @@ setInterval(tick,350);
 })();
 </script>
 
+
+<!-- V56: Stocks Import/Export remove + Welcome box remove, animated background centre -->
+<style id="vbkV56StockIoWelcome">
+  /* Stocks Import / Export panel remove (CSS first: re-insert aanaalum flash/gap varadhu) */
+  html body .vbk-stock-io {
+    display: none !important;
+  }
+
+  /* Welcome: suthi box illa, animated background, exact centre */
+  html body #vStoreWelcomeOverlay {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    background:
+      radial-gradient(680px 420px at 18% 18%, rgba(52,211,153,.34), transparent 66%),
+      radial-gradient(640px 420px at 84% 78%, rgba(245,208,118,.30), transparent 66%),
+      radial-gradient(560px 380px at 78% 16%, rgba(56,189,248,.28), transparent 68%),
+      linear-gradient(125deg, #04060d, #06281e 36%, #0b1220 62%, #2a1e05) !important;
+    background-size: 160% 160%, 160% 160%, 160% 160%, 220% 220% !important;
+    animation: vbkV56WelcomeBg 7s ease-in-out infinite alternate !important;
+  }
+  html body #vStoreWelcomeOverlay::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -24% !important;
+    width: auto !important;
+    height: auto !important;
+    left: -24% !important;
+    background:
+      radial-gradient(420px 260px at 28% 42%, rgba(94,234,212,.24), transparent 70%),
+      radial-gradient(460px 280px at 72% 58%, rgba(245,208,118,.22), transparent 70%),
+      conic-gradient(from 210deg at 50% 50%, transparent, rgba(52,211,153,.13), transparent, rgba(56,189,248,.12), transparent) !important;
+    opacity: .9 !important;
+    pointer-events: none !important;
+    animation: vbkV56WelcomeAurora 6s ease-in-out infinite alternate !important;
+    will-change: transform, opacity;
+  }
+  html body #vStoreWelcomeOverlay::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: min(86vw, 720px) !important;
+    height: min(46vh, 360px) !important;
+    background: radial-gradient(ellipse at center, rgba(245,208,118,.18), rgba(52,211,153,.10) 46%, transparent 72%) !important;
+    filter: blur(18px) !important;
+    opacity: .9 !important;
+    pointer-events: none !important;
+    transform: translate(-50%, -50%) scale(.96) !important;
+    animation: vbkV56WelcomeGlow 3.2s ease-in-out infinite alternate !important;
+    will-change: transform, opacity;
+  }
+  html body #vStoreWelcomeOrbA {
+    display: block !important;
+    left: -14% !important;
+    top: -20% !important;
+    opacity: .58 !important;
+  }
+  html body #vStoreWelcomeOrbB {
+    display: block !important;
+    right: -14% !important;
+    bottom: -20% !important;
+    opacity: .54 !important;
+  }
+  html body #vStoreWelcomeOrbC {
+    display: block !important;
+    left: calc(50% - min(36vw, 210px)) !important;
+    top: calc(50% - min(36vw, 210px)) !important;
+    opacity: .42 !important;
+  }
+  html body #vStoreWelcomeOverlay .vstore-type-stage {
+    position: relative !important;
+    z-index: 2 !important;
+    width: min(94vw, 920px) !important;
+    max-width: 94vw !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: vbkV56WelcomeFloat 2.8s ease-in-out infinite !important;
+  }
+  html body #vStoreWelcomeWordmark,
+  html body #vStoreWelcomeSubTag {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    text-align: center !important;
+  }
+  @keyframes vbkV56WelcomeBg {
+    from { background-position: 0% 45%, 100% 55%, 72% 20%, 0% 50%; }
+    to { background-position: 72% 55%, 24% 42%, 28% 76%, 100% 50%; }
+  }
+  @keyframes vbkV56WelcomeAurora {
+    from { transform: translate3d(-2.5%, -1.5%, 0) rotate(-2deg) scale(1); opacity: .72; }
+    to { transform: translate3d(2.5%, 1.5%, 0) rotate(2deg) scale(1.06); opacity: 1; }
+  }
+  @keyframes vbkV56WelcomeGlow {
+    from { transform: translate(-50%, -50%) scale(.94); opacity: .68; }
+    to { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+  }
+  @keyframes vbkV56WelcomeFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -6px, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html body #vStoreWelcomeOverlay,
+    html body #vStoreWelcomeOverlay::before,
+    html body #vStoreWelcomeOverlay::after,
+    html body #vStoreWelcomeOverlay .vstore-type-stage {
+      animation: none !important;
+    }
+  }
+</style>
+<script id="vbkV56StockIoRemove">
+(function () {
+  'use strict';
+  function removeStockImportExport() {
+    document.querySelectorAll('.vbk-stock-io').forEach(function (el) { el.remove(); });
+    document.querySelectorAll('[onclick*="vbkStockExport"],[onclick*="vbkStockTemplate"]').forEach(function (el) {
+      if (!el.closest('.vbk-stock-io')) el.remove();
+    });
+    document.querySelectorAll('input[onchange*="vbkStockImport"]').forEach(function (el) {
+      var wrap = el.closest('label,button');
+      (wrap || el).remove();
+    });
+  }
+  removeStockImportExport();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', removeStockImportExport);
+  }
+  window.addEventListener('load', removeStockImportExport);
+  /* Pazhaya ensure() panel-a marubadiyum insert pannum; CSS hide + indha guard remove pannum. */
+  setInterval(removeStockImportExport, 500);
+  window.vbkV56RemoveStockImportExport = removeStockImportExport;
+})();
+</script>
+
+
+<!-- V57: Login button arrow remove + wrong ID/password same-size Incorrect box -->
+<style id="vbkV57LoginIncorrect">
+  /* Login button centre/right arrow remove */
+  html body #authScreen #btnMainLoginSubmit::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* Wrong ID/password: Login button same full size-la red Incorrect box */
+  html body #authScreen #btnMainLoginSubmit.is-incorrect {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    margin: 0 auto !important;
+    padding: 0 16px !important;
+    border: 1px solid rgba(254, 202, 202, .72) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(180deg, #ef4444, #dc2626 55%, #991b1b) !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    letter-spacing: .02em !important;
+    box-shadow: 0 16px 36px rgba(220, 38, 38, .38), inset 0 1px 0 rgba(255,255,255,.35) !important;
+    animation: v26Shake .42s cubic-bezier(.36,.07,.19,.97) both !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="vbkV57LoginIncorrectJs">
+(function () {
+  'use strict';
+  var restoreTimer = null;
+  var showTimer = null;
+
+  function loginButton() {
+    return document.getElementById('btnMainLoginSubmit');
+  }
+  function authVisible() {
+    var auth = document.getElementById('authScreen');
+    return !auth || !auth.classList.contains('hidden');
+  }
+  function restoreLoginButton() {
+    var btn = loginButton();
+    if (!btn || !btn.classList.contains('is-incorrect')) return;
+    btn.classList.remove('is-incorrect', 'is-loading', 'is-success', 'is-error-shake');
+    btn.disabled = false;
+    btn.removeAttribute('aria-busy');
+    btn.innerHTML = '<span>Login</span>';
+  }
+  function showIncorrect() {
+    var btn = loginButton();
+    if (!btn) return;
+    clearTimeout(showTimer);
+    clearTimeout(restoreTimer);
+    /* Login finally block button-a Login-nu reset pannum; adhu mudinja apram Incorrect kaattu. */
+    showTimer = setTimeout(function () {
+      btn.classList.remove('is-loading', 'is-success', 'is-error-shake');
+      btn.classList.add('is-incorrect');
+      btn.disabled = true;
+      btn.removeAttribute('aria-busy');
+      btn.setAttribute('aria-live', 'polite');
+      btn.innerHTML = '<span>Incorrect</span>';
+      restoreTimer = setTimeout(restoreLoginButton, 1800);
+    }, 90);
+  }
+  function isWrongLoginMessage(msg) {
+    return /invalid id or password|incorrect id or password|invalid login credentials/i.test(String(msg || ''));
+  }
+
+  if (typeof window.alert === 'function' && !window.alert._vbkV57LoginIncorrect) {
+    var originalAlert = window.alert;
+    window.alert = function (msg) {
+      if (authVisible() && isWrongLoginMessage(msg)) {
+        showIncorrect();
+        return;
+      }
+      return originalAlert.apply(this, arguments);
+    };
+    window.alert._vbkV57LoginIncorrect = true;
+  }
+
+  ['loginIdInput', 'loginPassInput'].forEach(function (id) {
+    var input = document.getElementById(id);
+    if (!input || input._vbkV57IncorrectClear) return;
+    input.addEventListener('input', function () {
+      clearTimeout(showTimer);
+      clearTimeout(restoreTimer);
+      restoreLoginButton();
+    });
+    input._vbkV57IncorrectClear = true;
+  });
+
+  window.vbkV57ShowLoginIncorrect = showIncorrect;
+  window.vbkV57RestoreLoginButton = restoreLoginButton;
+})();
+</script>
+
 </body>
 
 </html>
