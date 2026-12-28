@@ -5581,7 +5581,6 @@ html.vbk-tab-hidden body #authScreen::before,html.vbk-tab-hidden body #authScree
 
         <!-- CLEAN & PREMIUM POST-LOGIN EXECUTIVE WORKSPACE (ONLY ESSENTIAL QUICK ACTIONS) -->
         <section id="royalHomeDashboard" class="px-4 pt-3 pb-4 max-w-3xl w-full mx-auto space-y-4 tab-slide-in">
-            <button type="button" onclick="openAllStocksFullscreenModal('stocks')" class="vbk-stocks-hero w-full text-left"><span class="vbk-stocks-hero-ic">📦</span><span class="flex-1 min-w-0"><span class="block text-base sm:text-lg font-black text-[#06070a]">Stocks &amp; Billing</span><span class="block text-[11px] sm:text-xs font-extrabold text-[#06070a]/70">Categories · Filters · Live Cart — tap to open</span></span><span class="vbk-stocks-hero-open">Open →</span></button>
             <!-- 1. Executive Command Card — Clear Smart & Advance Mode Cards -->
             <div
                 class="relative overflow-hidden rounded-3xl p-5 bg-[#0c111d] border border-[#f5d076]/45 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.95)] space-y-4">
@@ -62451,6 +62450,89 @@ try{
 <script id="vbk-v11-dedupe">
 (function(){function dedupe(){var all=document.querySelectorAll('.vbk-stocks-billing-launch');for(var i=1;i<all.length;i++)all[i].remove();var ids=document.querySelectorAll('#vbkStocksBillingLaunch');for(var j=1;j<ids.length;j++)ids[j].remove();var sec=document.getElementById('simSec_billing'),st=document.getElementById('vbkStocksBillingLaunch'),inst=document.getElementById('vbkInstantScanCard');if(sec&&st&&inst&&st.previousElementSibling!==inst)inst.after(st);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dedupe);else dedupe();setInterval(dedupe,2000);})();
 </script>
+
+<style id="vbk-v12-stocks-billing-only">
+/* v12: Stocks & Billing card billing page ulla mattum; home/open-la varadhu */
+.vbk-stocks-hero{display:none!important}
+#royalHomeDashboard>*:first-child{margin-top:0!important}
+#simSec_billing{gap:12px!important}
+#simSec_billing>*{margin-top:0!important;margin-bottom:0!important;min-width:0!important}
+#simSec_billing>.vbk-stocks-billing-launch{width:100%!important;margin:0!important}
+</style>
+<script id="vbk-v12-stocks-billing-only">
+(function(){
+ function sync(){
+  try{
+   document.querySelectorAll('.vbk-stocks-hero').forEach(function(e){e.remove()});
+   var sec=document.getElementById('simSec_billing');
+   var st=document.getElementById('vbkStocksBillingLaunch');
+   if(!sec||!st)return;
+   var all=document.querySelectorAll('.vbk-stocks-billing-launch');
+   for(var i=1;i<all.length;i++)all[i].remove();
+   if(st.parentElement!==sec){
+     var inst=document.getElementById('vbkInstantScanCard');
+     if(inst&&inst.parentElement===sec)inst.after(st);else sec.appendChild(st);
+   }
+   var home=document.getElementById('royalHomeDashboard');
+   var simple=document.getElementById('simpleView');
+   var main=document.getElementById('mainApp');
+   var billingVisible=!sec.classList.contains('hidden')
+     &&(!simple||!simple.classList.contains('hidden'))
+     &&(!home||home.classList.contains('hidden'))
+     &&(!main||!main.classList.contains('hidden'));
+   st.style.display=billingVisible?'':'none';
+   st.setAttribute('aria-hidden',billingVisible?'false':'true');
+  }catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+ [80,350,900,1800].forEach(function(t){setTimeout(sync,t)});
+ setInterval(sync,800);
+ document.addEventListener('click',function(){setTimeout(sync,60);setTimeout(sync,320)},true);
+ window.__vbkV12StocksSync=sync;
+})();
+</script>
+
+<style id="vbk-v12-login-input-visible">
+/* v12: login type pandradhu clear-a theriyanum — light box, dark text/caret */
+html body #authScreen input:not([type="checkbox"]):not([type="hidden"]):not([type="radio"]),
+html body #authScreen #loginBox .vbk-login-field > input,
+html body #authScreen #loginIdInput,
+html body #authScreen #loginPassInput,
+html body #authScreen select,
+html body #authScreen textarea{
+  background:#f8fafc!important;background-color:#f8fafc!important;background-image:none!important;
+  color:#0a0a0a!important;-webkit-text-fill-color:#0a0a0a!important;
+  caret-color:#b45309!important;opacity:1!important;
+  border:1.5px solid #cbd5e1!important;
+  font-size:16px!important;font-weight:700!important;
+}
+html body #authScreen input:not([type="checkbox"]):not([type="hidden"]):focus,
+html body #authScreen #loginIdInput:focus,
+html body #authScreen #loginPassInput:focus{
+  background:#ffffff!important;background-color:#ffffff!important;
+  color:#0a0a0a!important;-webkit-text-fill-color:#0a0a0a!important;
+  caret-color:#b45309!important;border-color:#d97706!important;
+  box-shadow:0 0 0 3px rgba(217,119,6,.22)!important;outline:none!important;opacity:1!important;
+}
+html body #authScreen input::placeholder,
+html body #authScreen #loginBox .vbk-login-field > input::placeholder{
+  color:#64748b!important;-webkit-text-fill-color:#64748b!important;opacity:1!important;font-weight:600!important;
+}
+html body #authScreen input:-webkit-autofill,
+html body #authScreen input:-webkit-autofill:hover,
+html body #authScreen input:-webkit-autofill:focus,
+html body #authScreen input:-webkit-autofill:active,
+html body #authScreen #loginIdInput:-webkit-autofill,
+html body #authScreen #loginPassInput:-webkit-autofill{
+  -webkit-text-fill-color:#0a0a0a!important;color:#0a0a0a!important;caret-color:#b45309!important;
+  box-shadow:0 0 0 1000px #f8fafc inset!important;-webkit-box-shadow:0 0 0 1000px #f8fafc inset!important;
+  border:1.5px solid #cbd5e1!important;transition:background-color 99999s ease-in-out 0s!important;
+}
+html body #authScreen input::selection{background:#fde68a!important;color:#0a0a0a!important;-webkit-text-fill-color:#0a0a0a!important}
+html body #authScreen #loginBox .vbk-login-field > input.pw-fading{opacity:1!important}
+html body #authScreen #loginBox .vbk-login-eye{color:#475569!important}
+html body #authScreen #loginBox .vbk-login-eye:hover{color:#b45309!important}
+</style>
 </body>
 
 </html>
