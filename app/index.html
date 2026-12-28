@@ -66127,6 +66127,57 @@ html body.vbk-v29-top-active #mainApp .vbk-tab-rail-advance{
   setInterval(isolate,600);
 })();
 </script>
+<style id="vbk-v30-manual-row-overlap-fix">
+/* V30 ONLY: phone Manual Select Product / Categories overlay fix.
+   Root: global #mainApp button{white-space:nowrap} + Manual, Rate, Loose
+   ore row-la squeeze aanadhaala Categories text Manual text mela overlap aachu.
+   Phone-la Manual full-width first row, Rate + Loose equal second row.
+   Desktop / vera edhuvum mathala. */
+@media(max-width:640px){
+  html body #vbkInstantScanCard div:has(> #btnToggleBillManualSelect){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:8px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  html body #btnToggleBillManualSelect{
+    grid-column:1 / -1!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+  }
+  html body #btnToggleBillManualSelect>span:first-child{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+  html body #btnToggleBillManualSelect>span:last-child{
+    flex:0 0 auto!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+  }
+  html body #vbkInstantScanCard div:has(> #btnToggleBillManualSelect)>button:nth-child(2),
+  html body #vbkInstantScanCard div:has(> #btnToggleBillManualSelect)>button:nth-child(3){
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+}
+</style>
 </body>
 
 </html>
