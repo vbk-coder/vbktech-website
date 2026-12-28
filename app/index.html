@@ -4534,7 +4534,7 @@
                                 <span>How do I use Voice AI on iPhone, Windows &amp; Android?</span>
                                 <span class="text-amber-300 text-base">+</span>
                             </summary>
-                            <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">Open the app over HTTPS (Netlify or installed app), tap Allow Microphone once, and speak naturally in Tamil, English, or Tanglish. Pause briefly after items for instant cart updates.</p>
+                            <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">Open the app over HTTPS (secure HTTPS or installed app), tap Allow Microphone once, and speak naturally in Tamil, English, or Tanglish. Pause briefly after items for instant cart updates.</p>
                         </details>
                         <details class="vbk-web-glass rounded-2xl p-4 sm:p-5 group">
                             <summary class="cursor-pointer font-extrabold text-xs sm:text-sm text-emerald-300 flex items-center justify-between list-none">
@@ -4876,7 +4876,7 @@
 
         <div class="relative z-10 max-w-md w-full mx-auto space-y-2 vbk-login-hero">
             <div class="flex items-center justify-between gap-3 px-1 vbk-login-hero-row">
-                <div onclick="handleSecretAuthFiveTap()"
+                <div 
                     class="flex items-center gap-3 cursor-pointer select-none min-w-0 vbk-login-brand">
                     <div
                         class="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 flex items-center justify-center vbk-login-logo-wrap">
@@ -4917,7 +4917,7 @@
                     class="py-2.5 rounded-xl text-slate-300">Sign Up</button>
             </div>
 
-            <!-- Secret 5-tap dev bypass active on VBK brand logo above -->
+            
 
             <!-- LOGIN FORM + FORGET PASSWORD -->
             <form id="loginBox" class="space-y-3" onsubmit="event.preventDefault(); handleLoginSubmit(event);">
@@ -5114,7 +5114,7 @@
                 <div id="signupStep2" class="hidden space-y-3">
                     <div
                         class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-200 font-semibold">
-                        Phone number confirmed. Set your Unique ID &amp; Password below, then send your access request to VSmart Store Customer Support.
+                        Set your Unique ID &amp; Password below, then send your access request to VSmart Store Customer Support.
                     </div>
                     <div>
                         <label class="block text-[11px] text-slate-300 mb-1">Your Unique ID</label>
@@ -9662,7 +9662,7 @@
 
             function buildAppDataSnapshot(userObj) {
                 const copy = Object.assign({}, userObj);
-                delete copy.password;
+                delete copy.password; delete copy.geminiApiKey; delete copy.empTempLinks;
                 delete copy.role;
                 delete copy.status;
                 delete copy.accessType;
@@ -13907,7 +13907,7 @@
                 <span class="text-xs text-slate-400">(${admEscHtml(u.shopName || 'Store')})</span>
                 <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${badgeCls}">${badgeLabel}</span>
               </div>
-              <div class="font-mono text-emerald-400 font-bold text-xs">ID: ${safeUidAttr}${u.gmail ? ` • Email: ${admEscHtml(u.gmail)}` : ''}${u.password ? ` • Pass: ${admEscHtml(u.password)}` : ''} • Login v${Number(u.sessionVersion || 1)}</div>
+              <div class="font-mono text-emerald-400 font-bold text-xs">ID: ${safeUidAttr}${u.gmail ? ` • Email: ${admEscHtml(u.gmail)}` : ''} • Login v${Number(u.sessionVersion || 1)}</div>
               <div class="text-[11px] text-slate-400">${admEscHtml(u.place || '-')}, ${admEscHtml(u.state || '-')} • Phone: ${admEscHtml(u.phone || '-')}</div>
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">
                 <span class="px-2 py-0.5 rounded-full font-bold ${u.activeSessionToken ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${u.activeSessionToken ? '🟢 Device Connected' : '⚪ Offline'}</span>
@@ -14015,7 +14015,7 @@
           <div class="flex justify-between gap-2">
             <div>
               <div class="font-extrabold text-sm text-white">${u.name} <span class="text-xs text-slate-400">(${u.shopName})</span></div>
-              <div class="font-mono text-emerald-400 font-bold">ID: ${u.uniqueId}${u.password ? ` • Current Pass: ${u.password}` : ''}</div>
+              <div class="font-mono text-emerald-400 font-bold">ID: ${u.uniqueId}</div>
               <div class="text-slate-400">Place: ${u.place} • State: ${u.state || 'Tamil Nadu'} • Phone: ${u.phone || '-'}${u.gmail ? ` • Email: ${u.gmail}` : ''}</div>
             </div>
             <div class="text-right">
@@ -16758,7 +16758,7 @@
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SR) { setBillingAiStatus('⚠️ Hold-to-Speak unavailable on this device'); return; }
             if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                setBillingAiStatus('⚠️ Mic needs HTTPS link (Netlify / localhost)'); return;
+                setBillingAiStatus('⚠️ Mic needs HTTPS link (secure HTTPS / localhost)'); return;
             }
             holdMicActive = true;
             holdMicBuffer = '';
@@ -17018,7 +17018,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 return;
             }
             if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                setBillingAiStatus('⚠️ Mic work aaga HTTPS link (Netlify Drop / localhost) venum');
+                setBillingAiStatus('⚠️ Mic work aaga HTTPS link (secure HTTPS / localhost) venum');
                 billingAiActive = false;
                 updateBillingAiUi();
                 return;
@@ -21957,7 +21957,7 @@ CRITICAL PRODUCT MATCHING RULES:
             const status = document.getElementById('barcodeCamStatus');
             const video = document.getElementById('vbkBarcodeVideo');
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                if (status) status.textContent = '⚠️ Camera needs HTTPS (Netlify / localhost) — use manual box below';
+                if (status) status.textContent = '⚠️ Camera needs HTTPS (secure HTTPS / localhost) — use manual box below';
                 return;
             }
             try {
@@ -28456,7 +28456,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 if (running) return true;
                 const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || '');
                 if ((!window.isSecureContext && !isLocal && location.protocol !== 'https:') || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-                    const msg = '⚠️ iPhone Mic requires HTTPS (Netlify / hosted link) and Safari Microphone support.';
+                    const msg = '⚠️ iPhone Mic requires HTTPS (secure HTTPS / hosted link) and Safari Microphone support.';
                     onStatus(msg);
                     onError(msg);
                     return false;
@@ -28834,7 +28834,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
 
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                setBillingAiStatus('🍎 iOS Mic-ku HTTPS link (Netlify / hosted URL) venum');
+                setBillingAiStatus('🍎 iOS Mic-ku HTTPS link (secure HTTPS / hosted URL) venum');
                 billingAiActive = false;
                 updateBillingAiUi();
                 return;
@@ -30612,7 +30612,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 const status = document.getElementById('barcodeCamStatus');
                 const video = document.getElementById('vbkBarcodeVideo');
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    if (status) status.textContent = '⚠️ Camera needs HTTPS (Netlify / localhost) — type barcode below';
+                    if (status) status.textContent = '⚠️ Camera needs HTTPS (secure HTTPS / localhost) — type barcode below';
                     return;
                 }
 
@@ -33867,7 +33867,7 @@ Instructions:
 
                 const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || '');
                 if ((!window.isSecureContext && !isLocal && location.protocol !== 'https:') || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    const msg = '⚠️ Camera needs a secure HTTPS connection (Netlify / localhost) — type barcode below.';
+                    const msg = '⚠️ Camera needs a secure HTTPS connection (secure HTTPS / localhost) — type barcode below.';
                     if (status) status.textContent = msg;
                     alert(msg);
                     return;
@@ -34138,7 +34138,7 @@ Instructions:
                     const messages = {
                         NotAllowedError: 'Camera permission denied. On iPhone: Settings → Safari → Camera → Allow.',
                         PermissionDeniedError: 'Camera permission denied. On iPhone: Settings → Safari → Camera → Allow.',
-                        SecurityError: 'Camera requires HTTPS (Netlify / localhost).',
+                        SecurityError: 'Camera requires HTTPS (secure HTTPS / localhost).',
                         NotFoundError: 'No camera device found on this device.',
                         NotReadableError: 'Camera is already in use by another app or tab.',
                         OverconstrainedError: 'Requested camera mode not supported on this device.'
@@ -35558,7 +35558,7 @@ Instructions:
                     return;
                 }
                 if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                    setBillingAiStatus('⚠️ Mic work aaga HTTPS link (Netlify) venum');
+                    setBillingAiStatus('⚠️ Mic work aaga HTTPS link (secure HTTPS) venum');
                     billingAiActive = false;
                     updateBillingAiUi();
                     return;
@@ -36122,7 +36122,7 @@ Instructions:
                     return;
                 }
                 if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                    setBillingAiStatus('⚠️ Mic work aaga HTTPS link (Netlify) venum');
+                    setBillingAiStatus('⚠️ Mic work aaga HTTPS link (secure HTTPS) venum');
                     return;
                 }
 
@@ -37613,7 +37613,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const modal = $('vbkFullPhotoLiveModalV73'), vid = $('fsPbLiveVideoV73'), st = $('fsPbLiveStatusV73');
                 const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || '');
                 if (!modal || !vid || (!window.isSecureContext && !isLocal && location.protocol !== 'https:') || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    const msg = '⚠️ Live Camera needs HTTPS (Netlify) or localhost and browser camera support. Use Take Photo / Upload below if running locally.';
+                    const msg = '⚠️ Live Camera needs HTTPS (secure HTTPS) or localhost and browser camera support. Use Take Photo / Upload below if running locally.';
                     if ($('photoBillStatusBox')) $('photoBillStatusBox').textContent = msg;
                     alert(msg);
                     return;
@@ -37669,7 +37669,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     } else if (errName === 'NotFoundError' || errName === 'OverconstrainedError') {
                         friendly = '⚠️ No usable camera found on this device. Please use Take Photo / Upload.';
                     } else if (errName === 'SecurityError' || errName === 'NotSupportedError') {
-                        friendly = '⚠️ Live Camera requires HTTPS (Netlify) or localhost.';
+                        friendly = '⚠️ Live Camera requires HTTPS (secure HTTPS) or localhost.';
                     }
                     if ($('photoBillStatusBox')) $('photoBillStatusBox').textContent = friendly;
                     alert(friendly);
@@ -41425,7 +41425,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) { }
                 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (!window.isSecureContext && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
-                    const msg = '⚠️ Mic requires HTTPS (Netlify / localhost).';
+                    const msg = '⚠️ Mic requires HTTPS (secure HTTPS / localhost).';
                     v83Mic.active = false;
                     v83Mic.paused = true;
                     window._vbkVoiceDiag.listening = false;
@@ -43507,7 +43507,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             if (/otp|code|sms/.test(q)) {
                 return {
                     summary: 'OTP verification guidance provided',
-                    reply: '📲 <b>OTP Help:</b><br/>"Send OTP" press panna udane screen-la green box-la 6-digit OTP code display aagum. Adha copy panni enter pannunga. Phone number already registered-nu vandha, Login tab-la "Forgot Password?" use pannunga.'
+                    reply: '📲 <b>OTP Help:</b><br/>"Send OTP" press panna udane Admin approval apram dhaan account activate aagum. Phone number already registered-nu vandha, Login tab-la "Forgot Password?" use pannunga.'
                 };
             }
             if (/new|create|sign up|account|register/.test(q)) {
@@ -64454,7 +64454,7 @@ window.vbkCreateLiveMic = function (o) {
     return '<div class="vt-member-row-form" data-vt-row="' + idx + '" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">' +
       '<input class="vt-input" data-f="name" placeholder="Name *" required />' +
       '<input class="vt-input" data-f="vid" placeholder="VTeam ID * (e.g. counter1)" required />' +
-      '<input class="vt-input" data-f="password" type="password" placeholder="Password (min 4) *" required />' +
+      '<input class="vt-input" data-f="password" type="password" placeholder="Password (min 8, symbols allowed) *" required />' +
       '<select class="vt-input" data-f="role" onchange="window.vtOnRoleChange(this)">' +
         '<option value="cashier">Cashier</option>' +
         '<option value="cashier_manager">Cashier Manager</option>' +
@@ -64520,7 +64520,7 @@ window.vbkCreateLiveMic = function (o) {
       var shf  = (rows[i].querySelector('[data-f="shift"]').value || '').trim().toUpperCase();
       var allowPayEl = rows[i].querySelector('[data-f="allowPay"]');
       var allowPay = (role === 'cashier_manager' && allowPayEl) ? Boolean(allowPayEl.checked) : false;
-      if (!name || vidIn.length < 2 || pwd.length < 4) return toast('Enter Name, VTeam ID (min 2 chars), and Password (min 4)', 'error');
+      if (!name || vidIn.length < 2 || pwd.length < 8) return toast('Enter Name, VTeam ID (min 2 chars), and Password (min 8, symbols allowed)', 'error');
       if (vtState.members.some(function (x) { return String(x.vteam_id || '').toLowerCase() === vidIn.toLowerCase(); }) || toCreate.some(function (x) { return x.vid.toLowerCase() === vidIn.toLowerCase(); })) return toast('VTeam ID "' + vidIn + '" already exists', 'error');
       toCreate.push({ name: name, vid: vidIn, password: pwd, role: role, shift: shf || null, allowPay: allowPay });
     }
@@ -64671,8 +64671,8 @@ window.vbkCreateLiveMic = function (o) {
     updateMemberField(id, { p_name: n.trim(), p_assigned_shift_id: (s || '').trim() || m.assigned_shift_id, p_role: (r || m.role).trim() }).then(function () { toast('Member updated ✓', 'ok'); });
   };
   window.vtResetPwd = async function (id) {
-    var np = prompt('New password (min 4 characters):');
-    if (!np || np.length < 4) return;
+    var np = prompt('New password (min 8 characters, symbols allowed):');
+    if (!np || np.length < 8 || /\s/.test(np)) { alert('Password must be at least 8 characters, no spaces. Symbols allowed.'); return; }
     var sb = getSb();
     var newHash = await hashPasswordLocal(randCode('S', 6), np);
     var known = vtState.members.find(function (x) { return String(x.id) === String(id); });
@@ -65757,9 +65757,9 @@ window.vbkCreateLiveMic = function (o) {
 
   function getCart() { return (window.currentUser && Array.isArray(window.currentUser.cart)) ? window.currentUser.cart : []; }
   function getCartTotal() {
-    return getCart().reduce(function (sum, it) {
-      return sum + num(it.qty, 1) * num(it.sell != null ? it.sell : it.price, 0);
-    }, 0);
+    return Math.round((getCart().reduce(function (sum, it) {
+      return sum + ((it.customSubtotal !== null && it.customSubtotal !== undefined && it.customSubtotal !== '') ? num(it.customSubtotal, 0) : Math.round(num(it.qty, 0) * num(it.price != null ? it.price : it.sell, 0)));
+    }, num(window.currentUser && window.currentUser.extraCharge, 0))) * 100) / 100;
   }
 
   function ensureGoToBillBar() {
@@ -65841,7 +65841,7 @@ window.vbkCreateLiveMic = function (o) {
     } else {
       box.innerHTML = cart.map(function (it, idx) {
         var price = num(it.sell != null ? it.sell : it.price, 0);
-        var line = Math.round(num(it.qty, 1) * price);
+        var line = (it.customSubtotal !== null && it.customSubtotal !== undefined && it.customSubtotal !== '') ? num(it.customSubtotal, 0) : Math.round(num(it.qty, 0) * price);
         var controls = gtbState.editOpen
           ? '<span style="display:inline-flex;align-items:center;gap:4px">' +
               '<button type="button" class="vt-btn vt-btn-ghost" style="padding:3px 7px" onclick="window.vbkGtbQty(' + idx + ',-1)">−</button>' +
@@ -67897,6 +67897,107 @@ html body #vtOwnerTabBody.vt-analysis-body .vt-badge{
   html body #vtOwnerTabBody.vt-analysis-body .vt-kpi .k-val{font-size:17px!important;overflow-wrap:anywhere!important}
 }
 </style>
+
+<!-- V42 SECURITY + BILLING AUDIT FIXES: no feature/data removal -->
+<script id="vbk-v42-security-billing">
+(function(){
+'use strict';
+if(window.__vbkV42SecurityBilling)return; window.__vbkV42SecurityBilling=true;
+var num=function(v,d){var n=Number(v);return Number.isFinite(n)?n:(d||0);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var user=function(){try{return (typeof currentUser!=='undefined'&&currentUser)||window.currentUser||null;}catch(e){return window.currentUser||null;}};
+var lineTotal=function(it){if(!it)return 0;if(it.customSubtotal!==null&&it.customSubtotal!==undefined&&it.customSubtotal!=='')return Math.round(num(it.customSubtotal,0)*100)/100;return Math.round(num(it.qty,0)*num(it.price!=null?it.price:it.sell,0));};
+window.vbkV42LineTotal=lineTotal;
+window.getCartTotal=function(){var u=user();if(!u||!Array.isArray(u.cart))return 0;var t=u.cart.reduce(function(s,it){return s+lineTotal(it);},num(u.extraCharge,0));return Math.round(t*100)/100;};
+
+/* 1. Remove 5-tap / direct-entry bypass */
+window.handleSecretAuthFiveTap=function(){return false;};
+window.quickEnterAppDirectly=function(){alert('Please login with your ID and password.');return false;};
+
+/* 2. New/reset passwords: 8+ chars, symbols allowed. Existing login passwords unchanged. */
+window.validateVbkPassword=function(pwd){var val=String(pwd||'');if(val.length<8)return{ok:false,msg:'Password must be at least 8 characters. Symbols are allowed.'};if(/\s/.test(val))return{ok:false,msg:'Password cannot contain spaces. Symbols are allowed.'};return{ok:true,val:val};};
+window.sanitizePasswordField=function(inp,hintId){if(!inp)return;var hint=document.getElementById(hintId);if(!hint)return;var n=String(inp.value||'').length;hint.textContent=n>=8?'✓ Valid password (8+ chars, symbols allowed)':('Minimum 8 characters • Symbols allowed'+(n?' • Enter '+(8-n)+' more':''));hint.className='text-[10px] '+(n>=8?'text-emerald-400':'text-slate-400')+' font-bold mt-1';};
+function fixPasswordUi(){['suPassword','fpNewPassword'].forEach(function(id){var el=document.getElementById(id);if(el){el.minLength=8;el.placeholder='Minimum 8 characters (symbols allowed)';}});['suPassHint','fpPassHint'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent='Minimum 8 characters • Symbols allowed';});document.querySelectorAll('#signupBox label span,#forgotPasswordBox label span').forEach(function(el){if(/Min 5|No symbols/i.test(el.textContent))el.textContent='(Min 8 • Symbols allowed)';});}
+
+/* 3. OTP is server-only; never generated or shown in browser. */
+var otpContact='';
+async function supaClient(){try{if(window.vbkSupabaseSync&&window.vbkSupabaseSync.getClient)return await window.vbkSupabaseSync.getClient();}catch(e){}return window.supabaseClient||null;}
+window.sendForgotOtp=async function(){var inp=document.getElementById('fpContactInput');otpContact=String(inp&&inp.value||'').trim().toLowerCase();if(!otpContact)return alert('Enter your registered Phone Number or Gmail');var client=await supaClient();if(!client||!client.rpc)return alert('Password recovery server is unavailable. Please contact VBK Support.');try{var r=await client.rpc('request_password_reset_otp',{p_contact:otpContact});if(r.error)throw r.error;var box=document.getElementById('fpOtpBox'),notice=document.getElementById('fpOtpNotice');if(box)box.classList.remove('hidden');if(notice)notice.textContent='If this contact is registered, a recovery OTP has been sent to it.';}catch(e){alert('Password recovery is not available yet. Please contact VBK Support.');}};
+window.verifyForgotOtp=async function(){var code=String((document.getElementById('fpOtpInput')||{}).value||'').trim();if(!/^\d{6}$/.test(code))return alert('Enter valid 6-digit OTP');var client=await supaClient();if(!client||!client.rpc)return alert('Password recovery server is unavailable.');try{var r=await client.rpc('verify_password_reset_otp',{p_contact:otpContact,p_otp:code});if(r.error)throw r.error;var row=Array.isArray(r.data)?r.data[0]:r.data;if(!row||row.ok!==true||!row.unique_id)return alert('Invalid or expired OTP');try{fpMatchedUserId=row.unique_id;}catch(e){}var m=document.getElementById('fpMatchedId');if(m)m.textContent=row.unique_id;document.getElementById('fpStep1').classList.add('hidden');document.getElementById('fpStep2').classList.remove('hidden');}catch(e){alert('Invalid or expired OTP');}};
+
+/* 4. Admin/B2B portals require server verification, not only localStorage role. */
+async function verifyPortal(kind){try{var sess=(typeof getActiveAdminSession==='function')?getActiveAdminSession():null;if(!sess||!sess.token)return false;if(sess.token!=='supabase-role-session'){if(!window.vbkSupabaseSync||!window.vbkSupabaseSync.verifyAdminSession)return false;var v=await window.vbkSupabaseSync.verifyAdminSession(sess.token);if(!v)return false;var role=String(v.role||'').toLowerCase();return kind==='admin'?['admin','support'].includes(role):['official','wholesale_admin'].includes(role);}var client=await supaClient();if(!client||!client.auth)return false;var au=await client.auth.getUser();if(!au||!au.data||!au.data.user)return false;var q=await client.from('vbk_users').select('unique_id,role,status,disabled').eq('id',au.data.user.id).maybeSingle();if(q.error||!q.data||q.data.disabled||String(q.data.status||'').toLowerCase()!=='active')return false;var r=String(q.data.role||'').toLowerCase();return kind==='admin'?['admin','support'].includes(r):['official','wholesale_admin'].includes(r);}catch(e){return false;}}
+[['openCustomerAdminPortal','admin'],['openOfficialPortal','wholesale']].forEach(function(pair){var orig=window[pair[0]];if(typeof orig!=='function'||orig._v42)return;var wrapped=async function(){if(!(await verifyPortal(pair[1]))){alert('Admin authentication required. Please login again.');var a=document.getElementById('authScreen');if(a)a.classList.remove('hidden');return false;}return orig.apply(this,arguments);};wrapped._v42=true;window[pair[0]]=wrapped;});
+
+/* 5. Feedback goes to admin database; local copy kept as backup/outbox. */
+var origFeedback=window.submitAppFeedback;
+window.submitAppFeedback=async function(){var ta=document.getElementById('fbIdeaText');var idea=String(ta&&ta.value||'').trim();if(!idea)return alert('Type your suggestion or idea!');var u=user();if(u){u.appFeedbacks=u.appFeedbacks||[];u.appFeedbacks.unshift({id:Date.now(),text:idea,date:new Date().toLocaleDateString(),syncPending:true});try{saveUser();}catch(e){}}var sent=false;try{var client=await supaClient();if(client&&client.from){var r=await client.from('vbk_feedback').insert({unique_id:u&&u.uniqueId||null,shop_name:u&&u.shopName||null,message:idea,status:'new'});sent=!r.error;}}catch(e){}if(sent&&u&&u.appFeedbacks&&u.appFeedbacks[0]){u.appFeedbacks[0].syncPending=false;try{saveUser();}catch(e){}}if(ta)ta.value='';if(typeof openLeftHubTool==='function')openLeftHubTool('feedback');alert(sent?'Nandri! Feedback VBK Admin-ku send aayiduchu.':'Feedback device-la save aayiduchu. Internet/Admin database ready aanadhum sync aagum.');};
+
+/* 6. Split pay must exactly equal bill total. */
+window.confirmSplitPaymentCheckout=function(){var total=window.getCartTotal();var c=num((document.getElementById('spCashInp')||{}).value,NaN),u=num((document.getElementById('spUpiInp')||{}).value,NaN);if(!Number.isFinite(c)||!Number.isFinite(u)||c<0||u<0||Math.abs((c+u)-total)>0.01)return alert('Cash + UPI must equal bill total ₹'+total);if(typeof closeSplitPaymentModal==='function')closeSplitPaymentModal();window.checkoutBill('Split (Cash ₹'+c+' + UPI ₹'+u+')');};
+
+/* 7. Discount: valid range, one discount line (replace, not stack). */
+window.applyQuickCartDiscount=function(){var u=user();if(!u||!(u.cart||[]).length)return alert('Add items to cart first.');var val=prompt('Enter Discount (e.g. "10" for ₹10 OFF, or "10%" for 10% OFF):','10%');if(!val||!val.trim())return;u.cart=u.cart.filter(function(it){return !String(it.productId||'').startsWith('DISC-');});var tot=window.getCartTotal(),disc=0,s=val.trim();if(s.endsWith('%')){var pct=Number(s.slice(0,-1));if(!(pct>0&&pct<100))return alert('Enter discount percentage between 1 and 99.');disc=Math.round(tot*pct/100);}else{disc=Math.round(Number(s)||0);}if(!(disc>0&&disc<tot))return alert('Enter a valid discount smaller than total.');u.cart.push({productId:'DISC-'+Date.now(),name:'🏷️ Discount ('+s+')',qty:1,price:-disc,buy:0,customSubtotal:-disc});try{saveUser();renderAll();}catch(e){}};
+
+/* 8. Hold/recall never loses current cart. */
+window.holdCurrentBill=function(){var u=user();if(!u||!(u.cart||[]).length)return;u.heldBills=Array.isArray(u.heldBills)?u.heldBills:[];u.heldBills.push({cart:JSON.parse(JSON.stringify(u.cart)),extraCharge:num(u.extraCharge,0),heldAt:Date.now()});u.cart=[];u.extraCharge=0;try{saveUser();renderAll();}catch(e){}};
+window.recallHeldBill=function(){var u=user();if(!u||!(u.heldBills||[]).length)return;var held=u.heldBills.pop();if((u.cart||[]).length)u.heldBills.push({cart:JSON.parse(JSON.stringify(u.cart)),extraCharge:num(u.extraCharge,0),heldAt:Date.now()});u.cart=Array.isArray(held.cart)?held.cart:[];u.extraCharge=num(held.extraCharge,0);try{saveUser();renderAll();}catch(e){}};
+
+/* 9. Checkout guard: valid lines/total, split check, double-tap lock, GST paise split. */
+var checkoutLockUntil=0,lastFingerprint='';
+var origCheckout=window.checkoutBill;
+if(typeof origCheckout==='function'&&!origCheckout._v42){var wrappedCheckout=function(mode){var u=user();if(!u||!(u.cart||[]).length)return alert('Cart is empty');var bad=u.cart.some(function(it){return !it||!(num(it.qty,0)>0)||!Number.isFinite(num(it.price!=null?it.price:it.sell,NaN))||!Number.isFinite(lineTotal(it));});if(bad)return alert('Cart-la invalid qty/rate irukku. Check panni bill podunga.');var total=window.getCartTotal();if(!(total>=0))return alert('Bill total invalid. Discount check pannunga.');var sm=String(mode||'').match(/Split \(Cash ₹([\d.]+) \+ UPI ₹([\d.]+)\)/i);if(sm&&Math.abs(Number(sm[1])+Number(sm[2])-total)>0.01)return alert('Cash + UPI must equal bill total ₹'+total);var fp=JSON.stringify([mode,total,u.cart]);var now=Date.now();if(fp===lastFingerprint&&now<checkoutLockUntil)return;lastFingerprint=fp;checkoutLockUntil=now+1500;var before=(u.sales||[]).length;var r=origCheckout.apply(this,arguments);try{if(u.sales&&u.sales.length>before){var sale=u.sales[0];if(sale&&num(sale.gstPct,0)>0){var gstAmt=Math.round((num(sale.total,0)-num(sale.taxable,0))*100)/100;var cgst=Math.floor(gstAmt*50)/100;sale.cgst=cgst;sale.sgst=Math.round((gstAmt-cgst)*100)/100;try{saveUser();}catch(e){}}}}catch(e){}return r;};wrappedCheckout._v42=true;window.checkoutBill=wrappedCheckout;}
+
+/* 10. Cart name XSS-safe render (same UI/controls). */
+var origRenderCart=window.renderCart;
+if(typeof origRenderCart==='function'&&!origRenderCart._v42){var wrappedRender=function(){var r;try{r=origRenderCart.apply(this,arguments);}catch(e){}var u=user(),list=document.getElementById('cartItemsList');if(u&&list&&Array.isArray(u.cart)){list.innerHTML=u.cart.length?u.cart.map(function(it,idx){var sub=lineTotal(it);var meta=it.isOverridePrice?('Custom Rate • Qty '+esc(it.qty)):(it.customSubtotal!=null?('₹'+esc(it.price)+'/kg × '+esc(it.qty)):('₹'+esc(it.price)+' × '+esc(it.qty)));return '<div class="py-2 flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><div class="font-bold truncate">'+esc(it.name)+'</div><div class="text-slate-400">'+meta+'</div></div><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="updateCartQty('+idx+',-1)" class="w-6 h-6 rounded bg-slate-100 font-bold">-</button><input type="number" step="any" min="0" value="'+esc(it.qty)+'" onchange="setCartItemExactQty('+idx+', this.value)" aria-label="Cart Quantity" class="w-12 px-1 py-0.5 rounded border border-slate-300 bg-white text-slate-900 font-extrabold text-center text-[11px]" /><button type="button" onclick="updateCartQty('+idx+',1)" class="w-6 h-6 rounded bg-slate-100 font-bold">+</button></div><div class="font-extrabold w-12 text-right shrink-0">₹'+sub+'</div></div>';}).join(''):'<div class="py-5 text-center text-xs text-slate-400">Cart is empty.</div>';var td=document.getElementById('cartTotalDisplay');if(td)td.textContent='₹'+window.getCartTotal();}return r;};wrappedRender._v42=true;window.renderCart=wrappedRender;}
+
+function boot(){fixPasswordUi();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',boot);
+})();
+</script>
+
+
+<script id="vbk-v42-feedback">
+(function(){'use strict';if(window.__vbkV42Feedback)return;window.__vbkV42Feedback=true;
+async function client(){try{if(window.vbkSupabaseSync&&window.vbkSupabaseSync.getClient)return await window.vbkSupabaseSync.getClient();}catch(e){}return window.supabaseClient||null;}
+window.submitVbkFeedback=async function(route){var ta=document.getElementById('vbkFeedbackText'),ct=document.getElementById('vbkFeedbackContact'),st=document.getElementById('vbkFeedbackStatus');var msg=String(ta&&ta.value||'').trim();if(!msg)return alert('Please type your message first.');var u=window.currentUser||{};var entry={id:Date.now(),type:window.vbkFeedbackKind||'Suggestion',message:msg,contact:String(ct&&ct.value||'').trim(),userId:u.uniqueId||'Guest',customerName:u.name||u.fullName||'Customer',createdAt:new Date().toISOString(),route:route||'id',syncPending:true};
+try{if(window.currentUser){currentUser.feedbackEntries=Array.isArray(currentUser.feedbackEntries)?currentUser.feedbackEntries:[];currentUser.feedbackEntries.push(entry);currentUser.feedbackEntries=currentUser.feedbackEntries.slice(-100);if(typeof saveUser==='function')saveUser();}}catch(e){}
+if(route==='gmail'){var subject=encodeURIComponent('VBK '+entry.type+' | '+entry.userId);var body=encodeURIComponent('Customer ID: '+entry.userId+'\nCustomer Name: '+entry.customerName+'\nContact: '+(entry.contact||'Not provided')+'\nType: '+entry.type+'\n\nMessage:\n'+msg);if(ta)ta.value='';if(ct)ct.value='';if(st)st.textContent='Email draft opened. Tap Send in Gmail to deliver your message.';window.location.href='https://mail.google.com/mail/?view=cm&fs=1&su='+subject+'&body='+body;if(window.closeVbkFeedback)closeVbkFeedback();return;}
+var sent=false;try{var c=await client();if(c&&c.from){var r=await c.from('vbk_feedback').insert({unique_id:u.uniqueId||null,shop_name:u.shopName||null,contact:entry.contact||null,feedback_type:entry.type,message:msg,status:'new'});sent=!r.error;}}catch(e){}
+if(sent){entry.syncPending=false;try{if(typeof saveUser==='function')saveUser();}catch(e){}if(ta)ta.value='';if(ct)ct.value='';if(st)st.textContent='Sent to VBK Admin database.';alert('Your message has been sent to the VBK Admin Portal.');if(window.closeVbkFeedback)closeVbkFeedback();}
+else{if(st)st.textContent='Saved on this device. Admin database sync pending.';alert('Feedback saved on this device. Admin database sync pending — please try Gmail if urgent.');}
+};
+})();
+</script>
+
+<script id="vbk-v42-p0">
+(function(){'use strict';if(window.__vbkV42P0)return;window.__vbkV42P0=true;
+var num=function(v,d){var n=Number(v);return Number.isFinite(n)?n:(d||0);};
+var user=function(){try{return (typeof currentUser!=='undefined'&&currentUser)||window.currentUser||null;}catch(e){return window.currentUser||null;}};
+/* Checkout: no previous-bill mutation, Kadan ledger, structured payments, un-embed extra */
+var orig=window.checkoutBill;
+if(typeof orig==='function'&&!orig._v42p0){var wrapped=function(mode){var u=user();if(!u||!(u.cart||[]).length)return alert('Cart is empty');var kadanName='';if(/kadan|credit/i.test(String(mode||''))){kadanName=String(prompt('Kadan customer name:','')||'').trim();if(!kadanName)return alert('Kadan customer name venum.');}
+var beforeSales=(u.sales||[]).length,beforeQ=(u.offlineBillsQueue||[]).length,beforeToken=num(u.tokenCounter,0);window.lastGeneratedSaleObj=null;try{lastGeneratedSaleObj=null;}catch(e){}
+var r=orig.apply(this,arguments);var newSale=(u.sales&&u.sales.length>beforeSales)?u.sales[0]:null;var offSale=(u.offlineBillsQueue&&u.offlineBillsQueue.length>beforeQ)?u.offlineBillsQueue[0]:null;var sale=newSale||offSale;
+if(!sale){u.tokenCounter=beforeToken;return r;}
+window.lastGeneratedSaleObj=sale;try{lastGeneratedSaleObj=sale;}catch(e){}
+if(offSale){offSale.status='PAID';offSale.offline=true;(offSale.items||[]).forEach(function(it){if(it._stockDeducted==null){var p=(u.products||[]).find(function(x){return String(x.id)===String(it.productId);});it._stockDeducted=p?Math.min(num(it.qty,0),Math.max(0,num(p.stock,0)+num(it.qty,0))):0;}});}
+var total=num(sale.total,0),extra=num(sale.extra,0);
+if(extra>0&&Array.isArray(sale.items)&&sale.items.length){var sum=sale.items.reduce(function(s,it){return s+(it.customSubtotal!=null?num(it.customSubtotal,0):Math.round(num(it.qty,0)*num(it.price,0)));},0);if(Math.abs(sum-total)<0.01){var last=sale.items[sale.items.length-1];if(last.customSubtotal!=null)last.customSubtotal=Math.round((num(last.customSubtotal,0)-extra)*100)/100;}}
+var m=String(mode||sale.mode||'Cash'),sm=m.match(/Split \(Cash ₹([\d.]+) \+ UPI ₹([\d.]+)\)/i);
+sale.payments=sm?{cash:Number(sm[1]),upi:Number(sm[2]),card:0,kadan:0}:/kadan|credit/i.test(m)?{cash:0,upi:0,card:0,kadan:total}:/upi|online|gpay|phonepe/i.test(m)?{cash:0,upi:total,card:0,kadan:0}:/card/i.test(m)?{cash:0,upi:0,card:total,kadan:0}:{cash:total,upi:0,card:0,kadan:0};
+if(kadanName){u.kadan=Array.isArray(u.kadan)?u.kadan:[];if(!u.kadan.some(function(k){return k&&k.billId===sale.id;}))u.kadan.unshift({id:Date.now(),name:kadanName,amount:total,phone:'',dueDate:'',billId:sale.id});sale.kadanCustomer=kadanName;sale.status='KADAN';}
+try{saveUser();}catch(e){}return r;};wrapped._v42p0=true;window.checkoutBill=wrapped;}
+/* Offline sync: never drop, fresh unique ids, chronological */
+window.syncOfflineBillsToHistory=async function(silent){var u=user();if(!navigator.onLine){if(!silent)alert('Turn ON internet to upload offline bills to History.');return{ok:false,offline:true,count:0};}if(!u)return{ok:false,count:0};u.sales=Array.isArray(u.sales)?u.sales:[];var q=Array.isArray(u.offlineBillsQueue)?u.offlineBillsQueue.slice():[];if(!q.length&&!u.pendingCloudSync){if(!silent)alert('No offline bills pending.');return{ok:true,count:0};}var ids=new Set(u.sales.map(function(s){return String(s&&s.id);}));var cnt=0;q.slice().reverse().forEach(function(b){var id=(typeof vbkNextBillId==='function')?vbkNextBillId():'BILL-'+Date.now()+'-'+cnt;while(ids.has(String(id)))id='BILL-'+Date.now()+'-'+(++cnt);b.offlineId=b.id;b.id=id;b.mode=String(b.mode||'Cash').replace(' (Offline)',' (Synced)');u.sales.unshift(b);ids.add(String(id));cnt++;});u.offlineBillsQueue=[];u.pendingCloudSync=true;try{saveUser();renderAll();}catch(e){}if(!silent&&window.vbkSupabaseSync&&window.vbkSupabaseSync.flushPendingOfflineData)await window.vbkSupabaseSync.flushPendingOfflineData(true);if(!silent)alert('✅ '+cnt+' Offline Bill(s) synced to History!');return{ok:true,count:cnt};};
+/* Employee links: crypto token, max 24h, server-required, fail closed */
+window.generateEmployeeTempLink=async function(){var u=user();if(!u)return;var allowStock=!!(document.getElementById('empAllowStockChk')||{}).checked;var customH=num((document.getElementById('empCustomHoursInp')||{}).value,0);var hrs=Math.min(24,Math.max(1,customH>0?customH:(typeof empSelectedHours!=='undefined'?empSelectedHours:3)));var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);var token='EMP-'+Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('').toUpperCase();if(!window.vbkSupabaseSync||!window.vbkSupabaseSync.createSpecialAccessLink)return alert('Employee link server unavailable. Internet-la try pannunga.');var srv=await window.vbkSupabaseSync.createSpecialAccessLink(token,hrs,allowStock);if(!srv||!srv.ok)return alert('Employee link create aagala. Internet/server check pannunga.');var exp=srv.data&&srv.data.expires_at?Date.parse(srv.data.expires_at):Date.now()+hrs*3600000;u.empTempLinks=Array.isArray(u.empTempLinks)?u.empTempLinks:[];u.empTempLinks.unshift({token:token,hours:hrs,allowStock:allowStock,createdAt:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),expiresAt:exp,revoked:false});try{saveUser();openAdvTool('special_access');}catch(e){}};
+var origActivate=window.activateEmployeeTempSession;
+if(typeof origActivate==='function'&&!origActivate._v42){var wrappedActivate=async function(sess){if(!navigator.onLine||!window.vbkSupabaseSync||!window.vbkSupabaseSync.redeemSpecialAccessLink){alert('Employee link-ku internet venum.');return false;}var srv=await window.vbkSupabaseSync.redeemSpecialAccessLink(sess&&sess.token);if(!srv||srv.valid!==true){alert('Special access link expired / invalid');return false;}var r=await origActivate.apply(this,arguments);try{history.replaceState({},document.title,location.href.split('?')[0]);}catch(e){}return r;};wrappedActivate._v42=true;window.activateEmployeeTempSession=wrappedActivate;}
+})();
+</script>
 
 </body>
 
