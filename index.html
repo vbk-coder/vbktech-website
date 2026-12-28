@@ -4226,5 +4226,61 @@ document.addEventListener('visibilitychange',function(){document.documentElement
 var done=false;function pf(){if(done)return;done=true;var l=document.createElement('link');l.rel='prefetch';l.as='document';l.href='https://vbktech.in/app/?v=20261228-v10';document.head.appendChild(l)}
 document.querySelectorAll('a[href*="/app/"]').forEach(function(a){a.addEventListener('pointerenter',pf,{once:true});a.addEventListener('touchstart',pf,{once:true,passive:true})});
 setTimeout(function(){document.querySelectorAll('.reveal').forEach(function(e){e.style.opacity='1';e.style.transform='none'})},900);
-}catch(e){}})();</script></body>
+}catch(e){}})();</script>
+<style id="vbk-v11-space">
+/* V11: space background visible + animated on laptop & all devices */
+.bg{position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;overflow:hidden!important}
+header.nav,main,footer{position:relative;z-index:1}
+.bg .vbk-css-space{position:absolute!important;inset:0!important;z-index:0!important;opacity:1!important}
+.bg .vbk-css-stars{animation:vbkV11Twinkle 6s ease-in-out infinite alternate,vbkV11Drift 46s linear infinite alternate!important;will-change:opacity,transform}
+.bg .vbk-css-stars::before,.bg .vbk-css-stars::after{content:"";position:absolute;inset:-6%;background-image:radial-gradient(1.6px 1.6px at 8% 24%,#eafff5,transparent),radial-gradient(1.3px 1.3px at 22% 68%,#ffe6a3,transparent),radial-gradient(1.8px 1.8px at 37% 32%,#eafff5,transparent),radial-gradient(1.2px 1.2px at 52% 78%,#b9ffe0,transparent),radial-gradient(1.7px 1.7px at 64% 16%,#ffe6a3,transparent),radial-gradient(1.3px 1.3px at 78% 54%,#eafff5,transparent),radial-gradient(1.9px 1.9px at 90% 28%,#eafff5,transparent),radial-gradient(1.2px 1.2px at 94% 82%,#ffe6a3,transparent);background-size:100% 100%}
+.bg .vbk-css-stars::before{animation:vbkV11Twinkle 4.6s ease-in-out infinite alternate-reverse}
+.bg .vbk-css-stars::after{animation:vbkV11Drift 34s linear infinite alternate-reverse;opacity:.75}
+.bg .vbk-css-planet{animation:vbkV11Planet 9s ease-in-out infinite alternate!important}
+.bg canvas.vbk-v11-gl{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important;opacity:0;transition:opacity 1.1s ease;pointer-events:none!important}
+.bg canvas.vbk-v11-gl.on{opacity:1}
+@keyframes vbkV11Twinkle{from{opacity:.62}to{opacity:1}}
+@keyframes vbkV11Drift{from{transform:translate3d(-10px,-6px,0)}to{transform:translate3d(10px,8px,0)}}
+@keyframes vbkV11Planet{from{filter:brightness(.96)}to{filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.bg .vbk-css-stars,.bg .vbk-css-stars::before,.bg .vbk-css-stars::after,.bg .vbk-css-planet{animation:none!important}}
+html.vbk-tab-hidden .bg .vbk-css-stars,html.vbk-tab-hidden .bg .vbk-css-planet{animation-play-state:paused!important}
+</style>
+<script id="vbkV11Space">(function(){try{
+var bg=document.querySelector('.bg');if(!bg||bg.querySelector('.vbk-v11-gl'))return;
+// CSS fallback first (animated stars) if original mount missed
+if(!bg.querySelector('.vbk-css-space')){var sp=document.createElement('div');sp.className='vbk-css-space';sp.innerHTML='<div class="vbk-css-stars"></div><div class="vbk-css-planet"></div>';bg.appendChild(sp);}
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cv=document.createElement('canvas');cv.className='vbk-v11-gl';cv.setAttribute('aria-hidden','true');
+var gl=null;try{gl=cv.getContext('webgl',{antialias:false,alpha:true,depth:false,stencil:false,powerPreference:'low-power'})||cv.getContext('experimental-webgl')}catch(e){}
+if(!gl)return; // CSS animated stars stay
+var vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+var fs=['precision mediump float;uniform vec2 res;uniform float t;',
+'float H(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+'vec3 stars(vec2 px,float cell,float dens,float size){vec2 g=px/cell,i=floor(g),f=fract(g)-.5;float h=H(i+cell);if(h<1.-dens)return vec3(0.);vec2 o=vec2(H(i+7.),H(i+13.))-.5;float d=length(f-o*.7)*cell;float tw=.75+.25*sin(t*(1.+h*3.)+h*80.);vec3 c=mix(vec3(.75,1.,.9),vec3(1.,.85,.55),H(i+21.));return c*exp(-d*d/(size*size))*(.35+h*h*1.2)*tw;}',
+'void main(){vec2 px=gl_FragCoord.xy,uv=px/res;float u=min(res.x,res.y)/420.;vec2 q=px/u+vec2(t*2.2,t*.7);',
+'vec2 b=(px-res*vec2(.5,.68))/res.y;float band=b.y*.85-b.x*.72;float m=exp(-band*band*20.);',
+'vec3 col=vec3(.002,.010,.008);col+=mix(vec3(.02,.22,.12),vec3(.18,.13,.05),uv.x)*m*.55;',
+'col+=vec3(.10,.35,.22)*exp(-pow((uv.y-.08)*3.2,2.))*.55;', // planet horizon glow
+'col+=stars(q,6.,.20+m*.30,.6)*.8+stars(q*1.13+40.,16.,.32,1.)*1.15+stars(q*.93+90.,54.,.30,1.6)*1.5;',
+'float c=mod(t,5.);if(c<.9){vec2 dir=normalize(vec2(-1.,-.45));vec2 o=res*vec2(.82,.86);vec2 p=px-(o+dir*c*res.y*.55);float along=dot(p,-dir);float side=abs(dot(p,vec2(-dir.y,dir.x)));if(along>0.)col+=vec3(.85,1.,.93)*exp(-side/(1.2*u))*exp(-along/(46.*u))*sin(c/.9*3.14159);}',
+'col*=1.-.32*pow(max(0.,length(uv-.5)*1.25),2.2);gl_FragColor=vec4(col,.92);}'].join('\n');
+function sh(k,x){var s=gl.createShader(k);gl.shaderSource(s,x);gl.compileShader(s);return gl.getShaderParameter(s,gl.COMPILE_STATUS)?s:null}
+var v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return;
+var pg=gl.createProgram();gl.attachShader(pg,v);gl.attachShader(pg,f);gl.linkProgram(pg);
+if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return;gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var at=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+var ur=gl.getUniformLocation(pg,'res'),ut=gl.getUniformLocation(pg,'t');
+var q=innerWidth<768?.5:.62; // quality scale: smooth on laptop + phone
+function fit(){cv.width=Math.max(320,Math.round(innerWidth*q));cv.height=Math.max(200,Math.round(innerHeight*q));gl.viewport(0,0,cv.width,cv.height)}
+fit();bg.appendChild(cv);
+cv.addEventListener('webglcontextlost',function(e){e.preventDefault();cv.remove();}); // CSS stars remain
+var t0=performance.now(),last=0;
+function draw(now){gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,reduce?8:(now-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3);}
+draw(t0);requestAnimationFrame(function(){cv.classList.add('on')});
+if(reduce)return;
+(function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<33)return;last=now;
+ if(cv.width!==Math.max(320,Math.round(innerWidth*q)))fit();draw(now);})(t0);
+}catch(e){}})();</script>
+</body>
 </html>
