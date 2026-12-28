@@ -74930,6 +74930,569 @@ setInterval(tick,400);
 }
 </style>
 
+<!-- V63 ONLY: History Cashier Bills thani tab (main bills-la cashier bill varadhu),
+     Stocks Recent History -> Updated by UPDATER (ella updater ID, press panna avanga stock work,
+     update stocks-la automatic store), VTeam Analysis normal numbers/details,
+     tab change scroll/blink remove -> smooth normal animation mattum. Vera edhuvum mathala. -->
+<style id="vbk-v63-css">
+  /* Tab change: scroll jump / blink illa, smooth normal fade mattum */
+  html{scroll-behavior:auto!important}
+  #advSec_history,#advSec_stocks,#vtOwnerTabBody{scroll-behavior:auto!important}
+  .v63-fade{animation:v63Fade .22s ease both}
+  @keyframes v63Fade{from{opacity:.35}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.v63-fade{animation:none!important}}
+
+  .v63-tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .v63-tab{flex:1 1 140px;min-height:44px;border-radius:14px;border:1px solid rgba(245,208,118,.35);
+    background:rgba(15,23,42,.92);color:#e2e8f0;font-weight:900;font-size:13px;cursor:pointer;padding:10px 12px}
+  .v63-tab.active{background:linear-gradient(135deg,#f5d076,#d97706);color:#111827;border-color:#f5d076}
+  .v63-panel{display:grid;gap:10px}
+  .v63-card{background:linear-gradient(160deg,#0b1b33,#071426);border:1px solid rgba(125,211,252,.22);
+    border-radius:16px;padding:13px;color:#f8fafc;box-sizing:border-box;max-width:100%}
+  .v63-row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:14px;
+    padding:12px;color:#f8fafc;cursor:pointer;min-height:52px;box-sizing:border-box}
+  .v63-meta{color:#94a3b8;font-size:11.5px;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
+  .v63-count{color:#6ee7b7;font-weight:900;font-size:12.5px;white-space:nowrap;text-align:right}
+  .v63-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+  @media(min-width:760px){.v63-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .v63-kpi{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:11px;min-width:0}
+  .v63-kpi small{display:block;color:#94a3b8;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+  .v63-kpi strong{display:block;color:#fff;font-size:19px;margin-top:3px;overflow-wrap:anywhere}
+  .v63-bill{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:11px;margin-bottom:8px}
+  .v63-items{color:#cbd5e1;font-size:12px;line-height:1.55;margin-top:6px;overflow-wrap:anywhere}
+  .v63-empty{color:#94a3b8;text-align:center;padding:20px 10px;font-size:12.5px}
+  .v63-back{min-height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:#0f172a;
+    color:#fff;font-weight:900;padding:9px 14px;cursor:pointer;margin-bottom:10px}
+  .v63-live{color:#34d399;font-size:11.5px;font-weight:900;margin-top:5px}
+  #btnStkUpdatedByUpdater.active{background:linear-gradient(135deg,#34d399,#059669)!important;color:#fff!important}
+</style>
+<script id="vbk-v63-js">
+(function(){
+'use strict';
+if(window.__vbkV63)return;
+window.__vbkV63=true;
+
+var histView='main';           /* main | cashier */
+var selectedCashier='';
+var selectedUpdater='';
+var updaterOpen=false;
+var lastHistSig='',lastStockSig='',lastAnalysisSig='';
+var applyingStock=false;
+
+function arr(v){return Array.isArray(v)?v:[];}
+function num(v){var n=Number(v);return Number.isFinite(n)?n:0;}
+function str(v){return v==null?'':String(v);}
+function norm(v){return str(v).replace(/\s+/g,' ').trim().toLowerCase();}
+function esc(s){return str(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(v){return '₹'+Math.round(num(v)).toLocaleString('en-IN');}
+function api(){return window.vbkV61VTeam3D||null;}
+function members(){var a=api();try{return a&&a.collectMembers?a.collectMembers():[];}catch(e){return[];}}
+function billsFor(m,ms){var a=api();try{return a&&a.billsFor?a.billsFor(m,ms):[];}catch(e){return[];}}
+function logsFor(m,ms){var a=api();try{return a&&a.logsFor?a.logsFor(m,ms):[];}catch(e){return[];}}
+function shiftsFor(m,ms){var a=api();try{return a&&a.shiftsFor?a.shiftsFor(m,ms):[];}catch(e){return[];}}
+function allBills(){var a=api();try{return a&&a.collectBills?a.collectBills():[];}catch(e){return[];}}
+function allLogs(){var a=api();try{return a&&a.collectStockLogs?a.collectStockLogs():[];}catch(e){return[];}}
+function paySummary(bills){var a=api();try{if(a&&a.paymentSummary)return a.paymentSummary(bills);}catch(e){}
+  return{cash:{amount:0,count:0},online:{amount:0,count:0},other:{amount:0,count:0},byMode:{}};}
+function memberKey(m){return [norm(m&&m.owner_id),norm(m&&m.vteam_id)||str(m&&m.id),norm(m&&m.role)].join('|');}
+function timeMs(r){if(!r)return 0;var t=num(r.ts||r.timestamp_ms);if(t>1e12)return t;if(t>1e9)return t*1000;
+  t=Date.parse(r.created_at||r.sale_time||r.started_at||r.date||r.timestamp||r.time||'');return Number.isFinite(t)?t:0;}
+function isToday(r){var t=timeMs(r);if(!t)return false;var d=new Date(t),n=new Date();
+  return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();}
+function fmtTime(r){var t=timeMs(r);return t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):esc((r&&(r.time||r.created_at))||'');}
+function billIds(b){return [b&&b.id,b&&b.clientSaleId,b&&b.client_sale_id,b&&b.offlineId,b&&b.vteam_cloud_bill_id,b&&b.cloud_bill_id]
+  .filter(function(x){return x!=null&&str(x)!=='';}).map(norm);}
+function isCashierBill(b){
+  if(!b)return false;
+  if(norm(b.vteam_role||b.actor_role)==='cashier')return true;
+  return Boolean(b.vteam_member_id||b.member_id||b.created_by_member_id||b.cashier_id||b.actor_member_id||
+    b.vteam_id||b.member_vteam_id||b.cashier_vteam_id||b.actor_vteam_id||b.cashier_name||b.vteam_member_name);
+}
+function cashierBillIdSet(){
+  var set={},ms=members();
+  ms.filter(function(m){return norm(m.role)==='cashier';}).forEach(function(m){
+    billsFor(m,ms).forEach(function(b){billIds(b).forEach(function(id){set[id]=1;});});
+  });
+  allBills().filter(isCashierBill).forEach(function(b){billIds(b).forEach(function(id){set[id]=1;});});
+  arr(window.currentUser&&window.currentUser.sales).filter(isCashierBill)
+    .forEach(function(b){billIds(b).forEach(function(id){set[id]=1;});});
+  return set;
+}
+function orphanCashierBills(ms){
+  var known={};
+  ms.filter(function(m){return norm(m.role)==='cashier';}).forEach(function(m){
+    billsFor(m,ms).forEach(function(b){billIds(b).forEach(function(id){known[id]=1;});});
+  });
+  return allBills().filter(function(b){
+    return isCashierBill(b)&&!billIds(b).some(function(id){return known[id];});
+  });
+}
+function orphanUpdaterLogs(ms){
+  var known={};
+  ms.filter(function(m){return norm(m.role)==='stock_updater';}).forEach(function(m){
+    logsFor(m,ms).forEach(function(l){if(l.id)known[norm(l.id)]=1;});
+  });
+  return allLogs().filter(function(l){
+    var role=norm(l.actor_role||l.role);
+    return (role==='stock_updater'||l.actor_member_id||l.actor_vteam_id)&&!(l.id&&known[norm(l.id)]);
+  });
+}
+function itemsHtml(b){
+  return arr(b.items).map(function(it){
+    var qty=num(it.qty!=null?it.qty:1)||1;
+    var price=num(it.price!=null?it.price:(it.sell!=null?it.sell:it.rate));
+    var amt=num(it.amount!=null?it.amount:(it.total!=null?it.total:qty*price));
+    return esc(it.name||it.product_name||'Item')+' × '+esc(qty)+' @ '+money(price)+' = <b>'+money(amt)+'</b>';
+  }).join('<br>')||'Items details illa';
+}
+function billsHtml(bills){
+  return arr(bills).map(function(b){
+    var mode=str(b.payment_mode||b.mode||'Cash');
+    return '<div class="v63-bill"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">'+
+      '<b>Bill '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div>'+
+      '<div class="v63-items">'+itemsHtml(b)+'</div>'+
+      '<div class="v63-meta">💰 '+esc(mode)+(b.vteam_shift_code||b.shift_code?' · Shift '+esc(b.vteam_shift_code||b.shift_code):'')+' · '+fmtTime(b)+'</div></div>';
+  }).join('')||'<div class="v63-empty">Indha cashier innum bill podala</div>';
+}
+function logsHtml(logs){
+  return arr(logs).map(function(l){
+    var d=num(l.delta_qty);
+    return '<div class="v63-bill"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">'+
+      '<b>'+esc(l.product_name||'Product')+'</b><b style="color:'+(d>=0?'#6ee7b7':'#fda4af')+'">'+(d>0?'+':'')+esc(d)+'</b></div>'+
+      '<div class="v63-meta">'+esc(l.method||l.action||'Stock update')+
+      (l.new_stock!=null?' · New Stock: '+esc(l.new_stock):'')+
+      (l.source?' · From: '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
+  }).join('')||'<div class="v63-empty">Indha updater innum stock update pannala</div>';
+}
+function kpi(label,value){return '<div class="v63-kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';}
+
+/* ================= HISTORY: Main Bills | Cashier Bills ================= */
+function cashierListHtml(){
+  var ms=members();
+  var cashiers=ms.filter(function(m){return norm(m.role)==='cashier';});
+  var html='<div class="v63-card"><h3 style="margin:0;font-size:16px;font-weight:900">🧾 Cashier Bills</h3>'+
+    '<div class="v63-meta">Cashier-a press pannunga — avanga pota bills mattum ulla theriyum. Main Bills-la cashier bills varadhu.</div>'+
+    '<div class="v63-live">● LIVE · Bill potta odane update aagum</div></div>';
+  if(!cashiers.length&&!orphanCashierBills(ms).length)
+    return html+'<div class="v63-card v63-empty">Cashier ID innum create pannala</div>';
+  cashiers.forEach(function(m){
+    var bills=billsFor(m,ms);
+    var total=bills.reduce(function(a,b){return a+num(b.total);},0);
+    var today=bills.filter(isToday).length;
+    html+='<button type="button" class="v63-row" onclick="window.vbkV63OpenCashier(\''+esc(encodeURIComponent(memberKey(m)))+'\')">'+
+      '<span><b>🧾 '+esc(m.name||'Cashier')+'</b><div class="v63-meta">ID: '+esc(m.vteam_id||'')+' · Today '+today+' bills</div></span>'+
+      '<span class="v63-count">'+bills.length+' bills<br>'+money(total)+' ›</span></button>';
+  });
+  var orphan=orphanCashierBills(ms);
+  if(orphan.length){
+    var ot=orphan.reduce(function(a,b){return a+num(b.total);},0);
+    html+='<button type="button" class="v63-row" onclick="window.vbkV63OpenCashier(\'__orphan__\')">'+
+      '<span><b>🧾 Other Cashier</b><div class="v63-meta">Member list-la illaadha cashier bills</div></span>'+
+      '<span class="v63-count">'+orphan.length+' bills<br>'+money(ot)+' ›</span></button>';
+  }
+  return html;
+}
+function cashierDetailHtml(key){
+  var ms=members(),m=null,bills=[];
+  if(key==='__orphan__'){m={name:'Other Cashier',vteam_id:'—',role:'cashier'};bills=orphanCashierBills(ms);}
+  else{
+    m=ms.filter(function(x){return memberKey(x)===key;})[0];
+    if(!m)return cashierListHtml();
+    bills=billsFor(m,ms);
+  }
+  var total=bills.reduce(function(a,b){return a+num(b.total);},0);
+  var pay=paySummary(bills);
+  return '<button type="button" class="v63-back" onclick="window.vbkV63BackCashier()">← Cashiers</button>'+
+    '<div class="v63-card"><h3 style="margin:0;font-size:17px;font-weight:900">🧾 '+esc(m.name||'Cashier')+'</h3>'+
+    '<div class="v63-meta">Cashier · ID: '+esc(m.vteam_id||'')+'</div>'+
+    '<div class="v63-kpis">'+kpi('Bills',bills.length)+kpi('Total Billing',money(total))+
+    kpi('Cash',money(pay.cash.amount))+kpi('Online',money(pay.online.amount))+'</div>'+
+    billsHtml(bills)+'</div>';
+}
+function ensureHistoryUi(){
+  var sec=document.getElementById&&document.getElementById('advSec_history');
+  if(!sec)return false;
+  var card=sec.querySelector&&sec.querySelector(':scope > div');
+  if(!card)card=sec.firstElementChild;
+  if(!card)return false;
+  var tabs=document.getElementById('v63HistoryTabs');
+  if(!tabs){
+    tabs=document.createElement('div');
+    tabs.id='v63HistoryTabs';tabs.className='v63-tabs';
+    tabs.innerHTML='<button type="button" class="v63-tab" data-v63-hist="main" onclick="window.vbkV63HistoryTab(\'main\')">🧾 Main Bills</button>'+
+      '<button type="button" class="v63-tab" data-v63-hist="cashier" onclick="window.vbkV63HistoryTab(\'cashier\')">👥 Cashier Bills</button>';
+    var search=document.getElementById('billHistorySearch');
+    if(search&&search.parentNode===card)card.insertBefore(tabs,search);
+    else card.appendChild(tabs);
+  }
+  var panel=document.getElementById('v63CashierBillsPanel');
+  if(!panel){
+    panel=document.createElement('div');
+    panel.id='v63CashierBillsPanel';panel.className='v63-panel';
+    card.appendChild(panel);
+  }
+  return true;
+}
+function filterMainBills(){
+  /* Main bill list-la cashier bills vara kudathu. */
+  var list=document.getElementById&&document.getElementById('billingHistoryList');
+  if(!list)return 0;
+  var ids=cashierBillIdSet(),removed=0,visible=0;
+  Array.prototype.slice.call(list.children||[]).forEach(function(el){
+    var hay=norm((el.getAttribute&&el.getAttribute('onclick'))+' '+el.textContent);
+    var hit=Object.keys(ids).some(function(id){return id&&hay.indexOf(id)>=0;});
+    if(hit){el.remove();removed++;}
+    else visible++;
+  });
+  var count=document.getElementById('historyTotalCount');
+  if(count&&histView==='main')count.textContent=visible+' Bills';
+  if(histView==='main'&&visible===0&&removed>0&&!list.querySelector('[data-v63-main-empty]')){
+    var d=document.createElement('div');
+    d.setAttribute('data-v63-main-empty','1');d.className='v63-empty';
+    d.textContent='Main bills illa. Cashier bills Cashier Bills tab-la irukku.';
+    list.appendChild(d);
+  }
+  return removed;
+}
+function renderHistory(force){
+  if(!ensureHistoryUi())return false;
+  var tabs=document.getElementById('v63HistoryTabs');
+  var panel=document.getElementById('v63CashierBillsPanel');
+  var search=document.getElementById('billHistorySearch');
+  var list=document.getElementById('billingHistoryList');
+  if(tabs)Array.prototype.forEach.call(tabs.querySelectorAll('[data-v63-hist]'),function(b){
+    b.classList.toggle('active',b.getAttribute('data-v63-hist')===histView);
+  });
+  var cashierMode=histView==='cashier';
+  if(search)search.style.display=cashierMode?'none':'';
+  if(list)list.style.display=cashierMode?'none':'';
+  if(panel)panel.style.display=cashierMode?'grid':'none';
+  if(!cashierMode){filterMainBills();return true;}
+  var ms=members();
+  var sig=selectedCashier+'|'+ms.map(memberKey).join(',')+'|'+
+    allBills().filter(isCashierBill).map(function(b){return billIds(b).join('.')+':'+num(b.total)+':'+timeMs(b);}).join(',');
+  if(!force&&sig===lastHistSig&&panel.innerHTML)return true;
+  lastHistSig=sig;
+  panel.innerHTML=selectedCashier?cashierDetailHtml(selectedCashier):cashierListHtml();
+  panel.classList.remove('v63-fade');void panel.offsetWidth;panel.classList.add('v63-fade');
+  return true;
+}
+window.vbkV63HistoryTab=function(view){
+  histView=view==='cashier'?'cashier':'main';
+  if(histView==='main')selectedCashier='';
+  lastHistSig='';
+  renderHistory(true); /* scroll pannaadhu, blink illa */
+};
+window.vbkV63OpenCashier=function(encoded){
+  try{selectedCashier=decodeURIComponent(str(encoded));}catch(e){selectedCashier=str(encoded);}
+  histView='cashier';lastHistSig='';renderHistory(true);
+};
+window.vbkV63BackCashier=function(){selectedCashier='';lastHistSig='';renderHistory(true);};
+function wrapHistoryRender(){
+  var orig=window.renderBillingHistory;
+  if(typeof orig!=='function'||orig._v63Wrapped)return false;
+  var wrapped=function(){
+    var r=orig.apply(this,arguments);
+    try{renderHistory(false);}catch(e){}
+    return r;
+  };
+  wrapped._v63Wrapped=true;wrapped._v63Orig=orig;
+  window.renderBillingHistory=wrapped;
+  return true;
+}
+
+/* ================= STOCKS: Updated by UPDATER ================= */
+function updaterListHtml(){
+  var ms=members();
+  var ups=ms.filter(function(m){return norm(m.role)==='stock_updater';});
+  var html='<div class="v63-card"><h3 style="margin:0;font-size:16px;font-weight:900">📦 Updated by UPDATER</h3>'+
+    '<div class="v63-meta">Updater-a press pannunga — avanga enna stock update pannanga-nu theriyum. Update panna stock Stocks-la automatic store aagum.</div>'+
+    '<div class="v63-live">● LIVE · Stock update panna odane theriyum</div></div>';
+  if(!ups.length&&!orphanUpdaterLogs(ms).length)
+    return html+'<div class="v63-card v63-empty">Stock Updater ID innum create pannala</div>';
+  ups.forEach(function(m){
+    var logs=logsFor(m,ms);
+    var qty=logs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
+    html+='<button type="button" class="v63-row" onclick="window.vbkV63OpenUpdater(\''+esc(encodeURIComponent(memberKey(m)))+'\')">'+
+      '<span><b>📦 '+esc(m.name||'Stock Updater')+'</b><div class="v63-meta">ID: '+esc(m.vteam_id||'')+' · Today '+logs.filter(isToday).length+' updates</div></span>'+
+      '<span class="v63-count">'+logs.length+' updates<br>+'+esc(qty)+' qty ›</span></button>';
+  });
+  var orphan=orphanUpdaterLogs(ms);
+  if(orphan.length){
+    html+='<button type="button" class="v63-row" onclick="window.vbkV63OpenUpdater(\'__orphan__\')">'+
+      '<span><b>📦 Other Updater</b><div class="v63-meta">Member list-la illaadha stock updates</div></span>'+
+      '<span class="v63-count">'+orphan.length+' updates ›</span></button>';
+  }
+  return html;
+}
+function updaterDetailHtml(key){
+  var ms=members(),m=null,logs=[];
+  if(key==='__orphan__'){m={name:'Other Updater',vteam_id:'—'};logs=orphanUpdaterLogs(ms);}
+  else{
+    m=ms.filter(function(x){return memberKey(x)===key;})[0];
+    if(!m)return updaterListHtml();
+    logs=logsFor(m,ms);
+  }
+  var qty=logs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
+  var products={};logs.forEach(function(l){if(l.product_name||l.product_id)products[str(l.product_id||l.product_name)]=1;});
+  return '<button type="button" class="v63-back" onclick="window.vbkV63BackUpdater()">← Updaters</button>'+
+    '<div class="v63-card"><h3 style="margin:0;font-size:17px;font-weight:900">📦 '+esc(m.name||'Stock Updater')+'</h3>'+
+    '<div class="v63-meta">Stock Updater · ID: '+esc(m.vteam_id||'')+'</div>'+
+    '<div class="v63-kpis">'+kpi('Updates',logs.length)+kpi('Qty Added','+'+qty)+
+    kpi('Products',Object.keys(products).length)+kpi('Today',logs.filter(isToday).length)+'</div>'+
+    logsHtml(logs)+'</div>';
+}
+function applyLatestUpdaterStock(){
+  /* Updater update panna latest new_stock Stocks-la automatic store. */
+  if(applyingStock)return 0;
+  var u=window.currentUser;
+  if(!u||!Array.isArray(u.products))return 0;
+  var latest={};
+  allLogs().forEach(function(l){
+    if(l.new_stock==null)return;
+    var key=norm(l.product_id)||norm(l.product_name);
+    if(!key)return;
+    if(!latest[key]||timeMs(l)>=timeMs(latest[key]))latest[key]=l;
+  });
+  var changed=0;
+  applyingStock=true;
+  try{
+    Object.keys(latest).forEach(function(key){
+      var l=latest[key];
+      var p=u.products.filter(function(x){
+        return norm(x.id)===norm(l.product_id)||norm(x.name)===norm(l.product_name);
+      })[0];
+      if(!p)return;
+      var pTs=num(p.updatedAt||p.updated_at||p.stockUpdatedAt||0);
+      if(pTs>1e9&&pTs<1e12)pTs*=1000;
+      if(pTs&&timeMs(l)&&pTs>timeMs(l))return; /* pudhu owner change-a overwrite pannaadhu */
+      if(num(p.stock)!==num(l.new_stock)){
+        p.stock=num(l.new_stock);
+        if(p.qty!=null)p.qty=num(l.new_stock);
+        p.updatedAt=timeMs(l)||Date.now();
+        p.updated_by_name=l.actor_name||p.updated_by_name||'';
+        changed++;
+      }
+    });
+    if(changed){
+      try{if(typeof window.saveUser==='function')window.saveUser();}catch(e){}
+      try{if(typeof window.renderProStocks==='function')window.renderProStocks();}catch(e){}
+    }
+  }catch(e){}
+  applyingStock=false;
+  return changed;
+}
+function ensureStockUi(){
+  var sec=document.getElementById&&document.getElementById('advSec_stocks');
+  if(!sec)return false;
+  var bar=document.getElementById('vbkBatchHistToggleBar');
+  if(bar&&!document.getElementById('btnStkUpdatedByUpdater')){
+    var btn=document.createElement('button');
+    btn.type='button';btn.id='btnStkUpdatedByUpdater';
+    btn.className='vbk-s12-btn vbk-s12-btn-dark';
+    btn.style.cssText='padding:6px 11px;font-size:11px';
+    btn.textContent='👤 Updated by UPDATER';
+    btn.onclick=function(){window.vbkV63ToggleUpdater();};
+    var recent=document.getElementById('btnStkViewBatches');
+    if(recent&&recent.parentNode)recent.parentNode.insertBefore(btn,recent.nextSibling);
+    else bar.appendChild(btn);
+  }
+  var panel=document.getElementById('v63UpdaterPanel');
+  if(!panel){
+    panel=document.createElement('div');
+    panel.id='v63UpdaterPanel';panel.className='v63-panel';panel.style.display='none';
+    if(bar&&bar.parentNode===sec)sec.insertBefore(panel,bar.nextSibling);
+    else sec.insertBefore(panel,sec.firstChild);
+  }
+  return true;
+}
+function renderStock(force){
+  if(!ensureStockUi())return false;
+  var panel=document.getElementById('v63UpdaterPanel');
+  var btn=document.getElementById('btnStkUpdatedByUpdater');
+  if(btn)btn.classList.toggle('active',updaterOpen);
+  if(!panel||!updaterOpen){if(panel)panel.style.display='none';return true;}
+  panel.style.display='grid';
+  var ms=members();
+  var sig=selectedUpdater+'|'+ms.map(memberKey).join(',')+'|'+
+    allLogs().map(function(l){return str(l.id)+':'+num(l.delta_qty)+':'+num(l.new_stock)+':'+timeMs(l);}).join(',');
+  if(!force&&sig===lastStockSig&&panel.innerHTML)return true;
+  lastStockSig=sig;
+  panel.innerHTML=selectedUpdater?updaterDetailHtml(selectedUpdater):updaterListHtml();
+  panel.classList.remove('v63-fade');void panel.offsetWidth;panel.classList.add('v63-fade');
+  return true;
+}
+window.vbkV63ToggleUpdater=function(){
+  updaterOpen=!updaterOpen;
+  if(updaterOpen){
+    /* Recent Stock History view-kulla dhaan indha option; vera section-ku scroll pannaadhu. */
+    try{if(typeof window.vbkToggleStockSubView==='function')window.vbkToggleStockSubView('batches');}catch(e){}
+    var batch=document.getElementById('vbkBatchHistoryPanel');
+    if(batch)batch.style.display='none';
+    applyLatestUpdaterStock();
+  }else{
+    selectedUpdater='';
+    var batch2=document.getElementById('vbkBatchHistoryPanel');
+    if(batch2)batch2.style.display='';
+  }
+  lastStockSig='';
+  renderStock(true);
+};
+window.vbkV63OpenUpdater=function(encoded){
+  try{selectedUpdater=decodeURIComponent(str(encoded));}catch(e){selectedUpdater=str(encoded);}
+  updaterOpen=true;lastStockSig='';renderStock(true);
+};
+window.vbkV63BackUpdater=function(){selectedUpdater='';lastStockSig='';renderStock(true);};
+function wrapStockToggle(){
+  var orig=window.vbkToggleStockSubView;
+  if(typeof orig!=='function'||orig._v63Wrapped)return false;
+  var wrapped=function(mode){
+    var r=orig.apply(this,arguments);
+    if(mode!=='batches'||!updaterOpen){
+      if(mode!=='batches')updaterOpen=false;
+      var panel=document.getElementById('v63UpdaterPanel');
+      if(panel&&!updaterOpen)panel.style.display='none';
+      var batch=document.getElementById('vbkBatchHistoryPanel');
+      if(batch&&mode==='batches'&&!updaterOpen)batch.style.display='';
+    }
+    try{ensureStockUi();renderStock(false);}catch(e){}
+    return r;
+  };
+  wrapped._v63Wrapped=true;wrapped._v63Orig=orig;
+  window.vbkToggleStockSubView=wrapped;
+  return true;
+}
+
+/* ================= VTEAM ANALYSIS: normal numbers/details ================= */
+function analysisSummaryHtml(){
+  var ms=members();
+  var cashiers=ms.filter(function(m){return norm(m.role)==='cashier';});
+  var ups=ms.filter(function(m){return norm(m.role)==='stock_updater';});
+  var bills=[],logs=[];
+  cashiers.forEach(function(m){bills=bills.concat(billsFor(m,ms));});
+  ups.forEach(function(m){logs=logs.concat(logsFor(m,ms));});
+  var total=bills.reduce(function(a,b){return a+num(b.total);},0);
+  var qty=logs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
+  return '<div class="v63-card" data-v63-analysis-summary="1"><h3 style="margin:0;font-size:15px;font-weight:900">📊 Normal Details</h3>'+
+    '<div class="v63-kpis">'+kpi('Cashiers',cashiers.length)+kpi('Cashier Bills',bills.length)+
+    kpi('Total Billing',money(total))+kpi('Stock Updaters',ups.length)+
+    kpi('Stock Updates',logs.length)+kpi('Qty Added','+'+qty)+'</div>'+
+    '<div class="v63-meta">Member-a press pannunga — avanga numbers + work mattum ulla theriyum.</div></div>';
+}
+function normalDetailHtml(m){
+  var ms=members();
+  var head='<div data-v61-root="detail" data-v52-root="1" data-v63-normal="1">'+
+    '<button type="button" class="v61-back" onclick="window.vbkV61Back()">← Team List</button>'+
+    '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||'Team Member')+'</h3>'+
+    '<div class="v63-meta">'+esc(norm(m.role).replace(/_/g,' '))+' · ID: '+esc(m.vteam_id||'')+'</div>'+
+    '<div class="v63-live">● LIVE · Operation odane update aagum</div>';
+  var shifts=shiftsFor(m,ms);
+  var shiftHtml=shifts.length?('<h4 style="margin:14px 0 8px">⏱ Shift</h4>'+shifts.map(function(s){
+    return '<div class="v63-bill"><b>Shift '+esc(s.shift_code||'OPEN')+'</b> · '+esc(s.status||'')+
+      '<div class="v63-meta">'+fmtTime(s)+'</div></div>';
+  }).join('')):'';
+  if(norm(m.role)==='cashier_manager'){
+    return head+'<div class="v63-kpis">'+kpi('Shifts',shifts.length)+'</div>'+shiftHtml+'</div></div>';
+  }
+  if(norm(m.role)==='stock_updater'){
+    var logs=logsFor(m,ms);
+    var qty=logs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
+    var products={};logs.forEach(function(l){if(l.product_name||l.product_id)products[str(l.product_id||l.product_name)]=1;});
+    return head+'<div class="v63-kpis">'+kpi('Updates',logs.length)+kpi('Qty Added','+'+qty)+
+      kpi('Products',Object.keys(products).length)+kpi('Today',logs.filter(isToday).length)+'</div>'+
+      '<h4 style="margin:14px 0 8px">📦 Avanga Stock Work</h4>'+logsHtml(logs)+shiftHtml+'</div></div>';
+  }
+  var bills=billsFor(m,ms);
+  var total=bills.reduce(function(a,b){return a+num(b.total);},0);
+  var pay=paySummary(bills);
+  return head+'<div class="v63-kpis">'+kpi('Bills',bills.length)+kpi('Total Billing',money(total))+
+    kpi('Cash',money(pay.cash.amount))+kpi('Online',money(pay.online.amount))+'</div>'+
+    '<h4 style="margin:14px 0 8px">🧾 Avanga Bills</h4>'+billsHtml(bills)+shiftHtml+'</div></div>';
+}
+function renderAnalysisNormal(){
+  var body=document.getElementById&&document.getElementById('vtOwnerTabBody');
+  if(!body||!body.querySelector)return false;
+  var detail=body.querySelector('[data-v61-root="detail"]');
+  var list=body.querySelector('[data-v61-root="list"]');
+  if(detail&&!detail.hasAttribute('data-v63-normal')){
+    /* Screenshot duplicate Today/Total + Payment duplicate: normal numbers mattum. */
+    var title=detail.querySelector('h3');
+    var name=title?norm(title.textContent):'';
+    var idText=detail.textContent||'';
+    var m=members().filter(function(x){
+      return norm(x.name)===name&&(idText.indexOf(str(x.vteam_id))>=0||!x.vteam_id);
+    })[0];
+    if(m){
+      var sig=memberKey(m)+'|'+billsFor(m,members()).length+'|'+logsFor(m,members()).length+'|'+shiftsFor(m,members()).length;
+      if(sig!==lastAnalysisSig||!detail.hasAttribute('data-v63-normal')){
+        lastAnalysisSig=sig;
+        body.innerHTML=normalDetailHtml(m);
+        body.classList.add('v63-fade');
+      }
+      return true;
+    }
+  }
+  if(list&&!list.querySelector('[data-v63-analysis-summary]')){
+    var wrap=document.createElement('div');
+    wrap.innerHTML=analysisSummaryHtml();
+    list.insertBefore(wrap.firstChild,list.firstChild);
+  }
+  return true;
+}
+
+/* Tab change scroll/blink remove: pazhaya code scrollIntoView pannaalum jump aagaadhu. */
+function smoothTabs(){
+  try{
+    if(window.Element&&Element.prototype&&Element.prototype.scrollIntoView&&!Element.prototype.scrollIntoView._v63){
+      var orig=Element.prototype.scrollIntoView;
+      var wrapped=function(opts){
+        /* Tab/section change-la page scroll jump vendam; smooth normal mattum. */
+        if(this&&this.closest&&this.closest('#advSec_history,#advSec_stocks,#vtOwnerTabBody,#vteamOwnerSec'))return;
+        return orig.apply(this,arguments);
+      };
+      wrapped._v63=true;wrapped._v63Orig=orig;
+      Element.prototype.scrollIntoView=wrapped;
+    }
+  }catch(e){}
+}
+
+function tick(){
+  try{wrapHistoryRender();}catch(e){}
+  try{wrapStockToggle();}catch(e){}
+  try{renderHistory(false);}catch(e){}
+  try{ensureStockUi();renderStock(false);}catch(e){}
+  try{renderAnalysisNormal();}catch(e){}
+}
+window.vbkV63={
+  cashierListHtml:cashierListHtml,cashierDetailHtml:cashierDetailHtml,
+  updaterListHtml:updaterListHtml,updaterDetailHtml:updaterDetailHtml,
+  analysisSummaryHtml:analysisSummaryHtml,normalDetailHtml:normalDetailHtml,
+  cashierBillIdSet:cashierBillIdSet,filterMainBills:filterMainBills,
+  applyLatestUpdaterStock:applyLatestUpdaterStock,
+  renderHistory:renderHistory,renderStock:renderStock,tick:tick
+};
+smoothTabs();
+tick();
+if(document.addEventListener)document.addEventListener('DOMContentLoaded',tick);
+if(window.addEventListener){
+  window.addEventListener('load',function(){setTimeout(tick,80);});
+  window.addEventListener('storage',function(){lastHistSig='';lastStockSig='';lastAnalysisSig='';tick();});
+  window.addEventListener('online',tick);
+}
+try{
+  if(typeof MutationObserver==='function'&&document.body){
+    var queued=false;
+    new MutationObserver(function(){
+      if(queued)return;queued=true;
+      setTimeout(function(){queued=false;tick();},120);
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+}catch(e){}
+setInterval(tick,700);
+})();
+</script>
+
 </body>
 
 </html>
