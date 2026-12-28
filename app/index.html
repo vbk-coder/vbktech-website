@@ -63494,6 +63494,25 @@ window.vbkCreateLiveMic = function (o) {
     box-sizing: border-box;
     min-width: 0;
   }
+  /* Role tabs eppovum theriyanum: sidebar sticky, nav shrink/hide aagaadhu */
+  #vteamWorkspaceShell.open .vt-ws-sidebar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    flex-shrink:0;
+  }
+  #vteamWorkspaceShell.open .vt-ws-nav{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    flex-shrink:0;
+    min-height:44px;
+  }
+  #vteamWorkspaceShell.open .vt-ws-nav button{
+    display:inline-flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
   /* Hide owner-only chrome while inside a VTeam Workspace */
   body.vbk-vteam-active #mainApp {
     display: none !important;
@@ -63562,6 +63581,78 @@ window.vbkCreateLiveMic = function (o) {
     return out;
   }
 
+  // --- VTeam credential mirror helpers (create/login must always match) ---
+  function vtNormId(v) { return String(v || '').trim().toLowerCase(); }
+  function readBucketMembers(bucketKey) {
+    try { return JSON.parse(localStorage.getItem(LS_MEMBERS + ':' + bucketKey) || '[]') || []; } catch (_) { return []; }
+  }
+  // Remove same VTeam ID from every OTHER owner bucket so an old duplicate
+  // (created under default/uniqueId/supabaseUserId) can never shadow the new login.
+  function purgeLocalVTeamId(vid, exceptBucket) {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (!k.startsWith(LS_MEMBERS + ':')) return;
+        var bucket = k.slice((LS_MEMBERS + ':').length);
+        if (bucket === exceptBucket) return;
+        var arr = readBucketMembers(bucket);
+        var kept = arr.filter(function (m) { return vtNormId(m.vteam_id) !== vtNormId(vid); });
+        if (kept.length !== arr.length) localStorage.setItem(k, JSON.stringify(kept));
+      });
+    } catch (_) {}
+  }
+  function purgeLocalMemberEverywhere(id, vid) {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (!k.startsWith(LS_MEMBERS + ':')) return;
+        var bucket = k.slice((LS_MEMBERS + ':').length);
+        var arr = readBucketMembers(bucket);
+        var kept = arr.filter(function (m) { return String(m.id) !== String(id) && (!vid || vtNormId(m.vteam_id) !== vtNormId(vid)); });
+        if (kept.length !== arr.length) localStorage.setItem(k, JSON.stringify(kept));
+      });
+    } catch (_) {}
+  }
+  // Always keep a local credential mirror (hashed) in the current owner bucket,
+  // even when the member was created in cloud, so Team login can fall back locally.
+  function upsertLocalMirror(member, passwordHash) {
+    if (!member || !member.vteam_id) return;
+    var bucket = ownerUid();
+    purgeLocalVTeamId(member.vteam_id, bucket);
+    var arr = readBucketMembers(bucket);
+    var idx = arr.findIndex(function (m) { return vtNormId(m.vteam_id) === vtNormId(member.vteam_id); });
+    var rec = Object.assign({}, idx >= 0 ? arr[idx] : {}, member);
+    if (passwordHash) rec.password_hash = passwordHash;
+    if (rec.is_active == null) rec.is_active = true;
+    if (idx >= 0) arr[idx] = rec; else arr.unshift(rec);
+    try { localStorage.setItem(LS_MEMBERS + ':' + bucket, JSON.stringify(arr)); } catch (_) {}
+  }
+  function updateLocalMirrorHash(id, vid, passwordHash) {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (!k.startsWith(LS_MEMBERS + ':')) return;
+        var bucket = k.slice((LS_MEMBERS + ':').length);
+        var arr = readBucketMembers(bucket), changed = false;
+        arr.forEach(function (m) {
+          if (String(m.id) === String(id) || (vid && vtNormId(m.vteam_id) === vtNormId(vid))) { m.password_hash = passwordHash; changed = true; }
+        });
+        if (changed) localStorage.setItem(k, JSON.stringify(arr));
+      });
+    } catch (_) {}
+  }
+  // After a cloud sync, keep local hashes + local-only members in state so a
+  // later saveLocal() can never erase the credential mirror.
+  function mergeLocalIntoState() {
+    var local = findAllLocalVTeamMembers().map(function (x) { return x.member; });
+    var byVid = {};
+    local.forEach(function (m) { if (m.password_hash) byVid[vtNormId(m.vteam_id)] = m; });
+    vtState.members.forEach(function (m) {
+      var lm = byVid[vtNormId(m.vteam_id)];
+      if (lm && !m.password_hash) m.password_hash = lm.password_hash;
+    });
+    local.forEach(function (m) {
+      if (!vtState.members.some(function (x) { return vtNormId(x.vteam_id) === vtNormId(m.vteam_id); })) vtState.members.push(m);
+    });
+  }
+
     function loadLocal() {
     try { vtState.members = JSON.parse(localStorage.getItem(keyFor(LS_MEMBERS)) || '[]') || []; } catch (_) { vtState.members = []; }
     try { vtState.shifts = JSON.parse(localStorage.getItem(keyFor(LS_SHIFTS)) || '[]') || []; } catch (_) { vtState.shifts = []; }
@@ -63569,7 +63660,17 @@ window.vbkCreateLiveMic = function (o) {
     try { vtState.billLinks = JSON.parse(localStorage.getItem(keyFor(LS_SALES_LN)) || '[]') || []; } catch (_) { vtState.billLinks = []; }
   }
   function saveLocal() {
-    try { localStorage.setItem(keyFor(LS_MEMBERS), JSON.stringify(vtState.members)); } catch (_) {}
+    try {
+      // Never erase a stored password hash when state came from cloud (no hashes).
+      var existing = readBucketMembers(ownerUid());
+      vtState.members.forEach(function (m) {
+        if (!m.password_hash) {
+          var ex = existing.find(function (x) { return vtNormId(x.vteam_id) === vtNormId(m.vteam_id) && x.password_hash; });
+          if (ex) m.password_hash = ex.password_hash;
+        }
+      });
+      localStorage.setItem(keyFor(LS_MEMBERS), JSON.stringify(vtState.members));
+    } catch (_) {}
     try { localStorage.setItem(keyFor(LS_SHIFTS), JSON.stringify(vtState.shifts.slice(0, 300))); } catch (_) {}
     try { localStorage.setItem(keyFor(LS_LOGS), JSON.stringify(vtState.stockLogs.slice(0, 400))); } catch (_) {}
     try { localStorage.setItem(keyFor(LS_SALES_LN), JSON.stringify(vtState.billLinks.slice(0, 600))); } catch (_) {}
@@ -63601,26 +63702,35 @@ window.vbkCreateLiveMic = function (o) {
     return prefix + '-' + out;
   }
 
-  // Salted SHA-256 hash for local preview fallback (NEVER stores plaintext password!)
-  async function hashPasswordLocal(salt, pwd) {
+  // Salted hash for local fallback (NEVER stores plaintext password!)
+  // Verify MUST use the algorithm named in the stored hash: a password created
+  // in an insecure context (fnv) must still verify on https (sha256) and vice versa.
+  function fnvHashLocal(salt, pwd) {
     var input = salt + '::' + String(pwd || '');
-    if (window.crypto && crypto.subtle && window.TextEncoder) {
-      try {
-        var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
-        return 'sha256$' + salt + '$' + Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-      } catch (_) {}
-    }
-    // Lightweight fallback hash for insecure contexts (still salted & non-plaintext)
     var h = 2166136261;
     for (var i = 0; i < input.length; i++) { h ^= input.charCodeAt(i); h = Math.imul(h, 16777619); }
     return 'fnv$' + salt + '$' + (h >>> 0).toString(16);
+  }
+  async function shaHashLocal(salt, pwd) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return null;
+    try {
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '::' + String(pwd || '')));
+      return 'sha256$' + salt + '$' + Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    } catch (_) { return null; }
+  }
+  async function hashPasswordLocal(salt, pwd) {
+    return (await shaHashLocal(salt, pwd)) || fnvHashLocal(salt, pwd);
   }
   async function verifyPasswordLocal(pwd, storedHash) {
     if (!storedHash || storedHash.indexOf('$') === -1) return false;
     var parts = storedHash.split('$');
     if (parts.length !== 3) return false;
-    var computed = await hashPasswordLocal(parts[1], pwd);
-    return computed === storedHash;
+    if (parts[0] === 'fnv') return fnvHashLocal(parts[1], pwd) === storedHash;
+    if (parts[0] === 'sha256') {
+      var computed = await shaHashLocal(parts[1], pwd);
+      return !!computed && computed === storedHash;
+    }
+    return false;
   }
 
   function roleBadge(role) {
@@ -63879,14 +63989,17 @@ window.vbkCreateLiveMic = function (o) {
     try {
       var sb = getSb();
       var loggedIn = null;
+      var rpcErr = null;
       if (sb) {
         try {
           var res = await sb.rpc('vteam_login', { p_vteam_id: vid, p_password: pwd, p_shift_id: shf || null, p_device_label: deviceLabel });
           if (!res.error && res.data) {
             if (res.data.ok) {
               loggedIn = { token: res.data.session_token, member: res.data.member, shift: res.data.shift, cloud: true };
-            } else if (vtState.cloudSynced) {
-              err.textContent = res.data.error || 'Invalid credentials'; err.style.display = 'block'; return;
+            } else {
+              // Do NOT hard-fail here: member may exist only in the local mirror
+              // (cloud create RPC missing/failed). Local fallback decides below.
+              rpcErr = res.data.error || 'Invalid credentials';
             }
           }
         } catch (_) {}
@@ -63895,14 +64008,21 @@ window.vbkCreateLiveMic = function (o) {
       // Local-first fallback: search ALL owner buckets so login works even after Owner logs out!
       if (!loggedIn) {
         loadLocal();
-        var allFound = findAllLocalVTeamMembers();
-        var hit = allFound.find(function (x) { return String(x.member.vteam_id || '').toLowerCase() === vid.toLowerCase(); });
-        var m = hit ? hit.member : null;
-        var hitOwnerBucket = hit ? hit.ownerBucket : ownerUid();
-        if (!m) { err.textContent = 'Invalid VTeam ID or Password.'; err.style.display = 'block'; return; }
-        if (!m.is_active) { err.textContent = 'Account deactivated by Owner.'; err.style.display = 'block'; return; }
-        var okPwd = await verifyPasswordLocal(pwd, m.password_hash);
-        if (!okPwd) { err.textContent = 'Invalid VTeam ID or Password.'; err.style.display = 'block'; return; }
+        // Try EVERY local record with this ID (duplicate buckets must not shadow
+        // the correct one): the record whose password matches wins.
+        var candidates = findAllLocalVTeamMembers().filter(function (x) { return vtNormId(x.member.vteam_id) === vtNormId(vid); });
+        if (!candidates.length) { err.textContent = rpcErr || 'Invalid VTeam ID or Password.'; err.style.display = 'block'; return; }
+        var hit = null, inactiveHit = null;
+        for (var ci = 0; ci < candidates.length; ci++) {
+          if (await verifyPasswordLocal(pwd, candidates[ci].member.password_hash)) {
+            if (candidates[ci].member.is_active === false) inactiveHit = candidates[ci];
+            else { hit = candidates[ci]; break; }
+          }
+        }
+        if (!hit && inactiveHit) { err.textContent = 'Account deactivated by Owner.'; err.style.display = 'block'; return; }
+        if (!hit) { err.textContent = 'Invalid VTeam ID or Password.'; err.style.display = 'block'; return; }
+        var m = hit.member;
+        var hitOwnerBucket = hit.ownerBucket;
 
         var useShift = shf;
         if (!m.assigned_shift_id && !useShift) {
@@ -63916,7 +64036,7 @@ window.vbkCreateLiveMic = function (o) {
           }
         }
         // Prevent simultaneous reuse of the same active Shift ID!
-        var conflict = vtState.shifts.find(function (s) {
+        var conflict = useShift === 'OPEN' ? null : vtState.shifts.find(function (s) {
           return s.status === 'active' && String(s.shift_code || '').toUpperCase() === useShift && s.member_id !== m.id;
         });
         if (conflict) {
@@ -63989,6 +64109,7 @@ window.vbkCreateLiveMic = function (o) {
       if (!mRes.error && Array.isArray(mRes.data)) {
         vtState.cloudSynced = true;
         vtState.members = mRes.data;
+        mergeLocalIntoState();
         if (!aRes.error && aRes.data && aRes.data.ok) {
           vtState.shifts = aRes.data.shifts || [];
           vtState.stockLogs = aRes.data.stock_logs || [];
@@ -64140,7 +64261,15 @@ window.vbkCreateLiveMic = function (o) {
               p_vteam_id: item.vid
             });
             if (!r.error && r.data && r.data.ok) {
-              created.push({ member: r.data.member, tempPassword: item.password });
+              var cloudMember = r.data.member || {};
+              if (!cloudMember.vteam_id) cloudMember.vteam_id = item.vid;
+              if (!cloudMember.name) cloudMember.name = item.name;
+              if (!cloudMember.role) cloudMember.role = item.role;
+              if (cloudMember.assigned_shift_id == null) cloudMember.assigned_shift_id = item.shift || null;
+              if (cloudMember.allow_no_shift == null) cloudMember.allow_no_shift = item.role === 'cashier' || !item.shift;
+              if (cloudMember.can_view_payments == null) cloudMember.can_view_payments = Boolean(item.allowPay);
+              if (cloudMember.is_active == null) cloudMember.is_active = true;
+              created.push({ member: cloudMember, tempPassword: item.password, mirrorHash: await hashPasswordLocal(randCode('S', 6), item.password) });
               doneCloud = true;
             }
           } catch (_) {}
@@ -64161,11 +64290,15 @@ window.vbkCreateLiveMic = function (o) {
             created_at: new Date().toISOString()
           };
           vtState.members.unshift(m);
-          created.push({ member: m, tempPassword: item.password });
+          created.push({ member: m, tempPassword: item.password, mirrorHash: hash });
         }
       }
       saveLocal();
+      // Credential mirror AFTER saveLocal (which may write a stale/cloud list):
+      // this is what Team login falls back to, so it must match create exactly.
+      created.forEach(function (c) { upsertLocalMirror(c.member, c.mirrorHash); });
       if (vtState.cloudSynced) await syncOwnerFromCloud();
+      mergeLocalIntoState();
       document.getElementById('vtBatchRows').innerHTML = makeBatchRowHtml(0);
       renderMembersList();
       var credsBox = document.getElementById('vtNewCredsBox');
@@ -64261,17 +64394,21 @@ window.vbkCreateLiveMic = function (o) {
     var np = prompt('New password (min 4 characters):');
     if (!np || np.length < 4) return;
     var sb = getSb();
+    var newHash = await hashPasswordLocal(randCode('S', 6), np);
+    var known = vtState.members.find(function (x) { return String(x.id) === String(id); });
     if (sb && vtState.cloudSynced) {
       var r = await sb.rpc('vteam_owner_reset_password', { p_id: id, p_new_password: np });
-      if (!r.error) return toast('Password reset & sessions revoked ✓', 'ok');
+      if (!r.error) { updateLocalMirrorHash(id, known && known.vteam_id, newHash); return toast('Password reset & sessions revoked ✓', 'ok'); }
     }
     loadLocal();
-    var m = vtState.members.find(function (x) { return x.id === id; });
-    if (m) { m.password_hash = await hashPasswordLocal(randCode('S', 6), np); saveLocal(); toast('Password reset (local) ✓', 'ok'); }
+    var m = vtState.members.find(function (x) { return String(x.id) === String(id); });
+    if (m) { m.password_hash = newHash; saveLocal(); updateLocalMirrorHash(id, m.vteam_id, newHash); toast('Password reset (local) ✓', 'ok'); }
   };
   window.vtDeleteMember = async function (id) {
     if (!confirm('Delete this VTeam member permanently?')) return;
     var sb = getSb();
+    var delKnown = vtState.members.find(function (x) { return String(x.id) === String(id); });
+    purgeLocalMemberEverywhere(id, delKnown && delKnown.vteam_id);
     if (sb && vtState.cloudSynced) {
       await sb.rpc('vteam_owner_delete_member', { p_id: id });
       await syncOwnerFromCloud();
@@ -64490,9 +64627,45 @@ window.vbkCreateLiveMic = function (o) {
       '<div class="vt-subcard"><h3 style="margin:0 0 10px;font-size:14px;font-weight:900">Individual Bill Payments</h3><div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Bill</th><th>Mode</th><th>Total</th><th>Profit</th><th>Time</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
 
+  function tabsForRole(role, canViewPayments) {
+    if (role === 'cashier') return [
+      { k: 'billing', label: '🧾 Billing' },
+      { k: 'loose',   label: '⚖ Loose Billing' },
+      { k: 'stocks',  label: '📦 View Stocks' }
+    ];
+    if (role === 'cashier_manager') return [
+      { k: 'manager_home', label: '📊 Manager Desk' },
+      { k: 'billing',      label: '🧾 Billing' },
+      { k: 'stock_update', label: '➕ Stock Update' },
+      { k: 'stocks',       label: '📦 Inventory' },
+      { k: 'recent',       label: '🕒 Recent Activity' },
+      { k: 'payments',     label: canViewPayments ? '💰 Payments' : '🔒 Payments' }
+    ];
+    return [
+      { k: 'stock_update', label: '➕ Stock Update' },
+      { k: 'stocks',       label: '📦 Inventory' },
+      { k: 'recent',       label: '🕒 Recent' }
+    ];
+  }
+  function ensureWsNav() {
+    var nav = document.getElementById('vtWsNav');
+    var sess = vtState.session;
+    if (!nav || !sess || !sess.member) return;
+    var tabs = tabsForRole(sess.member.role, sess.member.can_view_payments);
+    if (nav.querySelectorAll('button').length !== tabs.length) {
+      nav.innerHTML = tabs.map(function (t) {
+        return '<button type="button" data-tab="' + t.k + '" onclick="window.vtSwitchWsTab(\'' + t.k + '\')">' + t.label + '</button>';
+      }).join('');
+    }
+    nav.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === vtState.wsTab);
+    });
+  }
+
   window.vtSwitchWsTab = function (tabKey) {
     restoreAllPortals();
     vtState.wsTab = tabKey;
+    ensureWsNav();
     document.querySelectorAll('#vtWsNav button').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-tab') === tabKey);
     });
@@ -64518,6 +64691,22 @@ window.vbkCreateLiveMic = function (o) {
       renderManagerDashboard(body);
     } else if (tabKey === 'payments') {
       renderManagerPaymentsTab(body);
+    }
+    ensureWsNav();
+    /* Guard edhavadhu section-a workspace-la irundhu move pannina,
+       ore thadava remount pannu — tabs/content maraya koodadhu. */
+    var portalId = { billing: 'simSec_billing', loose: 'simSec_loose', stocks: 'advSec_stocks', stock_update: 'advSec_scan' }[tabKey];
+    if (portalId) {
+      var myTab = tabKey;
+      setTimeout(function () {
+        if (!vtState.session || vtState.wsTab !== myTab) return;
+        var sec = document.getElementById(portalId);
+        var wsBody = document.getElementById('vtWsBody');
+        if (sec && wsBody && !wsBody.contains(sec)) {
+          mountPortal(portalId, wsBody);
+          ensureWsNav();
+        }
+      }, 750);
     }
   };
 
@@ -64559,29 +64748,7 @@ window.vbkCreateLiveMic = function (o) {
     document.getElementById('vtWsShiftPill').textContent = 'Shift: ' + ((s.shift && s.shift.shift_code) || 'OPEN');
     document.getElementById('vtWsCloudBadge').textContent = s.cloud ? '☁ Cloud Synced' : '💾 Local Preview';
 
-    var tabs = [];
-    if (role === 'cashier') {
-      tabs = [
-        { k: 'billing', label: '🧾 Billing' },
-        { k: 'loose',   label: '⚖ Loose Billing' },
-        { k: 'stocks',  label: '📦 View Stocks' }
-      ];
-    } else if (role === 'cashier_manager') {
-      tabs = [
-        { k: 'manager_home', label: '📊 Manager Desk' },
-        { k: 'billing',      label: '🧾 Billing' },
-        { k: 'stock_update', label: '➕ Stock Update' },
-        { k: 'stocks',       label: '📦 Inventory' },
-        { k: 'recent',       label: '🕒 Recent Activity' },
-        { k: 'payments',     label: m.can_view_payments ? '💰 Payments' : '🔒 Payments' }
-      ];
-    } else {
-      tabs = [
-        { k: 'stock_update', label: '➕ Stock Update' },
-        { k: 'stocks',       label: '📦 Inventory' },
-        { k: 'recent',       label: '🕒 Recent' }
-      ];
-    }
+    var tabs = tabsForRole(role, m.can_view_payments);
     // Shared-database realtime sync: Stocks, Bills & Stock Updates sync across ALL devices!
     try {
       var sbRt = getSb();
@@ -66040,13 +66207,19 @@ html body.vbk-v29-top-active #mainApp .vbk-tab-rail-advance{
   function isolate(){
     var sim=el('simpleView'),adv=el('advanceView');
     if(!sim||!adv)return;
+    /* VTeam workspace portal sections (Cashier Billing/Loose/Stocks,
+       Manager/Stock Stock Update/Inventory) workspace-kulla dhaan irukkanum.
+       Isolate guard avangala mainApp-kulla thirumba izhutha tabs/content
+       keezha vandhu apram maranjudum — adhaan skip. */
+    var ws=el('vteamWorkspaceShell');
+    function inWorkspace(sec){return !!(ws&&sec&&ws.contains(sec));}
     ['simSec_billing','simSec_loose','simSec_stocks_ai','simSec_profit'].forEach(function(id){
       var sec=el(id);
-      if(sec&&!sim.contains(sec))sim.appendChild(sec);
+      if(sec&&!inWorkspace(sec)&&!sim.contains(sec))sim.appendChild(sec);
     });
     ['advSec_analysis','advSec_scan','advSec_stocks','advSec_history','advSec_b2b'].forEach(function(id){
       var sec=el(id);
-      if(sec&&!adv.contains(sec))adv.appendChild(sec);
+      if(sec&&!inWorkspace(sec)&&!adv.contains(sec))adv.appendChild(sec);
     });
     document.querySelectorAll('#mainApp .vbk-tab-rail-advance').forEach(function(rail){
       if(!adv.contains(rail))adv.insertBefore(rail,adv.firstChild);
