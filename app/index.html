@@ -75493,6 +75493,181 @@ setInterval(tick,700);
 })();
 </script>
 
+
+<!-- V64 ONLY: Stocks & Billing + Voice Billing cart-la direct payment methods remove.
+     Main cart mari ore Go to Bill button + Select Rate mattum. Go to Bill press panna
+     main checkout modal full payment methods-oda open aagum. Vera mathala. -->
+<style id="vbk-v64-go-to-bill-css">
+  /* Pazhaya direct Cash/UPI/Card/Kadan buttons flash aagaadhu. */
+  html body #vbkAllStocksFsModal #fsPanel_cart button[onclick*="checkoutBill("],
+  html body #vbkFullBillingAiModal #fsAiRightCartPane button[onclick*="checkoutBill("]{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html body .v64-go-wrap{
+    display:block!important;width:100%!important;box-sizing:border-box!important;
+  }
+  html body .v64-go-btn{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-height:50px!important;padding:12px 18px!important;
+    border:0!important;border-radius:14px!important;cursor:pointer!important;
+    background:linear-gradient(135deg,#34d399 0%,#10b981 100%)!important;
+    color:#03150e!important;font-size:15px!important;font-weight:1000!important;
+    letter-spacing:.01em!important;box-shadow:0 10px 24px -10px rgba(16,185,129,.8)!important;
+    touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+    box-sizing:border-box!important;
+  }
+  html body .v64-go-btn:active{transform:scale(.98)!important}
+  /* Main checkout modal Stocks/Voice fullscreen mela dhaan varanum. */
+  html body #vbkGoToBillModal{z-index:100000!important;pointer-events:auto!important}
+  html body #vbkGoToBillModal .gtb-pay-grid{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+  }
+  @media(min-width:480px){
+    html body #vbkGoToBillModal .gtb-pay-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  }
+  html body #vbkGoToBillModal .gtb-pay-btn{min-height:46px!important;box-sizing:border-box!important}
+</style>
+<script id="vbk-v64-go-to-bill-js">
+(function(){
+'use strict';
+if(window.__vbkV64GoToBill)return;
+window.__vbkV64GoToBill=true;
+var applying=false;
+
+function all(sel,root){
+  return Array.prototype.slice.call((root||document).querySelectorAll(sel));
+}
+function isDirectPayButton(btn){
+  var onclick=String(btn&&btn.getAttribute&&btn.getAttribute('onclick')||'');
+  return /checkoutBill\s*\(/.test(onclick);
+}
+function goButtonHtml(source){
+  return '<button type="button" class="v64-go-btn" data-v64-go="'+source+'" '+
+    'onclick="window.vbkV64GoToBill(\''+source+'\')">🧾 Go to Bill →</button>';
+}
+function replacePaymentGrid(root,source){
+  if(!root)return false;
+  var changed=false;
+  /* Direct payment buttons irukura grid-a mattum Go to Bill-a mathu.
+     Tools / Split Pay / Hold / Recall grids touch pannaadhu. */
+  all('.grid',root).forEach(function(grid){
+    var direct=all('button',grid).filter(isDirectPayButton);
+    if(!direct.length)return;
+    grid.className='v64-go-wrap';
+    grid.setAttribute('data-v64-go-wrap',source);
+    grid.innerHTML=goButtonHtml(source);
+    changed=true;
+  });
+  /* Grid illama thaniya direct payment button vandhaalum remove. */
+  all('button',root).filter(isDirectPayButton).forEach(function(btn){
+    btn.remove();changed=true;
+  });
+  return changed;
+}
+function ensureOneGoButton(root,source,anchor){
+  if(!root)return;
+  var buttons=all('[data-v64-go="'+source+'"]',root);
+  buttons.slice(1).forEach(function(btn){btn.remove();});
+  if(buttons.length||!anchor)return;
+  var wrap=document.createElement('div');
+  wrap.className='v64-go-wrap';
+  wrap.setAttribute('data-v64-go-wrap',source);
+  wrap.innerHTML=goButtonHtml(source);
+  anchor.appendChild(wrap);
+}
+function ensureCheckoutPaymentMethods(){
+  var modal=document.getElementById('vbkGoToBillModal');
+  if(!modal)return;
+  var grid=modal.querySelector('.gtb-pay-grid');
+  if(!grid){
+    var payWrap=document.getElementById('gtbPayWrap');
+    if(!payWrap)return;
+    grid=document.createElement('div');
+    grid.className='gtb-pay-grid';
+    var confirm=document.getElementById('gtbMarkPaidBtn');
+    if(confirm)payWrap.insertBefore(grid,confirm);else payWrap.appendChild(grid);
+  }
+  var modes=all('.gtb-pay-btn',grid).map(function(btn){
+    return btn.getAttribute('data-m')||'';
+  });
+  var wanted=['Cash','UPI','Card','Credit'];
+  var exact=modes.length===wanted.length&&wanted.every(function(mode,i){
+    return modes[i]===mode;
+  });
+  if(!exact){
+    grid.innerHTML=
+      '<button type="button" class="gtb-pay-btn active" data-m="Cash" onclick="window.vbkPickGtbPay(\'Cash\')">💵 Cash</button>'+
+      '<button type="button" class="gtb-pay-btn" data-m="UPI" onclick="window.vbkPickGtbPay(\'UPI\')">📱 UPI</button>'+
+      '<button type="button" class="gtb-pay-btn" data-m="Card" onclick="window.vbkPickGtbPay(\'Card\')">💳 Card</button>'+
+      '<button type="button" class="gtb-pay-btn" data-m="Credit" onclick="window.vbkPickGtbPay(\'Credit\')">📒 Kadan</button>';
+  }
+}
+window.vbkV64GoToBill=function(source){
+  /* Main cart mari: source close/stop, apram ore main Go to Bill checkout. */
+  try{
+    if(source==='stocks'&&typeof window.closeAllStocksFullscreenModal==='function'){
+      window.closeAllStocksFullscreenModal();
+    }else if(source==='voice'&&typeof window.stopFullBillingAiV62==='function'){
+      window.stopFullBillingAiV62();
+    }
+  }catch(e){}
+  if(typeof window.vbkOpenGoToBill==='function'){
+    window.vbkOpenGoToBill();
+  }
+  /* Select Rate + full payment methods checkout-la ready. */
+  try{
+    if(window.vbkV61CartNeat&&typeof window.vbkV61CartNeat.tick==='function'){
+      window.vbkV61CartNeat.tick();
+    }
+  }catch(e){}
+  ensureCheckoutPaymentMethods();
+  tick();
+};
+function tick(){
+  if(applying)return;
+  applying=true;
+  try{
+    var stocks=document.querySelector('#vbkAllStocksFsModal #fsPanel_cart');
+    var voice=document.querySelector('#vbkFullBillingAiModal #fsAiRightCartPane');
+    replacePaymentGrid(stocks,'stocks');
+    replacePaymentGrid(voice,'voice');
+    /* Footer grid vera code remove pannirundhaalum Go to Bill miss aagaadhu. */
+    if(stocks){
+      var stocksAnchor=stocks.querySelector('#fsCartTotalDisplay');
+      stocksAnchor=stocksAnchor&&stocksAnchor.parentElement&&stocksAnchor.parentElement.parentElement;
+      ensureOneGoButton(stocks,'stocks',stocksAnchor);
+    }
+    if(voice){
+      var voiceTotal=document.getElementById('fsAiCartTotal');
+      var voiceAnchor=voiceTotal&&voiceTotal.parentElement&&voiceTotal.parentElement.parentElement;
+      ensureOneGoButton(voice,'voice',voiceAnchor);
+    }
+    ensureCheckoutPaymentMethods();
+  }catch(e){}
+  finally{applying=false;}
+}
+window.vbkV64GoToBillApi={
+  tick:tick,
+  replacePaymentGrid:replacePaymentGrid,
+  ensureCheckoutPaymentMethods:ensureCheckoutPaymentMethods
+};
+tick();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);
+if(window.addEventListener)window.addEventListener('load',function(){setTimeout(tick,80);});
+try{
+  if(typeof MutationObserver==='function'&&document.body){
+    var queued=false;
+    new MutationObserver(function(){
+      if(queued||applying)return;
+      queued=true;
+      setTimeout(function(){queued=false;tick();},60);
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+}catch(e){}
+setInterval(tick,350);
+})();
+</script>
+
 </body>
 
 </html>
