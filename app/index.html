@@ -72912,6 +72912,113 @@ setInterval(tick,350);
 })();
 </script>
 
+
+<style id="vbkV58BackgroundQuickBarRemoveCss">
+  /* V58: Background/billing Quick Guide + Daily Backup bar remove.
+     Top header Backup pill (#hdrBackupDuePill) mattum apdiye irukkum. */
+  html body #v6QuickBar,
+  html body #v6BtnGuide,
+  html body #v6BtnBackup {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="vbkV58BackgroundQuickBarRemoveJs">
+(function () {
+  'use strict';
+  var removing = false;
+
+  function removeBackgroundQuickBar() {
+    if (removing) return;
+    removing = true;
+    try {
+      document.querySelectorAll('#v6QuickBar').forEach(function (bar) {
+        if (bar && bar.id !== 'hdrBackupDuePill') bar.remove();
+      });
+      document.querySelectorAll('#v6BtnGuide, #v6BtnBackup').forEach(function (btn) {
+        if (btn && btn.id !== 'hdrBackupDuePill') btn.remove();
+      });
+    } catch (_) {} finally {
+      removing = false;
+    }
+  }
+
+  removeBackgroundQuickBar();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', removeBackgroundQuickBar);
+  }
+  window.addEventListener('load', function () {
+    removeBackgroundQuickBar();
+    setTimeout(removeBackgroundQuickBar, 400);
+    setTimeout(removeBackgroundQuickBar, 1200);
+  });
+
+  if (typeof MutationObserver === 'function' && document.documentElement) {
+    var observer = new MutationObserver(function () { removeBackgroundQuickBar(); });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  }
+  window.vbkV58RemoveBackgroundQuickBar = removeBackgroundQuickBar;
+})();
+</script>
+
+
+<style id="vbkV58CustomersVTeamFastSwitchCss">
+  /* V58: Customers -> VTeam switch 1 sec nikkaama fast smooth.
+     Glass pill .48s -> .26s, press ripple .56s -> .34s. */
+  html body #mainApp #modeToggleTrack > #modeToggleThumb {
+    transition:
+      transform .26s cubic-bezier(.22,1,.36,1),
+      background .18s ease,
+      box-shadow .18s ease !important;
+    will-change: transform !important;
+  }
+  html body #mainApp #modeToggleTrack > button {
+    transition: color .14s ease, transform .12s ease, box-shadow .14s ease !important;
+  }
+  html body #mainApp #modeToggleTrack > button.v54-pressed::after {
+    animation-duration: .34s !important;
+  }
+  html body #mainApp #vteamOwnerSec.vbk-v32-wave,
+  html body #mainApp #vteamOwnerSec.vbk-v29-fade {
+    animation-duration: .22s !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html body #mainApp #modeToggleTrack > #modeToggleThumb,
+    html body #mainApp #modeToggleTrack > button { transition-duration: .01s !important; }
+    html body #mainApp #modeToggleTrack > button.v54-pressed::after { animation-duration: .01s !important; }
+  }
+</style>
+<script id="vbkV58CustomersVTeamFastSwitchJs">
+(function () {
+  'use strict';
+  /* VTeam press pannona (pointerdown) odane pill VTeam-ku slide start aagum;
+     heavy VTeam render mudiyura varaikkum Customers-laye nikkaadhu. */
+  document.addEventListener('pointerdown', function (event) {
+    var target = event && event.target;
+    var btn = target && target.closest ? target.closest('#modeToggleTrack > button#btnVTeamMode') : null;
+    if (!btn) return;
+    var track = document.getElementById('modeToggleTrack');
+    if (!track || track.dataset.v54Active !== 'customers') return;
+    track.dataset.v54Active = 'vteam';
+    track.style.setProperty('--v54-index', '3');
+    track.querySelectorAll(':scope > button').forEach(function (b) {
+      var active = b.id === 'btnVTeamMode';
+      b.classList.toggle('vt-nav-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+  }, true);
+})();
+</script>
+
 </body>
 
 </html>
