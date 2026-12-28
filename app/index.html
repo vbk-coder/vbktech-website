@@ -5007,7 +5007,7 @@
                     <div>
                         <label class="block text-[11px] text-slate-300 mb-1">New Password * <span
                                 class="text-[10px] text-amber-300">(Min 5 • No symbols)</span></label>
-                        <input id="fpNewPassword" type="password" minlength="5"
+                        <input id="fpNewPassword" type="password" minlength="8"
                             oninput="sanitizePasswordField(this, 'fpPassHint')"
                             placeholder="Min 5 letters/numbers (no symbols)"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
@@ -5124,7 +5124,7 @@
                     <div>
                         <label class="block text-[11px] text-slate-300 mb-1">Password * <span
                                 class="text-[10px] text-amber-300">(Min 5 • No symbols)</span></label>
-                        <input id="suPassword" type="password" minlength="5"
+                        <input id="suPassword" type="password" minlength="8"
                             oninput="sanitizePasswordField(this, 'suPassHint')"
                             placeholder="Min 5 letters/numbers (no symbols)"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
@@ -12231,7 +12231,7 @@
             const val = (pwd || '').trim();
             if (!val) return { ok: false, msg: 'Enter a password (minimum 5 characters, no symbols).' };
             if (/[^A-Za-z0-9]/.test(val)) return { ok: false, msg: 'Symbols and spaces are not allowed in password. Use letters and numbers only.' };
-            if (val.length < 5) return { ok: false, msg: 'Password must be at least 5 characters/digits long.' };
+            if (val.length < 8) return { ok: false, msg: 'Password must be at least 8 characters. Symbols are allowed.' };
             return { ok: true, val };
         }
 
@@ -15591,7 +15591,6 @@
         function quickGramPreset(g) { document.getElementById('looseGrams').value = g; calcLooseFromGrams(); }
         function calcLooseFromGrams() { const pid = String(document.getElementById('looseProductSelect')?.value || ''); const p = (currentUser.products || []).find(x => String(x.id) === pid), g = Number(document.getElementById('looseGrams')?.value || 0); if (p && g > 0) document.getElementById('looseRupees').value = Math.round((g / 1000) * p.sell); }
         function calcLooseFromRupees() { const pid = String(document.getElementById('looseProductSelect')?.value || ''); const p = (currentUser.products || []).find(x => String(x.id) === pid), r = Number(document.getElementById('looseRupees')?.value || 0); if (p && r > 0 && p.sell > 0) document.getElementById('looseGrams').value = Math.round((r / p.sell) * 1000); }
-        function addLooseToCart() { const pid = String(document.getElementById('looseProductSelect')?.value || ''); const p = (currentUser.products || []).find(x => String(x.id) === pid), g = Number(document.getElementById('looseGrams')?.value || 0), r = Number(document.getElementById('looseRupees')?.value || 0); if (!p || !g || !r) return; currentUser.cart = currentUser.cart || []; window.vbkMergeOrPushCartItem(currentUser.cart, { productId: p.id, name: `${p.name} (${g}g)`, qty: Number((g / 1000).toFixed(3)), price: p.sell, buy: p.buy || 0, customSubtotal: r, isLooseWeight: true, _baseProductName: p.name }); document.getElementById('looseGrams').value = ''; document.getElementById('looseRupees').value = ''; saveUser(); renderAll(); }
         window.vbkMergeOrPushCartItem = function (cart, entry) {
             if (!Array.isArray(cart) || !entry) return null;
             const pidStr = entry.productId != null ? String(entry.productId) : '';
@@ -15837,8 +15836,6 @@
             if (typeof renderFsAiCartV62 === 'function') renderFsAiCartV62();
         }
         window.setCartItemExactQty = setCartItemExactQty;
-
-        function getCartTotal() { return currentUser.cart.reduce((s, it) => s + (it.customSubtotal ? it.customSubtotal : Math.round(it.qty * it.price)), currentUser.extraCharge || 0); }
         function renderCart() { const extra = currentUser.extraCharge || 0; document.getElementById('extraChargeVal').textContent = `+₹${extra}`; document.getElementById('cartItemsList').innerHTML = currentUser.cart.length ? currentUser.cart.map((it, idx) => { const sub = it.customSubtotal ? it.customSubtotal : Math.round(it.qty * it.price); const metaStr = it.isOverridePrice ? `Custom Rate • Qty ${it.qty}` : (it.customSubtotal ? `₹${it.price}/kg × ${it.qty}` : `₹${it.price} × ${it.qty}`); const stkRedMark = typeof window.vbkGetCartStockBadgeHtml === 'function' ? window.vbkGetCartStockBadgeHtml(it, false) : ''; return `<div class="py-2 flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><div class="font-bold truncate">${it.name}</div><div class="text-slate-400">${metaStr}</div>${stkRedMark}</div><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="updateCartQty(${idx},-1)" class="w-6 h-6 rounded bg-slate-100 font-bold">-</button><input type="number" step="any" min="0" value="${it.qty}" onchange="setCartItemExactQty(${idx}, this.value)" aria-label="Cart Quantity" class="w-12 px-1 py-0.5 rounded border border-slate-300 bg-white text-slate-900 font-extrabold text-center text-[11px]" /><button type="button" onclick="updateCartQty(${idx},1)" class="w-6 h-6 rounded bg-slate-100 font-bold">+</button></div><div class="font-extrabold w-12 text-right shrink-0">₹${sub}</div></div>`; }).join('') : `<div class="py-5 text-center text-xs text-slate-400">Cart is empty.</div>`; document.getElementById('cartTotalDisplay').textContent = `₹${getCartTotal()}`; }
         function holdCurrentBill() { if (!currentUser.cart.length) return; currentUser.heldBills.push({ cart: JSON.parse(JSON.stringify(currentUser.cart)), extraCharge: currentUser.extraCharge || 0 }); currentUser.cart = []; currentUser.extraCharge = 0; saveUser(); renderAll(); }
         function recallHeldBill() { if (!currentUser.heldBills.length) return; const l = currentUser.heldBills.pop(); currentUser.cart = l.cart; currentUser.extraCharge = l.extraCharge; saveUser(); renderAll(); }
@@ -68226,6 +68223,35 @@ setTimeout(function(){normalize(window.currentUser);heartbeat(navigator.onLine?'
 })();
 </script>
 
+
+<style id="v45-align">
+/* V45 alignment 1-7 */
+#mainApp{padding-top:0!important}
+.vbk-mode-dock{margin:4px auto 6px!important;padding:0 10px!important}
+#royalHomeDashboard,#simpleView,#advanceView{padding-top:6px!important}
+@media(max-width:640px){
+ #hdrShopName{display:block!important;max-width:118px!important;font-size:10.5px!important}
+ #hdrSubInfo{display:inline-block!important;max-width:86px!important;font-size:8.5px!important;padding:2px 5px!important}
+ #hdrBrandName{font-size:.92rem!important}
+ .vbk-stocks-hero{display:flex!important;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden}
+ .vbk-stocks-hero-open{flex:0 0 auto!important;white-space:nowrap;padding:6px 9px!important}
+ /* simple tabs incl Loose equal, no overlap */
+ #simpleTabs,#simpleTabRail,.simple-tab-rail{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #simpleTabs button,#simpleTabRail button,.simple-tab-rail button{min-width:0!important;padding:8px 2px!important;font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:1024px){
+ .vbk-stocks-hero{width:100%!important;max-width:none!important}
+ #royalHomeDashboard{max-width:1280px!important}
+}
+@media(min-width:1600px){#royalHomeDashboard{max-width:1440px!important}}
+/* Top Sales card must not cover billing buttons */
+#topSalesBoard,.top-sales-card{position:relative!important;z-index:1!important;margin-bottom:12px!important;overflow:hidden}
+#simpleView button{position:relative;z-index:2}
+/* Stocks button beside voice not cut */
+#simpleView .grid,#simpleView [class*=grid]{min-width:0}
+#simpleView button{max-width:100%;min-width:0}
+html,body{overflow-x:clip!important}
+</style>
 </body>
 
 </html>
