@@ -62746,6 +62746,1886 @@ window.vbkCreateLiveMic = function (o) {
     gap: 8px !important;
   }
 </style>
+<style id="vbkLowStockCarCss">
+  /* =========================================================================
+     VBK CLEAN BILLING: REMOVE STOCKS QUICK TAB + ANIMATED LOW STOCK CAR TAB
+     Compact, zero-gap, silky 60fps pure CSS — Phone, Tablet & PC!
+     ========================================================================= */
+
+  /* 1) Completely remove Stocks & Billing quick tab/launcher (zero dead gap!) */
+  html body #vbkStocksBillingLaunch,
+  html body .vbk-stocks-billing-launch,
+  html body #royalHomeDashboard .vbk-stocks-hero {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Hide old ugly 166px car notice lane */
+  html body #vbkCarNoticeLane,
+  html body .vbk-car-lane {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  /* 2) Sleek Animated Low Stock Car Tab */
+  #vbkLowStockCarTab {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 62px;
+    padding: 7px 10px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #0b1622 0%, #101f2d 55%, #09131c 100%);
+    border: 1px solid rgba(245, 208, 118, 0.32);
+    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    box-sizing: border-box;
+    transition: transform .18s ease, border-color .2s ease, box-shadow .2s ease;
+    text-align: left;
+  }
+  #vbkLowStockCarTab:hover {
+    border-color: rgba(251, 191, 36, 0.65);
+    box-shadow: 0 12px 30px -12px rgba(245, 158, 11, 0.3);
+  }
+  #vbkLowStockCarTab:active {
+    transform: scale(0.985);
+  }
+  #vbkLowStockCarTab.is-alert {
+    border-color: rgba(251, 146, 60, 0.55);
+    background: linear-gradient(135deg, #1a120d 0%, #1c1512 50%, #0d1620 100%);
+  }
+
+  /* Animated highway lane */
+  .vbk-lc-road {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 46px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, rgba(2, 6, 12, 0.45) 0%, rgba(15, 23, 42, 0.85) 72%, rgba(30, 41, 59, 0.92) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+  }
+  /* Moving dashed highway markings */
+  .vbk-lc-dashes {
+    position: absolute;
+    left: -60px;
+    right: -60px;
+    bottom: 6px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, rgba(253, 230, 138, 0.65) 0 16px, transparent 16px 34px);
+    animation: vbkLcRoadMove 1.4s linear infinite;
+    will-change: transform;
+  }
+  @keyframes vbkLcRoadMove {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-34px, 0, 0); }
+  }
+
+  /* Moving Car + Rope + Notice Trailer rig */
+  .vbk-lc-rig {
+    position: absolute;
+    bottom: 7px;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    white-space: nowrap;
+    animation: vbkLcDrive 10.5s linear infinite;
+    will-change: transform;
+  }
+  @keyframes vbkLcDrive {
+    0%   { transform: translate3d(-210px, 0, 0); }
+    100% { transform: translate3d(calc(100vw + 40px), 0, 0); }
+  }
+  @media (min-width: 1024px) {
+    @keyframes vbkLcDrive {
+      0%   { transform: translate3d(-220px, 0, 0); }
+      100% { transform: translate3d(1180px, 0, 0); }
+    }
+  }
+  .vbk-lc-trailer {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #03150e;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+    border: 1px solid rgba(167, 243, 208, 0.6);
+    transform: translateY(-4px);
+    animation: vbkLcBounce 0.55s ease-in-out infinite alternate;
+  }
+  #vbkLowStockCarTab.is-alert .vbk-lc-trailer {
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    color: #1c0f02;
+    border-color: rgba(254, 240, 138, 0.85);
+    box-shadow: 0 3px 12px rgba(249, 115, 22, 0.45);
+  }
+  .vbk-lc-rope {
+    width: 14px;
+    height: 2px;
+    background: linear-gradient(90deg, #fde68a, #f59e0b);
+    transform: translateY(-2px);
+    flex-shrink: 0;
+  }
+  .vbk-lc-car-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    animation: vbkLcBounce 0.55s ease-in-out infinite alternate;
+  }
+  /* Headlight cone glow */
+  .vbk-lc-beam {
+    position: absolute;
+    right: -30px;
+    bottom: 7px;
+    width: 32px;
+    height: 16px;
+    background: linear-gradient(90deg, rgba(254, 240, 138, 0.55), transparent);
+    clip-path: polygon(0 38%, 100% 0%, 100% 100%, 0 62%);
+    pointer-events: none;
+  }
+  @keyframes vbkLcBounce {
+    0%   { transform: translateY(0px); }
+    100% { transform: translateY(-1.5px); }
+  }
+
+  /* Pinned Right-side CTA Pill (ALWAYS tappable & crisp!) */
+  .vbk-lc-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 900;
+    white-space: nowrap;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #041911;
+    box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.55);
+  }
+  #vbkLowStockCarTab.is-alert .vbk-lc-cta {
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    color: #1c0f02;
+    box-shadow: 0 4px 14px -4px rgba(249, 115, 22, 0.65);
+    animation: vbkLcPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes vbkLcPulse {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.16); }
+  }
+  @media (max-width: 400px) {
+    #vbkLowStockCarTab { min-height: 58px; padding: 6px 8px; gap: 7px; }
+    .vbk-lc-cta { padding: 6px 8px; font-size: 9.5px; }
+    .vbk-lc-trailer { font-size: 9.5px; padding: 3px 6px; }
+  }
+
+  /* 3) ZERO-GAP MASTER BILLING ORDER (Phone, Tablet & PC!) */
+  html body #simSec_billing:not(.hidden) {
+    gap: 10px !important;
+    padding-bottom: 70px !important;
+  }
+  html body #simSec_billing > #v6QuickBar             { order: 1 !important; }
+  html body #simSec_billing > #vbkLowStockCarTab      { order: 2 !important; }
+  html body #simSec_billing > #billingTopSalesTodayBar{ order: 3 !important; }
+  html body #simSec_billing > #billingAiHeroStage     { order: 4 !important; }
+  html body #simSec_billing > #vbkInstantScanCard     { order: 5 !important; }
+  html body #simSec_billing > #vbkMainBillCartCard    { order: 6 !important; }
+  html body #simSec_billing > #vbkMiniDashboard       { order: 7 !important; }
+
+  @media (min-width: 1024px) {
+    html body #simSec_billing:not(.hidden) {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+      gap: 12px !important;
+      align-items: start !important;
+    }
+    html body #simSec_billing > #v6QuickBar             { grid-column: 1 / -1 !important; grid-row: 1 !important; }
+    html body #simSec_billing > #vbkLowStockCarTab      { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+    html body #simSec_billing > #billingTopSalesTodayBar{ grid-column: 1 / -1 !important; grid-row: 3 !important; }
+    html body #simSec_billing > #billingAiHeroStage     { grid-column: 1 !important;      grid-row: 4 !important; }
+    html body #simSec_billing > #vbkInstantScanCard     { grid-column: 2 !important;      grid-row: 4 !important; }
+    html body #simSec_billing > #vbkMainBillCartCard    { grid-column: 1 !important;      grid-row: 5 !important; }
+    html body #simSec_billing > #vbkMiniDashboard       { grid-column: 2 !important;      grid-row: 5 !important; align-self: start !important; margin-top: 0 !important; }
+  }
+
+  /* Respect system Reduce Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .vbk-lc-dashes, .vbk-lc-rig, .vbk-lc-trailer, .vbk-lc-car-wrap, .vbk-lc-cta {
+      animation: none !important;
+    }
+    .vbk-lc-rig { transform: translate3d(12px, 0, 0) !important; }
+  }
+</style>
+<script id="vbkLowStockCarJs">
+(function () {
+  'use strict';
+
+  function getLowStocks() {
+    var prods = (window.currentUser && Array.isArray(window.currentUser.products)) ? window.currentUser.products : [];
+    return prods.filter(function (p) {
+      var st = Number(p && p.stock);
+      var lim = Number((p && (p.lowLimit || p.minStock)) || 5);
+      return Number.isFinite(st) && st <= lim;
+    });
+  }
+
+  function openLowStocks() {
+    try {
+      if (typeof window.setAppMode === 'function') window.setAppMode('advance');
+      if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('stocks');
+      setTimeout(function () {
+        var lowBtn = document.querySelector('#advSec_stocks button[onclick*="low"], #advSec_stocks [data-filter="low"]');
+        if (lowBtn) lowBtn.click();
+      }, 160);
+    } catch (_) {
+      if (typeof window.openAllStocksFullscreenModal === 'function') window.openAllStocksFullscreenModal('stocks');
+    }
+  }
+
+  function buildCarTab() {
+    var sec = document.getElementById('simSec_billing');
+    if (!sec) return;
+    var tab = document.getElementById('vbkLowStockCarTab');
+    if (!tab) {
+      tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = 'vbkLowStockCarTab';
+      tab.setAttribute('aria-label', 'Open Low Stock Items');
+      tab.innerHTML =
+        '<div class="vbk-lc-road">' +
+          '<div class="vbk-lc-dashes"></div>' +
+          '<div class="vbk-lc-rig">' +
+            '<span class="vbk-lc-trailer" id="vbkLcTrailerTxt">✓ All Stocks OK</span>' +
+            '<span class="vbk-lc-rope"></span>' +
+            '<span class="vbk-lc-car-wrap">' +
+              '<span class="vbk-lc-beam"></span>' +
+              '<svg width="46" height="26" viewBox="0 0 46 26" fill="none" aria-hidden="true">' +
+                '<rect x="2" y="9" width="27" height="12" rx="3" fill="#f5d076" stroke="#0b1220" stroke-width="1.2"/>' +
+                '<path d="M27 11h9l6 6v4H27V11z" fill="#2ee59d" stroke="#0b1220" stroke-width="1.2"/>' +
+                '<path d="M29 13h6l3.5 3.5H29V13z" fill="#0b1220" opacity="0.8"/>' +
+                '<circle cx="11" cy="21" r="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>' +
+                '<circle cx="34" cy="21" r="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>' +
+                '<circle cx="42.5" cy="17.5" r="1.7" fill="#fef08a"/>' +
+                '<text x="7.5" y="17.5" font-size="6.5" font-weight="900" fill="#06070a" font-family="sans-serif">VBK</text>' +
+              '</svg>' +
+            '</span>' +
+          '</div>' +
+        '</div>' +
+        '<span class="vbk-lc-cta" id="vbkLcCtaTxt">🚗 Stocks OK →</span>';
+      tab.addEventListener('click', openLowStocks);
+      sec.appendChild(tab);
+    }
+    updateCarTab();
+  }
+
+  function updateCarTab() {
+    var tab = document.getElementById('vbkLowStockCarTab');
+    if (!tab) return;
+    var lows = getLowStocks();
+    var n = lows.length;
+    var tr = document.getElementById('vbkLcTrailerTxt');
+    var cta = document.getElementById('vbkLcCtaTxt');
+    if (n > 0) {
+      tab.classList.add('is-alert');
+      if (tr) tr.textContent = '⚠ ' + n + ' Low Stock';
+      if (cta) cta.textContent = '⚠ ' + n + ' Low →';
+    } else {
+      tab.classList.remove('is-alert');
+      if (tr) tr.textContent = '✓ Stocks OK';
+      if (cta) cta.textContent = '🚗 Low Stock →';
+    }
+  }
+
+  function boot() {
+    buildCarTab();
+    if (typeof window.renderAll === 'function' && !window.renderAll._vbkLcWrapped) {
+      var orig = window.renderAll;
+      window.renderAll = function () {
+        var r = orig.apply(this, arguments);
+        updateCarTab();
+        return r;
+      };
+      window.renderAll._vbkLcWrapped = true;
+    }
+    setInterval(updateCarTab, 4000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', function () { setTimeout(boot, 500); });
+})();
+</script>
+
+
+<style id="vbkVTeamStyle">
+  /* =========================================================================
+     VSMART STORE — VTEAM ENTERPRISE UI/UX (DISTINCT PREMIUM WORKSPACE)
+     Supports Phone (360-430px), Tablet (768-1024px) & Windows (1366-1920px)
+     ========================================================================= */
+
+  /* 1) Top-level 4-Tab Main Navigation: Simple | Advance | Customers | VTeam */
+  html body .vbk-mode-dock #modeToggleTrack {
+    display: inline-grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: min(560px, calc(100vw - 20px)) !important;
+    max-width: 100% !important;
+    padding: 5px !important;
+    border-radius: 999px !important;
+    background: rgba(8, 14, 26, 0.92) !important;
+    border: 1px solid rgba(245, 208, 118, 0.28) !important;
+    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.72) !important;
+    box-sizing: border-box !important;
+  }
+  html body #modeToggleTrack > #modeToggleThumb {
+    display: none !important;
+  }
+  html body #modeToggleTrack > button {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 8px 6px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    color: #cbd5e1 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    transition: all .22s cubic-bezier(.22,1,.36,1) !important;
+    cursor: pointer;
+  }
+  html body #modeToggleTrack > button.vt-nav-active {
+    background: linear-gradient(135deg, #fbf2d0 0%, #f5d076 58%, #d4af37 100%) !important;
+    color: #060a14 !important;
+    font-weight: 900 !important;
+    box-shadow: 0 6px 18px -6px rgba(245, 208, 118, 0.65) !important;
+  }
+  html body #modeToggleTrack > button#btnVTeamMode.vt-nav-active {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #0ea5e9 100%) !important;
+    color: #fff !important;
+    border-color: rgba(165, 180, 252, 0.5) !important;
+    box-shadow: 0 6px 20px -6px rgba(99, 102, 241, 0.72) !important;
+  }
+  html body #modeToggleTrack > button#btnCustomersMode.vt-nav-active {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+    color: #03150e !important;
+    box-shadow: 0 6px 18px -6px rgba(16, 185, 129, 0.65) !important;
+  }
+  @media (max-width: 420px) {
+    html body .vbk-mode-dock #modeToggleTrack {
+      gap: 2px !important;
+      padding: 4px !important;
+    }
+    html body #modeToggleTrack > button {
+      font-size: 9.8px !important;
+      padding: 7px 2px !important;
+      gap: 2px !important;
+      letter-spacing: -0.02em !important;
+    }
+  }
+  /* Hide relocated Customers tab inside Advance bar (now top-level!) */
+  html body #advModeTab_customers {
+    display: none !important;
+  }
+
+  /* 2) "Are you Team?" button below Owner Login */
+  #vbkAreYouTeamWrap {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(15, 23, 42, 0.12);
+    text-align: center;
+  }
+  #btnAreYouTeam {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-weight: 800;
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    box-shadow: 0 8px 20px -10px rgba(30, 27, 75, 0.75);
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .2s ease;
+  }
+  #btnAreYouTeam:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -10px rgba(99, 102, 241, 0.65);
+  }
+
+  /* 3) Separate Full-Screen VTeam Login Page */
+  #vteamLoginScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    overflow-y: auto;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 15%, rgba(99, 102, 241, 0.28), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 85% 85%, rgba(16, 185, 129, 0.22), transparent 60%),
+      linear-gradient(160deg, #040712 0%, #091024 55%, #050a14 100%);
+    color: #f8fafc;
+    box-sizing: border-box;
+  }
+  #vteamLoginScreen.open {
+    display: flex;
+  }
+  .vt-login-card {
+    width: min(430px, 100%);
+    border-radius: 26px;
+    padding: 26px 22px;
+    background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(7, 11, 24, 0.96));
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    display: grid;
+    gap: 14px;
+    box-sizing: border-box;
+  }
+  .vt-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 12px;
+    background: rgba(2, 6, 23, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .vt-input:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
+  }
+  select.vt-input { padding-right: 10px; }
+  .vt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform .15s ease, filter .18s ease, box-shadow .2s ease;
+    white-space: nowrap;
+  }
+  .vt-btn:active { transform: scale(0.97); }
+  .vt-btn-primary {
+    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    color: #fff;
+    box-shadow: 0 10px 22px -10px rgba(99, 102, 241, 0.72);
+  }
+  .vt-btn-gold {
+    background: linear-gradient(135deg, #fbf2d0, #f5d076, #d4af37);
+    color: #060912;
+  }
+  .vt-btn-emerald {
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: #03150e;
+  }
+  .vt-btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    border-color: rgba(148, 163, 184, 0.24);
+  }
+  .vt-btn-danger {
+    background: rgba(225, 29, 72, 0.2);
+    color: #fda4af;
+    border-color: rgba(244, 63, 94, 0.42);
+  }
+
+  /* 4) Owner Top-Level Sections: Customers & VTeam */
+  #vteamOwnerSec,
+  #customersTopSec {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 14px 80px;
+    box-sizing: border-box;
+    color: #f8fafc;
+  }
+  .vt-shell-card {
+    border-radius: 22px;
+    background: linear-gradient(165deg, rgba(13, 19, 38, 0.96), rgba(7, 11, 22, 0.97));
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.85);
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .vt-subcard {
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  .vt-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 768px) {
+    .vt-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .vt-kpi {
+    border-radius: 15px;
+    padding: 12px 13px;
+    background: linear-gradient(155deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.85));
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .vt-kpi .k-lbl { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+  .vt-kpi .k-val { font-size: 20px; font-weight: 900; color: #f8fafc; margin-top: 3px; }
+  .vt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .vt-badge-cashier { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .vt-badge-manager { background: rgba(245, 208, 118, 0.2); color: #fde68a; border: 1px solid rgba(245,208,118,0.4); }
+  .vt-badge-stock   { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.38); }
+  .vt-badge-ok      { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+  .vt-badge-warn    { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .vt-badge-err     { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+  .vt-badge-cloud   { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border: 1px solid rgba(129,140,248,0.4); }
+
+  .vt-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .vt-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+    font-size: 12px;
+  }
+  .vt-table th {
+    text-align: left;
+    padding: 9px 10px;
+    background: rgba(2, 6, 23, 0.65);
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    white-space: nowrap;
+  }
+  .vt-table td {
+    padding: 9px 10px;
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    vertical-align: middle;
+  }
+  .vt-table tr:last-child td { border-bottom: 0; }
+
+  .vt-member-row-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(2, 6, 23, 0.55);
+    border: 1px solid rgba(129, 140, 248, 0.22);
+  }
+  @media (min-width: 768px) {
+    .vt-member-row-form {
+      grid-template-columns: 1.2fr 1fr 1fr 0.9fr auto;
+      align-items: center;
+    }
+  }
+  .vt-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .vt-tab-btn {
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .vt-tab-btn.active {
+    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    color: #fff;
+    border-color: rgba(165, 180, 252, 0.55);
+    box-shadow: 0 8px 20px -10px rgba(99, 102, 241, 0.72);
+  }
+
+  /* 5) DEDICATED ROLE-BASED VTEAM WORKSPACE SHELL (SIDEBAR + TOP BAR) */
+  #vteamWorkspaceShell {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: none;
+    background: linear-gradient(160deg, #040712 0%, #091024 60%, #040a14 100%);
+    color: #f8fafc;
+    overflow: hidden;
+  }
+  #vteamWorkspaceShell.open {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  @media (min-width: 960px) {
+    #vteamWorkspaceShell.open {
+      grid-template-columns: 248px 1fr;
+      grid-template-rows: 1fr;
+    }
+  }
+  .vt-ws-sidebar {
+    background: linear-gradient(180deg, #080e1f 0%, #050a16 100%);
+    border-bottom: 1px solid rgba(129, 140, 248, 0.22);
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+  }
+  @media (min-width: 960px) {
+    .vt-ws-sidebar {
+      border-bottom: 0;
+      border-right: 1px solid rgba(129, 140, 248, 0.22);
+      padding: 18px 14px;
+      height: 100vh;
+      overflow-y: auto;
+    }
+  }
+  .vt-ws-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .vt-ws-nav::-webkit-scrollbar { display: none; }
+  @media (min-width: 960px) {
+    .vt-ws-nav { flex-direction: column; overflow: visible; }
+  }
+  .vt-ws-nav button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all .18s ease;
+  }
+  .vt-ws-nav button.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(14, 165, 233, 0.85));
+    color: #fff;
+    border-color: rgba(165, 180, 252, 0.5);
+    box-shadow: 0 8px 18px -10px rgba(99, 102, 241, 0.8);
+  }
+  .vt-ws-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .vt-ws-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(8, 14, 28, 0.85);
+    backdrop-filter: blur(10px);
+  }
+  .vt-ws-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 14px;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  /* Hide owner-only chrome while inside a VTeam Workspace */
+  body.vbk-vteam-active #mainApp {
+    display: none !important;
+  }
+  body.vbk-vteam-active #floatingAiBtn,
+  body.vbk-vteam-active #floatingChatBtn {
+    display: none !important;
+  }
+</style>
+<script id="vbkVTeamScript">
+(function () {
+  'use strict';
+
+  var LS_MEMBERS  = 'vbk_vteam_members_v1';
+  var LS_SHIFTS   = 'vbk_vteam_shifts_v1';
+  var LS_LOGS     = 'vbk_vteam_stock_logs_v1';
+  var LS_SESSION  = 'vbk_vteam_session_v1';
+  var LS_SALES_LN = 'vbk_vteam_bill_links_v1';
+
+  var vtState = {
+    ownerTab: 'create',
+    analysisRange: 30,
+    cloudSynced: false,
+    members: [],
+    shifts: [],
+    stockLogs: [],
+    billLinks: [],
+    session: null,     // { token, member, shift, cloud }
+    wsTab: '',
+    portals: {}        // key -> { el, marker }
+  };
+
+  var _shiftTimer = null;
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(v, d) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : (d == null ? 0 : d);
+  }
+  function getSb() { return window.supabaseClient || null; }
+  function ownerUid() {
+    if (vtState.session && vtState.session.member && vtState.session.member.owner_id) {
+      return vtState.session.member.owner_id;
+    }
+    return (window.currentUser && (window.currentUser.supabaseUserId || window.currentUser.uniqueId)) || 'default';
+  }
+  function keyFor(base) { return base + ':' + ownerUid(); }
+  function loadLocal() {
+    try { vtState.members = JSON.parse(localStorage.getItem(keyFor(LS_MEMBERS)) || '[]') || []; } catch (_) { vtState.members = []; }
+    try { vtState.shifts = JSON.parse(localStorage.getItem(keyFor(LS_SHIFTS)) || '[]') || []; } catch (_) { vtState.shifts = []; }
+    try { vtState.stockLogs = JSON.parse(localStorage.getItem(keyFor(LS_LOGS)) || '[]') || []; } catch (_) { vtState.stockLogs = []; }
+    try { vtState.billLinks = JSON.parse(localStorage.getItem(keyFor(LS_SALES_LN)) || '[]') || []; } catch (_) { vtState.billLinks = []; }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(keyFor(LS_MEMBERS), JSON.stringify(vtState.members)); } catch (_) {}
+    try { localStorage.setItem(keyFor(LS_SHIFTS), JSON.stringify(vtState.shifts.slice(0, 300))); } catch (_) {}
+    try { localStorage.setItem(keyFor(LS_LOGS), JSON.stringify(vtState.stockLogs.slice(0, 400))); } catch (_) {}
+    try { localStorage.setItem(keyFor(LS_SALES_LN), JSON.stringify(vtState.billLinks.slice(0, 600))); } catch (_) {}
+  }
+
+  function toast(msg, kind) {
+    var el = document.getElementById('vtToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'vtToast';
+      el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:14px;font-size:12.5px;font-weight:800;box-shadow:0 18px 36px -12px rgba(0,0,0,.7);transition:opacity .2s ease;pointer-events:none;max-width:92vw;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.background = kind === 'error' ? '#be123c' : kind === 'warn' ? '#b45309' : '#065f46';
+    el.style.color = '#fff';
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.style.opacity = '0'; }, 3200);
+  }
+
+  function randCode(prefix, len) {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var out = '';
+    var arr = new Uint8Array(len);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for (var i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 255);
+    for (var j = 0; j < len; j++) out += chars[arr[j] % chars.length];
+    return prefix + '-' + out;
+  }
+
+  // Salted SHA-256 hash for local preview fallback (NEVER stores plaintext password!)
+  async function hashPasswordLocal(salt, pwd) {
+    var input = salt + '::' + String(pwd || '');
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      try {
+        var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+        return 'sha256$' + salt + '$' + Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      } catch (_) {}
+    }
+    // Lightweight fallback hash for insecure contexts (still salted & non-plaintext)
+    var h = 2166136261;
+    for (var i = 0; i < input.length; i++) { h ^= input.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'fnv$' + salt + '$' + (h >>> 0).toString(16);
+  }
+  async function verifyPasswordLocal(pwd, storedHash) {
+    if (!storedHash || storedHash.indexOf('$') === -1) return false;
+    var parts = storedHash.split('$');
+    if (parts.length !== 3) return false;
+    var computed = await hashPasswordLocal(parts[1], pwd);
+    return computed === storedHash;
+  }
+
+  function roleBadge(role) {
+    if (role === 'cashier_manager') return '<span class="vt-badge vt-badge-manager">👑 Cashier Manager</span>';
+    if (role === 'stock_updater')   return '<span class="vt-badge vt-badge-stock">📦 Stock Updater</span>';
+    return '<span class="vt-badge vt-badge-cashier">🧾 Cashier</span>';
+  }
+  function roleLabel(role) {
+    if (role === 'cashier_manager') return 'Cashier Manager';
+    if (role === 'stock_updater')   return 'Stock Updater';
+    return 'Cashier';
+  }
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch (_) { return String(iso); }
+  }
+  function fmtDur(startIso, endIso) {
+    if (!startIso) return '—';
+    var ms = Math.max(0, (endIso ? new Date(endIso).getTime() : Date.now()) - new Date(startIso).getTime());
+    var mins = Math.floor(ms / 60000);
+    var hrs = Math.floor(mins / 60);
+    var rem = mins % 60;
+    return hrs > 0 ? (hrs + 'h ' + rem + 'm') : (rem + 'm');
+  }
+  function fmtMoney(n) { return '₹' + Math.round(num(n, 0)).toLocaleString('en-IN'); }
+
+  // =========================================================================
+  // REAL INVENTORY CLASSIFIER (Expired, Near-Expiry, Low, High — ZERO FAKE DATA!)
+  // =========================================================================
+  function classifyInventory() {
+    var prods = (window.currentUser && Array.isArray(window.currentUser.products)) ? window.currentUser.products : [];
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var soonMs = now.getTime() + 30 * 86400000;
+    var expired = [], nearExpiry = [], low = [], high = [];
+    prods.forEach(function (p) {
+      if (!p) return;
+      var st = num(p.stock, 0);
+      var lim = num(p.lowLimit || p.minStock, 5);
+      var highLim = num(p.highLimit || p.maxStock, 50);
+      if (st <= lim) low.push(p);
+      if (st >= highLim) high.push(p);
+      if (p.expiry) {
+        var ed = new Date(p.expiry);
+        if (!isNaN(ed.getTime())) {
+          ed.setHours(0, 0, 0, 0);
+          if (ed.getTime() < now.getTime()) expired.push(p);
+          else if (ed.getTime() <= soonMs) nearExpiry.push(p);
+        }
+      }
+    });
+    return { all: prods, expired: expired, nearExpiry: nearExpiry, low: low, high: high };
+  }
+
+  // =========================================================================
+  // PORTAL HELPERS (REUSE REAL EXISTING MODULES — ZERO DUPLICATE LOGIC!)
+  // =========================================================================
+  function mountPortal(id, slotEl) {
+    var el = document.getElementById(id);
+    if (!el || !slotEl) return false;
+    if (!vtState.portals[id]) {
+      var marker = document.createComment('vt-portal-home-' + id);
+      el.parentNode.insertBefore(marker, el);
+      vtState.portals[id] = { el: el, marker: marker, wasHidden: el.classList.contains('hidden') };
+    }
+    el.classList.remove('hidden');
+    el.style.display = '';
+    slotEl.appendChild(el);
+    return true;
+  }
+  function restoreAllPortals() {
+    Object.keys(vtState.portals).forEach(function (id) {
+      var rec = vtState.portals[id];
+      if (!rec || !rec.el || !rec.marker || !rec.marker.parentNode) return;
+      rec.marker.parentNode.insertBefore(rec.el, rec.marker);
+      rec.marker.parentNode.removeChild(rec.marker);
+      if (rec.wasHidden) rec.el.classList.add('hidden');
+      delete vtState.portals[id];
+    });
+  }
+
+  // =========================================================================
+  // TOP-LEVEL 4-TAB NAVIGATION: Simple | Advance | Customers | VTeam
+  // =========================================================================
+  function setNavActive(activeId) {
+    ['btnSimpleMode', 'btnAdvanceMode', 'btnCustomersMode', 'btnVTeamMode'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle('vt-nav-active', id === activeId);
+    });
+  }
+
+  function ensureTopNavAndSections() {
+    var track = document.getElementById('modeToggleTrack');
+    if (track && !document.getElementById('btnCustomersMode')) {
+      var cBtn = document.createElement('button');
+      cBtn.type = 'button';
+      cBtn.id = 'btnCustomersMode';
+      cBtn.innerHTML = '🪙 Customers';
+      cBtn.onclick = function () { window.vtOpenTopTab('customers'); };
+      track.appendChild(cBtn);
+
+      var tBtn = document.createElement('button');
+      tBtn.type = 'button';
+      tBtn.id = 'btnVTeamMode';
+      tBtn.innerHTML = '🛡 VTeam';
+      tBtn.onclick = function () { window.vtOpenTopTab('vteam'); };
+      track.appendChild(tBtn);
+    }
+
+    var mainApp = document.getElementById('mainApp');
+    if (mainApp && !document.getElementById('customersTopSec')) {
+      var cSec = document.createElement('section');
+      cSec.id = 'customersTopSec';
+      cSec.className = 'hidden';
+      cSec.innerHTML = '<div id="vtCustomersMount"></div>';
+      mainApp.appendChild(cSec);
+    }
+    if (mainApp && !document.getElementById('vteamOwnerSec')) {
+      var vSec = document.createElement('section');
+      vSec.id = 'vteamOwnerSec';
+      vSec.className = 'hidden';
+      mainApp.appendChild(vSec);
+    }
+
+    // Wrap setAppMode once so clicking Simple / Advance hides Customers / VTeam cleanly!
+    if (typeof window.setAppMode === 'function' && !window.setAppMode._vbkVtWrapped) {
+      var orig = window.setAppMode;
+      window.setAppMode = function (mode) {
+        var cs = document.getElementById('customersTopSec');
+        var vs = document.getElementById('vteamOwnerSec');
+        if (cs) cs.classList.add('hidden');
+        if (vs) vs.classList.add('hidden');
+        if (mode === 'simple' || mode === 'advance') {
+          restoreAllPortals();
+          setNavActive(mode === 'simple' ? 'btnSimpleMode' : 'btnAdvanceMode');
+        }
+        return orig.apply(this, arguments);
+      };
+      window.setAppMode._vbkVtWrapped = true;
+    }
+  }
+
+  window.vtOpenTopTab = function (tab) {
+    ensureTopNavAndSections();
+    var sim = document.getElementById('simpleView');
+    var adv = document.getElementById('advanceView');
+    var home = document.getElementById('royalHomeDashboard');
+    var cs = document.getElementById('customersTopSec');
+    var vs = document.getElementById('vteamOwnerSec');
+    if (sim) sim.classList.add('hidden');
+    if (adv) adv.classList.add('hidden');
+    if (home) home.classList.add('hidden');
+    if (cs) cs.classList.add('hidden');
+    if (vs) vs.classList.add('hidden');
+
+    if (tab === 'customers') {
+      setNavActive('btnCustomersMode');
+      cs.classList.remove('hidden');
+      // Relocate REAL existing Customer Book section into top-level Customers tab!
+      if (!document.getElementById('advSec_customers') && typeof window.setAdvanceTab === 'function') {
+        try { window.setAdvanceTab('customers'); } catch (_) {}
+      }
+      var mount = document.getElementById('vtCustomersMount');
+      if (mount) mountPortal('advSec_customers', mount);
+      // Trigger existing loader if present
+      var custBtn = document.getElementById('advModeTab_customers');
+      if (custBtn && typeof custBtn.onclick === 'function') {
+        try {
+          var prevHidden = adv && adv.classList.contains('hidden');
+          if (typeof window.loadAndRenderCustomerBook === 'function') window.loadAndRenderCustomerBook();
+          else if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('customers');
+          if (prevHidden && adv) adv.classList.add('hidden');
+          if (mount) mountPortal('advSec_customers', mount);
+        } catch (_) {}
+      }
+      return;
+    }
+    if (tab === 'vteam') {
+      restoreAllPortals();
+      setNavActive('btnVTeamMode');
+      vs.classList.remove('hidden');
+      renderOwnerVTeamDashboard();
+      return;
+    }
+  };
+
+  // =========================================================================
+  // "ARE YOU TEAM?" BUTTON + FULL-SCREEN SEPARATE VTEAM LOGIN SCREEN
+  // =========================================================================
+  function injectAreYouTeamButton() {
+    if (document.getElementById('vbkAreYouTeamWrap')) return;
+    var loginSubmit = document.getElementById('btnMainLoginSubmit');
+    if (!loginSubmit) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'vbkAreYouTeamWrap';
+    wrap.innerHTML = '<button type="button" id="btnAreYouTeam">🛡 Are you Team? Team Login →</button>';
+    var anchor = loginSubmit.closest('.btn-wrap') || loginSubmit.parentElement || loginSubmit;
+    anchor.insertAdjacentElement('afterend', wrap);
+    document.getElementById('btnAreYouTeam').addEventListener('click', window.vtOpenLoginScreen);
+  }
+
+  function ensureTeamLoginScreen() {
+    if (document.getElementById('vteamLoginScreen')) return;
+    var el = document.createElement('div');
+    el.id = 'vteamLoginScreen';
+    el.innerHTML =
+      '<div class="vt-login-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+            '<div style="width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#6366f1,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 10px 24px -10px rgba(99,102,241,.8)">🛡</div>' +
+            '<div><div style="font-size:18px;font-weight:900;letter-spacing:-.02em">VTeam Portal</div>' +
+            '<div style="font-size:11px;color:#94a3b8;font-weight:700">VSmart Store · Secure Shift Login</div></div>' +
+          '</div>' +
+          '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtCloseLoginScreen()">← Owner</button>' +
+        '</div>' +
+        '<form id="vtLoginForm" style="display:grid;gap:12px" onsubmit="event.preventDefault();window.vtSubmitLogin()">' +
+          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">VTeam ID</label>' +
+          '<input id="vtLogId" class="vt-input" placeholder="e.g. VTM-4K8P2" autocomplete="username" required /></div>' +
+          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">VTeam Password</label>' +
+          '<div style="display:flex;gap:6px"><input id="vtLogPwd" type="password" class="vt-input" placeholder="Enter your password" autocomplete="current-password" required />' +
+          '<button type="button" class="vt-btn vt-btn-ghost" onclick="var i=document.getElementById(\'vtLogPwd\');i.type=i.type===\'password\'?\'text\':\'password\'">👁</button></div></div>' +
+          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">Shift ID <span style="color:#6ee7b7;font-weight:700">(Optional for Cashier if permitted)</span></label>' +
+          '<input id="vtLogShift" class="vt-input" placeholder="e.g. SHF-9A2C" autocomplete="off" /></div>' +
+          '<div id="vtLogErr" style="display:none;padding:9px 11px;border-radius:11px;background:rgba(225,29,72,.18);border:1px solid rgba(244,63,94,.42);color:#fda4af;font-size:12px;font-weight:700"></div>' +
+          '<button type="submit" id="vtLogBtn" class="vt-btn vt-btn-primary" style="height:46px;font-size:13.5px;width:100%">Start Shift &amp; Sign In →</button>' +
+        '</form>' +
+        '<div style="font-size:10.5px;color:#64748b;text-align:center;line-height:1.45">Credentials &amp; Shift IDs are assigned by your Store Owner. All shifts are logged with start &amp; end time.</div>' +
+      '</div>';
+    document.body.appendChild(el);
+  }
+
+  window.vtOpenLoginScreen = function () {
+    ensureTeamLoginScreen();
+    var err = document.getElementById('vtLogErr');
+    if (err) err.style.display = 'none';
+    document.getElementById('vteamLoginScreen').classList.add('open');
+  };
+  window.vtCloseLoginScreen = function () {
+    var el = document.getElementById('vteamLoginScreen');
+    if (el) el.classList.remove('open');
+  };
+
+  window.vtSubmitLogin = async function () {
+    var vid = (document.getElementById('vtLogId').value || '').trim();
+    var pwd = document.getElementById('vtLogPwd').value || '';
+    var shf = (document.getElementById('vtLogShift').value || '').trim().toUpperCase();
+    var err = document.getElementById('vtLogErr');
+    var btn = document.getElementById('vtLogBtn');
+    err.style.display = 'none';
+    if (!vid || !pwd) { err.textContent = 'Enter VTeam ID and Password.'; err.style.display = 'block'; return; }
+
+    btn.disabled = true; btn.textContent = 'Verifying Shift...';
+    var deviceLabel = (/iPhone|iPad|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop') + ' VTeam';
+    try {
+      var sb = getSb();
+      var loggedIn = null;
+      if (sb) {
+        try {
+          var res = await sb.rpc('vteam_login', { p_vteam_id: vid, p_password: pwd, p_shift_id: shf || null, p_device_label: deviceLabel });
+          if (!res.error && res.data) {
+            if (!res.data.ok) {
+              err.textContent = res.data.error || 'Invalid credentials'; err.style.display = 'block'; return;
+            }
+            loggedIn = { token: res.data.session_token, member: res.data.member, shift: res.data.shift, cloud: true };
+          }
+        } catch (_) {}
+      }
+
+      // Local-first fallback if Supabase migration isn't deployed yet
+      if (!loggedIn) {
+        loadLocal();
+        var m = vtState.members.find(function (x) { return String(x.vteam_id || '').toLowerCase() === vid.toLowerCase(); });
+        if (!m) { err.textContent = 'Invalid VTeam ID or Password.'; err.style.display = 'block'; return; }
+        if (!m.is_active) { err.textContent = 'Account deactivated by Owner.'; err.style.display = 'block'; return; }
+        var okPwd = await verifyPasswordLocal(pwd, m.password_hash);
+        if (!okPwd) { err.textContent = 'Invalid VTeam ID or Password.'; err.style.display = 'block'; return; }
+
+        var useShift = shf;
+        if (m.role === 'cashier' && m.allow_no_shift && !useShift) {
+          useShift = randCode('OPEN', 4);
+        } else {
+          if (!useShift) { err.textContent = 'Shift ID is required for your role.'; err.style.display = 'block'; return; }
+          if (m.assigned_shift_id && String(m.assigned_shift_id).toUpperCase() !== useShift) {
+            err.textContent = 'Shift ID does not match your assigned Shift ID.'; err.style.display = 'block'; return;
+          }
+        }
+        // Prevent simultaneous reuse of the same active Shift ID!
+        var conflict = vtState.shifts.find(function (s) {
+          return s.status === 'active' && String(s.shift_code || '').toUpperCase() === useShift && s.member_id !== m.id;
+        });
+        if (conflict) {
+          err.textContent = 'Shift ID "' + useShift + '" is currently active with ' + (conflict.member_name || 'another member') + '. Close that shift first.';
+          err.style.display = 'block'; return;
+        }
+        var shiftRow = vtState.shifts.find(function (s) { return s.status === 'active' && s.member_id === m.id; });
+        if (!shiftRow) {
+          shiftRow = {
+            id: 'shf-' + Date.now(), member_id: m.id, member_name: m.name, vteam_id: m.vteam_id,
+            role: m.role, shift_code: useShift, status: 'active',
+            started_at: new Date().toISOString(), ended_at: null, device_label: deviceLabel
+          };
+          vtState.shifts.unshift(shiftRow);
+          saveLocal();
+        }
+        loggedIn = {
+          token: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2),
+          member: {
+            id: m.id, owner_id: ownerUid(), name: m.name, vteam_id: m.vteam_id,
+            role: m.role, can_view_payments: Boolean(m.can_view_payments),
+            shop_name: (window.currentUser && window.currentUser.shopName) || 'VSmart Store'
+          },
+          shift: shiftRow, cloud: false
+        };
+      }
+
+      vtState.session = loggedIn;
+      try { localStorage.setItem(LS_SESSION, JSON.stringify(loggedIn)); } catch (_) {}
+      window.vtCloseLoginScreen();
+      await enterTeamWorkspace();
+      toast('Shift started: ' + loggedIn.shift.shift_code + ' ✓', 'ok');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Start Shift & Sign In →';
+    }
+  };
+
+  window.vtCloseShiftAndLogout = async function () {
+    if (!confirm('Close your current shift and sign out?')) return;
+    var s = vtState.session;
+    if (s && s.cloud && getSb()) {
+      try { await getSb().rpc('vteam_close_shift_logout', { p_session_token: s.token }); } catch (_) {}
+    } else if (s && s.shift) {
+      loadLocal();
+      var found = vtState.shifts.find(function (x) { return x.id === s.shift.id; });
+      if (found) { found.status = 'closed'; found.ended_at = new Date().toISOString(); saveLocal(); }
+    }
+    restoreAllPortals();
+    clearInterval(_shiftTimer);
+    vtState.session = null;
+    try { localStorage.removeItem(LS_SESSION); } catch (_) {}
+    document.body.classList.remove('vbk-vteam-active');
+    var ws = document.getElementById('vteamWorkspaceShell');
+    if (ws) ws.classList.remove('open');
+    document.getElementById('authScreen')?.classList.remove('hidden');
+    toast('Shift closed & logged out ✓', 'ok');
+  };
+
+  // =========================================================================
+  // OWNER VTEAM DASHBOARD: A. CREATE TEAM  |  B. ANALYSIS
+  // =========================================================================
+  async function syncOwnerFromCloud() {
+    var sb = getSb();
+    if (!sb) { vtState.cloudSynced = false; loadLocal(); return; }
+    try {
+      var [mRes, aRes] = await Promise.all([
+        sb.rpc('vteam_owner_list_members'),
+        sb.rpc('vteam_owner_get_analysis', { p_days: vtState.analysisRange })
+      ]);
+      if (!mRes.error && Array.isArray(mRes.data)) {
+        vtState.cloudSynced = true;
+        vtState.members = mRes.data;
+        if (!aRes.error && aRes.data && aRes.data.ok) {
+          vtState.shifts = aRes.data.shifts || [];
+          vtState.stockLogs = aRes.data.stock_logs || [];
+          vtState._cloudBills = aRes.data.bills || [];
+        }
+        return;
+      }
+    } catch (_) {}
+    vtState.cloudSynced = false;
+    loadLocal();
+  }
+
+  function renderOwnerVTeamDashboard() {
+    var root = document.getElementById('vteamOwnerSec');
+    if (!root) return;
+    loadLocal();
+    root.innerHTML =
+      '<div class="vt-shell-card">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">' +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+            '<div style="width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#6366f1,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:20px">🛡</div>' +
+            '<div><h2 style="margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em">VTeam Command Center</h2>' +
+            '<div style="font-size:11.5px;color:#94a3b8;font-weight:700">Role-based access, shift control &amp; live team analytics</div></div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<span class="vt-badge ' + (vtState.cloudSynced ? 'vt-badge-cloud' : 'vt-badge-warn') + '">' + (vtState.cloudSynced ? '☁ Cloud Synced' : '💾 Local Preview') + '</span>' +
+            '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtRefreshOwner()">🔄 Refresh</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vt-tabs-bar">' +
+          '<button type="button" class="vt-tab-btn ' + (vtState.ownerTab === 'create' ? 'active' : '') + '" onclick="window.vtSwitchOwnerTab(\'create\')">➕ Create Team</button>' +
+          '<button type="button" class="vt-tab-btn ' + (vtState.ownerTab === 'analysis' ? 'active' : '') + '" onclick="window.vtSwitchOwnerTab(\'analysis\')">📊 Analysis</button>' +
+        '</div>' +
+        '<div id="vtOwnerTabBody"></div>' +
+      '</div>';
+    if (vtState.ownerTab === 'create') renderCreateTeamTab();
+    else renderAnalysisTab();
+
+    // Non-blocking cloud sync refresh
+    syncOwnerFromCloud().then(function () {
+      var badge = document.querySelector('#vteamOwnerSec .vt-badge-cloud, #vteamOwnerSec .vt-badge-warn');
+      if (badge) {
+        badge.className = 'vt-badge ' + (vtState.cloudSynced ? 'vt-badge-cloud' : 'vt-badge-warn');
+        badge.textContent = vtState.cloudSynced ? '☁ Cloud Synced' : '💾 Local Preview';
+      }
+      if (vtState.ownerTab === 'create') renderMembersList();
+      else renderAnalysisTab();
+    });
+  }
+
+  window.vtRefreshOwner = function () {
+    syncOwnerFromCloud().then(function () {
+      renderOwnerVTeamDashboard();
+      toast('VTeam refreshed ✓', 'ok');
+    });
+  };
+  window.vtSwitchOwnerTab = function (t) {
+    vtState.ownerTab = t;
+    renderOwnerVTeamDashboard();
+  };
+
+  function makeBatchRowHtml(idx) {
+    return '<div class="vt-member-row-form" data-vt-row="' + idx + '">' +
+      '<input class="vt-input" data-f="name" placeholder="Member Name *" required />' +
+      '<input class="vt-input" data-f="password" type="password" placeholder="Password (min 4) *" required />' +
+      '<select class="vt-input" data-f="role">' +
+        '<option value="cashier">Cashier</option>' +
+        '<option value="cashier_manager">Cashier Manager</option>' +
+        '<option value="stock_updater">Stock Updater</option>' +
+      '</select>' +
+      '<input class="vt-input" data-f="shift" placeholder="Shift ID (auto)" />' +
+      '<button type="button" class="vt-btn vt-btn-danger" onclick="this.parentElement.remove()" title="Remove row">✕</button>' +
+    '</div>';
+  }
+
+  function renderCreateTeamTab() {
+    var body = document.getElementById('vtOwnerTabBody');
+    if (!body) return;
+    body.innerHTML =
+      '<div class="vt-subcard" style="margin-bottom:14px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<div><h3 style="margin:0;font-size:15px;font-weight:900">Add Team Members</h3>' +
+          '<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8">Auto-generates unique VTeam ID &amp; Shift ID per member. Passwords are hashed &amp; never shown again.</p></div>' +
+          '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtAddMemberRow()">➕ Add Another Member</button>' +
+        '</div>' +
+        '<form id="vtBatchCreateForm" onsubmit="event.preventDefault();window.vtSubmitBatchCreate()" style="display:grid;gap:8px">' +
+          '<div id="vtBatchRows" style="display:grid;gap:8px">' + makeBatchRowHtml(0) + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:4px">' +
+            '<button type="submit" id="vtBatchSubmitBtn" class="vt-btn vt-btn-primary">✨ Create &amp; Generate Credentials</button>' +
+          '</div>' +
+        '</form>' +
+        '<div id="vtNewCredsBox" style="margin-top:12px"></div>' +
+      '</div>' +
+      '<div class="vt-subcard">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<h3 style="margin:0;font-size:15px;font-weight:900">Existing Team Members (<span id="vtMemberCount">0</span>)</h3>' +
+        '</div>' +
+        '<div id="vtMembersList" style="display:grid;gap:8px"></div>' +
+      '</div>';
+    renderMembersList();
+  }
+
+  window.vtAddMemberRow = function () {
+    var box = document.getElementById('vtBatchRows');
+    if (!box) return;
+    box.insertAdjacentHTML('beforeend', makeBatchRowHtml(box.children.length));
+  };
+
+  window.vtSubmitBatchCreate = async function () {
+    var rows = Array.from(document.querySelectorAll('#vtBatchRows .vt-member-row-form'));
+    var toCreate = [];
+    for (var i = 0; i < rows.length; i++) {
+      var name = (rows[i].querySelector('[data-f="name"]').value || '').trim();
+      var pwd  = rows[i].querySelector('[data-f="password"]').value || '';
+      var role = rows[i].querySelector('[data-f="role"]').value;
+      var shf  = (rows[i].querySelector('[data-f="shift"]').value || '').trim().toUpperCase();
+      if (!name || pwd.length < 4) return toast('Every row needs Name and Password (min 4 chars)', 'error');
+      toCreate.push({ name: name, password: pwd, role: role, shift: shf || null });
+    }
+    var btn = document.getElementById('vtBatchSubmitBtn');
+    btn.disabled = true; btn.textContent = 'Creating...';
+    var created = [];
+    var sb = getSb();
+    try {
+      for (var j = 0; j < toCreate.length; j++) {
+        var item = toCreate[j];
+        var doneCloud = false;
+        if (sb && vtState.cloudSynced) {
+          try {
+            var r = await sb.rpc('vteam_owner_create_member', {
+              p_name: item.name, p_password: item.password, p_role: item.role,
+              p_shift_id: item.shift, p_allow_no_shift: item.role === 'cashier',
+              p_can_view_payments: false
+            });
+            if (!r.error && r.data && r.data.ok) {
+              created.push({ member: r.data.member, tempPassword: item.password });
+              doneCloud = true;
+            }
+          } catch (_) {}
+        }
+        if (!doneCloud) {
+          var salt = randCode('S', 6);
+          var hash = await hashPasswordLocal(salt, item.password);
+          var m = {
+            id: 'mem-' + Date.now() + '-' + j,
+            name: item.name,
+            vteam_id: randCode('VTM', 5),
+            password_hash: hash,
+            role: item.role,
+            assigned_shift_id: item.shift || randCode('SHF', 4),
+            allow_no_shift: item.role === 'cashier',
+            can_view_payments: false, // STRICT DEFAULT: Disabled!
+            is_active: true,
+            created_at: new Date().toISOString()
+          };
+          vtState.members.unshift(m);
+          created.push({ member: m, tempPassword: item.password });
+        }
+      }
+      saveLocal();
+      if (vtState.cloudSynced) await syncOwnerFromCloud();
+      document.getElementById('vtBatchRows').innerHTML = makeBatchRowHtml(0);
+      renderMembersList();
+      var credsBox = document.getElementById('vtNewCredsBox');
+      if (credsBox) {
+        credsBox.innerHTML =
+          '<div style="padding:12px;border-radius:14px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.45)">' +
+            '<div style="font-size:12.5px;font-weight:900;color:#6ee7b7;margin-bottom:8px">✅ Created! Save these credentials now (passwords are hashed &amp; never displayed again)</div>' +
+            created.map(function (c) {
+              var m = c.member;
+              var copyTxt = 'VSmart VTeam | Name: ' + m.name + ' | Role: ' + roleLabel(m.role) + ' | VTeam ID: ' + m.vteam_id + ' | Password: ' + c.tempPassword + ' | Shift ID: ' + m.assigned_shift_id;
+              return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(2,6,23,.65);margin-bottom:6px;font-size:12px">' +
+                '<div><b>' + esc(m.name) + '</b> ' + roleBadge(m.role) +
+                '<div style="font-family:monospace;color:#fde68a;margin-top:2px">ID: <b>' + esc(m.vteam_id) + '</b> · Pwd: <b>' + esc(c.tempPassword) + '</b> · Shift: <b>' + esc(m.assigned_shift_id) + '</b></div></div>' +
+                '<button type="button" class="vt-btn vt-btn-ghost" onclick="navigator.clipboard?.writeText(\'' + esc(copyTxt).replace(/'/g, "\\'") + '\');this.textContent=\'Copied ✓\'">📋 Copy</button>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+      }
+      toast('Created ' + created.length + ' team member(s) ✓', 'ok');
+    } finally {
+      btn.disabled = false; btn.textContent = '✨ Create & Generate Credentials';
+    }
+  };
+
+  function renderMembersList() {
+    var box = document.getElementById('vtMembersList');
+    var cnt = document.getElementById('vtMemberCount');
+    if (cnt) cnt.textContent = String(vtState.members.length);
+    if (!box) return;
+    if (!vtState.members.length) {
+      box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:12px">No team members yet. Create your first member above.</div>';
+      return;
+    }
+    box.innerHTML = vtState.members.map(function (m) {
+      var isMgr = m.role === 'cashier_manager';
+      return '<div style="padding:12px;border-radius:14px;background:rgba(2,6,23,.6);border:1px solid rgba(148,163,184,.18);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">' +
+        '<div style="min-width:200px">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">' +
+            '<b style="font-size:13.5px">' + esc(m.name) + '</b> ' + roleBadge(m.role) +
+            (m.is_active ? '<span class="vt-badge vt-badge-ok">● Active</span>' : '<span class="vt-badge vt-badge-err">● Disabled</span>') +
+          '</div>' +
+          '<div style="font-size:11.5px;color:#94a3b8;margin-top:3px;font-family:monospace">' +
+            'ID: <b style="color:#e2e8f0">' + esc(m.vteam_id) + '</b> · Shift: <b style="color:#fde68a">' + esc(m.assigned_shift_id || 'Any') + '</b>' +
+            (m.role === 'cashier' ? (' · No-Shift Login: ' + (m.allow_no_shift ? 'ON' : 'OFF')) : '') +
+            (isMgr ? (' · Payments: ' + (m.can_view_payments ? '<span style="color:#6ee7b7">ALLOWED</span>' : '<span style="color:#fda4af">LOCKED</span>')) : '') +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+          (isMgr ? '<button type="button" class="vt-btn ' + (m.can_view_payments ? 'vt-btn-emerald' : 'vt-btn-ghost') + '" onclick="window.vtTogglePayPerm(\'' + esc(m.id) + '\',' + (!m.can_view_payments) + ')">' + (m.can_view_payments ? '💰 Payments: ON' : '🔒 Payments: OFF') + '</button>' : '') +
+          '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtEditMember(\'' + esc(m.id) + '\')">✏️ Edit</button>' +
+          '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtResetPwd(\'' + esc(m.id) + '\')">🔑 Reset Pwd</button>' +
+          '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtToggleActive(\'' + esc(m.id) + '\',' + (!m.is_active) + ')">' + (m.is_active ? 'Deactivate' : 'Activate') + '</button>' +
+          '<button type="button" class="vt-btn vt-btn-danger" onclick="window.vtDeleteMember(\'' + esc(m.id) + '\')">Delete</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  async function updateMemberField(id, patch) {
+    var sb = getSb();
+    if (sb && vtState.cloudSynced) {
+      var r = await sb.rpc('vteam_owner_update_member', Object.assign({ p_id: id }, patch));
+      if (!r.error) { await syncOwnerFromCloud(); renderMembersList(); return; }
+    }
+    loadLocal();
+    var m = vtState.members.find(function (x) { return x.id === id; });
+    if (!m) return;
+    if (patch.p_name != null) m.name = patch.p_name;
+    if (patch.p_role != null) { m.role = patch.p_role; m.allow_no_shift = m.role === 'cashier'; if (m.role !== 'cashier_manager') m.can_view_payments = false; }
+    if (patch.p_assigned_shift_id != null) m.assigned_shift_id = patch.p_assigned_shift_id.toUpperCase();
+    if (patch.p_can_view_payments != null && m.role === 'cashier_manager') m.can_view_payments = Boolean(patch.p_can_view_payments);
+    if (patch.p_is_active != null) {
+      m.is_active = Boolean(patch.p_is_active);
+      if (!m.is_active) {
+        vtState.shifts.forEach(function (s) { if (s.member_id === id && s.status === 'active') { s.status = 'closed'; s.ended_at = new Date().toISOString(); } });
+      }
+    }
+    saveLocal();
+    renderMembersList();
+  }
+  window.vtTogglePayPerm = function (id, next) { updateMemberField(id, { p_can_view_payments: next }).then(function () { toast(next ? 'Payment access ENABLED for Manager' : 'Payment access REVOKED for Manager', 'ok'); }); };
+  window.vtToggleActive  = function (id, next) { updateMemberField(id, { p_is_active: next }).then(function () { toast(next ? 'Member activated' : 'Member deactivated & shifts closed', 'ok'); }); };
+  window.vtEditMember    = function (id) {
+    var m = vtState.members.find(function (x) { return x.id === id; });
+    if (!m) return;
+    var n = prompt('Edit Member Name:', m.name); if (!n || !n.trim()) return;
+    var s = prompt('Assigned Shift ID:', m.assigned_shift_id || '');
+    var r = prompt('Role (cashier / cashier_manager / stock_updater):', m.role);
+    if (r && ['cashier','cashier_manager','stock_updater'].indexOf(r.trim()) === -1) return toast('Invalid role', 'error');
+    updateMemberField(id, { p_name: n.trim(), p_assigned_shift_id: (s || '').trim() || m.assigned_shift_id, p_role: (r || m.role).trim() }).then(function () { toast('Member updated ✓', 'ok'); });
+  };
+  window.vtResetPwd = async function (id) {
+    var np = prompt('New password (min 4 characters):');
+    if (!np || np.length < 4) return;
+    var sb = getSb();
+    if (sb && vtState.cloudSynced) {
+      var r = await sb.rpc('vteam_owner_reset_password', { p_id: id, p_new_password: np });
+      if (!r.error) return toast('Password reset & sessions revoked ✓', 'ok');
+    }
+    loadLocal();
+    var m = vtState.members.find(function (x) { return x.id === id; });
+    if (m) { m.password_hash = await hashPasswordLocal(randCode('S', 6), np); saveLocal(); toast('Password reset (local) ✓', 'ok'); }
+  };
+  window.vtDeleteMember = async function (id) {
+    if (!confirm('Delete this VTeam member permanently?')) return;
+    var sb = getSb();
+    if (sb && vtState.cloudSynced) {
+      await sb.rpc('vteam_owner_delete_member', { p_id: id });
+      await syncOwnerFromCloud();
+    } else {
+      vtState.members = vtState.members.filter(function (x) { return x.id !== id; });
+      saveLocal();
+    }
+    renderMembersList();
+    toast('Member deleted', 'ok');
+  };
+
+  function renderAnalysisTab() {
+    var body = document.getElementById('vtOwnerTabBody');
+    if (!body) return;
+    var inv = classifyInventory();
+    var allSales = (vtState.cloudSynced && Array.isArray(vtState._cloudBills)) ? vtState._cloudBills : ((window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : []);
+    var payBreak = {};
+    var totalSalesAmt = 0;
+    allSales.forEach(function (s) {
+      var amt = num(s.total, 0);
+      totalSalesAmt += amt;
+      var pm = String(s.payment_mode || s.mode || 'Cash');
+      payBreak[pm] = (payBreak[pm] || 0) + amt;
+    });
+
+    // Cashier-wise stats
+    var byCashier = {};
+    vtState.members.filter(function (m) { return m.role === 'cashier' || m.role === 'cashier_manager'; }).forEach(function (m) {
+      byCashier[m.id] = { name: m.name, vid: m.vteam_id, role: m.role, bills: 0, sales: 0, shifts: 0 };
+    });
+    allSales.forEach(function (s) {
+      var cid = s.vteam_member_id;
+      if (cid && byCashier[cid]) { byCashier[cid].bills++; byCashier[cid].sales += num(s.total, 0); }
+    });
+    vtState.shifts.forEach(function (sh) {
+      if (byCashier[sh.member_id]) byCashier[sh.member_id].shifts++;
+    });
+
+    var cashierRows = Object.values(byCashier).map(function (c) {
+      return '<tr><td><b>' + esc(c.name) + '</b> <span style="color:#94a3b8;font-size:10px">' + esc(c.vid) + '</span></td><td>' + roleBadge(c.role) + '</td><td>' + c.shifts + '</td><td>' + c.bills + '</td><td><b style="color:#6ee7b7">' + fmtMoney(c.sales) + '</b></td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">No cashiers created yet</td></tr>';
+
+    var payRows = Object.keys(payBreak).map(function (k) {
+      return '<div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;background:rgba(2,6,23,.55);font-size:12px"><span>' + esc(k) + '</span><b style="color:#fde68a">' + fmtMoney(payBreak[k]) + '</b></div>';
+    }).join('') || '<div style="font-size:12px;color:#94a3b8">No bill payments recorded yet.</div>';
+
+    var shiftRows = vtState.shifts.slice(0, 40).map(function (sh) {
+      return '<tr><td><b>' + esc(sh.member_name || '—') + '</b></td><td>' + esc(sh.shift_code) + '</td><td>' + fmtTime(sh.started_at) + '</td><td>' + fmtTime(sh.ended_at) + '</td><td>' + fmtDur(sh.started_at, sh.ended_at) + '</td><td><span class="vt-badge ' + (sh.status === 'active' ? 'vt-badge-ok' : 'vt-badge-warn') + '">' + esc(sh.status) + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8">No shifts recorded yet</td></tr>';
+
+    var stockRows = vtState.stockLogs.slice(0, 30).map(function (l) {
+      return '<tr><td>' + esc(l.actor_name || 'Owner') + '</td><td>' + esc(l.product_name) + '</td><td>' + esc(l.method || 'manual') + '</td><td>' + num(l.delta_qty, 0) + '</td><td>' + num(l.new_stock, 0) + '</td><td>' + fmtTime(l.created_at) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8">No stock update activity yet</td></tr>';
+
+    body.innerHTML =
+      '<div class="vt-kpi-grid" style="margin-bottom:14px">' +
+        '<div class="vt-kpi"><div class="k-lbl">Total Team</div><div class="k-val">' + vtState.members.length + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Total Bills</div><div class="k-val">' + allSales.length + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Total Sales</div><div class="k-val" style="color:#6ee7b7">' + fmtMoney(totalSalesAmt) + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Active Shifts</div><div class="k-val" style="color:#fde68a">' + vtState.shifts.filter(function (s) { return s.status === 'active'; }).length + '</div></div>' +
+      '</div>' +
+      '<div style="display:grid;gap:14px">' +
+        '<div class="vt-subcard">' +
+          '<h3 style="margin:0 0 10px;font-size:15px;font-weight:900">🧾 Cashier Analysis &amp; Performance</h3>' +
+          '<div class="vt-table-wrap" style="margin-bottom:10px"><table class="vt-table"><thead><tr><th>Member</th><th>Role</th><th>Shifts</th><th>Bills</th><th>Sales</th></tr></thead><tbody>' + cashierRows + '</tbody></table></div>' +
+          '<div style="font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:6px">Payment Method Breakdown</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px">' + payRows + '</div>' +
+        '</div>' +
+        '<div class="vt-subcard">' +
+          '<h3 style="margin:0 0 10px;font-size:15px;font-weight:900">📦 Stock Updater Analysis &amp; Live Inventory Health</h3>' +
+          '<div class="vt-kpi-grid" style="margin-bottom:10px">' +
+            '<div class="vt-kpi"><div class="k-lbl">Total Products</div><div class="k-val">' + inv.all.length + '</div></div>' +
+            '<div class="vt-kpi"><div class="k-lbl">Expired</div><div class="k-val" style="color:#fda4af">' + inv.expired.length + '</div></div>' +
+            '<div class="vt-kpi"><div class="k-lbl">Near Expiry (≤30d)</div><div class="k-val" style="color:#fcd34d">' + inv.nearExpiry.length + '</div></div>' +
+            '<div class="vt-kpi"><div class="k-lbl">Low / High Stock</div><div class="k-val" style="font-size:16px">' + inv.low.length + ' / ' + inv.high.length + '</div></div>' +
+          '</div>' +
+          '<div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Updated By</th><th>Product</th><th>Method</th><th>Delta</th><th>New Stock</th><th>Time</th></tr></thead><tbody>' + stockRows + '</tbody></table></div>' +
+        '</div>' +
+        '<div class="vt-subcard">' +
+          '<h3 style="margin:0 0 10px;font-size:15px;font-weight:900">⏱ Shift History</h3>' +
+          '<div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Member</th><th>Shift ID</th><th>Start</th><th>End</th><th>Duration</th><th>Status</th></tr></thead><tbody>' + shiftRows + '</tbody></table></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // =========================================================================
+  // ROLE-BASED WORKSPACES: CASHIER | CASHIER MANAGER | STOCK UPDATER
+  // =========================================================================
+  function ensureWorkspaceShell() {
+    if (document.getElementById('vteamWorkspaceShell')) return;
+    var sh = document.createElement('div');
+    sh.id = 'vteamWorkspaceShell';
+    sh.innerHTML =
+      '<aside class="vt-ws-sidebar">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+          '<div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🛡</div>' +
+          '<div style="min-width:0"><div id="vtWsBrand" style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">VTeam</div>' +
+          '<div id="vtWsRoleBadge" style="margin-top:2px"></div></div>' +
+        '</div>' +
+        '<nav class="vt-ws-nav" id="vtWsNav"></nav>' +
+        '<div style="margin-top:auto;display:grid;gap:6px">' +
+          '<button type="button" class="vt-btn vt-btn-danger" style="width:100%" onclick="window.vtCloseShiftAndLogout()">⏹ Close Shift &amp; Logout</button>' +
+        '</div>' +
+      '</aside>' +
+      '<div class="vt-ws-main">' +
+        '<header class="vt-ws-topbar">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<b id="vtWsName" style="font-size:13.5px"></b>' +
+            '<span id="vtWsShiftPill" class="vt-badge vt-badge-cloud">Shift: —</span>' +
+            '<span id="vtWsTimer" style="font-size:11px;font-family:monospace;color:#94a3b8">0m</span>' +
+          '</div>' +
+          '<span id="vtWsCloudBadge" class="vt-badge vt-badge-ok">Active</span>' +
+        '</header>' +
+        '<div class="vt-ws-body" id="vtWsBody"></div>' +
+      '</div>';
+    document.body.appendChild(sh);
+  }
+
+  function renderRecentStockPanel(targetEl) {
+    var inv = classifyInventory();
+    function listHtml(items, emptyTxt, extraFn) {
+      if (!items.length) return '<div style="font-size:12px;color:#94a3b8;padding:8px 0">' + emptyTxt + '</div>';
+      return '<div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Product</th><th>Stock</th><th>Price</th><th>Info</th></tr></thead><tbody>' +
+        items.slice(0, 60).map(function (p) {
+          return '<tr><td><b>' + esc(p.name || 'Item') + '</b></td><td>' + num(p.stock, 0) + ' ' + esc(p.unit || '') + '</td><td>' + fmtMoney(p.normal_price || p.sell) + '</td><td>' + extraFn(p) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    var logsHtml = vtState.stockLogs.slice(0, 40).map(function (l) {
+      return '<tr><td>' + esc(l.product_name) + '</td><td>' + esc(l.actor_name || '—') + '</td><td>' + esc(l.method || 'manual') + '</td><td>' + num(l.delta_qty, 0) + '</td><td>' + num(l.new_stock, 0) + '</td><td>' + fmtTime(l.created_at) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8">No stock updates recorded yet</td></tr>';
+
+    targetEl.innerHTML =
+      '<div class="vt-kpi-grid" style="margin-bottom:14px">' +
+        '<div class="vt-kpi"><div class="k-lbl">All Products</div><div class="k-val">' + inv.all.length + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Expired</div><div class="k-val" style="color:#fda4af">' + inv.expired.length + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Approaching Expiry</div><div class="k-val" style="color:#fcd34d">' + inv.nearExpiry.length + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Low / High Stock</div><div class="k-val" style="font-size:16px">' + inv.low.length + ' / ' + inv.high.length + '</div></div>' +
+      '</div>' +
+      '<div style="display:grid;gap:12px">' +
+        '<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">1. Recent Stock Update History</h3><div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Product</th><th>By</th><th>Method</th><th>Delta</th><th>New Stock</th><th>Time</th></tr></thead><tbody>' + logsHtml + '</tbody></table></div></div>' +
+        '<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">2. Newly Added Products</h3>' + listHtml(inv.all.slice(0, 12), 'No products found.', function (p) { return esc(p.category || 'General'); }) + '</div>' +
+        '<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">3. Products Approaching Expiry (≤30 days)</h3>' + listHtml(inv.nearExpiry, 'No products near expiry.', function (p) { return '<span class="vt-badge vt-badge-warn">' + esc(p.expiry) + '</span>'; }) + '</div>' +
+        '<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">4. Expired Products</h3>' + listHtml(inv.expired, 'No expired products.', function (p) { return '<span class="vt-badge vt-badge-err">' + esc(p.expiry) + '</span>'; }) + '</div>' +
+        '<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">5. Low-Stock Products</h3>' + listHtml(inv.low, 'No low-stock products.', function () { return '<span class="vt-badge vt-badge-warn">Low</span>'; }) + '</div>' +
+        '<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">6. High-Stock Products</h3>' + listHtml(inv.high, 'No high-stock products.', function () { return '<span class="vt-badge vt-badge-ok">High</span>'; }) + '</div>' +
+        '<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">7. Latest Inventory Summary</h3><div style="font-size:12px;color:#cbd5e1">Total SKUs: <b>' + inv.all.length + '</b> · Total Units: <b>' + inv.all.reduce(function (a, p) { return a + num(p.stock, 0); }, 0) + '</b></div></div>' +
+      '</div>';
+  }
+
+  function renderManagerDashboard(targetEl) {
+    var m = vtState.session.member;
+    var allowPay = Boolean(m.can_view_payments);
+    var sales = (window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : [];
+    var activeCashiers = vtState.shifts.filter(function (s) { return s.status === 'active' && s.role === 'cashier'; }).length;
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var todayBills = sales.filter(function (s) { return String(s.created_at || s.time || '').slice(0, 10) === todayStr; });
+    var todayTotal = todayBills.reduce(function (a, s) { return a + num(s.total, 0); }, 0);
+    var todayProfit = todayBills.reduce(function (a, s) { return a + num(s.profit, 0); }, 0);
+
+    var payCard = allowPay
+      ? '<div class="vt-kpi"><div class="k-lbl">Today\'s Sales</div><div class="k-val" style="color:#6ee7b7">' + fmtMoney(todayTotal) + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Today\'s Profit</div><div class="k-val" style="color:#fde68a">' + fmtMoney(todayProfit) + '</div></div>'
+      : '<div class="vt-kpi"><div class="k-lbl">Today\'s Sales</div><div class="k-val" style="font-size:13px;color:#fda4af">🔒 Locked</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Profit Analysis</div><div class="k-val" style="font-size:13px;color:#fda4af">🔒 Owner Approval</div></div>';
+
+    var shiftRows = vtState.shifts.slice(0, 30).map(function (sh) {
+      return '<tr><td><b>' + esc(sh.member_name) + '</b></td><td>' + roleBadge(sh.role) + '</td><td>' + esc(sh.shift_code) + '</td><td>' + fmtTime(sh.started_at) + '</td><td><span class="vt-badge ' + (sh.status === 'active' ? 'vt-badge-ok' : 'vt-badge-warn') + '">' + esc(sh.status) + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">No shift activity yet</td></tr>';
+
+    targetEl.innerHTML =
+      '<div class="vt-kpi-grid" style="margin-bottom:14px">' +
+        '<div class="vt-kpi"><div class="k-lbl">Active Cashiers</div><div class="k-val">' + activeCashiers + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Today\'s Bills</div><div class="k-val">' + todayBills.length + '</div></div>' +
+        payCard +
+      '</div>' +
+      (!allowPay ? '<div class="vt-subcard" style="margin-bottom:12px;border-color:rgba(244,63,94,.38);color:#fda4af;font-size:12px">🔒 <b>Payment &amp; Profit data is locked.</b> Ask your Store Owner to enable Payment Permission inside VTeam → Create Team.</div>' : '') +
+      '<div class="vt-subcard" style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">Active &amp; Recent Shifts</h3><div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Member</th><th>Role</th><th>Shift ID</th><th>Start</th><th>Status</th></tr></thead><tbody>' + shiftRows + '</tbody></table></div></div>' +
+      '<div id="vtMgrRecentSlot"></div>';
+    renderRecentStockPanel(document.getElementById('vtMgrRecentSlot'));
+  }
+
+  window.vtSwitchWsTab = function (tabKey) {
+    restoreAllPortals();
+    vtState.wsTab = tabKey;
+    document.querySelectorAll('#vtWsNav button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tabKey);
+    });
+    var body = document.getElementById('vtWsBody');
+    if (!body) return;
+    body.innerHTML = '';
+    var role = vtState.session && vtState.session.member && vtState.session.member.role;
+
+    if (tabKey === 'billing') {
+      if (role === 'stock_updater') { body.innerHTML = '<div class="vt-subcard">Access denied.</div>'; return; }
+      mountPortal('simSec_billing', body);
+    } else if (tabKey === 'loose') {
+      if (role === 'stock_updater') { body.innerHTML = '<div class="vt-subcard">Access denied.</div>'; return; }
+      mountPortal('simSec_loose', body);
+    } else if (tabKey === 'stocks') {
+      mountPortal('advSec_stocks', body);
+    } else if (tabKey === 'stock_update') {
+      if (role === 'cashier') { body.innerHTML = '<div class="vt-subcard">Cashier role has view-only stock access.</div>'; return; }
+      mountPortal('advSec_scan', body);
+    } else if (tabKey === 'recent') {
+      renderRecentStockPanel(body);
+    } else if (tabKey === 'manager_home') {
+      renderManagerDashboard(body);
+    }
+  };
+
+  async function enterTeamWorkspace() {
+    ensureWorkspaceShell();
+    var s = vtState.session;
+    if (!s || !s.member) return;
+    var m = s.member;
+    var role = m.role;
+
+    if (s.cloud && getSb()) {
+      try {
+        var wd = await getSb().rpc('vteam_get_workspace_data', { p_session_token: s.token });
+        if (wd.data && wd.data.ok) {
+          m.can_view_payments = Boolean(wd.data.can_view_payments);
+          if (Array.isArray(wd.data.stock_logs)) vtState.stockLogs = wd.data.stock_logs;
+          if (Array.isArray(wd.data.shifts)) vtState.shifts = wd.data.shifts;
+          window.currentUser = Object.assign(window.currentUser || {}, {
+            uniqueId: 'VTEAM:' + m.vteam_id,
+            supabaseUserId: m.owner_id,
+            name: m.name,
+            shopName: m.shop_name || 'VSmart Store',
+            storeCategory: m.store_category || 'Retail Shop',
+            products: wd.data.products || [],
+            sales: wd.data.sales || [],
+            cart: []
+          });
+        }
+      } catch (_) {}
+    } else {
+      loadLocal();
+    }
+
+    document.getElementById('authScreen')?.classList.add('hidden');
+    document.body.classList.add('vbk-vteam-active');
+    document.getElementById('vtWsBrand').textContent = m.shop_name || 'VSmart Store';
+    document.getElementById('vtWsRoleBadge').innerHTML = roleBadge(role);
+    document.getElementById('vtWsName').textContent = m.name + ' (' + m.vteam_id + ')';
+    document.getElementById('vtWsShiftPill').textContent = 'Shift: ' + ((s.shift && s.shift.shift_code) || 'OPEN');
+    document.getElementById('vtWsCloudBadge').textContent = s.cloud ? '☁ Cloud Synced' : '💾 Local Preview';
+
+    var tabs = [];
+    if (role === 'cashier') {
+      tabs = [
+        { k: 'billing', label: '🧾 Billing' },
+        { k: 'loose',   label: '⚖ Loose Billing' },
+        { k: 'stocks',  label: '📦 View Stocks' }
+      ];
+    } else if (role === 'cashier_manager') {
+      tabs = [
+        { k: 'manager_home', label: '📊 Manager Desk' },
+        { k: 'billing',      label: '🧾 Billing' },
+        { k: 'stock_update', label: '➕ Stock Update' },
+        { k: 'stocks',       label: '📦 Inventory' },
+        { k: 'recent',       label: '🕒 Recent Activity' }
+      ];
+    } else {
+      tabs = [
+        { k: 'stock_update', label: '➕ Stock Update' },
+        { k: 'stocks',       label: '📦 Inventory' },
+        { k: 'recent',       label: '🕒 Recent' }
+      ];
+    }
+    var nav = document.getElementById('vtWsNav');
+    nav.innerHTML = tabs.map(function (t) {
+      return '<button type="button" data-tab="' + t.k + '" onclick="window.vtSwitchWsTab(\'' + t.k + '\')">' + t.label + '</button>';
+    }).join('');
+
+    document.getElementById('vteamWorkspaceShell').classList.add('open');
+    window.vtSwitchWsTab(tabs[0].k);
+
+    clearInterval(_shiftTimer);
+    var tick = function () {
+      var el = document.getElementById('vtWsTimer');
+      if (el && vtState.session && vtState.session.shift) {
+        el.textContent = fmtDur(vtState.session.shift.started_at, null);
+      }
+    };
+    tick();
+    _shiftTimer = setInterval(tick, 30000);
+  }
+
+  // Wrap checkoutBill & addNewProduct non-invasively to attribute bills & stock updates!
+  function wrapRealActions() {
+    if (typeof window.checkoutBill === 'function' && !window.checkoutBill._vbkVtWrapped) {
+      var origCk = window.checkoutBill;
+      window.checkoutBill = function (mode) {
+        if (vtState.session && vtState.session.member.role === 'stock_updater') {
+          toast('Stock Updater cannot create bills', 'error'); return;
+        }
+        var r = origCk.apply(this, arguments);
+        var sale = window.lastGeneratedSaleObj;
+        if (sale && vtState.session && vtState.session.member) {
+          var m = vtState.session.member, sh = vtState.session.shift;
+          sale.vteam_member_id = m.id;
+          sale.vteam_member_name = m.name;
+          sale.vteam_shift_code = sh ? sh.shift_code : '';
+          if (vtState.session.cloud && getSb()) {
+            getSb().rpc('vteam_record_bill', {
+              p_session_token: vtState.session.token,
+              p_total: num(sale.total, 0),
+              p_profit: num(sale.profit, 0),
+              p_payment_mode: String(mode || 'Cash'),
+              p_items: sale.items || []
+            }).catch(function () {});
+          }
+        }
+        return r;
+      };
+      window.checkoutBill._vbkVtWrapped = true;
+    }
+
+    if (typeof window.addNewProduct === 'function' && !window.addNewProduct._vbkVtWrapped) {
+      var origAdd = window.addNewProduct;
+      window.addNewProduct = function () {
+        if (vtState.session && vtState.session.member.role === 'cashier') {
+          toast('Cashier role has view-only stock access', 'error'); return;
+        }
+        var beforeLen = (window.currentUser && window.currentUser.products || []).length;
+        var res = origAdd.apply(this, arguments);
+        if (window.currentUser && window.currentUser.products && window.currentUser.products.length > beforeLen) {
+          var np = window.currentUser.products[0];
+          if (np) {
+            var actor = (vtState.session && vtState.session.member) ? vtState.session.member.name : 'Owner';
+            var entry = {
+              id: 'log-' + Date.now(), actor_type: vtState.session ? 'vteam' : 'owner',
+              actor_member_id: vtState.session ? vtState.session.member.id : null,
+              actor_name: actor, method: 'manual', product_id: String(np.id || ''),
+              product_name: np.name || 'Item', delta_qty: num(np.stock, 0),
+              new_stock: num(np.stock, 0), created_at: new Date().toISOString()
+            };
+            vtState.stockLogs.unshift(entry);
+            saveLocal();
+            if (vtState.session && vtState.session.cloud && getSb()) {
+              getSb().rpc('vteam_record_stock_change', {
+                p_session_token: vtState.session.token, p_method: 'manual',
+                p_product_id: entry.product_id, p_product_name: entry.product_name,
+                p_delta_qty: entry.delta_qty, p_new_stock: entry.new_stock
+              }).catch(function () {});
+            }
+          }
+        }
+        return res;
+      };
+      window.addNewProduct._vbkVtWrapped = true;
+    }
+  }
+
+  function bootVTeam() {
+    ensureTopNavAndSections();
+    injectAreYouTeamButton();
+    ensureTeamLoginScreen();
+    wrapRealActions();
+
+    // Auto-restore active VTeam shift session across reload
+    try {
+      var raw = localStorage.getItem(LS_SESSION);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.token && parsed.member) {
+          vtState.session = parsed;
+          if (parsed.cloud && getSb()) {
+            getSb().rpc('vteam_verify_session', { p_session_token: parsed.token }).then(function (r) {
+              if (r.data && r.data.ok) {
+                vtState.session.member = r.data.member;
+                vtState.session.shift = r.data.shift;
+                enterTeamWorkspace();
+              } else {
+                localStorage.removeItem(LS_SESSION);
+                vtState.session = null;
+              }
+            }).catch(function () { enterTeamWorkspace(); });
+          } else {
+            enterTeamWorkspace();
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootVTeam);
+  else bootVTeam();
+  window.addEventListener('load', function () { setTimeout(bootVTeam, 400); });
+})();
+</script>
 </body>
 
 </html>
