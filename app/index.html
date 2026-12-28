@@ -66128,6 +66128,168 @@ html body.vbk-v29-top-active #mainApp .vbk-tab-rail-advance{
   }
 }
 </style>
+<!-- V32 ONLY: tab switch double/mara fix + smooth waves animation, no jump.
+     Vera edhuvum mathala. Pazhaya slide/curl/fade + child cascade tab-la
+     jump/double feel kuduthuchu; ippo ore wave, ore press-la stick aagum. -->
+<style id="vbk-v32-tab-waves-css">
+/* Pazhaya competing tab animations kill — Simple/Advance sections mattum.
+   Signup/home/drawer animations touch pannala. */
+html body #mainApp #simpleView,
+html body #mainApp #advanceView{
+  animation:none!important;
+}
+html body #mainApp #simpleView.tab-slide-in,
+html body #mainApp #advanceView.tab-slide-in,
+html body #mainApp #simpleView.mode-anim-left,
+html body #mainApp #simpleView.mode-anim-right,
+html body #mainApp #advanceView.mode-anim-left,
+html body #mainApp #advanceView.mode-anim-right,
+html body #mainApp [id^="simSec_"].tab-slide-in,
+html body #mainApp [id^="advSec_"].tab-slide-in,
+html body #mainApp [id^="simSec_"].vbk-v29-fade,
+html body #mainApp [id^="advSec_"].vbk-v29-fade,
+html body #mainApp #simpleView.vbk-v29-fade,
+html body #mainApp #advanceView.vbk-v29-fade,
+html body #mainApp [id^="simSec_"].v6-page-curl,
+html body #mainApp [id^="advSec_"].v6-page-curl{
+  animation:none!important;
+  transform:none!important;
+}
+html body #mainApp [id^="simSec_"].tab-slide-in>*,
+html body #mainApp [id^="advSec_"].tab-slide-in>*{
+  animation:none!important;
+}
+/* Smooth waves: layout jump illa, transform/opacity mattum.
+   Chinna undulation — keezha irundhu mel ezhundhu settle aagum. */
+@keyframes vbkV32Wave{
+  0%{opacity:.45;transform:translate3d(0,6px,0) scale(.9985)}
+  45%{opacity:.92;transform:translate3d(0,-1.5px,0) scale(1.0012)}
+  72%{opacity:1;transform:translate3d(0,.8px,0) scale(.9997)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+html body #mainApp .vbk-v32-wave{
+  animation:vbkV32Wave .44s cubic-bezier(.22,1,.36,1) both!important;
+  transform-origin:50% 0;
+  will-change:transform,opacity;
+}
+@media(prefers-reduced-motion:reduce){
+  html body #mainApp .vbk-v32-wave{animation-duration:.01s!important}
+}
+</style>
+<script id="vbk-v32-tab-waves-js">
+(function(){
+  'use strict';
+  if(window.__vbkV32TabWaves)return;
+  window.__vbkV32TabWaves=true;
+
+  var switchToken=0;
+  var lastKey='';
+  var lastAt=0;
+  var waveTimer=null;
+  var waveTarget=null;
+
+  function el(id){return document.getElementById(id);}
+  function shown(node){return !!(node&&!node.classList.contains('hidden'));}
+  function topActive(){return shown(el('customersTopSec'))||shown(el('vteamOwnerSec'));}
+  function restrictedAdvance(){
+    var cls=document.body?document.body.className:'';
+    return /vbk-cashier-mode|vbk-role-cashier|vbk-emp-temp-mode/.test(cls);
+  }
+  function targetFor(name,arg){
+    if(name==='setAppMode')return el(arg==='advance'?'advanceView':'simpleView');
+    if(name==='setSimpleTab')return el('simSec_'+arg);
+    if(name==='setAdvanceTab')return el('advSec_'+arg);
+    return null;
+  }
+  /* Ore press-la intended section stick aaganum. Guard/interval
+     thirumba hide pannina, user rendu thadava press pannaama
+     visibility mattum re-apply aagum (full render/animation illa). */
+  function enforce(name,arg){
+    var target=targetFor(name,arg);
+    if(!target)return;
+    if(name==='setAppMode'){
+      if(arg==='advance'&&restrictedAdvance())return;
+      var sim=el('simpleView'),adv=el('advanceView');
+      if(!sim||!adv)return;
+      if(arg==='advance'){adv.classList.remove('hidden');sim.classList.add('hidden');}
+      else{sim.classList.remove('hidden');adv.classList.add('hidden');}
+      var cs=el('customersTopSec'),vs=el('vteamOwnerSec');
+      if(cs)cs.classList.add('hidden');
+      if(vs)vs.classList.add('hidden');
+      if(document.body){
+        document.body.classList.toggle('vbk-v29-simple-active',arg!=='advance');
+        document.body.classList.toggle('vbk-v29-advance-active',arg==='advance');
+        document.body.classList.remove('vbk-v29-top-active');
+      }
+      return;
+    }
+    var keys=name==='setSimpleTab'
+      ?['billing','loose','stocks_ai','profit']
+      :['analysis','scan','stocks','history','b2b','customers'];
+    var prefix=name==='setSimpleTab'?'simSec_':'advSec_';
+    keys.forEach(function(k){
+      var sec=el(prefix+k);
+      if(!sec)return;
+      if(k===arg)sec.classList.remove('hidden');
+      else if(!(name==='setAdvanceTab'&&k==='customers'&&topActive()))sec.classList.add('hidden');
+    });
+  }
+  function cleanOldAnim(node){
+    if(!node)return;
+    node.classList.remove('tab-slide-in','mode-anim-left','mode-anim-right','vbk-v29-fade','v6-page-curl');
+  }
+  /* Mode + tab rendu call vandhaalum (Simple->Profit maari)
+     kadaisi target-ku ore wave mattum. Double animation illa. */
+  function scheduleWave(target){
+    if(!target)return;
+    waveTarget=target;
+    if(waveTimer)clearTimeout(waveTimer);
+    waveTimer=setTimeout(function(){
+      waveTimer=null;
+      var node=waveTarget;
+      waveTarget=null;
+      if(!node||node.classList.contains('hidden'))return;
+      cleanOldAnim(node);
+      node.classList.remove('vbk-v32-wave');
+      void node.offsetWidth;
+      node.classList.add('vbk-v32-wave');
+      setTimeout(function(){node.classList.remove('vbk-v32-wave');},520);
+    },16);
+  }
+  function wrap(name){
+    var orig=window[name];
+    if(typeof orig!=='function'||orig._v32)return;
+    var wrapped=function(arg){
+      var key=name+':'+String(arg);
+      var now=Date.now();
+      var target=targetFor(name,arg);
+      /* Duplicate call (guard/handler rendu thadava) — target already
+         visible-na marubadiyum render/animation pannaadha. */
+      if(key===lastKey&&now-lastAt<400&&shown(target))return;
+      lastKey=key;
+      lastAt=now;
+      var token=++switchToken;
+      var r=orig.apply(this,arguments);
+      enforce(name,arg);
+      cleanOldAnim(targetFor(name,arg));
+      scheduleWave(targetFor(name,arg));
+      [70,220].forEach(function(ms){
+        setTimeout(function(){
+          if(token!==switchToken)return;
+          var t=targetFor(name,arg);
+          if(t&&t.classList.contains('hidden'))enforce(name,arg);
+        },ms);
+      });
+      return r;
+    };
+    wrapped._v32=true;
+    window[name]=wrapped;
+  }
+  wrap('setAppMode');
+  wrap('setSimpleTab');
+  wrap('setAdvanceTab');
+})();
+</script>
 </body>
 
 </html>
