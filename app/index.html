@@ -4938,7 +4938,7 @@
                 <div class="vbk-login-field">
                     <label class="block text-xs text-slate-300 mb-1">Unique ID</label>
                     <span class="vbk-login-field-icon" aria-hidden="true">👤</span>
-                    <input id="loginIdInput" type="text" placeholder="Enter your Unique ID" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"
+                    <input id="loginIdInput" type="text" placeholder="Enter your Unique ID" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
                 </div>
                 <div class="vbk-login-field">
@@ -4946,7 +4946,7 @@
                     <span class="vbk-login-field-icon" aria-hidden="true">🔒</span>
                     <input id="loginPassInput"
                         onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLoginSubmit(event); }"
-                        type="password" placeholder="Enter your Password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"
+                        type="password" placeholder="Enter your Password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
                     <button type="button" class="vbk-login-eye" aria-label="Show or hide password" onclick="var i=document.getElementById('loginPassInput');i.type=(i.type==='password'?'text':'password');this.textContent=(i.type==='password'?'👁️':'🙈');i.focus();">👁️</button>
                 </div>
@@ -62491,6 +62491,40 @@ window.vbkCreateLiveMic = function (o) {
 @media(max-width:380px){#authScreen{padding-left:12px!important;padding-right:12px!important;gap:10px!important}#authScreen>.vbk-login-card{padding:20px 16px!important;border-radius:24px!important}}
 @media(max-height:640px){#authScreen{gap:8px!important;padding-top:calc(10px + env(safe-area-inset-top))!important}#authScreen>.vbk-login-card{padding:18px!important}.vbk-login-logo-wrap{width:52px!important;height:52px!important}}
 </style>
+
+<style id="vbkV21LoginStable">
+/* V21 phone login stable no shift + Windows typing strong visible */
+#authScreen{min-height:100svh!important;justify-content:flex-start!important;gap:12px!important;padding-top:calc(16px + env(safe-area-inset-top))!important}
+#authScreen>.vbk-login-hero{margin-top:0!important}
+#authScreen>.vbk-login-card{margin-bottom:0!important;max-height:none!important;overflow:visible!important}
+#authScreen input#loginIdInput,#authScreen input#loginPassInput{
+ color-scheme:light!important;background:#ffffff!important;background-image:none!important;
+ color:#000000!important;-webkit-text-fill-color:#000000!important;caret-color:#000000!important;
+ font-size:17px!important;font-weight:700!important;letter-spacing:.01em!important;
+ border:2px solid #d4af37!important;opacity:1!important;filter:none!important;text-shadow:none!important}
+#authScreen input#loginIdInput:focus,#authScreen input#loginPassInput:focus{
+ background:#ffffff!important;color:#000000!important;-webkit-text-fill-color:#000000!important;
+ border-color:#b8860b!important;box-shadow:0 0 0 4px rgba(212,175,55,.35)!important}
+#authScreen input#loginIdInput::placeholder,#authScreen input#loginPassInput::placeholder{
+ color:#475569!important;-webkit-text-fill-color:#475569!important;opacity:1!important;font-weight:600!important}
+#authScreen input#loginIdInput::selection,#authScreen input#loginPassInput::selection{background:#f5d076!important;color:#000!important}
+#authScreen input:-webkit-autofill,#authScreen input:-webkit-autofill:hover,
+#authScreen input:-webkit-autofill:focus,#authScreen input:-webkit-autofill:active{
+ -webkit-box-shadow:0 0 0 1000px #ffffff inset!important;box-shadow:0 0 0 1000px #ffffff inset!important;
+ -webkit-text-fill-color:#000000!important;color:#000000!important;caret-color:#000000!important;
+ border:2px solid #d4af37!important;transition:background-color 99999s ease-in-out 0s!important}
+@media(max-width:640px){
+ #authScreen{min-height:100svh!important;padding-left:14px!important;padding-right:14px!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+ #authScreen>.vbk-login-hero,#authScreen>.vbk-login-card{width:100%!important;max-width:460px!important}
+ .vbk-login-logo-wrap{width:84px!important;height:84px!important;animation:none!important}
+ .vbk-login-logo-wrap::before,.vbk-login-logo-wrap::after,.vbk-login-card::before,.vbk-login-orb,.vbk-login-float{animation:none!important}
+ #authScreen .vbk-login-card{padding:20px 18px!important;border-radius:24px!important}
+}
+</style>
+<script id="vbkV21LoginScript">
+(function(){function fix(){['loginIdInput','loginPassInput'].forEach(function(id){var i=document.getElementById(id);if(i){i.removeAttribute('readonly');}});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();})();
+</script>
 </body>
 
 </html>
