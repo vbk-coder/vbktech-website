@@ -4938,7 +4938,7 @@
                 <div class="vbk-login-field">
                     <label class="block text-xs text-slate-300 mb-1">Unique ID</label>
                     <span class="vbk-login-field-icon" aria-hidden="true">👤</span>
-                    <input id="loginIdInput" type="text" placeholder="Enter your Unique ID" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"
+                    <input id="loginIdInput" type="text" placeholder="Enter your Unique ID" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
                 </div>
                 <div class="vbk-login-field">
@@ -4946,7 +4946,7 @@
                     <span class="vbk-login-field-icon" aria-hidden="true">🔒</span>
                     <input id="loginPassInput"
                         onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLoginSubmit(event); }"
-                        type="password" placeholder="Enter your Password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"
+                        type="password" placeholder="Enter your Password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
                     <button type="button" class="vbk-login-eye" aria-label="Show or hide password" onclick="var i=document.getElementById('loginPassInput');i.type=(i.type==='password'?'text':'password');this.textContent=(i.type==='password'?'👁️':'🙈');i.focus();">👁️</button>
                 </div>
@@ -65495,6 +65495,84 @@ window.vbkCreateLiveMic = function (o) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootFix9);
   else bootFix9();
   window.addEventListener('load', function () { setTimeout(bootFix9, 450); });
+})();
+</script>
+
+
+<!-- V24 LOGIN TYPING VISIBLE FIX: white box, black bold text, all states -->
+<style id="vbk-v24-login-typing-fix">
+html body #authScreen #loginBox input#loginIdInput,
+html body #authScreen #loginBox input#loginPassInput,
+html body #authScreen input#suUniqueId,
+html body #authScreen input#suPassword,
+html body #authScreen input#fpNewPassword,
+html body input#vtLogName,
+html body input#vtLogId,
+html body input#vtLogPwd,
+html body input#vtLogShift{
+  background:#ffffff !important;background-color:#ffffff !important;background-image:none !important;
+  color:#000000 !important;-webkit-text-fill-color:#000000 !important;
+  caret-color:#000000 !important;color-scheme:light !important;
+  font-size:17px !important;font-weight:800 !important;line-height:1.35 !important;
+  border:2px solid #d4af37 !important;border-radius:12px !important;
+  opacity:1 !important;visibility:visible !important;text-shadow:none !important;
+  -webkit-appearance:none !important;appearance:none !important;
+}
+html body #authScreen #loginBox input#loginIdInput:hover,
+html body #authScreen #loginBox input#loginPassInput:hover,
+html body #authScreen #loginBox input#loginIdInput:focus,
+html body #authScreen #loginBox input#loginPassInput:focus,
+html body #authScreen #loginBox input#loginIdInput:active,
+html body #authScreen #loginBox input#loginPassInput:active,
+html body #authScreen input#suUniqueId:focus,
+html body #authScreen input#suPassword:focus,
+html body input#vtLogId:focus,
+html body input#vtLogPwd:focus{
+  background:#ffffff !important;background-color:#ffffff !important;
+  color:#000000 !important;-webkit-text-fill-color:#000000 !important;caret-color:#000000 !important;
+  border-color:#d4af37 !important;box-shadow:0 0 0 3px rgba(212,175,55,.35) !important;outline:none !important;
+}
+html body #authScreen #loginBox input#loginIdInput::placeholder,
+html body #authScreen #loginBox input#loginPassInput::placeholder,
+html body #authScreen input#suUniqueId::placeholder,
+html body #authScreen input#suPassword::placeholder,
+html body input#vtLogId::placeholder,
+html body input#vtLogPwd::placeholder{
+  color:#52525b !important;-webkit-text-fill-color:#52525b !important;opacity:1 !important;font-weight:600 !important;
+}
+html body #authScreen #loginBox input#loginIdInput::selection,
+html body #authScreen #loginBox input#loginPassInput::selection{
+  background:#f5d076 !important;color:#000000 !important;-webkit-text-fill-color:#000000 !important;
+}
+html body #authScreen #loginBox input#loginIdInput:-webkit-autofill,
+html body #authScreen #loginBox input#loginIdInput:-webkit-autofill:hover,
+html body #authScreen #loginBox input#loginIdInput:-webkit-autofill:focus,
+html body #authScreen #loginBox input#loginIdInput:-webkit-autofill:active,
+html body #authScreen #loginBox input#loginPassInput:-webkit-autofill,
+html body #authScreen #loginBox input#loginPassInput:-webkit-autofill:hover,
+html body #authScreen #loginBox input#loginPassInput:-webkit-autofill:focus,
+html body #authScreen #loginBox input#loginPassInput:-webkit-autofill:active,
+html body #authScreen input#suUniqueId:-webkit-autofill,
+html body #authScreen input#suPassword:-webkit-autofill,
+html body input#vtLogId:-webkit-autofill,
+html body input#vtLogPwd:-webkit-autofill{
+  -webkit-text-fill-color:#000000 !important;color:#000000 !important;caret-color:#000000 !important;
+  box-shadow:0 0 0 1000px #ffffff inset !important;
+  -webkit-box-shadow:0 0 0 1000px #ffffff inset !important;
+  transition:background-color 9999s ease-in-out 0s !important;
+}
+</style>
+<script id="vbk-v24-login-typing-fix-js">
+(function(){
+  function fix(){
+    ['loginIdInput','loginPassInput','suUniqueId','suPassword','fpNewPassword','vtLogName','vtLogId','vtLogPwd','vtLogShift'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){ el.removeAttribute('readonly'); el.style.setProperty('color','#000000','important'); el.style.setProperty('-webkit-text-fill-color','#000000','important'); el.style.setProperty('background-color','#ffffff','important'); el.style.setProperty('caret-color','#000000','important'); }
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fix); else fix();
+  window.addEventListener('load',fix);
+  document.addEventListener('focusin',function(e){ if(e.target&&/^(loginIdInput|loginPassInput|suUniqueId|suPassword|vtLog)/.test(e.target.id||'')) fix(); },true);
 })();
 </script>
 
