@@ -3996,5 +3996,184 @@ document.querySelectorAll('main :is(.chips>*,.dl-card,.g-card,.scene-card)').for
 })();
 </script>
 
+<style id="vbkTouchFeedbackPack">
+  /* =========================================================================
+     VBK PREMIUM TOUCH / TAP FEEDBACK — MOBILE, TABLET & WINDOWS
+     Instant spring press + glowing emerald/gold ripple ring (zero layout shift)
+     ========================================================================= */
+  html, body, a, button, [role="button"], summary, input, select, .card, .g-card, .scene-card, .stat {
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  /* Tactile spring press state on tap/click */
+  .vbk-touch-target {
+    transition: transform .18s cubic-bezier(.22, 1.35, .36, 1), box-shadow .22s ease, filter .18s ease !important;
+    touch-action: manipulation;
+  }
+  .vbk-pressing,
+  a:active,
+  button:active,
+  [role="button"]:active,
+  summary:active {
+    transform: scale(0.95) !important;
+    filter: brightness(1.16) !important;
+    transition-duration: 0.08s !important;
+  }
+  .vbk-tapped {
+    box-shadow: 0 0 0 2px rgba(46, 229, 157, 0.7), 0 0 26px -2px rgba(46, 229, 157, 0.55) !important;
+    transition: box-shadow .38s ease !important;
+  }
+
+  /* Bottom & top nav pills pop vividly when touched */
+  nav a:active, nav button:active, .bnav a:active, .bnav button:active, .mnav a:active, .mnav button:active {
+    transform: scale(0.91) !important;
+    filter: brightness(1.22) !important;
+  }
+
+  /* Fixed GPU-only ripple overlay — NEVER clipped by overflow:hidden or causes scrollWidth */
+  #vbkRippleLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 99990;
+  }
+  .vbk-touch-ripple {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 999px;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(110, 231, 183, 0.78) 0%, rgba(46, 229, 157, 0.36) 42%, rgba(253, 230, 138, 0.14) 68%, transparent 76%);
+    transform: translate3d(0, 0, 0) scale(0.35);
+    opacity: 0.95;
+    animation: vbkTouchBloom 0.54s cubic-bezier(.16, 1, .3, 1) forwards;
+    will-change: transform, opacity;
+  }
+  .vbk-touch-ring {
+    position: fixed;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 999px;
+    pointer-events: none;
+    border: 2.2px solid rgba(110, 231, 183, 0.92);
+    box-shadow: 0 0 14px rgba(46, 229, 157, 0.68), inset 0 0 8px rgba(253, 230, 138, 0.35);
+    transform: translate3d(0, 0, 0) scale(0.3);
+    opacity: 1;
+    animation: vbkTouchRing 0.48s cubic-bezier(.16, 1, .3, 1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes vbkTouchBloom {
+    0%   { transform: translate3d(0, 0, 0) scale(0.35); opacity: 0.95; }
+    55%  { opacity: 0.62; }
+    100% { transform: translate3d(0, 0, 0) scale(4.8); opacity: 0; }
+  }
+  @keyframes vbkTouchRing {
+    0%   { transform: translate3d(0, 0, 0) scale(0.3); opacity: 1; }
+    70%  { opacity: 0.52; }
+    100% { transform: translate3d(0, 0, 0) scale(3.5); opacity: 0; }
+  }
+
+  /* Bigger bright pulse when tapping a button/CTA/card */
+  .vbk-touch-ripple.is-btn {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(46, 229, 157, 0.62) 38%, rgba(253, 230, 138, 0.25) 68%, transparent 78%);
+    animation-duration: 0.58s;
+  }
+  .vbk-touch-ring.is-btn {
+    border-color: rgba(253, 230, 138, 0.95);
+    box-shadow: 0 0 18px rgba(46, 229, 157, 0.82), 0 0 6px rgba(253, 230, 138, 0.65);
+  }
+
+  /* Respect system Reduce Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .vbk-touch-ripple, .vbk-touch-ring { display: none !important; }
+    .vbk-pressing, a:active, button:active, [role="button"]:active, summary:active {
+      transform: none !important;
+      filter: brightness(1.08) !important;
+    }
+  }
+</style>
+<script id="vbkTouchFeedbackScript">
+(function () {
+  'use strict';
+  if (window.__vbkTouchBound) return;
+  window.__vbkTouchBound = true;
+
+  var INTERACTIVE_SEL = 'a, button, [role="button"], summary, .btn, .cta, .pill, .tab, .card, .g-card, .scene-card, .stat, .st-scene, input[type="checkbox"], input[type="radio"]';
+  var activeEl = null;
+
+  function ensureLayer() {
+    var l = document.getElementById('vbkRippleLayer');
+    if (!l && document.body) {
+      l = document.createElement('div');
+      l.id = 'vbkRippleLayer';
+      l.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(l);
+    }
+    return l;
+  }
+
+  function isCalm() {
+    return document.documentElement.classList.contains('calm') ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function spawnRipple(x, y, isBtn) {
+    if (isCalm()) return;
+    var layer = ensureLayer();
+    if (!layer) return;
+    var bloom = document.createElement('span');
+    bloom.className = 'vbk-touch-ripple' + (isBtn ? ' is-btn' : '');
+    bloom.style.left = x + 'px';
+    bloom.style.top = y + 'px';
+
+    var ring = document.createElement('span');
+    ring.className = 'vbk-touch-ring' + (isBtn ? ' is-btn' : '');
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+
+    layer.appendChild(bloom);
+    layer.appendChild(ring);
+    setTimeout(function () {
+      if (bloom.parentNode) bloom.parentNode.removeChild(bloom);
+      if (ring.parentNode) ring.parentNode.removeChild(ring);
+    }, 620);
+  }
+
+  function releasePress() {
+    if (activeEl) {
+      var el = activeEl;
+      activeEl = null;
+      el.classList.remove('vbk-pressing');
+    }
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (typeof e.clientX !== 'number' || (e.button !== undefined && e.button !== 0)) return;
+    var target = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SEL) : null;
+    spawnRipple(e.clientX, e.clientY, Boolean(target));
+
+    if (target) {
+      releasePress();
+      activeEl = target;
+      target.classList.add('vbk-touch-target', 'vbk-pressing', 'vbk-tapped');
+      clearTimeout(target.__vbkTapT);
+      target.__vbkTapT = setTimeout(function () {
+        target.classList.remove('vbk-tapped');
+      }, 420);
+      // Subtle haptic tick on supported Android phones (ignored silently on iOS/Desktop)
+      if (navigator.vibrate) {
+        try { navigator.vibrate(10); } catch (_) {}
+      }
+    }
+  }, { passive: true, capture: true });
+
+  document.addEventListener('pointerup', releasePress, { passive: true, capture: true });
+  document.addEventListener('pointercancel', releasePress, { passive: true, capture: true });
+  window.addEventListener('scroll', releasePress, { passive: true });
+})();
+</script>
 </body>
 </html>
