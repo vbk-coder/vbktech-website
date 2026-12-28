@@ -65528,7 +65528,7 @@ window.vbkCreateLiveMic = function (o) {
             '<button type="button" class="gtb-pay-btn" data-m="Card" onclick="window.vbkPickGtbPay(\'Card\')">💳 Card</button>' +
             '<button type="button" class="gtb-pay-btn" data-m="Credit" onclick="window.vbkPickGtbPay(\'Credit\')">📒 Kadan</button>' +
           '</div>' +
-          '<button type="button" id="gtbMarkPaidBtn" class="vt-btn vt-btn-emerald" style="width:100%;height:46px;font-size:14px;margin-top:10px" onclick="window.vbkConfirmGtbPaid()">✅ Mark as Paid</button>' +
+          '<button type="button" id="gtbMarkPaidBtn" class="vt-btn vt-btn-emerald" style="width:100%;height:46px;font-size:14px;margin-top:10px" onclick="window.vbkConfirmGtbPaid()">✅ Confirm</button>' +
         '</div>' +
         '<div id="gtbPaidBox" class="gtb-paid-box">' +
           '<div class="gtb-paid-tick">✅ PAID CONFIRMED!</div>' +
@@ -67425,6 +67425,103 @@ html body #vteamWorkspaceShell.open .vt-ws-body .vt-subcard:last-child{margin-bo
   html body #mainApp *,html body #vteamWorkspaceShell *{scroll-behavior:auto!important}
 }
 </style>
+
+
+<!-- V40 CONFIRM + DIGITAL BILL: Confirm press panna realistic store-watermark digital bill -->
+<style id="vbk-v40-digital-bill">
+#gtbDigitalBill{position:relative;overflow:hidden;background:linear-gradient(180deg,#fffdf7,#fff 55%,#fdf8ec);color:#1f2937;border-radius:6px;padding:18px 16px 14px;margin:10px 0 4px;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 1px rgba(120,90,20,.18);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left}
+#gtbDigitalBill:before,#gtbDigitalBill:after{content:"";position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle at 6px -2px,transparent 6px,#fffdf7 6.5px);background-size:14px 8px;pointer-events:none}
+#gtbDigitalBill:before{top:-1px;transform:rotate(180deg)}
+#gtbDigitalBill:after{bottom:-1px}
+#gtbDigitalBill .db-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+#gtbDigitalBill .db-wm span{transform:rotate(-24deg);font-family:Georgia,serif;font-weight:900;font-size:44px;letter-spacing:2px;color:rgba(146,110,28,.13);white-space:nowrap;text-transform:uppercase}
+#gtbDigitalBill .db-in{position:relative;z-index:1}
+#gtbDigitalBill .db-shop{font-family:Georgia,serif;font-size:21px;font-weight:900;letter-spacing:.5px;text-align:center;color:#111827;text-transform:uppercase}
+#gtbDigitalBill .db-sub{text-align:center;font-size:10.5px;color:#6b7280;margin-top:2px;line-height:1.5}
+#gtbDigitalBill .db-title{text-align:center;font-size:11px;font-weight:900;letter-spacing:3px;margin:10px 0 2px;color:#92400e}
+#gtbDigitalBill .db-rule{border-top:1.5px dashed #b6a77c;margin:9px 0}
+#gtbDigitalBill .db-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#374151}
+#gtbDigitalBill table{width:100%;border-collapse:collapse;font-size:11.5px}
+#gtbDigitalBill th{text-align:left;font-size:9.5px;letter-spacing:1px;color:#6b7280;border-bottom:1px solid #d6cba6;padding:4px 2px}
+#gtbDigitalBill td{padding:5px 2px;border-bottom:1px dotted #e5ddc4;vertical-align:top}
+#gtbDigitalBill .r{text-align:right;white-space:nowrap}
+#gtbDigitalBill .db-total{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:900;color:#111827;margin-top:4px}
+#gtbDigitalBill .db-stamp{position:absolute;right:12px;bottom:52px;transform:rotate(-12deg);border:2.5px solid rgba(5,150,105,.75);color:rgba(5,120,85,.85);font-weight:900;letter-spacing:2px;font-size:13px;padding:3px 10px;border-radius:6px;pointer-events:none;z-index:2;background:rgba(236,253,245,.35)}
+#gtbDigitalBill .db-bar{height:30px;margin:12px auto 4px;width:72%;background:repeating-linear-gradient(90deg,#111827 0 2px,transparent 2px 5px,#111827 5px 6px,transparent 6px 10px,#111827 10px 13px,transparent 13px 16px)}
+#gtbDigitalBill .db-thanks{text-align:center;font-size:11px;color:#4b5563;margin-top:6px}
+@media(max-width:420px){#gtbDigitalBill .db-wm span{font-size:32px}#gtbDigitalBill .db-shop{font-size:18px}}
+</style>
+<script id="vbk-v40-digital-bill-js">
+(function(){
+  'use strict';
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function num(v){var n=Number(v);return Number.isFinite(n)?n:0;}
+  function money(v){return '₹'+Math.round(num(v)).toLocaleString('en-IN');}
+  function renameBtn(){var b=document.getElementById('gtbMarkPaidBtn');if(b&&/Mark as Paid/i.test(b.textContent))b.textContent='✅ Confirm';}
+  function renderDigitalBill(snap){
+    var box=document.getElementById('gtbPaidBox');if(!box)return;
+    var sale=window.lastGeneratedSaleObj||snap||{};
+    var u=window.currentUser||{};
+    var shop=u.shopName||'VSmart Store';
+    var items=Array.isArray(sale.items)&&sale.items.length?sale.items:(snap&&snap.items)||[];
+    var total=num(sale.total)||num(snap&&snap.total);
+    var mode=sale.mode||(snap&&snap.mode)||'Cash';
+    var billId=sale.id||'—';
+    var when=sale.time||new Date().toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    var sub=[u.place||u.city||'',u.phone?('Ph: '+u.phone):'',u.gstin?('GSTIN: '+u.gstin):''].filter(Boolean).join(' · ');
+    var rows=items.map(function(it,i){
+      var price=num(it.sell!=null?it.sell:it.price),qty=num(it.qty)||1;
+      var amt=it.customSubtotal!=null?num(it.customSubtotal):Math.round(qty*price);
+      return '<tr><td>'+(i+1)+'</td><td><b>'+esc(it.name||'Item')+'</b></td><td class="r">'+qty+'</td><td class="r">'+money(price)+'</td><td class="r"><b>'+money(amt)+'</b></td></tr>';
+    }).join('');
+    var extra=num(sale.extra);
+    var old=document.getElementById('gtbDigitalBill');if(old)old.remove();
+    var bill=document.createElement('div');bill.id='gtbDigitalBill';
+    bill.innerHTML='<div class="db-wm"><span>'+esc(shop)+'</span></div><div class="db-in">'
+      +'<div class="db-shop">'+esc(shop)+'</div>'
+      +(sub?'<div class="db-sub">'+esc(sub)+'</div>':'')
+      +'<div class="db-title">DIGITAL BILL</div><div class="db-rule"></div>'
+      +'<div class="db-meta"><span>Bill No: <b>'+esc(billId)+'</b></span><span>'+esc(when)+'</span></div>'
+      +'<div class="db-meta"><span>Payment: <b>'+esc(mode)+'</b></span><span>Status: <b>PAID</b></span></div>'
+      +'<div class="db-rule"></div>'
+      +'<table><thead><tr><th>#</th><th>ITEM</th><th class="r">QTY</th><th class="r">RATE</th><th class="r">AMOUNT</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +(extra>0?'<div class="db-meta" style="margin-top:6px"><span>Extra Charge</span><span>'+money(extra)+'</span></div>':'')
+      +'<div class="db-rule"></div><div class="db-total"><span>GRAND TOTAL</span><span>'+money(total)+'</span></div>'
+      +'<div class="db-bar"></div><div class="db-thanks">Thank you for shopping! 🙏<br>Powered by VSmart Store</div>'
+      +'</div><div class="db-stamp">PAID ✓</div>';
+    var grid=box.querySelector('.gtb-share-grid');
+    if(grid)box.insertBefore(bill,grid);else box.appendChild(bill);
+    var itemsBox=document.getElementById('gtbItemsBox');if(itemsBox)itemsBox.style.display='none';
+  }
+  function install(){
+    renameBtn();
+    if(typeof window.vbkConfirmGtbPaid==='function'&&!window.vbkConfirmGtbPaid._v40){
+      var orig=window.vbkConfirmGtbPaid;
+      window.vbkConfirmGtbPaid=function(){
+        var cart=(window.currentUser&&Array.isArray(window.currentUser.cart))?window.currentUser.cart:[];
+        var snap={items:JSON.parse(JSON.stringify(cart)),total:cart.reduce(function(a,it){return a+(num(it.qty)||1)*num(it.sell!=null?it.sell:it.price);},0)};
+        var r=orig.apply(this,arguments);
+        setTimeout(function(){renderDigitalBill(snap);},30);
+        return r;
+      };
+      window.vbkConfirmGtbPaid._v40=true;
+    }
+    if(typeof window.vbkOpenGoToBill==='function'&&!window.vbkOpenGoToBill._v40){
+      var origOpen=window.vbkOpenGoToBill;
+      window.vbkOpenGoToBill=function(){
+        var r=origOpen.apply(this,arguments);
+        renameBtn();
+        var old=document.getElementById('gtbDigitalBill');if(old)old.remove();
+        var itemsBox=document.getElementById('gtbItemsBox');if(itemsBox)itemsBox.style.display='';
+        return r;
+      };
+      window.vbkOpenGoToBill._v40=true;
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+  window.addEventListener('load',function(){setTimeout(install,500);});
+})();
+</script>
 
 </body>
 
