@@ -52318,10 +52318,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script>
 (function(){
 'use strict';
-var RATE_KEYS={normal:'normalRate',dealer:'dealerRate',wholesale:'wholesaleRate',agent:'agentRate'};
+var RATE_KEYS={normal:'normalRate',dealer:'dealerRate',wholesale:'wholesaleRate',agent:'agentRate',vic:'vicRate'};
 window.vbkRateType=localStorage.getItem('vbkRateType')||'normal';
 function num(v){var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0}
-function rateOf(p,type){type=type||window.vbkRateType;var r=num(p[RATE_KEYS[type]]);if(r>0)return r;return num(p.sell)}
+function rateOf(p,type){type=type||window.vbkRateType;var r=num(p[RATE_KEYS[type]]);if(r>0)return r;if(type==='vic'){r=num(p.vic_price||p.vic_rate||p.vic);if(r>0)return r}return num(p.normalRate||p.normal_price||p.sell)}
 function belowBuyWarn(name,sell,buy){if(buy>0&&sell>0&&sell<buy)return confirm('⚠️ WARNING: '+name+' sell ₹'+sell+' is BELOW buy price ₹'+buy+' (loss ₹'+(buy-sell)+'). Continue?');return true}
 window.vbkRateOf=rateOf;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -69722,7 +69722,7 @@ function latestOperation(){
 function selectedRate(){
   var r=String(window.vbkRateType||'');
   if(!r){try{r=localStorage.getItem('vbkRateType')||'normal';}catch(e){r='normal';}}
-  return ['normal','dealer','wholesale','agent'].indexOf(r)>=0?r:'normal';
+  return ['normal','dealer','wholesale','agent','vic'].indexOf(r)>=0?r:'normal';
 }
 function rateForProduct(p,rate){
   if(!p)return 0;
@@ -69730,7 +69730,8 @@ function rateForProduct(p,rate){
   var map={normal:normal,
     dealer:num(p.dealerRate,0)||num(p.dealer_price,0)||num(p.dealer_rate,0),
     wholesale:num(p.wholesaleRate,0)||num(p.wholesale_price,0)||num(p.wholesale_rate,0),
-    agent:num(p.agentRate,0)||num(p.agent_price,0)||num(p.agent_rate,0)};
+    agent:num(p.agentRate,0)||num(p.agent_price,0)||num(p.agent_rate,0),
+    vic:num(p.vicRate,0)||num(p.vic_price,0)||num(p.vic_rate,0)||num(p.vic,0)};
   return map[rate]>0?map[rate]:normal;
 }
 function applySelectedRateToCart(force){
@@ -69761,7 +69762,7 @@ function renderAllCartsFast(){
   paintRateSections();
 }
 window.vbkV51SetRate=function(rate){
-  rate=['normal','dealer','wholesale','agent'].indexOf(rate)>=0?rate:'normal';
+  rate=['normal','dealer','wholesale','agent','vic'].indexOf(rate)>=0?rate:'normal';
   window.vbkRateType=rate;
   try{localStorage.setItem('vbkRateType',rate);}catch(e){}
   if(typeof window.vbkSetRateType==='function'&&!window.vbkSetRateType._v51Calling){
@@ -73225,6 +73226,349 @@ setInterval(tick,350);
   try {
     new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
+})();
+</script>
+
+
+<style id="vbk-v60-rate-select-css">
+/* V60: ore compact Select Rate mattum — click panna 5 rate methods varum. */
+html body #vbkRateTypeWrap.v60-rate-wrap,
+html body .v51-rate-wrap.v60-rate-wrap,
+html body .v60-rate-wrap{
+  display:block!important;position:relative!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:6px 0!important;padding:0!important;overflow:visible!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body .v60-rate-wrap>.v60-rate-trigger{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  width:100%!important;min-height:44px!important;box-sizing:border-box!important;padding:7px 10px!important;
+  border-radius:14px!important;border:1.5px solid rgba(245,208,118,.72)!important;
+  background:linear-gradient(120deg,#0b1f18,#14263f 62%,#2a1e05)!important;color:#fff!important;
+  font-size:13px!important;font-weight:1000!important;cursor:pointer!important;box-shadow:0 8px 20px rgba(0,0,0,.28)!important;
+}
+html body .v60-rate-trigger .v60-rate-label{white-space:nowrap!important;color:#fff4cc!important;letter-spacing:.02em!important}
+html body .v60-rate-trigger .v60-rate-current{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;min-width:0!important;
+  padding:6px 10px!important;border-radius:999px!important;background:linear-gradient(90deg,#f5d076,#34d399)!important;
+  color:#06070a!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html body .v60-rate-trigger .v60-rate-chevron{font-size:12px!important;transition:transform .18s ease!important}
+html body .v60-rate-wrap.open .v60-rate-chevron{transform:rotate(180deg)!important}
+html body .v60-rate-menu{
+  display:none!important;position:absolute!important;top:calc(100% + 6px)!important;left:0!important;right:0!important;
+  z-index:99999!important;box-sizing:border-box!important;padding:6px!important;border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(8,25,32,.98),rgba(20,38,63,.98) 62%,rgba(42,30,5,.98))!important;
+  border:1.5px solid rgba(245,208,118,.72)!important;box-shadow:0 18px 42px rgba(0,0,0,.48)!important;
+  max-height:272px!important;overflow-y:auto!important;
+}
+html body .v60-rate-wrap.open>.v60-rate-menu{display:block!important}
+html body .v60-rate-menu>.v60-rate-option{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  width:100%!important;min-height:44px!important;box-sizing:border-box!important;padding:9px 11px!important;
+  border:0!important;border-radius:11px!important;background:transparent!important;color:#fff!important;
+  font-size:13.5px!important;font-weight:900!important;text-align:left!important;cursor:pointer!important;
+}
+html body .v60-rate-menu>.v60-rate-option:hover,
+html body .v60-rate-menu>.v60-rate-option:focus-visible{background:rgba(255,255,255,.1)!important;outline:2px solid rgba(245,208,118,.65)!important}
+html body .v60-rate-menu>.v60-rate-option.on{background:linear-gradient(90deg,#f5d076,#34d399)!important;color:#06070a!important}
+html body .v60-rate-option .v60-rate-check{font-weight:1000!important;opacity:0!important}
+html body .v60-rate-option.on .v60-rate-check{opacity:1!important}
+@media(max-width:420px){
+  html body .v60-rate-wrap>.v60-rate-trigger{font-size:12.5px!important;padding:6px 8px!important}
+  html body .v60-rate-trigger .v60-rate-current{padding:6px 8px!important}
+}
+</style>
+<script id="vbk-v60-rate-select-js">
+(function(){
+'use strict';
+if(window.__vbkV60RateSelect)return;
+window.__vbkV60RateSelect=true;
+
+var RATES=[
+  {key:'normal',label:'Normal',icon:'🛒'},
+  {key:'dealer',label:'Dealer',icon:'🤝'},
+  {key:'wholesale',label:'Wholesale',icon:'🏪'},
+  {key:'agent',label:'Agent',icon:'🧑‍💼'},
+  {key:'vic',label:'VIC',icon:'⭐'}
+];
+var RATE_MAP={};
+RATES.forEach(function(r){RATE_MAP[r.key]=r;});
+var applying=false,queued=false;
+
+function num(v){var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return Number.isFinite(n)?n:0;}
+function arr(v){return Array.isArray(v)?v:[];}
+function selectedRate(){
+  var rate=String(window.vbkRateType||'');
+  if(!RATE_MAP[rate]){
+    try{rate=localStorage.getItem('vbkRateType')||'normal';}catch(e){rate='normal';}
+  }
+  return RATE_MAP[rate]?rate:'normal';
+}
+function firstPositive(p,fields){
+  for(var i=0;i<fields.length;i++){
+    var value=num(p&&p[fields[i]]);
+    if(value>0)return value;
+  }
+  return 0;
+}
+function rateForProduct(p,rate){
+  if(!p)return 0;
+  rate=RATE_MAP[rate]?rate:selectedRate();
+  var normal=firstPositive(p,['normalRate','normal_price','normal_rate','sell','sell_price','price']);
+  var fields={
+    normal:['normalRate','normal_price','normal_rate','sell','sell_price','price'],
+    dealer:['dealerRate','dealer_price','dealer_rate'],
+    wholesale:['wholesaleRate','wholesale_price','wholesale_rate'],
+    agent:['agentRate','agent_price','agent_rate'],
+    vic:['vicRate','vic_price','vic_rate','vic']
+  };
+  return firstPositive(p,fields[rate])||normal;
+}
+function currentUser(){
+  return(window.currentUser&&typeof window.currentUser==='object')?window.currentUser:{};
+}
+function applyRateToCart(){
+  var u=currentUser(),rate=selectedRate(),changed=false;
+  arr(u.cart).forEach(function(item){
+    if(!item||item.isOverridePrice||item.customSubtotal!=null)return;
+    if(String(item.productId||'').indexOf('DISC-')===0)return;
+    var product=arr(u.products).filter(function(p){
+      return String(p.id)===String(item.productId);
+    })[0];
+    if(!product&&item.name){
+      product=arr(u.products).filter(function(p){
+        return String(p.name||'').toLowerCase()===String(item.name||'').toLowerCase();
+      })[0];
+    }
+    if(!product)return;
+    var price=rateForProduct(product,rate);
+    if(price>0&&Math.abs(num(item.price)-price)>0.0005){item.price=price;changed=true;}
+    if(item.rateType!==rate){item.rateType=rate;changed=true;}
+    var gst=num(product.gstPct);
+    if(num(item.gstPct)!==gst){item.gstPct=gst;changed=true;}
+  });
+  return changed;
+}
+function renderCarts(){
+  ['renderCart','renderFsBillCart','renderFsAiCartV62'].forEach(function(name){
+    try{if(typeof window[name]==='function')window[name]();}catch(e){}
+  });
+}
+function save(){
+  try{if(typeof window.saveUser==='function')window.saveUser();}catch(e){}
+}
+function closeMenus(except){
+  Array.prototype.forEach.call(document.querySelectorAll('.v60-rate-wrap.open'),function(wrap){
+    if(wrap!==except){
+      wrap.classList.remove('open');
+      var trigger=wrap.querySelector('.v60-rate-trigger');
+      if(trigger)trigger.setAttribute('aria-expanded','false');
+    }
+  });
+}
+function paint(){
+  var rate=selectedRate(),meta=RATE_MAP[rate];
+  Array.prototype.forEach.call(document.querySelectorAll('.v60-rate-wrap'),function(wrap){
+    var current=wrap.querySelector('.v60-rate-current-text');
+    if(current&&current.textContent!==meta.icon+' '+meta.label){
+      current.textContent=meta.icon+' '+meta.label;
+    }
+    Array.prototype.forEach.call(wrap.querySelectorAll('.v60-rate-option'),function(option){
+      var on=option.getAttribute('data-v60-rate')===rate;
+      option.classList.toggle('on',on);
+      option.setAttribute('aria-selected',on?'true':'false');
+    });
+  });
+}
+function setRate(rate){
+  rate=RATE_MAP[rate]?rate:'normal';
+  window.vbkRateType=rate;
+  try{localStorage.setItem('vbkRateType',rate);}catch(e){}
+  applyRateToCart();
+  paint();
+  closeMenus(null);
+  renderCarts();
+  save();
+  try{document.dispatchEvent(new CustomEvent('vbk:rate-changed',{detail:{rate:rate}}));}catch(e){}
+  return rate;
+}
+window.vbkV60SetRate=setRate;
+window.vbkV51SetRate=setRate;
+window.vbkRateOf=function(product,type){return rateForProduct(product,type||selectedRate());};
+var setter=function(rate){return setRate(rate);};
+setter._v51Wrapped=true;
+setter._v60Wrapped=true;
+window.vbkSetRateType=setter;
+window.vbkV60RateForProduct=rateForProduct;
+window.vbkV60ApplyRateToCart=applyRateToCart;
+
+function buildWrap(wrap,surface){
+  wrap.classList.add('v60-rate-wrap');
+  wrap.setAttribute('data-v60-rate-wrap',surface||'');
+  if(wrap.getAttribute('data-v60-ready')==='1'&&wrap.querySelector('.v60-rate-trigger')&&wrap.querySelector('.v60-rate-menu')){
+    return wrap;
+  }
+  var meta=RATE_MAP[selectedRate()];
+  wrap.innerHTML=
+    '<button type="button" class="v60-rate-trigger" aria-haspopup="listbox" aria-expanded="false">'+
+      '<span class="v60-rate-label">💰 Select Rate</span>'+
+      '<span class="v60-rate-current"><span class="v60-rate-current-text">'+meta.icon+' '+meta.label+'</span>'+
+      '<span class="v60-rate-chevron" aria-hidden="true">▾</span></span>'+
+    '</button>'+
+    '<div class="v60-rate-menu" role="listbox" aria-label="Select Rate">'+
+      RATES.map(function(r){
+        return '<button type="button" class="v60-rate-option" role="option" aria-selected="false" data-v60-rate="'+r.key+'">'+
+          '<span>'+r.icon+' '+r.label+'</span><span class="v60-rate-check" aria-hidden="true">✓</span></button>';
+      }).join('')+
+    '</div>';
+  wrap.setAttribute('data-v60-ready','1');
+  return wrap;
+}
+function surfaceOf(wrap){
+  if(wrap.closest&&wrap.closest('#vbkFullBillingAiModal'))return'voice';
+  if(wrap.closest&&wrap.closest('#vbkAllStocksFsModal'))return'stocks';
+  if(wrap.closest&&wrap.closest('#vteamWorkspaceShell'))return'workspace';
+  if(wrap.closest&&wrap.closest('#simSec_billing,#vbkMainBillCartCard'))return'main';
+  if(wrap.id==='v51RateVoice')return'voice';
+  if(wrap.id==='v51RateStocks')return'stocks';
+  if(wrap.id==='vbkRateTypeWrap')return'main';
+  return'other';
+}
+function preferredScore(wrap,surface){
+  var score=0;
+  if(surface==='main'){
+    if(wrap.closest&&wrap.closest('#vbkMainBillCartCard'))score+=4;
+    if(wrap.id==='vbkRateTypeWrap')score+=2;
+  }else if(surface==='stocks'){
+    if(wrap.id==='v51RateStocks')score+=4;
+  }else if(surface==='voice'){
+    if(wrap.id==='v51RateVoice')score+=4;
+  }
+  if(wrap.classList&&wrap.classList.contains('v60-rate-wrap'))score+=1;
+  return score;
+}
+function canonicalId(surface){
+  return surface==='main'?'vbkRateTypeWrap':surface==='stocks'?'v51RateStocks':surface==='voice'?'v51RateVoice':'';
+}
+function anchorFor(surface){
+  if(surface==='stocks')return document.getElementById('fsCartItemsList');
+  if(surface==='voice')return document.getElementById('fsAiCartList');
+  if(surface==='main')return document.getElementById('cartItemsList');
+  return null;
+}
+function placeWrap(wrap,surface){
+  var list=anchorFor(surface);
+  if(!list||!list.parentElement)return;
+  if(surface==='main'){
+    var card=document.getElementById('vbkMainBillCartCard');
+    var head=document.getElementById('billCartHeading');
+    if(card&&head&&card.contains(head)){
+      var block=(head.closest&&head.closest('.space-y-2\\.5'))||head.parentElement.parentElement;
+      if(block&&wrap.parentElement!==block){
+        block.insertBefore(wrap,block.children[1]||null);
+        return;
+      }
+      if(block)return;
+    }
+  }
+  if(wrap.parentElement!==list.parentElement||wrap.nextSibling!==list){
+    list.parentElement.insertBefore(wrap,list);
+  }
+}
+function ensureSurface(surface,kept){
+  if(kept[surface])return kept[surface];
+  var list=anchorFor(surface);
+  if(!list||!list.parentElement)return null;
+  var wrap=document.createElement('div');
+  wrap.id=canonicalId(surface);
+  if(surface!=='main')wrap.className='v51-rate-wrap';
+  buildWrap(wrap,surface);
+  placeWrap(wrap,surface);
+  kept[surface]=wrap;
+  return wrap;
+}
+function normalize(){
+  if(applying)return;
+  applying=true;
+  try{
+    var wraps=Array.prototype.slice.call(
+      document.querySelectorAll('#vbkRateTypeWrap,.v51-rate-wrap,.v60-rate-wrap')
+    );
+    var groups={};
+    wraps.forEach(function(wrap){
+      var surface=surfaceOf(wrap);
+      if(!groups[surface])groups[surface]=[];
+      groups[surface].push(wrap);
+    });
+    var kept={};
+    Object.keys(groups).forEach(function(surface){
+      var list=groups[surface].slice().sort(function(a,b){
+        return preferredScore(b,surface)-preferredScore(a,surface);
+      });
+      var wrap=list[0];
+      list.slice(1).forEach(function(extra){extra.remove();});
+      var id=canonicalId(surface);
+      if(id&&wrap.id!==id)wrap.id=id;
+      if(surface!=='main'&&surface!=='workspace')wrap.classList.add('v51-rate-wrap');
+      buildWrap(wrap,surface);
+      if(surface==='main'||surface==='stocks'||surface==='voice')placeWrap(wrap,surface);
+      kept[surface]=wrap;
+    });
+    ensureSurface('main',kept);
+    ensureSurface('stocks',kept);
+    ensureSurface('voice',kept);
+    if(applyRateToCart()){
+      renderCarts();
+      save();
+    }
+    paint();
+  }catch(e){}
+  finally{applying=false;}
+}
+function queue(){
+  if(queued||applying)return;
+  queued=true;
+  var run=function(){queued=false;normalize();};
+  if(window.requestAnimationFrame)requestAnimationFrame(run);
+  else setTimeout(run,0);
+}
+window.vbkV60RateSelect={normalize:normalize,setRate:setRate,rates:RATES.slice()};
+
+document.addEventListener('click',function(event){
+  var target=event.target;
+  var option=target&&target.closest?target.closest('.v60-rate-option'):null;
+  if(option){
+    event.preventDefault();
+    event.stopPropagation();
+    setRate(option.getAttribute('data-v60-rate'));
+    return;
+  }
+  var trigger=target&&target.closest?target.closest('.v60-rate-trigger'):null;
+  if(trigger){
+    event.preventDefault();
+    event.stopPropagation();
+    var wrap=trigger.closest('.v60-rate-wrap');
+    var willOpen=wrap&&!wrap.classList.contains('open');
+    closeMenus(wrap);
+    if(wrap){
+      wrap.classList.toggle('open',!!willOpen);
+      trigger.setAttribute('aria-expanded',willOpen?'true':'false');
+    }
+    return;
+  }
+  if(!(target&&target.closest&&target.closest('.v60-rate-wrap')))closeMenus(null);
+},true);
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape')closeMenus(null);
+},true);
+
+normalize();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue);
+window.addEventListener('load',queue);
+try{
+  new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+setInterval(queue,700);
 })();
 </script>
 
