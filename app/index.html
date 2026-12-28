@@ -63823,12 +63823,14 @@ window.vbkCreateLiveMic = function (o) {
           '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtCloseLoginScreen()">← Owner</button>' +
         '</div>' +
         '<form id="vtLoginForm" style="display:grid;gap:12px" onsubmit="event.preventDefault();window.vtSubmitLogin()">' +
-          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">VTeam ID</label>' +
+          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">Name <span style="color:#94a3b8;font-weight:600">(Optional)</span></label>' +
+          '<input id="vtLogName" class="vt-input" placeholder="Your name (optional)" autocomplete="name" /></div>' +
+          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">VTeam ID *</label>' +
           '<input id="vtLogId" class="vt-input" placeholder="e.g. VTM-4K8P2" autocomplete="username" required /></div>' +
           '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">VTeam Password</label>' +
           '<div style="display:flex;gap:6px"><input id="vtLogPwd" type="password" class="vt-input" placeholder="Enter your password" autocomplete="current-password" required />' +
           '<button type="button" class="vt-btn vt-btn-ghost" onclick="var i=document.getElementById(\'vtLogPwd\');i.type=i.type===\'password\'?\'text\':\'password\'">👁</button></div></div>' +
-          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">Shift ID <span style="color:#6ee7b7;font-weight:700">(Optional for Cashier if permitted)</span></label>' +
+          '<div><label style="display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px">Shift ID <span style="color:#6ee7b7;font-weight:700">(Optional)</span></label>' +
           '<input id="vtLogShift" class="vt-input" placeholder="e.g. SHF-9A2C" autocomplete="off" /></div>' +
           '<div id="vtLogErr" style="display:none;padding:9px 11px;border-radius:11px;background:rgba(225,29,72,.18);border:1px solid rgba(244,63,94,.42);color:#fda4af;font-size:12px;font-weight:700"></div>' +
           '<button type="submit" id="vtLogBtn" class="vt-btn vt-btn-primary" style="height:46px;font-size:13.5px;width:100%">Start Shift &amp; Sign In →</button>' +
@@ -63867,10 +63869,11 @@ window.vbkCreateLiveMic = function (o) {
         try {
           var res = await sb.rpc('vteam_login', { p_vteam_id: vid, p_password: pwd, p_shift_id: shf || null, p_device_label: deviceLabel });
           if (!res.error && res.data) {
-            if (!res.data.ok) {
+            if (res.data.ok) {
+              loggedIn = { token: res.data.session_token, member: res.data.member, shift: res.data.shift, cloud: true };
+            } else if (vtState.cloudSynced) {
               err.textContent = res.data.error || 'Invalid credentials'; err.style.display = 'block'; return;
             }
-            loggedIn = { token: res.data.session_token, member: res.data.member, shift: res.data.shift, cloud: true };
           }
         } catch (_) {}
       }
@@ -63885,10 +63888,12 @@ window.vbkCreateLiveMic = function (o) {
         if (!okPwd) { err.textContent = 'Invalid VTeam ID or Password.'; err.style.display = 'block'; return; }
 
         var useShift = shf;
-        if (m.role === 'cashier' && m.allow_no_shift && !useShift) {
-          useShift = randCode('OPEN', 4);
+        if (!m.assigned_shift_id && !useShift) {
+          useShift = 'OPEN';
+        } else if (m.role === 'cashier' && m.allow_no_shift && !useShift) {
+          useShift = 'OPEN';
         } else {
-          if (!useShift) { err.textContent = 'Shift ID is required for your role.'; err.style.display = 'block'; return; }
+          if (!useShift) { err.textContent = 'Shift ID is required for this account.'; err.style.display = 'block'; return; }
           if (m.assigned_shift_id && String(m.assigned_shift_id).toUpperCase() !== useShift) {
             err.textContent = 'Shift ID does not match your assigned Shift ID.'; err.style.display = 'block'; return;
           }
@@ -64029,18 +64034,29 @@ window.vbkCreateLiveMic = function (o) {
   };
 
   function makeBatchRowHtml(idx) {
-    return '<div class="vt-member-row-form" data-vt-row="' + idx + '">' +
-      '<input class="vt-input" data-f="name" placeholder="Member Name *" required />' +
+    return '<div class="vt-member-row-form" data-vt-row="' + idx + '" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">' +
+      '<input class="vt-input" data-f="name" placeholder="Name *" required />' +
+      '<input class="vt-input" data-f="vid" placeholder="VTeam ID * (e.g. counter1)" required />' +
       '<input class="vt-input" data-f="password" type="password" placeholder="Password (min 4) *" required />' +
-      '<select class="vt-input" data-f="role">' +
+      '<select class="vt-input" data-f="role" onchange="window.vtOnRoleChange(this)">' +
         '<option value="cashier">Cashier</option>' +
         '<option value="cashier_manager">Cashier Manager</option>' +
         '<option value="stock_updater">Stock Updater</option>' +
       '</select>' +
-      '<input class="vt-input" data-f="shift" placeholder="Shift ID (auto)" />' +
+      '<input class="vt-input" data-f="shift" placeholder="Shift ID (Optional)" />' +
       '<button type="button" class="vt-btn vt-btn-danger" onclick="this.parentElement.remove()" title="Remove row">✕</button>' +
+      '<label data-f="payWrap" style="display:none;grid-column:1/-1;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(245,208,118,.12);border:1px solid rgba(245,208,118,.38);font-size:11.5px;font-weight:800;color:#fde68a;cursor:pointer">' +
+        '<input type="checkbox" data-f="allowPay" style="width:16px;height:16px;accent-color:#f5d076" />' +
+        '<span>💰 Allow Payment Details (unlocks dedicated Payments tab for Cashier Manager — default OFF)</span>' +
+      '</label>' +
     '</div>';
   }
+  window.vtOnRoleChange = function (sel) {
+    var row = sel && sel.closest ? sel.closest('.vt-member-row-form') : null;
+    if (!row) return;
+    var pw = row.querySelector('[data-f="payWrap"]');
+    if (pw) pw.style.display = (sel.value === 'cashier_manager') ? 'flex' : 'none';
+  };
 
   function renderCreateTeamTab() {
     var body = document.getElementById('vtOwnerTabBody');
@@ -64049,7 +64065,7 @@ window.vbkCreateLiveMic = function (o) {
       '<div class="vt-subcard" style="margin-bottom:14px">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
           '<div><h3 style="margin:0;font-size:15px;font-weight:900">Add Team Members</h3>' +
-          '<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8">Auto-generates unique VTeam ID &amp; Shift ID per member. Passwords are hashed &amp; never shown again.</p></div>' +
+          '<p style="margin:2px 0 0;font-size:11.5px;color:#94a3b8">Enter your exact VTeam ID, Password &amp; optional Shift ID. Shared live database connects Owner, Cashiers, Managers &amp; Stock Updaters.</p></div>' +
           '<button type="button" class="vt-btn vt-btn-ghost" onclick="window.vtAddMemberRow()">➕ Add Another Member</button>' +
         '</div>' +
         '<form id="vtBatchCreateForm" onsubmit="event.preventDefault();window.vtSubmitBatchCreate()" style="display:grid;gap:8px">' +
@@ -64080,11 +64096,15 @@ window.vbkCreateLiveMic = function (o) {
     var toCreate = [];
     for (var i = 0; i < rows.length; i++) {
       var name = (rows[i].querySelector('[data-f="name"]').value || '').trim();
+      var vidIn = (rows[i].querySelector('[data-f="vid"]').value || '').trim();
       var pwd  = rows[i].querySelector('[data-f="password"]').value || '';
       var role = rows[i].querySelector('[data-f="role"]').value;
       var shf  = (rows[i].querySelector('[data-f="shift"]').value || '').trim().toUpperCase();
-      if (!name || pwd.length < 4) return toast('Every row needs Name and Password (min 4 chars)', 'error');
-      toCreate.push({ name: name, password: pwd, role: role, shift: shf || null });
+      var allowPayEl = rows[i].querySelector('[data-f="allowPay"]');
+      var allowPay = (role === 'cashier_manager' && allowPayEl) ? Boolean(allowPayEl.checked) : false;
+      if (!name || vidIn.length < 3 || pwd.length < 4) return toast('Enter Name, VTeam ID (min 3), and Password (min 4)', 'error');
+      if (vtState.members.some(function (x) { return String(x.vteam_id || '').toLowerCase() === vidIn.toLowerCase(); }) || toCreate.some(function (x) { return x.vid.toLowerCase() === vidIn.toLowerCase(); })) return toast('VTeam ID "' + vidIn + '" already exists', 'error');
+      toCreate.push({ name: name, vid: vidIn, password: pwd, role: role, shift: shf || null, allowPay: allowPay });
     }
     var btn = document.getElementById('vtBatchSubmitBtn');
     btn.disabled = true; btn.textContent = 'Creating...';
@@ -64098,8 +64118,9 @@ window.vbkCreateLiveMic = function (o) {
           try {
             var r = await sb.rpc('vteam_owner_create_member', {
               p_name: item.name, p_password: item.password, p_role: item.role,
-              p_shift_id: item.shift, p_allow_no_shift: item.role === 'cashier',
-              p_can_view_payments: false
+              p_shift_id: item.shift, p_allow_no_shift: (item.role === 'cashier') || !item.shift,
+              p_can_view_payments: Boolean(item.allowPay),
+              p_vteam_id: item.vid
             });
             if (!r.error && r.data && r.data.ok) {
               created.push({ member: r.data.member, tempPassword: item.password });
@@ -64113,12 +64134,12 @@ window.vbkCreateLiveMic = function (o) {
           var m = {
             id: 'mem-' + Date.now() + '-' + j,
             name: item.name,
-            vteam_id: randCode('VTM', 5),
+            vteam_id: item.vid,
             password_hash: hash,
             role: item.role,
-            assigned_shift_id: item.shift || randCode('SHF', 4),
+            assigned_shift_id: item.shift || null,
             allow_no_shift: item.role === 'cashier',
-            can_view_payments: false, // STRICT DEFAULT: Disabled!
+            can_view_payments: Boolean(item.allowPay),
             is_active: true,
             created_at: new Date().toISOString()
           };
@@ -64415,6 +64436,41 @@ window.vbkCreateLiveMic = function (o) {
     renderRecentStockPanel(document.getElementById('vtMgrRecentSlot'));
   }
 
+  function renderManagerPaymentsTab(targetEl) {
+    var m = vtState.session && vtState.session.member;
+    if (!m || m.role !== 'cashier_manager' || !m.can_view_payments) {
+      targetEl.innerHTML =
+        '<div class="vt-subcard" style="text-align:center;padding:34px 20px;border-color:rgba(244,63,94,.42)">' +
+          '<div style="font-size:36px;margin-bottom:8px">🔒</div>' +
+          '<h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#fda4af">Payment Details Locked</h3>' +
+          '<p style="margin:0;font-size:12.5px;color:#94a3b8;max-width:420px;margin-inline:auto">Your Store Owner has not enabled <b>Allow Payment Details</b> for your account yet. Ask the Owner to enable it in <b>VTeam → Create Team</b>.</p>' +
+        '</div>';
+      return;
+    }
+    var sales = (window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : [];
+    var total = 0, profit = 0, byMode = {};
+    sales.forEach(function (s) {
+      var amt = num(s.total, 0); total += amt; profit += num(s.profit, 0);
+      var pm = String(s.payment_mode || s.mode || 'Cash');
+      byMode[pm] = (byMode[pm] || 0) + amt;
+    });
+    var modeCards = Object.keys(byMode).map(function (k) {
+      return '<div class="vt-kpi"><div class="k-lbl">' + esc(k) + '</div><div class="k-val" style="color:#fde68a">' + fmtMoney(byMode[k]) + '</div></div>';
+    }).join('') || '<div class="vt-subcard" style="color:#94a3b8;font-size:12px">No payment collections recorded yet.</div>';
+    var rows = sales.slice(0, 60).map(function (s) {
+      return '<tr><td>' + esc(String(s.id || '').slice(0, 12)) + '</td><td>' + esc(s.payment_mode || s.mode || 'Cash') + '</td><td><b style="color:#6ee7b7">' + fmtMoney(s.total) + '</b></td><td>' + fmtMoney(s.profit) + '</td><td>' + fmtTime(s.created_at || s.time) + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">No bills recorded yet</td></tr>';
+    targetEl.innerHTML =
+      '<div class="vt-kpi-grid" style="margin-bottom:14px">' +
+        '<div class="vt-kpi"><div class="k-lbl">Total Collections</div><div class="k-val" style="color:#6ee7b7">' + fmtMoney(total) + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Estimated Profit</div><div class="k-val" style="color:#fde68a">' + fmtMoney(profit) + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Total Bills</div><div class="k-val">' + sales.length + '</div></div>' +
+        '<div class="vt-kpi"><div class="k-lbl">Permission</div><div class="k-val" style="font-size:13px;color:#6ee7b7">✓ Approved</div></div>' +
+      '</div>' +
+      '<div class="vt-subcard" style="margin-bottom:12px"><h3 style="margin:0 0 10px;font-size:14px;font-weight:900">💰 Payment Method Breakdown</h3><div class="vt-kpi-grid">' + modeCards + '</div></div>' +
+      '<div class="vt-subcard"><h3 style="margin:0 0 10px;font-size:14px;font-weight:900">Individual Bill Payments</h3><div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Bill</th><th>Mode</th><th>Total</th><th>Profit</th><th>Time</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
   window.vtSwitchWsTab = function (tabKey) {
     restoreAllPortals();
     vtState.wsTab = tabKey;
@@ -64441,6 +64497,8 @@ window.vbkCreateLiveMic = function (o) {
       renderRecentStockPanel(body);
     } else if (tabKey === 'manager_home') {
       renderManagerDashboard(body);
+    } else if (tabKey === 'payments') {
+      renderManagerPaymentsTab(body);
     }
   };
 
@@ -64495,7 +64553,8 @@ window.vbkCreateLiveMic = function (o) {
         { k: 'billing',      label: '🧾 Billing' },
         { k: 'stock_update', label: '➕ Stock Update' },
         { k: 'stocks',       label: '📦 Inventory' },
-        { k: 'recent',       label: '🕒 Recent Activity' }
+        { k: 'recent',       label: '🕒 Recent Activity' },
+        { k: 'payments',     label: m.can_view_payments ? '💰 Payments' : '🔒 Payments' }
       ];
     } else {
       tabs = [
@@ -64504,12 +64563,33 @@ window.vbkCreateLiveMic = function (o) {
         { k: 'recent',       label: '🕒 Recent' }
       ];
     }
+    // Shared-database realtime sync: Stocks, Bills & Stock Updates sync across ALL devices!
+    try {
+      var sbRt = getSb();
+      if (sbRt && s.cloud && m.owner_id && typeof sbRt.channel === 'function') {
+        if (vtState._rtChan) sbRt.removeChannel(vtState._rtChan);
+        vtState._rtChan = sbRt.channel('vteam-shared-' + m.owner_id)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_inventory', filter: 'user_id=eq.' + m.owner_id }, function () {
+            enterTeamWorkspace();
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_sales', filter: 'user_id=eq.' + m.owner_id }, function () {
+            if (m.role !== 'stock_updater') enterTeamWorkspace();
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'vteam_stock_logs', filter: 'owner_id=eq.' + m.owner_id }, function () {
+            if (m.role !== 'cashier') enterTeamWorkspace();
+          })
+          .subscribe();
+      }
+    } catch (_) {}
+
     var nav = document.getElementById('vtWsNav');
     nav.innerHTML = tabs.map(function (t) {
       return '<button type="button" data-tab="' + t.k + '" onclick="window.vtSwitchWsTab(\'' + t.k + '\')">' + t.label + '</button>';
     }).join('');
 
-    document.getElementById('vteamWorkspaceShell').classList.add('open');
+    var wsEl = document.getElementById('vteamWorkspaceShell');
+    wsEl.classList.remove('vt-role-cashier','vt-role-cashier_manager','vt-role-stock_updater');
+    wsEl.classList.add('vt-role-' + role, 'open');
     window.vtSwitchWsTab(tabs[0].k);
 
     clearInterval(_shiftTimer);
@@ -64575,6 +64655,12 @@ window.vbkCreateLiveMic = function (o) {
             vtState.stockLogs.unshift(entry);
             saveLocal();
             if (vtState.session && vtState.session.cloud && getSb()) {
+              getSb().rpc('vteam_upsert_product', {
+                p_session_token: vtState.session.token, p_name: entry.product_name,
+                p_stock: entry.new_stock, p_sell_price: num(np.normal_price || np.sell, 0),
+                p_buy_price: num(np.buy, 0), p_unit: String(np.unit || 'pcs'),
+                p_category: String(np.category || 'General'), p_barcode: String(np.barcode || '')
+              }).catch(function () {});
               getSb().rpc('vteam_record_stock_change', {
                 p_session_token: vtState.session.token, p_method: 'manual',
                 p_product_id: entry.product_id, p_product_name: entry.product_name,
@@ -64589,7 +64675,21 @@ window.vbkCreateLiveMic = function (o) {
     }
   }
 
+  function resetOldDemoTeamOnce() {
+    try {
+      if (localStorage.getItem('vbk_vteam_fresh_reset_v2') === '1') return;
+      Object.keys(localStorage).forEach(function (k) {
+        if (/^vbk_vteam_(members|shifts|stock_logs|bill_links)_v1/.test(k) || k === 'vbk_vteam_session_v1') {
+          localStorage.removeItem(k);
+        }
+      });
+      vtState.members = []; vtState.shifts = []; vtState.stockLogs = []; vtState.billLinks = []; vtState.session = null;
+      localStorage.setItem('vbk_vteam_fresh_reset_v2', '1');
+    } catch (_) {}
+  }
+
   function bootVTeam() {
+    resetOldDemoTeamOnce();
     ensureTopNavAndSections();
     injectAreYouTeamButton();
     ensureTeamLoginScreen();
@@ -64626,6 +64726,394 @@ window.vbkCreateLiveMic = function (o) {
   window.addEventListener('load', function () { setTimeout(bootVTeam, 400); });
 })();
 </script>
+
+<style id="vbkDec28VTeamPolishCss">
+  /* 1) Hide Quick Guide / Backup Due bar inside Billing & Shop Quick Tabs (#vbkMiniDashboard)! */
+  html body #v6QuickBar,
+  html body #vbkMiniDashboard {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* 2) Bring BACK Stocks & Billing launcher right ABOVE Voice Billing AI! */
+  html body #simSec_billing #vbkStocksBillingLaunch,
+  html body #simSec_billing .vbk-stocks-billing-launch {
+    display: flex !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 54px !important;
+    padding: 11px 16px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(253, 230, 138, 0.55) !important;
+    background: linear-gradient(120deg, #fbf2d0 0%, #f5d076 52%, #34d399 100%) !important;
+    color: #060912 !important;
+    font-weight: 900 !important;
+    box-shadow: 0 12px 26px -12px rgba(245, 208, 118, 0.48) !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  html body #simSec_billing #vbkStocksBillingLaunch:active {
+    transform: scale(0.985) !important;
+  }
+
+  /* 3) Clean zero-gap Billing order (Stocks & Billing ABOVE Voice AI; Low Stock Car replaces Shop Quick Tabs!) */
+  html body #simSec_billing:not(.hidden) {
+    gap: 10px !important;
+    padding-bottom: 68px !important;
+  }
+  html body #simSec_billing > #billingTopSalesTodayBar { order: 1 !important; }
+  html body #simSec_billing > #vbkStocksBillingLaunch  { order: 2 !important; }
+  html body #simSec_billing > #billingAiHeroStage      { order: 3 !important; }
+  html body #simSec_billing > #vbkInstantScanCard      { order: 4 !important; }
+  html body #simSec_billing > #vbkLowStockCarTab       { order: 5 !important; }
+  html body #simSec_billing > #vbkMainBillCartCard     { order: 6 !important; }
+
+  @media (min-width: 1024px) {
+    html body #simSec_billing:not(.hidden) {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+      gap: 12px !important;
+      align-items: start !important;
+    }
+    html body #simSec_billing > #billingTopSalesTodayBar { grid-column: 1 / -1 !important; grid-row: 1 !important; }
+    html body #simSec_billing > #vbkStocksBillingLaunch  { grid-column: 1 !important;      grid-row: 2 !important; }
+    html body #simSec_billing > #billingAiHeroStage      { grid-column: 1 !important;      grid-row: 3 !important; }
+    html body #simSec_billing > #vbkInstantScanCard      { grid-column: 2 !important;      grid-row: 2 / span 2 !important; align-self: start !important; }
+    html body #simSec_billing > #vbkLowStockCarTab       { grid-column: 2 !important;      grid-row: 3 !important; align-self: end !important; }
+    html body #simSec_billing > #vbkMainBillCartCard     { grid-column: 1 / -1 !important; grid-row: 4 !important; }
+  }
+
+  /* Make Low Stock Car highway extra sleek & vivid */
+  html body #vbkLowStockCarTab {
+    min-height: 68px !important;
+    padding: 8px 10px !important;
+  }
+  html body #vbkLowStockCarTab .vbk-lc-road {
+    height: 50px !important;
+  }
+
+  /* 4) Backup Due pill in TOP HEADER BAR (only shown when backup is due, vanishes after backup!) */
+  #hdrBackupDuePill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #0b0f19;
+    font-size: 10px;
+    font-weight: 900;
+    border: 1px solid rgba(254, 240, 138, 0.8);
+    box-shadow: 0 4px 12px -4px rgba(245, 158, 11, 0.7);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    animation: vbkBkpPulse 2.2s ease-in-out infinite;
+  }
+  #hdrBackupDuePill.hidden { display: none !important; }
+  @keyframes vbkBkpPulse {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.14); }
+  }
+  @media (max-width: 440px) {
+    #hdrBackupDuePill { font-size: 9px; padding: 0 6px; height: 30px; }
+  }
+
+  /* 5) OWNER LOGIN PAGE: Perfect alignment PC / Windows / Tablet / Phones + visible "Are you Team?" + crisp press anim! */
+  html body #authScreen:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: safe center !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    padding: max(18px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    gap: 10px !important;
+  }
+  html body #authScreen .vbk-login-card,
+  html body #authScreen .vbk-auth-card {
+    width: min(440px, 100%) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 auto !important;
+    padding: 16px 18px !important;
+    box-sizing: border-box !important;
+  }
+  @media (min-width: 768px) and (max-height: 820px) {
+    html body #authScreen .vbk-login-card { padding: 14px 18px !important; }
+    html body #authScreen .vbk-login-hero { margin-bottom: 4px !important; }
+  }
+  html body #authScreen #btnMainLoginSubmit {
+    transition: transform .16s cubic-bezier(.22,1.4,.36,1), box-shadow .22s ease, filter .18s ease !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  html body #authScreen #btnMainLoginSubmit:hover {
+    filter: brightness(1.06) !important;
+    box-shadow: 0 14px 32px -8px rgba(245, 208, 118, 0.72) !important;
+  }
+  html body #authScreen #btnMainLoginSubmit:active {
+    transform: scale(0.955) !important;
+    filter: brightness(1.14) !important;
+    box-shadow: 0 0 0 4px rgba(245, 208, 118, 0.35), 0 8px 20px -6px rgba(245, 208, 118, 0.8) !important;
+  }
+  html body #vbkAreYouTeamWrap {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    margin-top: 12px !important;
+    padding-top: 10px !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+  html body #btnAreYouTeam {
+    display: inline-flex !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+  }
+
+  /* 6) DISTINCT ROLE-SPECIFIC ACCENT THEMES IN VTEAM WORKSPACE */
+  #vteamWorkspaceShell.vt-role-cashier .vt-ws-sidebar {
+    background: linear-gradient(180deg, #061826 0%, #040d16 100%) !important;
+    border-color: rgba(56, 189, 248, 0.28) !important;
+  }
+  #vteamWorkspaceShell.vt-role-cashier .vt-ws-nav button.active {
+    background: linear-gradient(135deg, #0284c7, #06b6d4) !important;
+    box-shadow: 0 8px 18px -10px rgba(6, 182, 212, 0.85) !important;
+  }
+  #vteamWorkspaceShell.vt-role-cashier_manager .vt-ws-sidebar {
+    background: linear-gradient(180deg, #1b1407 0%, #0a0905 100%) !important;
+    border-color: rgba(245, 208, 118, 0.32) !important;
+  }
+  #vteamWorkspaceShell.vt-role-cashier_manager .vt-ws-nav button.active {
+    background: linear-gradient(135deg, #f5d076, #d97706) !important;
+    color: #0b0904 !important;
+    box-shadow: 0 8px 18px -10px rgba(245, 158, 11, 0.85) !important;
+  }
+  #vteamWorkspaceShell.vt-role-stock_updater .vt-ws-sidebar {
+    background: linear-gradient(180deg, #051c14 0%, #030e0a 100%) !important;
+    border-color: rgba(52, 211, 153, 0.3) !important;
+  }
+  #vteamWorkspaceShell.vt-role-stock_updater .vt-ws-nav button.active {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    color: #03150e !important;
+    box-shadow: 0 8px 18px -10px rgba(16, 185, 129, 0.85) !important;
+  }
+</style>
+<script id="vbkDec28VTeamPolishJs">
+(function () {
+  'use strict';
+  var BKP_KEY = 'vbk_last_backup_ts_v1';
+
+  function isBackupDue() {
+    try {
+      var last = Number(localStorage.getItem(BKP_KEY) || 0);
+      if (!last) return true; // never backed up yet
+      return (Date.now() - last) > (24 * 3600 * 1000);
+    } catch (_) { return false; }
+  }
+
+  function ensureHeaderBackupPill() {
+    var hdrRight = document.querySelector('header.vbk-top-bar > div > div:last-child');
+    if (!hdrRight) return;
+    var pill = document.getElementById('hdrBackupDuePill');
+    if (!pill) {
+      pill = document.createElement('button');
+      pill.type = 'button';
+      pill.id = 'hdrBackupDuePill';
+      pill.title = 'Backup due — click to save backup now';
+      pill.innerHTML = '💾 Backup Due';
+      pill.onclick = function () {
+        try {
+          if (typeof window.exportBackupJson === 'function') window.exportBackupJson();
+          else if (typeof window.downloadBackup === 'function') window.downloadBackup();
+          else if (typeof window.backupNow === 'function') window.backupNow();
+          else {
+            var data = JSON.stringify(window.currentUser || {}, null, 2);
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+            a.download = 'VSmart-Backup-' + new Date().toISOString().slice(0,10) + '.json';
+            a.click();
+          }
+          localStorage.setItem(BKP_KEY, String(Date.now()));
+          pill.classList.add('hidden');
+        } catch (_) {}
+      };
+      hdrRight.insertBefore(pill, hdrRight.firstChild);
+    }
+    pill.classList.toggle('hidden', !isBackupDue());
+  }
+
+  function ensureTeamBtnVisible() {
+    var btn = document.getElementById('btnMainLoginSubmit');
+    if (!btn) return;
+    var wrap = document.getElementById('vbkAreYouTeamWrap');
+    if (wrap && btn.closest('.btn-wrap')) {
+      btn.closest('.btn-wrap').insertAdjacentElement('afterend', wrap);
+    }
+  }
+
+  function boot() {
+    ensureHeaderBackupPill();
+    ensureTeamBtnVisible();
+    // Hide backup pill automatically if user already backed up via any existing backup button
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (b && b.id !== 'hdrBackupDuePill' && /backup|save now/i.test(b.textContent || '')) {
+        setTimeout(function () {
+          try { localStorage.setItem(BKP_KEY, String(Date.now())); } catch (_) {}
+          var pill = document.getElementById('hdrBackupDuePill');
+          if (pill) pill.classList.add('hidden');
+        }, 400);
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', function () { setTimeout(boot, 500); });
+})();
+</script>
+
+
+<style id="vbkFramelessIntroCss">
+  /* =========================================================================
+     VBK FRAMELESS CINEMATIC WELCOME INTRO (NO BOX, NO CLUTTERED PILLS!)
+     Pure obsidian radial glow + floating emblem + crisp gold/emerald shimmer
+     ========================================================================= */
+  html body #v9Intro {
+    background:
+      radial-gradient(ellipse 65% 50% at 50% 42%, rgba(245, 208, 118, 0.16) 0%, rgba(16, 185, 129, 0.12) 42%, transparent 72%),
+      linear-gradient(165deg, #040711 0%, #091124 55%, #040b14 100%) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  /* Remove ALL boxy frames, white square cards & noisy floating pill buttons inside intro! */
+  html body #v9Intro .v9-logo-box,
+  html body #v9Intro .v9-emblem-box,
+  html body #v9Intro [class*="logo-wrap"],
+  html body #v9Intro .v9-card,
+  html body #v9Intro .v9-box,
+  html body #v9Intro .v9-icon-box {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  html body #v9Intro [class*="word"],
+  html body #v9Intro [class*="name"],
+  html body #v9Intro [class*="title"],
+  html body #v9Intro [class*="letter"],
+  html body #v9Intro span {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    text-shadow: 0 0 24px rgba(245, 208, 118, 0.35), 0 0 42px rgba(46, 229, 157, 0.2) !important;
+  }
+  html body #v9Intro .v9i-brand,
+  html body #v9Intro .v9i-title,
+  html body #v9Intro .v9i-sub {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+  }
+  html body #v9Intro svg {
+    filter: drop-shadow(0 0 26px rgba(245, 208, 118, 0.45)) drop-shadow(0 0 54px rgba(16, 185, 129, 0.28)) !important;
+    animation: vbkIntroFloat 2.8s ease-in-out infinite alternate !important;
+  }
+  @keyframes vbkIntroFloat {
+    from { transform: translate3d(0, 4px, 0) scale(0.97); }
+    to   { transform: translate3d(0, -6px, 0) scale(1.03); }
+  }
+  html body #v9Intro h1,
+  html body #v9Intro .v9-title,
+  html body #v9Intro [class*="brand"] {
+    background: linear-gradient(95deg, #ffffff 0%, #fde68a 42%, #6ee7b7 78%, #ffffff 100%) !important;
+    background-size: 200% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    letter-spacing: 0.14em !important;
+    text-shadow: none !important;
+    animation: vbkIntroShine 2.6s linear infinite !important;
+  }
+  @keyframes vbkIntroShine {
+    from { background-position: 0% 50%; }
+    to   { background-position: 200% 50%; }
+  }
+  html body #v9Intro p,
+  html body #v9Intro .v9-sub {
+    color: rgba(203, 213, 225, 0.85) !important;
+    letter-spacing: 0.22em !important;
+  }
+  /* Hide ALL floating boxed mini-cards ("BILLING", "SALES +47%", "ANALYSIS", "SOP", "IMPROVEMENT") */
+  html body #v9Intro div:has(> .v9i-chead),
+  html body #v9Intro .v9i-cards,
+  html body #v9Intro .v9i-card,
+  html body #v9Intro [class*="v9i-card"],
+  html body #v9Intro .v9-float-card,
+  html body #v9Intro .v9-mini-card,
+  html body #v9Intro [class*="float"],
+  html body #v9Intro [class*="card"]:not(.v9-center) {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  /* Compact X button in VTeam batch create row */
+  html body .vt-member-row-form > button.vt-btn-danger {
+    width: 44px !important;
+    min-width: 44px !important;
+    padding: 0 !important;
+    height: 44px !important;
+    justify-self: end !important;
+  }
+  @media (min-width: 768px) {
+    html body .vt-member-row-form {
+      grid-template-columns: 1.1fr 1.15fr 1fr 0.95fr 0.9fr 44px !important;
+    }
+  }
+  /* Hide noisy scattered pill buttons ("BILLING / ANALYSIS / SALES / SOP / IMPROVEMENT") */
+  html body #v9Intro .v9-pills,
+  html body #v9Intro .v9-chips,
+  html body #v9Intro [class*="pill"],
+  html body #v9Intro [class*="chip"],
+  html body #v9Intro button:not([id*="skip"]):not([class*="close"]) {
+    display: none !important;
+  }
+  html body #v9Intro::after {
+    content: "";
+    position: absolute;
+    bottom: max(56px, 12vh);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(210px, 52vw);
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #f5d076, #2ee59d, transparent);
+    background-size: 200% 100%;
+    animation: vbkIntroShine 1.6s linear infinite;
+    opacity: 0.9;
+  }
+</style>
 </body>
 
 </html>
