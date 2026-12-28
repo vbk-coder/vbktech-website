@@ -66978,6 +66978,454 @@ body.vbk-vteam-active #receiptModal{z-index:13000!important;pointer-events:auto!
   #vteamWorkspaceShell.open .vt-ws-nav button,#vteamWorkspaceShell.open .vt-ws-body>*{animation:none!important;transition:none!important}
 }
 </style>
+<style id="vbk-v39-alignment-premium-tone">
+/* V39 ONLY: proper device alignment + premium colour tone.
+   White cards app/roles-la asingama irundhuchu; ippo dark emerald/navy/gold.
+   Functions, order, login, intro, downloads touch pannala. */
+:root{
+  --v39-page:min(1440px,100%);
+  --v39-pad:12px;
+  --v39-gap:12px;
+  --v39-card:linear-gradient(155deg,rgba(13,38,34,.97),rgba(7,18,32,.98) 58%,rgba(24,19,7,.96));
+  --v39-card-soft:linear-gradient(155deg,rgba(16,42,46,.94),rgba(8,20,36,.96));
+  --v39-line:rgba(245,208,118,.30);
+  --v39-line-soft:rgba(148,163,184,.22);
+  --v39-text:#f8fafc;
+  --v39-muted:#cbd5e1;
+}
+html,body{width:100%!important;max-width:100%!important;overflow-x:clip!important}
+html body #mainApp,
+html body #vteamWorkspaceShell,
+html body #vteamOwnerSec,
+html body #customersTopSec{box-sizing:border-box!important;min-width:0!important}
+html body #mainApp *,
+html body #vteamWorkspaceShell *,
+html body #vteamOwnerSec *,
+html body #customersTopSec *{box-sizing:border-box!important}
+html body #mainApp{
+  width:100%!important;min-height:100dvh!important;margin:0!important;
+  padding-bottom:0!important;color:var(--v39-text)!important;
+  background:
+    radial-gradient(900px 480px at 92% -8%,rgba(16,185,129,.20),transparent 62%),
+    radial-gradient(760px 420px at -12% 28%,rgba(245,208,118,.13),transparent 60%),
+    linear-gradient(165deg,#03110d 0%,#061521 52%,#090d18 100%)!important;
+}
+html body #mainApp img,
+html body #mainApp video,
+html body #vteamWorkspaceShell img,
+html body #vteamWorkspaceShell video{max-width:100%!important}
+html body #mainApp .grid>*,
+html body #vteamWorkspaceShell .grid>*,
+html body #vteamOwnerSec .grid>*,
+html body #customersTopSec .grid>*{min-width:0!important}
+
+/* Premium tone: white/light surfaces -> dark glass, letters clear */
+html body #mainApp .bg-white,
+html body #mainApp .bg-slate-50,
+html body #mainApp .bg-slate-100,
+html body #mainApp .bg-gray-50,
+html body #mainApp .bg-gray-100,
+html body #vteamWorkspaceShell .bg-white,
+html body #vteamWorkspaceShell .bg-slate-50,
+html body #vteamWorkspaceShell .bg-slate-100,
+html body #vteamWorkspaceShell .bg-gray-50,
+html body #vteamWorkspaceShell .bg-gray-100,
+html body #vteamOwnerSec .bg-white,
+html body #customersTopSec .bg-white,
+html body #profileDrawerPanel .bg-white,
+html body #profileDrawerPanel .bg-slate-50,
+html body #profileDrawerPanel .bg-slate-100,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-white,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-slate-50,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-slate-100{
+  background:var(--v39-card)!important;color:var(--v39-text)!important;
+  border-color:var(--v39-line)!important;
+  box-shadow:0 18px 38px -26px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+html body #mainApp .bg-white .text-slate-900,
+html body #mainApp .bg-white .text-slate-800,
+html body #mainApp .bg-white .text-slate-700,
+html body #mainApp .bg-slate-50 .text-slate-900,
+html body #mainApp .bg-slate-100 .text-slate-900,
+html body #vteamWorkspaceShell .bg-white .text-slate-900,
+html body #vteamWorkspaceShell .bg-white .text-slate-800,
+html body #vteamWorkspaceShell .bg-white .text-slate-700,
+html body #vteamWorkspaceShell .bg-slate-50 .text-slate-900,
+html body #vteamWorkspaceShell .bg-slate-100 .text-slate-900,
+html body #profileDrawerPanel .bg-white .text-slate-900,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-white .text-slate-900,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-white .text-slate-800,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-white .text-slate-700{color:var(--v39-text)!important}
+html body #mainApp .bg-white .text-slate-600,
+html body #mainApp .bg-white .text-slate-500,
+html body #mainApp .bg-white .text-slate-400,
+html body #vteamWorkspaceShell .bg-white .text-slate-600,
+html body #vteamWorkspaceShell .bg-white .text-slate-500,
+html body #vteamWorkspaceShell .bg-white .text-slate-400,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-white .text-slate-600,
+html body>div[id$="Modal"]:not(#receiptModal) .bg-white .text-slate-500{color:var(--v39-muted)!important}
+html body #mainApp .border-slate-100,
+html body #mainApp .border-slate-200,
+html body #mainApp .border-slate-300,
+html body #vteamWorkspaceShell .border-slate-100,
+html body #vteamWorkspaceShell .border-slate-200,
+html body #vteamWorkspaceShell .border-slate-300{border-color:var(--v39-line-soft)!important}
+html body #mainApp .divide-slate-100>:not([hidden])~:not([hidden]),
+html body #vteamWorkspaceShell .divide-slate-100>:not([hidden])~:not([hidden]){border-color:rgba(148,163,184,.16)!important}
+html body #billingTopSalesTodayBar,
+html body #billingAiHeroStage,
+html body #vbkInstantScanCard,
+html body #vbkMainBillCartCard,
+html body #vteamWorkspaceShell .vt-subcard,
+html body #vteamWorkspaceShell .vt-kpi,
+html body #vteamOwnerSec .vt-shell-card,
+html body #customersTopSec .vt-shell-card{
+  background:var(--v39-card)!important;color:var(--v39-text)!important;
+  border:1px solid var(--v39-line)!important;
+  box-shadow:0 20px 42px -28px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+html body #vbkMainBillCartCard h2,
+html body #vbkMainBillCartCard .text-slate-700,
+html body #vbkInstantScanCard .text-slate-200{color:var(--v39-text)!important}
+html body #mainApp input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body #mainApp select,
+html body #mainApp textarea,
+html body #vteamWorkspaceShell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body #vteamWorkspaceShell select,
+html body #vteamWorkspaceShell textarea,
+html body #vteamOwnerSec input,
+html body #vteamOwnerSec select,
+html body #customersTopSec input,
+html body #customersTopSec select{
+  max-width:100%!important;min-width:0!important;
+  background:rgba(3,15,24,.92)!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;caret-color:#f5d076!important;
+  border:1px solid rgba(245,208,118,.34)!important;color-scheme:dark!important;
+}
+html body #mainApp input::placeholder,
+html body #mainApp textarea::placeholder,
+html body #vteamWorkspaceShell input::placeholder,
+html body #vteamWorkspaceShell textarea::placeholder{color:#94a3b8!important;-webkit-text-fill-color:#94a3b8!important;opacity:1!important}
+html body #mainApp select option,
+html body #vteamWorkspaceShell select option{background:#071521!important;color:#fff!important}
+html body #mainApp table th,
+html body #vteamWorkspaceShell table th{background:rgba(6,78,59,.72)!important;color:#fff!important;border-color:var(--v39-line-soft)!important}
+html body #mainApp table td,
+html body #vteamWorkspaceShell table td{color:#e2e8f0!important;border-color:rgba(148,163,184,.16)!important}
+
+/* Main alignment: header, mode dock, page width ore line-la */
+html body #mainApp>header.vbk-top-bar{
+  width:100%!important;max-width:100%!important;margin:0!important;
+  padding:0!important;box-sizing:border-box!important;
+}
+html body #mainApp>header.vbk-top-bar>div{
+  width:var(--v39-page)!important;max-width:1440px!important;margin:0 auto!important;
+  min-height:60px!important;padding:8px var(--v39-pad)!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;min-width:0!important;box-sizing:border-box!important;
+}
+html body #mainApp>header.vbk-top-bar>div>div{min-width:0!important}
+html body #mainApp>header.vbk-top-bar>div>div:first-child{flex:1 1 auto!important;overflow:hidden!important}
+html body #mainApp>header.vbk-top-bar>div>div:last-child{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:7px!important}
+html body #hdrBrandName,html body #hdrShopName,html body #hdrSubInfo{
+  min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+html body #mainApp .vbk-mode-dock{
+  width:var(--v39-page)!important;max-width:1440px!important;margin:0 auto!important;
+  padding:9px var(--v39-pad) 2px!important;display:flex!important;justify-content:center!important;
+  box-sizing:border-box!important;
+}
+html body #mainApp .vbk-mode-dock #modeToggleTrack{
+  width:min(640px,100%)!important;max-width:100%!important;margin:0 auto!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:4px!important;padding:4px!important;box-sizing:border-box!important;
+}
+html body #mainApp #modeToggleTrack>button{
+  width:100%!important;min-width:0!important;min-height:44px!important;
+  padding:8px 5px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+html body #mainApp #royalHomeDashboard,
+html body #mainApp #simpleView,
+html body #mainApp #advanceView,
+html body #mainApp #customersTopSec,
+html body #mainApp #vteamOwnerSec{
+  width:var(--v39-page)!important;max-width:1440px!important;margin:0 auto!important;
+  padding:12px var(--v39-pad) max(76px,calc(58px + env(safe-area-inset-bottom)))!important;
+  box-sizing:border-box!important;min-width:0!important;
+}
+html body #mainApp #royalHomeDashboard:not(.hidden),
+html body #mainApp #simpleView:not(.hidden),
+html body #mainApp #advanceView:not(.hidden){
+  display:flex!important;flex-direction:column!important;gap:var(--v39-gap)!important;
+}
+html body #mainApp #royalHomeDashboard>*,
+html body #mainApp #simpleView>*,
+html body #mainApp #advanceView>*{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin-top:0!important;margin-bottom:0!important;box-sizing:border-box!important;
+}
+html body #mainApp [id^="simSec_"],
+html body #mainApp [id^="advSec_"],
+html body #vteamWorkspaceShell [id^="simSec_"],
+html body #vteamWorkspaceShell [id^="advSec_"]{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;padding-bottom:0!important;box-sizing:border-box!important;
+}
+html body #mainApp [id^="simSec_"]>*,
+html body #mainApp [id^="advSec_"]>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+
+/* Tabs: equal, overlap illa */
+html body #mainApp .vbk-tab-rail-simple,
+html body #mainApp .vbk-tab-rail-advance{
+  width:100%!important;max-width:100%!important;display:grid!important;
+  gap:6px!important;padding:5px!important;margin:0!important;
+  overflow:visible!important;box-sizing:border-box!important;
+  background:rgba(4,17,24,.88)!important;border:1px solid var(--v39-line-soft)!important;border-radius:18px!important;
+}
+html body #mainApp .vbk-tab-rail-simple{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body #mainApp .vbk-tab-rail-advance{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #mainApp .vbk-tab-rail-simple>button,
+html body #mainApp .vbk-tab-rail-advance>button{
+  width:100%!important;min-width:0!important;min-height:46px!important;
+  padding:8px 5px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
+html body #mainApp .vbk-tab-rail-simple>button svg,
+html body #mainApp .vbk-tab-rail-advance>button svg{flex:0 0 auto!important}
+html body #mainApp .vbk-tab-rail-simple>button>span,
+html body #mainApp .vbk-tab-rail-advance>button>span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* Billing: gap neat, card overlap illa, order mathala */
+html body #simSec_billing:not(.hidden){
+  display:flex!important;flex-direction:column!important;gap:var(--v39-gap)!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;padding:0!important;overflow-x:clip!important;box-sizing:border-box!important;
+}
+html body #simSec_billing>*{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;position:relative!important;top:auto!important;left:auto!important;
+  grid-column:auto!important;grid-row:auto!important;box-sizing:border-box!important;
+}
+html body #billingTopSalesTodayBar,
+html body #billingAiHeroStage,
+html body #vbkInstantScanCard,
+html body #vbkMainBillCartCard{padding:13px!important;border-radius:20px!important;overflow:hidden!important}
+html body #vbkInstantScanCard>.grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+}
+html body #vbkInstantScanCard>.grid>button{min-width:0!important;width:100%!important;box-sizing:border-box!important}
+html body #vbkInstantScanCard div:has(>#btnToggleBillManualSelect){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+}
+html body #btnToggleBillManualSelect{
+  grid-column:1/-1!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  min-height:46px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+html body #btnToggleBillManualSelect>span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #btnToggleBillManualSelect>span:last-child{flex:0 0 auto!important}
+html body #vbkInstantScanCard div:has(>#btnToggleBillManualSelect)>button:nth-child(2),
+html body #vbkInstantScanCard div:has(>#btnToggleBillManualSelect)>button:nth-child(3){
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;box-sizing:border-box!important;
+}
+html body #vbkMainBillCartCard .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html body #vbkMainBillCartCard .grid>button{min-width:0!important;width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #vbkRateTypeWrap{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  width:100%!important;max-width:100%!important;gap:8px!important;padding:12px!important;
+  margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+html body #vbkRateTypeWrap>b{grid-column:1/-1!important;min-width:0!important}
+html body #vbkRateTypeWrap>button{min-width:0!important;width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #vbkCarNoticeLane,html body #vbkLowStockCarTab{
+  width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+html body #mainApp .vt-table-wrap,
+html body #vteamWorkspaceShell .vt-table-wrap,
+html body #vteamOwnerSec .vt-table-wrap{
+  width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;box-sizing:border-box!important;
+}
+
+/* Owner VTeam / Customers alignment */
+html body #vteamOwnerSec .vt-shell-card,
+html body #customersTopSec .vt-shell-card{width:100%!important;max-width:100%!important;padding:14px!important;box-sizing:border-box!important}
+html body #vteamOwnerSec .vt-tabs-bar{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;
+}
+html body #vteamOwnerSec .vt-tab-btn{min-width:0!important;width:100%!important;min-height:46px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body .vt-kpi-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important}
+html body .vt-kpi,html body .vt-subcard{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+html body .vt-member-row-form{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+}
+html body .vt-member-row-form>*{min-width:0!important;max-width:100%!important}
+
+/* Roles workspace: phone/tablet top nav, Windows sidebar */
+html body #vteamWorkspaceShell.open{
+  width:100dvw!important;height:100dvh!important;max-width:100dvw!important;max-height:100dvh!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-sidebar{
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;
+  padding:max(10px,env(safe-area-inset-top)) var(--v39-pad) 10px!important;
+  display:flex!important;flex-direction:column!important;gap:9px!important;
+  position:relative!important;top:auto!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-sidebar>div:first-child{min-width:0!important;max-width:100%!important}
+html body #vtWsBrand,html body #vtWsName{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #vteamWorkspaceShell.open .vt-ws-nav{
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:48px!important;
+  display:flex!important;flex-direction:row!important;gap:7px!important;padding:2px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;
+  scrollbar-width:none!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-nav::-webkit-scrollbar{display:none!important}
+html body #vteamWorkspaceShell.open .vt-ws-nav button{
+  flex:0 0 auto!important;min-width:0!important;min-height:46px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+  width:100%!important;margin:0!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-actions button{
+  width:100%!important;min-width:0!important;min-height:46px!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-main{
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;
+  height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-topbar{
+  width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto!important;
+  padding:10px var(--v39-pad)!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-topbar>div{min-width:0!important;max-width:100%!important}
+html body #vteamWorkspaceShell.open .vt-ws-body{
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;
+  flex:1 1 auto!important;overflow-y:auto!important;overflow-x:clip!important;
+  padding:12px var(--v39-pad) max(28px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-body>*{
+  width:min(1440px,100%)!important;max-width:100%!important;min-width:0!important;
+  margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;
+}
+html body #vteamWorkspaceShell.open .vt-ws-body .vt-subcard{padding:13px!important;margin-bottom:12px!important}
+html body #vteamWorkspaceShell.open .vt-ws-body .vt-subcard:last-child{margin-bottom:0!important}
+
+/* Tablet */
+@media(min-width:641px){
+  :root{--v39-pad:18px;--v39-gap:14px}
+  html body #mainApp>header.vbk-top-bar>div{min-height:66px!important;padding-top:10px!important;padding-bottom:10px!important}
+  html body #mainApp .vbk-tab-rail-advance{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  html body #vbkInstantScanCard div:has(>#btnToggleBillManualSelect){
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+  }
+  html body #btnToggleBillManualSelect{grid-column:auto!important}
+  html body #vbkInstantScanCard div:has(>#btnToggleBillManualSelect)>button:nth-child(2),
+  html body #vbkInstantScanCard div:has(>#btnToggleBillManualSelect)>button:nth-child(3){width:auto!important;min-width:92px!important}
+  html body .vt-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html body .vt-member-row-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #vteamOwnerSec .vt-tabs-bar{display:flex!important;flex-wrap:wrap!important}
+  html body #vteamOwnerSec .vt-tab-btn{width:auto!important;flex:1 1 180px!important}
+  html body #vteamWorkspaceShell.open .vt-ws-body{padding-top:16px!important}
+}
+/* Tablet landscape / small Windows main billing two column, no overlap */
+@media(min-width:900px){
+  html body #mainApp #simSec_billing:not(.hidden){
+    display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+    gap:16px!important;align-items:start!important;
+  }
+  html body #mainApp #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
+  html body #mainApp #simSec_billing>#vbkStocksBillingLaunch{grid-column:1!important;grid-row:2!important;align-self:start!important}
+  html body #mainApp #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important;align-self:start!important}
+  html body #mainApp #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:3!important;align-self:start!important}
+  html body #mainApp #simSec_billing>#vbkLowStockCarTab,
+  html body #mainApp #simSec_billing>#vbkCarNoticeLane{grid-column:2!important;grid-row:3!important;align-self:start!important}
+  html body #mainApp #simSec_billing>#vbkMainBillCartCard{grid-column:1/-1!important;grid-row:4!important}
+  html body #mainApp #simSec_billing>#v6QuickBar,
+  html body #mainApp #simSec_billing>#vbkMiniDashboard{grid-column:1/-1!important}
+}
+/* Windows */
+@media(min-width:1024px){
+  :root{--v39-pad:24px;--v39-gap:16px}
+  html body #mainApp #royalHomeDashboard,
+  html body #mainApp #simpleView,
+  html body #mainApp #advanceView,
+  html body #mainApp #customersTopSec,
+  html body #mainApp #vteamOwnerSec{padding-top:16px!important;padding-bottom:36px!important}
+  html body .vt-member-row-form{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr) auto!important;align-items:center!important}
+}
+@media(min-width:960px){
+  html body #vteamWorkspaceShell.open{
+    grid-template-columns:252px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+  }
+  html body #vteamWorkspaceShell.open .vt-ws-sidebar{
+    width:252px!important;height:100dvh!important;max-height:100dvh!important;
+    padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  html body #vteamWorkspaceShell.open .vt-ws-nav{
+    flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;
+    overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;
+  }
+  html body #vteamWorkspaceShell.open .vt-ws-nav button{
+    width:100%!important;flex:0 0 auto!important;justify-content:flex-start!important;text-align:left!important;
+  }
+  html body #vteamWorkspaceShell.open .vt-ws-actions{grid-template-columns:minmax(0,1fr)!important;margin-top:auto!important}
+  html body #vteamWorkspaceShell.open .vt-ws-body{padding:18px 22px max(32px,env(safe-area-inset-bottom))!important}
+  html body #vteamWorkspaceShell.open .vt-ws-topbar{padding-left:22px!important;padding-right:22px!important}
+}
+/* Roles billing: sidebar irukura Windows-la cramped aagaama, periya screen-la two column */
+@media(min-width:1280px){
+  html body #vteamWorkspaceShell.open #simSec_billing:not(.hidden){
+    display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+    gap:16px!important;align-items:start!important;
+  }
+  html body #vteamWorkspaceShell.open #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
+  html body #vteamWorkspaceShell.open #simSec_billing>#vbkStocksBillingLaunch{grid-column:1!important;grid-row:2!important;align-self:start!important}
+  html body #vteamWorkspaceShell.open #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important;align-self:start!important}
+  html body #vteamWorkspaceShell.open #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:3!important;align-self:start!important}
+  html body #vteamWorkspaceShell.open #simSec_billing>#vbkLowStockCarTab,
+  html body #vteamWorkspaceShell.open #simSec_billing>#vbkCarNoticeLane{grid-column:2!important;grid-row:3!important;align-self:start!important}
+  html body #vteamWorkspaceShell.open #simSec_billing>#vbkMainBillCartCard{grid-column:1/-1!important;grid-row:4!important}
+}
+/* Small phone */
+@media(max-width:420px){
+  :root{--v39-pad:10px;--v39-gap:10px}
+  html body #mainApp>header.vbk-top-bar>div{gap:7px!important;padding-top:7px!important;padding-bottom:7px!important}
+  html body #vsmartHdrLogoSvg{width:34px!important;height:34px!important;flex:0 0 auto!important}
+  html body #hdrBrandName{font-size:15px!important}
+  html body #hdrShopName{max-width:104px!important}
+  html body #mainApp #modeToggleTrack>button{font-size:10px!important;padding-left:2px!important;padding-right:2px!important}
+  html body #mainApp .vbk-tab-rail-simple>button,
+  html body #mainApp .vbk-tab-rail-advance>button{font-size:10px!important;padding-left:3px!important;padding-right:3px!important;gap:3px!important}
+  html body #billingTopSalesTodayBar,
+  html body #billingAiHeroStage,
+  html body #vbkInstantScanCard,
+  html body #vbkMainBillCartCard{padding:11px!important;border-radius:18px!important}
+  html body #vbkInstantScanCard>.grid{gap:8px!important}
+  html body #vbkRateTypeWrap{gap:6px!important;padding:10px!important}
+}
+@media(max-width:380px){
+  html body #vbkRateTypeWrap{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #hdrSubInfo{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #mainApp *,html body #vteamWorkspaceShell *{scroll-behavior:auto!important}
+}
+</style>
+
 </body>
 
 </html>
