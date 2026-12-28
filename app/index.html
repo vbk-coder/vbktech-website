@@ -68339,6 +68339,399 @@ html body #vteamWorkspaceShell.open.vt-role-cashier :is(#simSec_loose,#advSec_st
 html body #vteamWorkspaceShell.open.vt-role-cashier :is(#simSec_loose,#advSec_stocks) .divide-slate-100>:not([hidden])~:not([hidden]){border-color:rgba(56,189,248,.20)!important}
 html body #vteamWorkspaceShell.open.vt-role-cashier :is(#simSec_loose,#advSec_stocks) button:focus-visible,html body #vteamWorkspaceShell.open.vt-role-cashier :is(#simSec_loose,#advSec_stocks) input:focus-visible,html body #vteamWorkspaceShell.open.vt-role-cashier :is(#simSec_loose,#advSec_stocks) select:focus-visible{outline:2px solid #38bdf8!important;outline-offset:2px!important}
 </style>
+<script id="vbkRolesFinalPatch">
+/* =========================================================================
+   VSMART STORE - ROLES / SHIFT / RETURNS / BILL-NO / STOCK PATCH
+   Add this script to index.html just BEFORE the final </body>.
+   It only ADDS features. Existing billing is untouched.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  var P = {
+    role: 'owner',        // owner | cashier | cashier_manager | stock_updater
+    session: null,        // cashier/updater session { token, cashier:{...} }
+    shift: null,          // { id, opening_cash, started_at }
+    settings: { shift_wise: false, manager_payments: false },
+    device: '',
+    ready: false
+  };
+  var SESS_KEY = 'vbk_staff_session_v2';
+  var DEV_KEY  = 'vbk_device_token_v2';
+
+  function $(id) { return document.getElementById(id); }
+  function sb() { return window.supabaseClient || null; }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : (d == null ? 0 : d); }
+  function money(n) { return '\u20B9' + Math.round(num(n, 0)).toLocaleString('en-IN'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function readSession() {
+    try { return JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function deviceToken() {
+    var d = '';
+    try { d = localStorage.getItem(DEV_KEY) || ''; } catch (e) {}
+    if (!d) {
+      d = 'C' + String(Date.now()).slice(-6) + Math.floor(Math.random() * 90 + 10);
+      try { localStorage.setItem(DEV_KEY, d); } catch (e) {}
+    }
+    return d;
+  }
+  function isStaff() { return P.role !== 'owner'; }
+
+  /* ---------- 1. LOAD SESSION + SETTINGS + SHIFT ------------------------ */
+  async function loadContext() {
+    var s = readSession();
+    P.session = s;
+    P.role = (s && s.cashier && s.cashier.role) ? s.cashier.role : 'owner';
+    P.device = deviceToken();
+
+    var client = sb();
+    if (!client) { P.ready = true; return; }
+
+    try {
+      var r = await client.rpc('vbk_get_store_settings', { p_session_token: s ? s.token : null });
+      if (!r.error && r.data) P.settings = r.data;
+    } catch (e) {}
+
+    if (isStaff()) {
+      try {
+        var q = await client.from('vbk_shifts').select('*')
+          .eq('owner_id', s.cashier.owner_id).eq('cashier_pk', s.cashier.id)
+          .eq('status', 'open').order('started_at', { ascending: false }).limit(1);
+        if (!q.error && q.data && q.data.length) P.shift = q.data[0];
+      } catch (e) {}
+      if (!P.shift && P.settings.shift_wise) showShiftStart();
+    }
+    P.ready = true;
+  }
+
+  /* ---------- 2. START SHIFT -------------------------------------------- */
+  function showShiftStart() {
+    if ($('vbkShiftStartModal')) { $('vbkShiftStartModal').style.display = 'grid'; return; }
+    var wrap = document.createElement('div');
+    wrap.id = 'vbkShiftStartModal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(4,8,18,.92);display:grid;place-items:center;padding:18px';
+    wrap.innerHTML =
+      '<div style="background:#0b1220;border:1px solid #f5d07655;border-radius:18px;padding:22px;max-width:380px;width:100%;color:#e8eef7;font:14px system-ui">' +
+        '<h3 style="margin:0 0 4px;color:#f5d076;font-size:18px">Start Shift</h3>' +
+        '<p style="margin:0 0 14px;color:#94a3b8;font-size:12px">' + (P.role === 'cashier' ? 'Enter your name and the cash in the drawer.' : 'Enter your name to begin work.') + '</p>' +
+        '<label style="font-size:12px;color:#cbd5e1">Name</label>' +
+        '<input id="vbkShiftName" style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid #94a3b855;background:#060b16;color:#fff" />' +
+        (P.role === 'cashier'
+          ? '<label style="font-size:12px;color:#cbd5e1">Opening cash \u20B9</label><input id="vbkShiftCash" type="number" min="0" value="0" style="width:100%;margin:4px 0 14px;padding:10px;border-radius:10px;border:1px solid #94a3b855;background:#060b16;color:#fff" />'
+          : '<div style="height:8px"></div>') +
+        '<button id="vbkShiftGo" style="width:100%;padding:12px;border:0;border-radius:12px;background:#f5d076;color:#0a0f1a;font-weight:800;cursor:pointer">Start Shift</button>' +
+        '<div id="vbkShiftErr" style="color:#fda4af;font-size:12px;margin-top:8px"></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var who = (P.session && P.session.cashier && P.session.cashier.name) || '';
+    if (who && $('vbkShiftName')) $('vbkShiftName').value = who;
+    $('vbkShiftGo').onclick = doOpenShift;
+  }
+
+  async function doOpenShift() {
+    var client = sb();
+    var name = ($('vbkShiftName') || {}).value || '';
+    var cash = num(($('vbkShiftCash') || {}).value, 0);
+    if (!client) { $('vbkShiftErr').textContent = 'No internet. Try again.'; return; }
+    var r = await client.rpc('vbk_open_shift', {
+      p_session_token: P.session.token, p_worker_name: name,
+      p_opening_cash: cash, p_device: P.device
+    });
+    if (r.error) { $('vbkShiftErr').textContent = r.error.message; return; }
+    if (r.data && r.data.shift) { P.shift = r.data.shift; }
+    var m = $('vbkShiftStartModal'); if (m) m.remove();
+    paintShiftBar();
+  }
+
+  /* ---------- 3. CLOSE SHIFT -------------------------------------------- */
+  window.vbkCloseShift = async function () {
+    var client = sb();
+    if (!client || !P.session) return alert('Not in a staff session.');
+    var closeCash = parseFloat(prompt('Closing cash in drawer (\u20B9):', '0'));
+    if (isNaN(closeCash)) return;
+    var r = await client.rpc('vbk_close_shift', {
+      p_session_token: P.session.token,
+      p_shift_id: P.shift ? P.shift.id : null,
+      p_closing_cash: closeCash
+    });
+    if (r.error) return alert(r.error.message);
+    var d = num(r.data.cash_difference, 0);
+    alert(
+      'Shift closed.\n' +
+      'Bills: ' + num(r.data.bills, 0) + '\n' +
+      'Cash sales: ' + money(r.data.cash_sales) + '\n' +
+      'Online: ' + money(r.data.online_sales) + '\n' +
+      'Cash refunds: ' + money(r.data.cash_refunds) + '\n' +
+      'Expected: ' + money(r.data.expected_cash) + '\n' +
+      (d < 0 ? 'SHORT: ' + money(-d) : 'EXTRA: ' + money(d))
+    );
+    P.shift = null;
+    paintShiftBar();
+    if (P.settings.shift_wise) showShiftStart();
+  };
+
+  function paintShiftBar() {
+    var bar = $('vbkShiftBar');
+    if (!isStaff()) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'vbkShiftBar';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99980;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#0b1220;border-top:1px solid #f5d07644;color:#e8eef7;font:12px system-ui';
+      document.body.appendChild(bar);
+      document.body.style.paddingBottom = '46px';
+    }
+    bar.innerHTML =
+      '<span>' + (P.role === 'cashier' ? 'CASHIER' : P.role === 'cashier_manager' ? 'MANAGER' : 'STOCK UPDATER') +
+      (P.shift ? ' \u00B7 shift open' : ' \u00B7 no shift') + '</span>' +
+      '<span style="display:flex;gap:6px">' +
+        (P.shift ? '<button onclick="window.vbkCloseShift()" style="padding:5px 10px;border:0;border-radius:8px;background:#ef4444;color:#fff;font-weight:700;cursor:pointer">Close Shift</button>' : '') +
+      '</span>';
+  }
+
+  /* ---------- 4. STOCK: one shared path (also fixes bill stock) --------- */
+  window.vbkApplyStock = async function (items, method, source) {
+    var client = sb();
+    if (!client) return { ok: false, offline: true };
+    if (!items || !items.length) return { ok: true, items: 0 };
+    var r = await client.rpc('vbk_apply_stock', {
+      p_session_token: P.session ? P.session.token : null,
+      p_items: items,
+      p_method: method || 'manual',
+      p_source: source || (P.role === 'owner' ? 'Owner' : 'Staff'),
+      p_device: P.device
+    });
+    if (r.error) { console.warn('[VBK stock]', r.error.message); return { ok: false, error: r.error.message }; }
+    return r.data || { ok: true };
+  };
+
+  /* ---------- 5. BILL → stock down + per-counter bill number ----------- */
+  function wrapCheckout() {
+    if (typeof window.checkoutBill !== 'function' || window.checkoutBill._vbkRolePatch) return false;
+    var orig = window.checkoutBill;
+    window.checkoutBill = function (mode) {
+      var res = orig.apply(this, arguments);
+      var sale = window.lastGeneratedSaleObj;
+      if (!sale) return res;
+
+      // per-counter bill number
+      if (!sale.bill_no) {
+        var client = sb();
+        if (client) {
+          client.rpc('vbk_next_bill_no', { p_owner: null, p_device: P.device, p_counter: null })
+            .then(function (r) { if (!r.error && r.data) { sale.bill_no = r.data; try { window.saveUser(); } catch (e) {} } })
+            .catch(function () {});
+        }
+      }
+
+      // push the stock the bill actually consumed (server-side, no overwrite)
+      var items = (sale.items || []).map(function (it) {
+        return { id: it.productId, name: it.name, add: -Math.abs(num(it._stockDeducted, it.qty)), damaged: 0, reason: 'sale' };
+      }).filter(function (x) { return x.id && x.add !== 0; });
+      if (items.length) window.vbkApplyStock(items, 'scan', 'Bill ' + (sale.bill_no || sale.id));
+
+      return res;
+    };
+    window.checkoutBill._vbkRolePatch = true;
+    return true;
+  }
+
+  /* ---------- 6. RETURNS ------------------------------------------------ */
+  window.vbkOpenReturn = function (saleId) {
+    if ($('vbkReturnModal')) return;
+    var sales = (window.currentUser && window.currentUser.sales) || [];
+    var sale = sales.filter(function (s) { return String(s.id) === String(saleId); })[0];
+    if (!sale) return alert('Bill not found.');
+    var lines = (sale.items || []).map(function (it, i) {
+      return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff14">' +
+        '<input type="checkbox" data-ri="' + i + '" style="width:18px;height:18px" />' +
+        '<span style="flex:1">' + esc(it.name || '') + '</span>' +
+        '<span style="color:#94a3b8;font-size:11px">sold ' + num(it.qty, 0) + '</span>' +
+        '<input type="number" min="0" max="' + num(it.qty, 0) + '" step="any" value="' + num(it.qty, 0) + '" data-rq="' + i + '" style="width:74px;padding:5px;border-radius:8px;border:1px solid #94a3b855;background:#060b16;color:#fff" />' +
+        '<select data-rc="' + i + '" style="padding:5px;border-radius:8px;border:1px solid #94a3b855;background:#060b16;color:#fff"><option value="good">Good</option><option value="damaged">Damaged</option></select>' +
+      '</div>';
+    }).join('');
+    var w = document.createElement('div');
+    w.id = 'vbkReturnModal';
+    w.style.cssText = 'position:fixed;inset:0;z-index:99991;background:rgba(4,8,18,.93);display:grid;place-items:center;padding:16px';
+    w.innerHTML =
+      '<div style="background:#0b1220;border:1px solid #f5d07655;border-radius:18px;padding:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;color:#e8eef7;font:13px system-ui">' +
+        '<h3 style="margin:0 0 2px;color:#f5d076;font-size:17px">Return \u2014 ' + esc(sale.bill_no || sale.id) + '</h3>' +
+        '<p style="margin:0 0 12px;color:#94a3b8;font-size:11.5px">Tick the items coming back. Good goes to stock, Damaged does not.</p>' +
+        lines +
+        '<label style="display:block;margin:12px 0 4px;font-size:12px;color:#cbd5e1">Reason</label>' +
+        '<input id="vbkRetReason" style="width:100%;padding:9px;border-radius:10px;border:1px solid #94a3b855;background:#060b16;color:#fff" />' +
+        '<label style="display:block;margin:10px 0 4px;font-size:12px;color:#cbd5e1">Refund mode</label>' +
+        '<select id="vbkRetMode" style="width:100%;padding:9px;border-radius:10px;border:1px solid #94a3b855;background:#060b16;color:#fff"><option>Cash</option><option>UPI</option><option>Card</option><option value="No refund">No refund</option></select>' +
+        '<div id="vbkRetTotal" style="margin:12px 0;font-weight:800;color:#fde68a">Refund: \u20B90</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button id="vbkRetGo" style="flex:1;padding:12px;border:0;border-radius:12px;background:#f5d076;color:#0a0f1a;font-weight:800;cursor:pointer">Confirm Return</button>' +
+          '<button id="vbkRetCancel" style="padding:12px;border:0;border-radius:12px;background:#ffffff16;color:#e8eef7;font-weight:700;cursor:pointer">Cancel</button>' +
+        '</div>' +
+        '<div id="vbkRetErr" style="color:#fda4af;font-size:12px;margin-top:8px"></div>' +
+      '</div>';
+    document.body.appendChild(w);
+
+    function selected() {
+      var out = [];
+      w.querySelectorAll('[data-ri]').forEach(function (cb) {
+        var i = cb.getAttribute('data-ri');
+        if (!cb.checked) return;
+        var it = sale.items[i];
+        var q = Math.min(num((w.querySelector('[data-rq="' + i + '"]') || {}).value, 0), num(it.qty, 0));
+        var cond = (w.querySelector('[data-rc="' + i + '"]') || {}).value || 'good';
+        if (q > 0) out.push({ index: i, id: it.productId, name: it.name, qty: q, price: num(it.price, 0), condition: cond });
+      });
+      return out;
+    }
+    function refresh() {
+      var t = selected().reduce(function (a, x) { return a + x.qty * x.price; }, 0);
+      $('vbkRetTotal').textContent = 'Refund: ' + money(t);
+    }
+    w.addEventListener('change', refresh);
+    w.addEventListener('input', refresh);
+    $('vbkRetCancel').onclick = function () { w.remove(); };
+    $('vbkRetGo').onclick = async function () {
+      var picked = selected();
+      if (!picked.length) { $('vbkRetErr').textContent = 'Pick at least one item.'; return; }
+      var client = sb();
+      if (!client) { $('vbkRetErr').textContent = 'No internet.'; return; }
+      var total = picked.reduce(function (a, x) { return a + x.qty * x.price; }, 0);
+      var mode = ($('vbkRetMode') || {}).value || 'Cash';
+      var cid = 'RET-' + Date.now() + '-' + Math.floor(Math.random() * 900 + 100);
+      var payload = {
+        owner_id: (P.session ? P.session.cashier.owner_id : (window.currentUser || {}).supabaseUserId),
+        client_return_id: cid,
+        bill_client_id: String(sale.id),
+        shift_id: P.shift ? P.shift.id : null,
+        cashier_pk: P.session ? P.session.cashier.id : null,
+        cashier_name: (P.session ? P.session.cashier.name : (window.currentUser || {}).name) || '',
+        device_token: P.device,
+        customer_name: sale.customer_name || '',
+        reason: ($('vbkRetReason') || {}).value || '',
+        refund_mode: mode,
+        refund_total: mode === 'No refund' ? 0 : total,
+        amount: mode === 'No refund' ? 0 : total,
+        items: picked,
+        return_ts: Date.now()
+      };
+      var ins = await client.from('vbk_returns').insert(payload);
+      if (ins.error) { $('vbkRetErr').textContent = ins.error.message; return; }
+
+      // good items go back to stock, damaged ones do not
+      var good = picked.filter(function (x) { return x.condition === 'good'; })
+        .map(function (x) { return { id: x.id, name: x.name, add: x.qty, damaged: 0, reason: 'return good' }; });
+      var dmg = picked.filter(function (x) { return x.condition === 'damaged'; })
+        .map(function (x) { return { id: x.id, name: x.name, add: 0, damaged: 0, reason: 'return damaged' }; });
+      if (good.length) await window.vbkApplyStock(good, 'manual', 'Return good ' + cid);
+      if (dmg.length) await client.rpc('vbk_log_shift_event', {
+        p_session_token: P.session ? P.session.token : null,
+        p_action: 'return_damaged',
+        p_detail: { client_return_id: cid, items: dmg }
+      });
+
+      alert('Return saved. ' + money(payload.refund_total) + ' refunded by ' + mode + '.');
+      w.remove();
+    };
+  };
+
+  /* ---------- 7. OWNER: settings + work log ---------------------------- */
+  window.vbkSetShiftWise = async function (on) {
+    var client = sb(); if (!client) return alert('No internet.');
+    var r = await client.rpc('owner_set_store_settings', { p_shift_wise: !!on, p_manager_payments: null });
+    if (r.error) return alert(r.error.message);
+    P.settings = r.data || P.settings;
+    alert('Shift-wise work: ' + (P.settings.shift_wise ? 'ON' : 'OFF'));
+  };
+  window.vbkSetManagerPayments = async function (on) {
+    var client = sb(); if (!client) return alert('No internet.');
+    var r = await client.rpc('owner_set_store_settings', { p_shift_wise: null, p_manager_payments: !!on });
+    if (r.error) return alert(r.error.message);
+    P.settings = r.data || P.settings;
+    alert('Manager can see payments: ' + (P.settings.manager_payments ? 'ON' : 'OFF'));
+  };
+  window.vbkOwnerWorkLog = async function (cashierId) {
+    var client = sb(); if (!client) return alert('No internet.');
+    var r = await client.rpc('owner_work_log', { p_cashier: cashierId || null, p_limit: 200 });
+    if (r.error) return alert(r.error.message);
+    var d = r.data || {};
+    var lines = (d.shifts || []).map(function (s) {
+      return (s.cashier_name || s.name || 'Staff') + ' \u00B7 opened ' + String(s.started_at || '').slice(0, 16).replace('T', ' ') +
+        ' \u00B7 bills ' + num(s.bills, 0) + ' \u00B7 ' + money(s.total_sales) +
+        ' \u00B7 refunds ' + money(s.refunds) + ' \u00B7 ' + (s.status || '');
+    });
+    var log = (d.events || []).slice(0, 60).map(function (e) {
+      return String(e.created_at || '').slice(0, 16).replace('T', ' ') + ' \u00B7 ' + (e.actor_name || '') + ' \u00B7 ' + e.action;
+    });
+    alert('SHIFTS\n' + (lines.join('\n') || 'none') + '\n\nACTIONS\n' + (log.join('\n') || 'none'));
+  };
+
+  /* ---------- 8. STOCK UPDATER / RECEIVED STOCK ------------------------ */
+  window.vbkOpenReceivedStock = function () {
+    if ($('vbkRecvModal')) return;
+    var w = document.createElement('div');
+    w.id = 'vbkRecvModal';
+    w.style.cssText = 'position:fixed;inset:0;z-index:99991;background:rgba(4,8,18,.93);display:grid;place-items:center;padding:16px';
+    w.innerHTML =
+      '<div style="background:#0b1220;border:1px solid #f5d07655;border-radius:18px;padding:20px;max-width:480px;width:100%;color:#e8eef7;font:13px system-ui">' +
+        '<h3 style="margin:0 0 10px;color:#f5d076;font-size:17px">Received Stock</h3>' +
+        '<label style="font-size:12px;color:#cbd5e1">Item</label>' +
+        '<input id="vbkRecvName" style="width:100%;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #94a3b855;background:#060b16;color:#fff" />' +
+        '<label style="font-size:12px;color:#cbd5e1">Quantity</label>' +
+        '<input id="vbkRecvQty" type="number" step="any" min="0" style="width:100%;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #94a3b855;background:#060b16;color:#fff" />' +
+        '<label style="font-size:12px;color:#cbd5e1">Came from</label>' +
+        '<input id="vbkRecvFrom" placeholder="Dealer / shop name" style="width:100%;margin:4px 0 14px;padding:9px;border-radius:10px;border:1px solid #94a3b855;background:#060b16;color:#fff" />' +
+        '<button id="vbkRecvGo" style="width:100%;padding:12px;border:0;border-radius:12px;background:#f5d076;color:#0a0f1a;font-weight:800;cursor:pointer">Add to Stock</button>' +
+        '<div id="vbkRecvErr" style="color:#fda4af;font-size:12px;margin-top:8px"></div>' +
+      '</div>';
+    document.body.appendChild(w);
+    $('vbkRecvGo').onclick = async function () {
+      var name = ($('vbkRecvName').value || '').trim();
+      var qty = num($('vbkRecvQty').value, 0);
+      var from = ($('vbkRecvFrom').value || '').trim();
+      if (!name || qty <= 0) { $('vbkRecvErr').textContent = 'Enter item name and quantity.'; return; }
+      var resid = 'recv-' + Date.now() + '-' + Math.floor(Math.random() * 900 + 100);
+      var r = await window.vbkApplyStock([{ id: resid, name: name, add: qty, damaged: 0, reason: 'received', note: from }], 'manual', from || 'Stock Updater');
+      if (!r.ok) { $('vbkRecvErr').textContent = r.error || 'Failed.'; return; }
+      alert('Added ' + name + ' \u00D7 ' + qty + ' to stock.');
+      w.remove();
+    };
+  };
+
+  /* ---------- 9. HOOK RETURNS INTO THE BILL HISTORY -------------------- */
+  function addReturnButtons() {
+    if (!isStaff() && P.role !== 'owner') return;
+    document.querySelectorAll('#billingHistoryList [data-bill], #advSec_history [data-bill]').forEach(function (el) {
+      if (el.parentNode.querySelector('[data-vbk-return]')) return;
+      var b = document.createElement('button');
+      b.setAttribute('data-vbk-return', '1');
+      b.textContent = '\u21A9 Return';
+      b.style.cssText = 'margin-left:6px;padding:3px 8px;border-radius:8px;border:1px solid #f5d07655;background:#f5d0761a;color:#f5d076;font-size:11px;cursor:pointer';
+      b.onclick = function (e) { e.stopPropagation(); window.vbkOpenReturn(el.getAttribute('data-bill')); };
+      el.parentNode.appendChild(b);
+    });
+  }
+  window.vbkAddReturnButtons = addReturnButtons;
+
+  /* ---------- 10. BOOT -------------------------------------------------- */
+  function boot() {
+    try { if (localStorage.getItem('vbk_vteam_session_v1')) return; } catch (e) {}
+    if (!readSession()) return; /* owner: existing VTeam/billing only, no duplicate stock/shift */
+    var tries = 0;
+    (function tick() {
+      if (wrapCheckout()) { loadContext().then(function () { paintShiftBar(); addReturnButtons(); }); return; }
+      if (tries++ < 60) return setTimeout(tick, 500);
+      loadContext().then(function () { paintShiftBar(); });
+    })();
+    setInterval(addReturnButtons, 2500);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
 </body>
 
 </html>
