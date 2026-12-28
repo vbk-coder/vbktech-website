@@ -5427,7 +5427,7 @@
             <div class="w-full max-w-none lg:max-w-[1600px] mx-auto flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
                 <!-- Left: 3-Lines Hub Button + Exact VBK Font Brand & Store Name -->
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
-                    <button type="button" onclick="openLeftHubDrawer()" title="VBK Command Hub"
+                    <button type="button" onclick="openLeftHubDrawer()" title="Store Tools &amp; Hardware Hub"
                         class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-amber-300/35 flex flex-col items-center justify-center gap-1 shrink-0 transition">
                         <span class="w-4 h-0.5 bg-amber-100 rounded-full"></span>
                         <span class="w-4 h-0.5 bg-amber-200 rounded-full"></span>
@@ -5467,7 +5467,7 @@
                         <span id="hdrCartBadge"
                             class="inline-flex min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-5 px-1 sm:px-1.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[10px] items-center justify-center transition-transform">0</span>
                     </button>
-                    <button type="button" onclick="openProfileDrawer()" title="Settings, Tools &amp; Profile"
+                    <button type="button" onclick="openProfileDrawer()" title="Personal &amp; Account Settings"
                         class="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-gradient-to-r from-amber-400/20 to-teal-500/20 hover:from-amber-400/30 hover:to-teal-500/30 border border-amber-300/45 text-[#fff4cc] font-mono text-[11px] font-black flex items-center gap-1.5 shadow-sm transition shrink-0">
                         <span id="topRightUniqueId" class="hidden sm:inline max-w-[90px] sm:max-w-none truncate">ID</span>
                         <span class="text-[#f5d076] text-sm">⚙</span>
@@ -5484,17 +5484,6 @@
                     <button type="button" onclick="window.disconnectExternalDevice && window.disconnectExternalDevice()" class="px-2 py-0.5 rounded-lg bg-rose-500/80 text-white text-[10px] font-black">✕</button>
                 </div>
             </div>
-        </div>
-
-        <!-- TOP-CENTER PREMIUM PULL-DOWN ROPE HANDLE (Cleanly spaced above Simple/Advance toggle — zero overlap!) -->
-        <div id="vbkTopPullAnchor" class="relative z-30 flex flex-col items-center justify-start pointer-events-none select-none min-h-[26px] mb-1">
-            <div id="vbkPullRopeLine" class="w-[3px] h-0 rounded-full transition-[height] duration-150"
-                style="background:repeating-linear-gradient(135deg,#fef08a 0 4px,#d97706 4px 7px,#14b8a6 7px 10px);box-shadow:0 0 12px rgba(245,208,118,0.8);"></div>
-            <button type="button" id="vbkTopPullHandle" aria-label="Pull down Quick Hub" title="Pull down / click for India Time, Shortcuts &amp; Tools"
-                class="pointer-events-auto touch-none cursor-grab active:cursor-grabbing -mt-[1px] px-5 py-1 rounded-b-2xl bg-gradient-to-b from-[#172138] to-[#0a101e] hover:from-[#223052] hover:to-[#0f172a] border-x border-b border-amber-300/65 shadow-[0_8px_18px_rgba(0,0,0,0.5),0_0_12px_rgba(245,208,118,0.2)] flex items-center gap-1.5 text-amber-200 transition-transform duration-150">
-                <span class="text-[9.5px] font-black tracking-wider uppercase text-amber-100/90">Hub</span>
-                <svg id="vbkTopPullArrowSvg" class="w-3.5 h-3.5 vbk-rope-chevron-pulse transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 7 12 12 17 7"/><polyline points="7 13 12 18 17 13"/></svg>
-            </button>
         </div>
 
         <!-- Dedicated Spacious Mode Switcher Bar (Cleanly separated from Header & Tabs) -->
@@ -7762,161 +7751,15 @@
                     class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-xs flex items-center justify-center transition">✕</button>
             </div>
 
-            <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
-                <div>
-                    <button type="button" onclick="closeProfileDrawer(); openProSuiteHub('all')"
-                        class="w-full mb-2.5 p-3.5 rounded-2xl bg-gradient-to-r from-[#fbf2d0] via-[#e5be5c] to-[#34d399] text-[#06070a] font-black text-left shadow-lg flex items-center justify-between gap-2 active:scale-[0.98] transition">
-                        <div>
-                            <div class="text-xs font-black tracking-tight flex items-center gap-1.5">
-                                <span>🚀</span><span>VSmart Pro Suite (37 Tools)</span>
-                            </div>
-                            <div class="text-[10px] font-bold opacity-85 mt-0.5">Fruits, Veg, Snacks, Supermarket + ⓘ
-                                3-Lang Guide</div>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-xl bg-black/15 font-black text-[10px] shrink-0">Open →</span>
-                    </button>
-                    <button type="button" onclick="closeProfileDrawer(); openVsmartPayHubModal()"
-                        class="w-full mb-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-teal-500/20 to-indigo-500/20 border border-emerald-400/45 text-emerald-100 font-black text-left shadow flex items-center justify-between gap-2 active:scale-[0.98] transition">
-                        <div>
-                            <div class="text-xs font-black flex items-center gap-1.5"><span>💳</span><span>WhatsApp Pay, PhonePe &amp; Bank Connect</span></div>
-                            <div class="text-[10px] text-slate-300 font-semibold mt-0.5">Dynamic UPI QR • WhatsApp Bill • Gateway Setup</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-lg bg-emerald-400 text-slate-950 font-black text-[10px] shrink-0">Setup</span>
-                    </button>
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300/90 mb-2.5">Essential
-                        Daily Tools</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="advTile_my_customers" onclick="openAdvTool('my_customers')"
-                            class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-50 to-indigo-50 border border-cyan-300 flex items-center justify-between gap-2 font-extrabold text-cyan-900 text-[11px]">
-                            <span class="flex items-center gap-2"><span class="text-base">👥</span><span>My Customers
-                                    &amp; Notes</span></span>
-                            <span
-                                class="px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 text-[10px] font-black">CRM</span>
-                        </button>
-                        <button type="button" id="advTile_img_barcodes" onclick="openPicturesVaultV72()"
-                            class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-50 to-amber-50 border border-emerald-300 flex items-center justify-between gap-2 font-extrabold text-emerald-950 text-[11px]">
-                            <span class="flex items-center gap-2"><span class="text-base">🖼️</span><span>Photos
-                                    Library</span></span>
-                            <span
-                                class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black">Photo
-                                AI</span>
-                        </button>
-                        <button type="button" id="advTile_kadan" onclick="openAdvTool('kadan')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-2 font-bold text-amber-900 text-[11px]">
-                            <span class="text-base">📒</span><span>Kadan Kanakku</span>
-                        </button>
-                        <button type="button" id="advTile_calc" onclick="openAdvTool('calc')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center gap-2 font-bold text-slate-800 text-[11px]">
-                            <span class="text-base">🧮</span><span>Calculator</span>
-                        </button>
-                        <button type="button" id="advTile_notes" onclick="openAdvTool('notes')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-2 font-bold text-emerald-900 text-[11px]">
-                            <span class="text-base">📝</span><span>Notes</span>
-                        </button>
-                        <button type="button" id="advTile_calendar" onclick="openAdvTool('calendar')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center gap-2 font-bold text-sky-900 text-[11px]">
-                            <span class="text-base">📅</span><span>Calendar</span>
-                        </button>
-                        <button type="button" id="advTile_reminder" onclick="openAdvTool('reminder')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center gap-2 font-bold text-rose-900 text-[11px]">
-                            <span class="text-base">⏰</span><span>Reminder</span>
-                        </button>
-                        <button type="button" id="advTile_orders" onclick="openAdvTool('orders')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center gap-2 font-bold text-cyan-900 text-[11px]">
-                            <span class="text-base">📦</span><span>Orders</span>
-                        </button>
-                        <button type="button" id="advTile_gst" onclick="openAdvTool('gst')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center gap-2 font-bold text-emerald-900 text-[11px]">
-                            <span class="text-base">🧾</span><span>GST &amp; CA Export</span>
-                        </button>
-                        <button type="button" id="advTile_theme" onclick="openAdvTool('theme')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-50 to-indigo-50 border border-amber-300 flex items-center gap-2 font-extrabold text-amber-900 text-[11px]">
-                            <span class="text-base">🎨</span><span>Theme Studio</span>
-                        </button>
-                    </div>
-
-                    <!-- COLLAPSIBLE SUB-LIST: LESS-FREQUENT & ADMIN UTILITIES -->
-                    <div class="mt-3 pt-2.5 border-t border-white/10">
-                        <button type="button" onclick="toggleSubDrawer('profileMoreToolsSub', 'profileMoreToolsArrow')"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-amber-300/25 flex items-center justify-between text-left font-extrabold text-amber-200 text-[11px]">
-                            <span class="flex items-center gap-2"><span>📂</span><span>More Utilities &amp; Staff
-                                    Controls (11)</span></span>
-                            <span id="profileMoreToolsArrow" class="text-[10px] font-black text-slate-400">Show ▾</span>
-                        </button>
-                        <div id="profileMoreToolsSub" class="hidden grid grid-cols-2 gap-2 pt-2.5 tab-slide-in">
-                            <button type="button" id="advTile_posts" onclick="openMyPostsFromDrawer()"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between gap-1.5 font-bold text-orange-900 text-[11px]">
-                                <span class="flex items-center gap-1.5"><span class="text-base">📢</span><span>My
-                                        Posts</span></span>
-                                <span id="drawerPostsBadge"
-                                    class="px-1.5 py-0.5 rounded-full bg-orange-200/80 text-orange-950 text-[10px] font-black">0</span>
-                            </button>
-                            <button type="button" id="advTile_notification" onclick="openAdvTool('notification')"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center gap-2 font-bold text-teal-900 text-[11px]">
-                                <span class="text-base">🔔</span><span>Notification</span>
-                            </button>
-                            <button type="button" id="advTile_zreport" onclick="openAdvTool('zreport')"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center gap-2 font-bold text-amber-900 text-[11px]">
-                                <span class="text-base">💵</span><span>Day-End Tally</span>
-                            </button>
-                            <button type="button" id="advTile_barcode_gen" onclick="openAdvTool('barcode_gen')"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-300 flex items-center gap-2 font-bold text-indigo-900 text-[11px]">
-                                <span class="text-base">🏷️</span><span>Barcode Maker</span>
-                            </button>
-                            <button type="button" id="advTile_poster" onclick="openAdvTool('poster')"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-pink-50 border border-pink-300 flex items-center gap-2 font-bold text-pink-900 text-[11px]">
-                                <span class="text-base">🎨</span><span>Offer Poster</span>
-                            </button>
-                            <button type="button" id="advTile_branches" onclick="openAdvTool('branches')"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-cyan-50 border border-cyan-300 flex items-center gap-2 font-bold text-cyan-900 text-[11px]">
-                                <span class="text-base">🏪</span><span>Multi-Branch</span>
-                            </button>
-
-                            <button type="button" id="advTile_requests" onclick="openAdvTool('requests')"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-purple-50 border border-purple-200 flex items-center gap-2 font-bold text-purple-900 text-[11px]">
-                                <span class="text-base">📩</span><span>Requests</span>
-                            </button>
-                            <button type="button" id="advTile_timepass" onclick="openTimePassModal()"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-50 to-pink-50 border border-fuchsia-200 flex items-center justify-between gap-1 font-bold text-fuchsia-900 text-[11px]">
-                                <span class="flex items-center gap-1.5"><span class="text-base">🎮</span><span>Time
-                                        Pass</span></span>
-                                <span
-                                    class="px-1.5 py-0.5 rounded-full bg-fuchsia-200/80 text-fuchsia-950 text-[9px] font-black">50</span>
-                            </button>
-                            <button type="button" id="advTile_watch_earn" onclick="openAdvTool('watch_earn')"
-                                class="tool-tile px-3 py-2.5 rounded-xl bg-gradient-to-r from-yellow-50 to-amber-50 border border-amber-300 flex items-center gap-2 font-bold text-amber-900 text-[11px]">
-                                <span class="text-base">📺</span><span>Watch &amp; Earn</span>
-                            </button>
-                            <button type="button" id="advTile_special_access" onclick="openAdvTool('special_access')"
-                                class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-purple-50 via-indigo-50 to-amber-50 border border-purple-300 flex items-center justify-between gap-2 font-extrabold text-purple-950 text-[11px]">
-                                <span class="flex items-center gap-2"><span class="text-base">🔗</span><span>Special
-                                        Access (Employee Link)</span></span>
-                                <span
-                                    class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black">1h
-                                    / 3h / 5h</span>
-                            </button>
-                            <button type="button" id="advTile_refer_store" onclick="openAdvTool('refer_store')"
-                                class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 border border-emerald-300 flex items-center justify-between gap-2 font-extrabold text-emerald-950 text-[11px]">
-                                <span class="flex items-center gap-2"><span class="text-base">🎁</span><span>Refer to
-                                        Friend</span></span>
-                                <span
-                                    class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">Up
-                                    to ₹1,000</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="advToolPanel"
-                    class="tab-slide-in bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-inner">
-                </div>
-
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300/90">Personal &amp; Account</div>
+                <div id="advToolPanel" class="hidden tab-slide-in bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-inner"></div>
                 <div class="space-y-1.5 pt-2 border-t border-slate-200">
                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Account Menu
                     </div>
 
                     <button type="button" onclick="openProfileSection('psec_personal')"
-                        class="hidden w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex justify-between font-bold text-slate-800">
+                        class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex justify-between font-bold text-slate-800">
                         <span>Personal Info (Editable)</span><span>▾</span>
                     </button>
                     <div id="psec_personal" class="hidden p-3 rounded-xl bg-white border space-y-2.5">
@@ -8039,7 +7882,7 @@
                             class="text-[11px] text-slate-400">Phone Support: Coming in a future update</span>
                     </div>
 
-                    <button type="button" onclick="openProfileSection('psec_funds')"
+                    <button type="button" style="display:none!important" onclick="openProfileSection('psec_funds')"
                         class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex justify-between font-bold text-slate-800">
                         <span>Funds For Us</span><span>▾</span>
                     </button>
@@ -20544,101 +20387,59 @@ CRITICAL PRODUCT MATCHING RULES:
         class="hidden fixed inset-0 z-[56] bg-slate-950/70 backdrop-blur-sm flex justify-start">
         <div id="leftHubPanel"
             class="drawer-slide-left bg-[#0b0f1c] text-white w-full max-w-sm h-full shadow-2xl border-r border-amber-200/20 flex flex-col overflow-hidden">
-            <div
-                class="bg-gradient-to-r from-[#0e1528] via-[#131c36] to-[#0b101f] p-5 flex items-center justify-between border-b border-amber-200/20">
+            <div class="bg-gradient-to-r from-[#0e1528] via-[#131c36] to-[#0b101f] p-4 sm:p-5 flex items-center justify-between border-b border-amber-200/20">
                 <div class="flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#fbf2d0] to-[#d4af37] text-[#06070a] font-black flex items-center justify-center text-sm shadow">
-                        VBK</div>
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#fbf2d0] to-[#d4af37] text-[#06070a] font-black flex items-center justify-center text-sm shadow">🧰</div>
                     <div>
-                        <div class="font-extrabold text-sm text-amber-100">VBK Command Hub</div>
-                        <div class="text-[10px] text-slate-400">Your Wish Your Platform</div>
+                        <div class="font-extrabold text-sm text-amber-100">Store Tools Hub</div>
+                        <div class="text-[10px] text-slate-400">Hardware &amp; Essential Daily Tools</div>
                     </div>
                 </div>
                 <button type="button" onclick="closeLeftHubDrawer()"
-                    class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-xs flex items-center justify-center">✕</button>
+                    class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-xs flex items-center justify-center">✕</button>
             </div>
 
-            <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
-                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300/90 mb-2">Core Hub
-                    Controls</div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300/90">Essential Tools</div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="lhTile_live" onclick="openLeftHubTool('live')"
-                        class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-cyan-500/20 border border-emerald-400/45 flex items-center justify-between font-extrabold text-emerald-200 text-[11px]">
-                        <span class="flex items-center gap-2"><span
-                                class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span><span>🔴 Live — Orders
-                                &amp; Bookings</span></span>
-                        <span
-                            class="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[9px] font-black">LIVE</span>
+                    <button type="button" id="lhTile_printer" onclick="vbkOpenUnifiedTool('hub','printer')"
+                        class="tool-tile col-span-2 px-3.5 py-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-cyan-500/20 border border-amber-300/45 flex items-center justify-between gap-2 font-extrabold text-amber-100 text-xs">
+                        <span class="flex items-center gap-2"><span class="text-base">🔌</span><span>Hardware Hub (Printer · Scanner · Cam)</span></span>
+                        <span class="text-[10px] font-black text-emerald-300">Open →</span>
                     </button>
-                    <button type="button" id="lhTile_secret" onclick="openLeftHubTool('secret')"
-                        class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-rose-500/15 border border-amber-300/35 flex items-center justify-between font-extrabold text-amber-100 text-[11px]">
-                        <span class="flex items-center gap-2"><span>🔐</span><span>Secret Door</span></span>
-                        <span
-                            class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[9px] font-black">LOCKED</span>
+                    <button type="button" id="vbkUT_pay" onclick="closeLeftHubDrawer(); openVsmartPayHubModal()"
+                        class="tool-tile col-span-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-400/45 flex items-center justify-between gap-2 font-extrabold text-emerald-100 text-[11.5px]">
+                        <span class="flex items-center gap-2"><span class="text-base">💳</span><span>UPI, WhatsApp Pay &amp; Bank Setup</span></span>
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-400 text-slate-950 font-black text-[9.5px]">Setup</span>
                     </button>
-                    <button type="button" id="lhTile_ops_suite" onclick="closeLeftHubDrawer(); openVsmartOpsSuite('loyalty')"
-                        class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-400/25 via-emerald-500/20 to-cyan-500/20 border border-amber-300/55 flex items-center justify-between font-extrabold text-[#fff4cc] text-[11px]">
-                        <span class="flex items-center gap-2"><span>🚀</span><span>Growth &amp; Ops Suite (12 Tools)</span></span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[9px] font-black">NEW</span>
+                    <button type="button" id="vbkUT_customers" onclick="vbkOpenUnifiedTool('adv','my_customers')"
+                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-cyan-400/30 flex items-center gap-2 font-bold text-cyan-200 text-[11px]">
+                        <span class="text-base">👥</span><span>Customers</span>
                     </button>
-                    <button type="button" id="lhTile_printer" onclick="openLeftHubTool('printer')"
-                        class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-cyan-500/15 border border-amber-300/35 flex items-center justify-center gap-2 font-extrabold text-amber-200 text-[11px]"><span>🔌</span><span>Hardware
-                            Hub</span></button>
-                    <button type="button" id="lhTile_rewards" onclick="openLeftHubTool('rewards')"
-                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-amber-200 text-[11px]"><span>🏆</span><span>Rewards</span></button>
-                    <button type="button" id="lhTile_trust" onclick="openLeftHubTool('trust')"
-                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-emerald-300 text-[11px]"><span>🛡️</span><span>Trust
-                            Score</span></button>
+                    <button type="button" id="vbkUT_photos" onclick="closeLeftHubDrawer(); openPicturesVaultV72()"
+                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-emerald-400/30 flex items-center gap-2 font-bold text-emerald-200 text-[11px]">
+                        <span class="text-base">🖼️</span><span>Photos Library</span>
+                    </button>
+                    <button type="button" id="vbkUT_kadan" onclick="vbkOpenUnifiedTool('adv','kadan')"
+                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-amber-400/30 flex items-center gap-2 font-bold text-amber-200 text-[11px]">
+                        <span class="text-base">📒</span><span>Kadan Kanakku</span>
+                    </button>
+                    <button type="button" id="vbkUT_gst" onclick="vbkOpenUnifiedTool('adv','gst')"
+                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-emerald-400/30 flex items-center gap-2 font-bold text-emerald-200 text-[11px]">
+                        <span class="text-base">🧾</span><span>GST &amp; Export</span>
+                    </button>
+                    <button type="button" id="vbkUT_zreport" onclick="vbkOpenUnifiedTool('adv','zreport')"
+                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-amber-400/30 flex items-center gap-2 font-bold text-amber-200 text-[11px]">
+                        <span class="text-base">💵</span><span>Day-End Tally</span>
+                    </button>
+                    <button type="button" id="vbkUT_orders" onclick="vbkOpenUnifiedTool('adv','orders')"
+                        class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-cyan-400/30 flex items-center gap-2 font-bold text-cyan-200 text-[11px]">
+                        <span class="text-base">📦</span><span>Orders</span>
+                    </button>
                 </div>
 
-                <!-- COLLAPSIBLE SUB-LIST: AI EXTRAS, SCREEN & PARTNERSHIP -->
-                <div class="pt-1 border-t border-white/10">
-                    <button type="button" onclick="toggleSubDrawer('leftHubMoreSub', 'leftHubMoreArrow')"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-amber-300/25 flex items-center justify-between text-left font-extrabold text-amber-200 text-[11px]">
-                        <span class="flex items-center gap-2"><span>✨</span><span>More AI, Display &amp; Partners
-                                (10)</span></span>
-                        <span id="leftHubMoreArrow" class="text-[10px] font-black text-slate-400">Show ▾</span>
-                    </button>
-                    <div id="leftHubMoreSub" class="hidden grid grid-cols-2 gap-2 pt-2.5 tab-slide-in">
-                        <button type="button" id="lhTile_fun_ai" onclick="openLeftHubTool('fun_ai')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500/15 to-pink-500/15 border border-fuchsia-400/30 flex items-center gap-2 font-bold text-fuchsia-200 text-[11px]"><span>🎭</span><span>Fun
-                                with AI</span></button>
-                        <button type="button" id="lhTile_doubts_ai" onclick="openLeftHubTool('doubts_ai')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/15 to-indigo-500/15 border border-cyan-400/30 flex items-center gap-2 font-bold text-cyan-200 text-[11px]"><span>❓</span><span>Doubts
-                                with AI</span></button>
-                        <button type="button" id="lhTile_doubts" onclick="openLeftHubTool('doubts')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 border border-emerald-400/35 flex items-center gap-2 font-extrabold text-emerald-200 text-[11px]"><span>🧠</span><span>VBK
-                                Advisor</span></button>
-                        <button type="button" id="lhTile_news" onclick="openLeftHubTool('news')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-sky-200 text-[11px]"><span>📰</span><span>Upcoming
-                                News</span></button>
-                        <button type="button" id="lhTile_b2b_partner" onclick="openLeftHubTool('b2b_partner')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-emerald-200 text-[11px]"><span>🤝</span><span>B2B
-                                Partners</span></button>
-                        <button type="button" id="lhTile_company" onclick="openLeftHubTool('company')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-amber-200 text-[11px]"><span>🏢</span><span>Partnership</span></button>
-                        <button type="button" id="lhTile_feedback" onclick="openLeftHubTool('feedback')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-purple-200 text-[11px]"><span>💬</span><span>App
-                                Ideas</span></button>
-                        <button type="button" id="lhTile_apps" onclick="openLeftHubTool('apps')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-indigo-200 text-[11px]"><span>🔗</span><span>Our
-                                Apps</span></button>
-                        <button type="button" id="lhTile_jobs" onclick="openLeftHubTool('jobs')"
-                            class="tool-tile px-3 py-2.5 rounded-xl bg-[#13192b] border border-white/10 flex items-center gap-2 font-bold text-rose-200 text-[11px]"><span>💼</span><span>Ask
-                                for Job</span></button>
-                    </div>
-                </div>
-
-                <div id="leftHubToolPanel"
-                    class="tab-slide-in bg-[#101627] border border-amber-200/15 rounded-2xl p-3.5 space-y-2.5"></div>
-
-                <div
-                    class="p-3 rounded-2xl bg-white/[0.03] border border-white/10 text-[10px] text-slate-400 space-y-1">
-                    <div>Official Support Mail: <a href="mailto:vbktechautomations@gmail.com"
-                            class="font-mono font-bold text-amber-300">vbktechautomations@gmail.com</a></div>
-                    <div>Phone Support: <span class="text-slate-300">Coming in a future update</span></div>
-                </div>
+                <div id="leftHubToolPanel" class="tab-slide-in bg-[#101627] border border-amber-200/15 rounded-2xl p-3.5 space-y-2.5"></div>
+                <div id="vbkAdvPanelMount" class="space-y-2.5"></div>
             </div>
         </div>
     </div>
@@ -52491,45 +52292,7 @@ html{scroll-behavior:smooth} #mainApp button{transition:transform .15s,filter .1
 @media(prefers-reduced-motion:reduce){#vbkLoadCart,.vbkLoadProd,#vbkLoadName,.vbk-login-fx{animation:none!important}.vbkLoadProd{opacity:1}}
 </style>
 
-<style id="vbkStocksTrain3d">
-/* Stocks improved */
-#vbkStockBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
-#vbkStockBar .vbk-chip{padding:7px 12px;border-radius:999px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:11px;font-weight:900;cursor:pointer;transition:.18s}
-#vbkStockBar .vbk-chip.on{background:linear-gradient(135deg,#059669,#0f172a);color:#fde68a;border-color:#f59e0b;box-shadow:0 6px 16px rgba(5,150,105,.35);transform:translateY(-1px)}
-#vbkStockSort{padding:8px 10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:11px;font-weight:900}
-#vbkStockCats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
-#vbkStockCats::-webkit-scrollbar{display:none}
-#vbkStockCats .vbk-cat{flex:0 0 auto;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(245,208,118,.4);color:#fef3c7;font-size:10.5px;font-weight:900;cursor:pointer;transition:.18s}
-#vbkStockCats .vbk-cat.on{background:linear-gradient(135deg,#f5d076,#f59e0b);color:#0f172a;box-shadow:0 6px 16px rgba(245,158,11,.4)}
-#proStockList.vbk-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:768px){#proStockList.vbk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1280px){#proStockList.vbk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.vbk-stock-card{background:linear-gradient(160deg,#ffffff,#f1f5f9);border:1.5px solid #e2e8f0;border-radius:18px;padding:12px;color:#0f172a;box-shadow:0 8px 20px rgba(2,6,23,.12);animation:vbkCardIn .35s ease both;transition:transform .18s,box-shadow .18s}
-.vbk-stock-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(2,6,23,.2)}
-@keyframes vbkCardIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-.vbk-stock-card.low{border-color:#f59e0b;background:linear-gradient(160deg,#fffbeb,#fef3c7);box-shadow:0 8px 22px rgba(245,158,11,.35)}
-.vbk-stock-card.empty{border-color:#f43f5e;background:linear-gradient(160deg,#fff1f2,#ffe4e6)}
-.vbk-stock-card.expiring{border-color:#a855f7;background:linear-gradient(160deg,#faf5ff,#f3e8ff)}
-.vbk-stock-card.expired{border-color:#64748b;filter:saturate(.6)}
-.vbk-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:9px;font-weight:900}
-.vbk-qty{display:flex;align-items:center;gap:6px}
-.vbk-qty button{width:30px;height:30px;border-radius:10px;font-weight:900;font-size:15px;cursor:pointer;transition:.15s}
-.vbk-qty button:active{transform:scale(.9)}
-.vbk-qty input{width:58px;text-align:center;padding:6px 2px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:900;font-size:12px;color:#0f172a;background:#fff}
-/* B2B train 3D */
-.vsmart-train-shell{perspective:700px;background:linear-gradient(180deg,#16233d 0%,#0b1220 55%,#070b14 100%)!important;border:1px solid rgba(245,208,118,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 24px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.45),0 0 26px -6px rgba(245,208,118,.35)!important;padding:12px 0 16px!important}
-.b2b-train-track{transform-style:preserve-3d;filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
-.vsmart-train-rail{height:8px!important;bottom:5px!important;background:repeating-linear-gradient(90deg,#8a6a2f 0 14px,#3b2d12 14px 22px)!important;border-top:2px solid #f5d076;border-bottom:2px solid #57451c;box-shadow:0 3px 8px rgba(0,0,0,.6);animation:vbkRailMove .45s linear infinite}
-@keyframes vbkRailMove{to{background-position:22px 0}}
-.vsmart-train-car{transform:rotateX(8deg) translateZ(0);background:linear-gradient(180deg,#fff7d6 0%,#f5d076 18%,#b45309 55%,#78350f 100%)!important;color:#1c1005!important;border:1px solid #fde68a!important;border-radius:12px 12px 6px 6px!important;padding:7px 12px 9px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -8px 12px rgba(0,0,0,.35),0 12px 18px rgba(0,0,0,.5),0 0 18px -4px rgba(245,208,118,.65)!important;animation:vbkCarBob 1.1s ease-in-out infinite}
-.vsmart-train-car:nth-child(odd){animation-delay:.18s}
-@keyframes vbkCarBob{0%,100%{transform:rotateX(8deg) translateY(0)}50%{transform:rotateX(8deg) translateY(-2.5px)}}
-.vsmart-train-car::before,.vsmart-train-car::after{width:11px!important;height:11px!important;bottom:-7px!important;background:radial-gradient(circle at 35% 35%,#f8fafc,#64748b 45%,#0f172a 75%)!important;border:2px solid #f5d076!important;box-shadow:0 3px 6px rgba(0,0,0,.6);animation:vbkWheelSpin .55s linear infinite}
-.vsmart-train-car:hover{transform:rotateX(0deg) translateY(-5px) scale(1.06)!important;box-shadow:inset 0 2px 0 #fff,0 20px 28px rgba(0,0,0,.55),0 0 30px -2px rgba(52,211,153,.8)!important}
-.vsmart-train-loco{font-size:26px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(245,208,118,.7));animation:vbkCarBob .9s ease-in-out infinite}
-.vsmart-train-coupler{height:4px!important;background:linear-gradient(90deg,#f5d076,#92400e)!important;box-shadow:0 2px 4px rgba(0,0,0,.5)}
-@media(prefers-reduced-motion:reduce){.vsmart-train-car,.vsmart-train-loco,.vsmart-train-rail,.vbk-stock-card{animation:none!important}}
-</style>
+
 <script id="vbkStocksImprove">
 (function(){
 'use strict';
@@ -52773,127 +52536,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
-<style id="vbk-train-cart-tab">
-/* B2B train: big loco + smoke */
-.vsmart-train-shell{padding:16px 0 18px!important;min-height:86px}
-.vsmart-train-loco{position:relative;display:inline-flex;align-items:flex-end;margin-left:6px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(245,208,118,.85))}
-.vsmart-train-loco svg{width:122px!important;height:64px!important}
-.vsmart-train-loco::before,.vsmart-train-loco::after{content:"💨";position:absolute;top:-26px;right:22px;font-size:26px;opacity:0;animation:vbkSmoke 1.6s ease-out infinite;pointer-events:none}
-.vsmart-train-loco::after{animation-delay:.8s;font-size:20px;right:34px}
-@keyframes vbkSmoke{0%{transform:translate(0,6px) scale(.5);opacity:0}25%{opacity:.95}100%{transform:translate(-34px,-30px) scale(1.5);opacity:0}}
-.vsmart-train-smoke{animation:vbkSmokeDot 1.2s ease-out infinite}
-@keyframes vbkSmokeDot{0%{opacity:.9}100%{opacity:.1}}
-.vsmart-train-car{font-size:13px!important;padding:9px 15px 10px!important}
-/* Stocks & Billing clear */
-.vbk-stocks-hero{padding:18px 20px!important;border-radius:22px!important}
-.vbk-stocks-hero-ic{font-size:32px!important;width:58px!important;height:58px!important}
-.vbk-stocks-hero-open{font-size:14px!important;padding:11px 16px!important}
-/* Tab bar proper visible floating */
-#royalBottomNav{bottom:10px!important;left:10px!important;right:10px!important;border-radius:22px!important;border:1.5px solid rgba(229,193,104,.55)!important;padding:8px 6px calc(8px + env(safe-area-inset-bottom))!important;z-index:60!important}
-#royalBottomNav>div{max-width:640px!important}
-#royalBottomNav button span{font-size:11.5px!important}
-#royalBottomNav svg{width:23px!important;height:23px!important}
-#mainApp{padding-bottom:110px!important}
-/* Mini cart beside scan */
-#vbkScanCart{margin-top:12px;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#0b1f18,#12233a);border:1.5px solid rgba(52,211,153,.55);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.35)}
-#vbkScanCart .hd{display:flex;justify-content:space-between;align-items:center;font-weight:1000}
-#vbkScanCart .items{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow:auto;font-size:12.5px}
-#vbkScanCart .row{display:flex;justify-content:space-between;gap:10px}
-#vbkScanCart button{margin-top:10px;width:100%;padding:10px;border-radius:12px;background:linear-gradient(90deg,#f5d076,#34d399);color:#06070a;font-weight:1000}
-@media(prefers-reduced-motion:reduce){.vsmart-train-loco::before,.vsmart-train-loco::after{animation:none!important}}
-</style>
-<script id="vbk-train-cart-tab-js">
-(function(){
-function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function ensure(){document.querySelectorAll('#vbkScanCart').forEach(function(e){e.remove()});return;
- var heads=[].slice.call(document.querySelectorAll('span,div,h2,h3')).filter(function(e){return /Instant Scan/.test(e.textContent||'')&&e.children.length<3});
- heads.forEach(function(h){
-  var card=h.closest('.bg-white')||h.parentElement&&h.parentElement.parentElement;
-  if(!card||card.querySelector('#vbkScanCart'))return;
-  var d=document.createElement('div');d.id='vbkScanCart';
-  d.innerHTML='<div class="hd"><span>🧾 Billing Cart</span><span class="tot">₹0</span></div><div class="items"><div style="opacity:.75">Scan panna items inga varum</div></div><button type="button">Open Full Bill Cart →</button>';
-  d.querySelector('button').onclick=function(){var t=document.getElementById('billCartHeading');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})};
-  card.appendChild(d);
- });
- var cart=(window.currentUser&&currentUser.cart)||[];
- var total=cart.reduce(function(a,c){return a+(c.customSubtotal?Number(c.customSubtotal):Math.round(Number(c.qty||0)*Number(c.price||0)))},0);
- document.querySelectorAll('#vbkScanCart').forEach(function(d){
-  d.querySelector('.tot').textContent='₹'+total.toLocaleString('en-IN')+' · '+cart.length+' items';
-  d.querySelector('.items').innerHTML=cart.length?cart.slice(-6).map(function(c){return '<div class="row"><span>'+esc(c.name)+' × '+esc(c.qty)+'</span><b>₹'+Math.round(Number(c.qty||0)*Number(c.price||0)).toLocaleString('en-IN')+'</b></div>'}).join(''):'<div style="opacity:.75">Scan panna items inga varum</div>';
- });
-}
-function init(){ensure();setInterval(ensure,900)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
 
-<style id="vbkLoadingMotion">
-/* ===== Loading: full animated 3D motion, start to end (max 2s) ===== */
-#splashScreen{perspective:1100px;transition:opacity .22s ease,transform .22s ease,filter .22s ease!important}
-#splashScreen.vbk-load-exit{transform:scale(1.06);filter:blur(6px) brightness(1.25)}
-#splashScreen::before{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 30%,rgba(45,212,191,.16) 45%,rgba(245,208,118,.20) 52%,transparent 68%);background-size:250% 250%;animation:vbkBgSweep 1.9s ease-in-out both;pointer-events:none}
-#splashScreen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:repeating-linear-gradient(90deg,rgba(245,208,118,.10) 0 3px,transparent 3px 9px,rgba(45,212,191,.08) 9px 11px,transparent 11px 20px);-webkit-mask:linear-gradient(180deg,transparent,#000);mask:linear-gradient(180deg,transparent,#000);transform:perspective(500px) rotateX(58deg);transform-origin:bottom;animation:vbkFloorMove .5s linear infinite;pointer-events:none}
-@keyframes vbkBgSweep{0%{background-position:110% 50%;opacity:0}25%{opacity:1}100%{background-position:-60% 50%;opacity:.85}}
-@keyframes vbkFloorMove{to{background-position:40px 0}}
-#vbkLoadSweep{position:absolute;top:-10%;bottom:-10%;width:34%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.20),rgba(245,208,118,.30),transparent);transform:skewX(-16deg);filter:blur(4px);animation:vbkSweepAcross 1.55s cubic-bezier(.4,0,.2,1) .25s both;pointer-events:none;z-index:1}
-@keyframes vbkSweepAcross{to{left:125%}}
-#vbkLoadSparkles{position:absolute;inset:0;pointer-events:none;z-index:1}
-#vbkLoadSparkles i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fde68a;box-shadow:0 0 14px 3px rgba(245,208,118,.8);opacity:0;animation:vbkSpark 1.5s ease-out both}
-#vbkLoadSparkles i:nth-child(1){left:18%;top:70%;animation-delay:.15s}#vbkLoadSparkles i:nth-child(2){left:30%;top:78%;animation-delay:.35s;background:#5eead4;box-shadow:0 0 14px 3px rgba(45,212,191,.8)}
-#vbkLoadSparkles i:nth-child(3){left:46%;top:66%;animation-delay:.55s}#vbkLoadSparkles i:nth-child(4){left:58%;top:76%;animation-delay:.75s;background:#5eead4;box-shadow:0 0 14px 3px rgba(45,212,191,.8)}
-#vbkLoadSparkles i:nth-child(5){left:70%;top:68%;animation-delay:.95s}#vbkLoadSparkles i:nth-child(6){left:82%;top:76%;animation-delay:1.1s}
-#vbkLoadSparkles i:nth-child(7){left:38%;top:30%;animation-delay:.8s}#vbkLoadSparkles i:nth-child(8){left:64%;top:26%;animation-delay:1.05s;background:#5eead4;box-shadow:0 0 14px 3px rgba(45,212,191,.8)}
-@keyframes vbkSpark{0%{opacity:0;transform:translateY(14px) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translateY(-64px) translateX(14px) scale(1.25)}}
-#vbkLoadWrap{gap:8px!important;animation:vbkWrap3d .5s cubic-bezier(.22,1,.36,1) both!important}
-@keyframes vbkWrap3d{from{opacity:0;transform:perspective(1000px) rotateX(10deg) translateY(26px) scale(.94)}to{opacity:1;transform:none}}
-/* logo: 3D spin-in + glow pulse, then float */
-#vbkLoadLogo{animation:vbkLogoSpinIn .95s cubic-bezier(.22,1.4,.36,1) .08s both,vbkLogoFloat 1.6s ease-in-out 1.05s infinite!important}
-@keyframes vbkLogoSpinIn{0%{opacity:0;transform:perspective(900px) rotateY(-160deg) rotateX(14deg) translateY(34px) scale(.55)}55%{opacity:1;transform:perspective(900px) rotateY(24deg) rotateX(-6deg) translateY(-10px) scale(1.08)}78%{transform:perspective(900px) rotateY(-8deg) translateY(3px) scale(.98)}100%{opacity:1;transform:perspective(900px) rotateY(0) translateY(0) scale(1)}}
-#vbkLoadLogoBox::before{animation:vbkRingSpin 1.5s linear infinite!important}
-#vbkLoadLogoBox::after{animation:vbkLogoGlow 1.5s ease-in-out infinite}
-@keyframes vbkLogoGlow{0%,100%{box-shadow:inset 0 2px 14px rgba(255,255,255,.35),inset 0 -18px 30px rgba(0,0,0,.55),0 28px 44px rgba(0,0,0,.65),0 0 44px -6px rgba(20,184,166,.5)}50%{box-shadow:inset 0 2px 18px rgba(255,255,255,.5),inset 0 -18px 30px rgba(0,0,0,.5),0 34px 52px rgba(0,0,0,.7),0 0 84px -2px rgba(245,208,118,.75)}}
-/* cart rolls in with speed lines, brakes, rocks, keeps bobbing */
-.vbkLoadSpeed{position:absolute;left:4%;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,#5eead4,#f5d076);opacity:0;animation:vbkSpeed .8s ease-out both}
-.vbkLoadSpeed.s1{bottom:96px;width:120px;animation-delay:.12s}.vbkLoadSpeed.s2{bottom:70px;width:170px;animation-delay:.2s}.vbkLoadSpeed.s3{bottom:44px;width:100px;animation-delay:.28s}
-@keyframes vbkSpeed{0%{opacity:0;transform:translateX(-60px) scaleX(.4)}30%{opacity:.95}100%{opacity:0;transform:translateX(230px) scaleX(1.15)}}
-#vbkLoadCart{animation:vbkCartRollIn .95s cubic-bezier(.16,1.25,.3,1) both,vbkCartBob 1s ease-in-out 1s infinite!important;will-change:transform}
-@keyframes vbkCartRollIn{0%{transform:translateX(-360%) translateY(6px) rotateY(-42deg) rotateZ(-9deg) scale(.8)}55%{transform:translateX(-38%) translateY(-12px) rotateY(16deg) rotateZ(4deg) scale(1.07)}75%{transform:translateX(-56%) translateY(2px) rotateY(-7deg) rotateZ(-2.5deg) scale(.99)}90%{transform:translateX(-47%) translateY(-4px) rotateY(3deg) rotateZ(1deg) scale(1.02)}100%{transform:translateX(-50%) translateY(0) rotateY(0) rotateZ(0) scale(1)}}
-/* products fly in sequence from alternating sides, arc, land in cart, settle stacked */
-.vbkLoadProd{animation:vbkProdFly .72s cubic-bezier(.22,1.5,.36,1) forwards!important;will-change:transform,opacity}
-.vbkLoadProd.p1{animation-delay:.42s!important}.vbkLoadProd.p2{animation-delay:.58s!important}.vbkLoadProd.p3{animation-delay:.74s!important}
-.vbkLoadProd.p4{animation-delay:.9s!important}.vbkLoadProd.p5{animation-delay:1.04s!important}.vbkLoadProd.p6{animation-delay:1.16s!important}
-.vbkLoadProd.p2,.vbkLoadProd.p4,.vbkLoadProd.p6{animation-name:vbkProdFlyR!important}
-@keyframes vbkProdFly{0%{opacity:0;transform:translate(-240px,30px) translateZ(-90px) scale(.5) rotateY(-55deg) rotateZ(-26deg)}45%{opacity:1;transform:translate(-84px,-92px) translateZ(56px) scale(1.22) rotateY(20deg) rotateZ(12deg)}75%{opacity:1;transform:translate(-30px,-26px) translateZ(20px) scale(1.03) rotateZ(-5deg)}100%{opacity:1;transform:translate(-22px,-12px) translateZ(10px) scale(.92) rotateZ(0)}}
-@keyframes vbkProdFlyR{0%{opacity:0;transform:translate(200px,30px) translateZ(-90px) scale(.5) rotateY(55deg) rotateZ(26deg)}45%{opacity:1;transform:translate(52px,-96px) translateZ(56px) scale(1.22) rotateY(-20deg) rotateZ(-12deg)}75%{opacity:1;transform:translate(2px,-30px) translateZ(20px) scale(1.03) rotateZ(5deg)}100%{opacity:1;transform:translate(-6px,-14px) translateZ(12px) scale(.92) rotateZ(0)}}
-/* text reveal + quote letters feel + bar with moving shine */
-#vbkLoadName{animation:vbkNameReveal .8s cubic-bezier(.22,1.45,.36,1) .3s both,vbkShine 1.5s linear 1.1s infinite!important}
-@keyframes vbkNameReveal{0%{opacity:0;transform:perspective(700px) rotateX(52deg) translateY(30px) scale(.88);letter-spacing:.14em}60%{opacity:1;transform:perspective(700px) rotateX(-7deg) translateY(-4px) scale(1.04)}100%{opacity:1;transform:none;letter-spacing:-.03em}}
-#vbkLoadQuote{animation:vbkQuoteIn .65s cubic-bezier(.22,1.4,.36,1) .62s both}
-@keyframes vbkQuoteIn{from{opacity:0;transform:translateY(14px) scale(.9);letter-spacing:.6em}to{opacity:1;transform:none;letter-spacing:.30em}}
-#vbkLoadBarWrap{animation:vbkQuoteIn .55s ease .72s both}
-#vbkLoadBar{position:relative;animation:vbkLoadBar 1.6s cubic-bezier(.22,1,.36,1) .12s forwards!important;background:linear-gradient(90deg,#0d9488,#2dd4bf,#f5d076,#fff4cc,#2dd4bf)!important;background-size:220% 100%!important}
-#vbkLoadHint{animation:vbkHintPulse 1.1s ease-in-out .9s infinite}
-@keyframes vbkHintPulse{0%,100%{opacity:.45}50%{opacity:.95}}
-#vbkLoadBarcode{width:min(52vw,220px);height:26px;margin-top:2px;opacity:.55;background:repeating-linear-gradient(90deg,#f5d076 0 2px,transparent 2px 5px,#5eead4 5px 6px,transparent 6px 11px,#fff 11px 14px,transparent 14px 17px);-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);animation:vbkBarcodeSlide 1.6s linear infinite,vbkQuoteIn .6s ease .8s both}
-@keyframes vbkBarcodeSlide{to{background-position:68px 0}}
-@media(max-height:700px){#vbkLoadScene{height:118px!important}#vbkLoadCart{font-size:76px!important}.vbkLoadProd{font-size:34px!important;bottom:66px!important}}
-@media(prefers-reduced-motion:reduce){#splashScreen::before,#splashScreen::after,#vbkLoadSweep,#vbkLoadSparkles i,.vbkLoadSpeed,#vbkLoadCart,.vbkLoadProd,#vbkLoadLogo,#vbkLoadName,#vbkLoadQuote,#vbkLoadBarcode{animation:none!important}.vbkLoadProd{opacity:1}}
-/* ===== Welcome to VSmart Store: richer animated background + text ===== */
-#vStoreWelcomeOverlay{background:linear-gradient(125deg,#04060d,#06281e 32%,#0b1220 55%,#2a1e05 82%,#04060d)!important;background-size:280% 280%!important;animation:vbkWelcomeBg 5s ease-in-out infinite alternate}
-@keyframes vbkWelcomeBg{from{background-position:0% 40%}to{background-position:100% 60%}}
-#vStoreWelcomeOverlay::before{content:"";position:absolute;inset:-15%;background:linear-gradient(112deg,transparent 32%,rgba(52,211,153,.20) 46%,rgba(245,208,118,.26) 53%,transparent 68%);background-size:260% 260%;animation:vbkBgSweep 3.2s ease-in-out infinite;pointer-events:none}
-#vStoreWelcomeOverlay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,rgba(245,208,118,.10) 0 3px,transparent 3px 10px,rgba(52,211,153,.09) 10px 12px,transparent 12px 22px);-webkit-mask:linear-gradient(180deg,transparent,#000);mask:linear-gradient(180deg,transparent,#000);transform:perspective(520px) rotateX(58deg);transform-origin:bottom;animation:vbkFloorMove .6s linear infinite;pointer-events:none}
-#vStoreWelcomeOrbA{animation:vsOrbFloatA 3.4s ease-in-out infinite!important}
-#vStoreWelcomeOrbB{animation:vsOrbFloatB 3.8s ease-in-out infinite!important}
-#vStoreWelcomeOrbC{animation:vsOrbFloatC 3s ease-in-out infinite!important}
-.vstore-type-stage{animation:vbkStageFloat 3.2s ease-in-out infinite;overflow:hidden}
-.vstore-type-stage::before{content:"";position:absolute;top:-20%;bottom:-20%;width:36%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-16deg);animation:vbkSweepAcross 2.6s ease-in-out .4s infinite;pointer-events:none}
-@keyframes vbkStageFloat{0%,100%{transform:perspective(900px) rotateX(2deg) translateY(0)}50%{transform:perspective(900px) rotateX(-2deg) translateY(-7px)}}
-#vStoreWelcomeOverlay.is-typing #vStoreWelcomeWordmark{animation:vsTypeReveal 1.3s steps(23,end) .1s forwards,vsCaretBlink .55s step-end infinite,vsGradientShift 2.2s ease infinite,vbkWelcomePop .9s cubic-bezier(.22,1.45,.36,1) both!important}
-@keyframes vbkWelcomePop{0%{transform:perspective(700px) rotateX(34deg) translateY(18px) scale(.92)}60%{transform:perspective(700px) rotateX(-5deg) translateY(-3px) scale(1.03)}100%{transform:none}}
-#vStoreWelcomeSubTag{text-shadow:0 0 18px rgba(245,208,118,.65)}
-@media(prefers-reduced-motion:reduce){#vStoreWelcomeOverlay,#vStoreWelcomeOverlay::before,#vStoreWelcomeOverlay::after,.vstore-type-stage,.vstore-type-stage::before{animation:none!important}}
-</style>
+
+
+
 
 <style id="vbk-maincart-home">
 #vbkScanCart{display:none!important}
@@ -52949,133 +52595,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
-<style id="vbkLoadingPremiumFx">
-/* ===== Loading premium FX: 3D rings, particles, barcode scan beam, glow waves (no flying products) ===== */
-.vbkLoadProd{display:none!important}
-.vbkLoadFx{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;z-index:1}
-#vbkLoadCart{z-index:2}
-#vbkLoadTrack{z-index:1}
-/* barcode grid glowing behind the cart */
-.vbkLoadScanGrid{position:absolute;left:50%;bottom:26px;width:min(62vw,300px);height:clamp(84px,17vw,118px);transform:translateX(-50%) perspective(700px) rotateX(10deg);border-radius:18px;opacity:.5;
- background:repeating-linear-gradient(90deg,rgba(245,208,118,.55) 0 2px,transparent 2px 6px,rgba(45,212,191,.5) 6px 7px,transparent 7px 13px,rgba(255,255,255,.45) 13px 16px,transparent 16px 20px);
- -webkit-mask:radial-gradient(ellipse at center,#000 34%,transparent 76%);mask:radial-gradient(ellipse at center,#000 34%,transparent 76%);
- animation:vbkScanGridMove .9s linear infinite,vbkFxFadeIn .5s ease both}
-@keyframes vbkScanGridMove{to{background-position:40px 0}}
-@keyframes vbkFxFadeIn{from{opacity:0}to{opacity:.5}}
-/* tilted 3D light rings orbiting the cart */
-.vbkLoadRing3d{position:absolute;left:50%;bottom:30px;border-radius:50%;pointer-events:none;transform-style:preserve-3d}
-.vbkLoadRing3d.r1{width:min(74vw,350px);height:96px;margin-left:calc(min(74vw,350px)/-2);border:2px solid rgba(45,212,191,.28);border-top-color:#5eead4;border-bottom-color:rgba(245,208,118,.9);box-shadow:0 0 22px rgba(45,212,191,.45),inset 0 0 18px rgba(245,208,118,.25);animation:vbkRing3dSpin 1.7s linear infinite}
-.vbkLoadRing3d.r2{width:min(60vw,282px);height:76px;margin-left:calc(min(60vw,282px)/-2);bottom:42px;border:2px dashed rgba(245,208,118,.55);border-left-color:#f5d076;border-right-color:rgba(45,212,191,.85);box-shadow:0 0 18px rgba(245,208,118,.4);animation:vbkRing3dSpinR 1.25s linear infinite}
-.vbkLoadRing3d.r3{width:min(88vw,420px);height:112px;margin-left:calc(min(88vw,420px)/-2);bottom:20px;border:1.5px solid rgba(255,255,255,.16);border-top-color:rgba(245,208,118,.95);box-shadow:0 0 26px rgba(245,208,118,.3);animation:vbkRing3dSpin 2.2s linear infinite reverse}
-@keyframes vbkRing3dSpin{from{transform:perspective(760px) rotateX(68deg) rotateZ(0deg)}to{transform:perspective(760px) rotateX(68deg) rotateZ(360deg)}}
-@keyframes vbkRing3dSpinR{from{transform:perspective(760px) rotateX(72deg) rotateZ(360deg)}to{transform:perspective(760px) rotateX(72deg) rotateZ(0deg)}}
-/* expanding glow waves from the cart base */
-.vbkLoadWave{position:absolute;left:50%;bottom:4px;width:min(56vw,270px);height:56px;margin-left:calc(min(56vw,270px)/-2);border-radius:50%;border:2px solid rgba(45,212,191,.75);box-shadow:0 0 24px rgba(45,212,191,.55),inset 0 0 20px rgba(245,208,118,.35);opacity:0;animation:vbkWaveOut 1.35s cubic-bezier(.22,1,.36,1) infinite}
-.vbkLoadWave.w2{animation-delay:.45s;border-color:rgba(245,208,118,.8);box-shadow:0 0 24px rgba(245,208,118,.55)}
-.vbkLoadWave.w3{animation-delay:.9s}
-@keyframes vbkWaveOut{0%{opacity:.95;transform:perspective(700px) rotateX(64deg) scale(.42)}70%{opacity:.45}100%{opacity:0;transform:perspective(700px) rotateX(64deg) scale(1.45)}}
-/* rising light particles */
-.vbkLoadParticles{position:absolute;inset:0;overflow:visible}
-.vbkLoadParticles i{position:absolute;left:var(--x);bottom:16px;width:var(--s);height:var(--s);border-radius:50%;background:#fde68a;box-shadow:0 0 14px 3px rgba(245,208,118,.85);opacity:0;animation:vbkParticleRise 1.55s ease-out var(--d) infinite}
-.vbkLoadParticles i:nth-child(even){background:#5eead4;box-shadow:0 0 14px 3px rgba(45,212,191,.85)}
-@keyframes vbkParticleRise{0%{opacity:0;transform:translateY(8px) scale(.45)}22%{opacity:1}100%{opacity:0;transform:translateY(-118px) translateX(12px) scale(1.3)}}
-/* barcode scan beam sweeping over the cart */
-.vbkLoadScanBeam{position:absolute;left:50%;top:8%;width:min(58vw,280px);height:4px;margin-left:calc(min(58vw,280px)/-2);border-radius:999px;z-index:3;pointer-events:none;
- background:linear-gradient(90deg,transparent,#5eead4 22%,#fff 50%,#f5d076 78%,transparent);
- box-shadow:0 0 18px 4px rgba(45,212,191,.75),0 0 42px 10px rgba(245,208,118,.35);
- animation:vbkBeamScan 1.5s cubic-bezier(.45,0,.55,1) .18s infinite}
-.vbkLoadScanBeam::after{content:"";position:absolute;left:6%;right:6%;top:4px;height:26px;background:linear-gradient(180deg,rgba(45,212,191,.34),transparent);filter:blur(2px)}
-@keyframes vbkBeamScan{0%{top:6%;opacity:0}14%{opacity:1}50%{top:80%;opacity:1}86%{opacity:1}100%{top:6%;opacity:0}}
-/* rings + scan beam over the logo */
-.vbkLoadLogoRing{position:absolute;border-radius:50%;pointer-events:none;z-index:1}
-.vbkLoadLogoRing.lr1{inset:-13%;border:2px solid rgba(45,212,191,.3);border-top-color:#5eead4;border-bottom-color:#f5d076;box-shadow:0 0 26px rgba(45,212,191,.4);animation:vbkLogoRingSpin 1.9s linear infinite}
-.vbkLoadLogoRing.lr2{inset:-21%;border:1.5px dashed rgba(245,208,118,.55);border-left-color:#f5d076;border-right-color:rgba(45,212,191,.85);box-shadow:0 0 30px rgba(245,208,118,.3);animation:vbkLogoRingSpin 2.6s linear infinite reverse}
-@keyframes vbkLogoRingSpin{from{transform:perspective(900px) rotateX(16deg) rotateZ(0deg)}to{transform:perspective(900px) rotateX(16deg) rotateZ(360deg)}}
-.vbkLoadLogoBeam{position:absolute;left:10%;right:10%;top:16%;height:3.5px;border-radius:999px;z-index:3;pointer-events:none;
- background:linear-gradient(90deg,transparent,#5eead4 24%,#fff 50%,#f5d076 76%,transparent);
- box-shadow:0 0 16px 4px rgba(45,212,191,.8),0 0 38px 9px rgba(245,208,118,.35);
- animation:vbkLogoBeamScan 1.45s cubic-bezier(.45,0,.55,1) .3s infinite}
-@keyframes vbkLogoBeamScan{0%{top:14%;opacity:0}16%{opacity:1}52%{top:84%;opacity:1}88%{opacity:1}100%{top:14%;opacity:0}}
-@media(max-height:700px){.vbkLoadRing3d.r1{height:72px}.vbkLoadRing3d.r2{height:58px}.vbkLoadRing3d.r3{height:84px}.vbkLoadScanGrid{height:76px}}
-@media(prefers-reduced-motion:reduce){.vbkLoadScanGrid,.vbkLoadRing3d,.vbkLoadWave,.vbkLoadParticles i,.vbkLoadScanBeam,.vbkLoadLogoRing,.vbkLoadLogoBeam{animation:none!important}.vbkLoadParticles i{opacity:.7}}
-</style>
 
-<style id="vbkCartLoadingWelcomeAir">
-/* ===== Loading: VSmart Store on top, cart travels across as it loads. No boxes. ===== */
-#vbkLoadWrap{width:min(94vw,880px);max-width:94vw;gap:6px!important}
-#vbkLoadName{order:1;font-size:clamp(44px,10vw,76px)!important}
-#vbkLoadQuote{order:2}
-#vbkLoadLogoBox{order:3;width:clamp(96px,24vw,138px)!important;margin-top:2px}
-#vbkLoadLogoBox::before,#vbkLoadLogoBox::after{display:none!important;content:none!important}
-.vbkLoadLogoRing,.vbkLoadLogoBeam,.vbkLoadScanGrid,.vbkLoadRing3d,.vbkLoadWave,.vbkLoadScanBeam,#vbkLoadBarcode{display:none!important}
-#vbkLoadLogo{width:100%!important;filter:drop-shadow(0 22px 26px rgba(0,0,0,.65)) drop-shadow(0 0 30px rgba(245,208,118,.45))}
-#vbkLoadScene{order:4;position:relative;width:100%;height:clamp(132px,24vw,178px);overflow:visible;perspective:900px}
-#vbkLoadCart{position:absolute;left:0;bottom:30px;z-index:3;font-size:clamp(74px,16vw,112px);line-height:1;will-change:left,transform;
- filter:drop-shadow(0 20px 18px rgba(0,0,0,.65)) drop-shadow(0 0 24px rgba(45,212,191,.45));
- animation:vbkCartTravel 1.65s cubic-bezier(.35,.65,.3,1) both!important}
-#vbkLoadCart::before{content:"";position:absolute;right:88%;top:42%;width:130px;height:34px;pointer-events:none;
- background:repeating-linear-gradient(180deg,rgba(94,234,212,.85) 0 3px,transparent 3px 11px,rgba(245,208,118,.8) 11px 14px,transparent 14px 22px);
- -webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000);filter:blur(.4px)}
-#vbkLoadCart::after{content:"";position:absolute;left:8%;right:2%;bottom:-16px;height:18px;border-radius:50%;
- background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 70%);filter:blur(3px)}
-@keyframes vbkCartTravel{
- 0%{left:-4%;opacity:0;transform:perspective(800px) rotateY(-28deg) rotateZ(-5deg) translateY(8px) scale(.88)}
- 12%{opacity:1}
- 30%{transform:perspective(800px) rotateY(-10deg) rotateZ(2deg) translateY(-10px) scale(1)}
- 55%{transform:perspective(800px) rotateY(6deg) rotateZ(-2deg) translateY(2px) scale(1.04)}
- 78%{transform:perspective(800px) rotateY(14deg) rotateZ(2.5deg) translateY(-8px) scale(1.02)}
- 100%{left:calc(100% - clamp(74px,16vw,112px));opacity:1;transform:perspective(800px) rotateY(18deg) rotateZ(0deg) translateY(0) scale(1.05)}}
-#vbkLoadTrack{position:absolute;left:0;right:0;bottom:12px;height:34px;z-index:1;pointer-events:none;
- background:linear-gradient(90deg,transparent,rgba(245,208,118,.9) 12%,rgba(94,234,212,.9) 88%,transparent) top/100% 3px no-repeat,
- repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 3px,transparent 3px 34px);
- -webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
- transform:perspective(600px) rotateX(52deg);transform-origin:top;animation:vbkTrackMove .45s linear infinite}
-@keyframes vbkTrackMove{to{background-position:0 0,34px 0}}
-.vbkLoadSpeed{display:none!important}
-#vbkLoadBarWrap{order:5;width:min(82vw,540px)!important}
-#vbkLoadBar{animation-duration:1.65s!important}
-#vbkLoadHint{order:6}
-/* ===== Welcome: floating/flying in air, no box/card ===== */
-#vStoreWelcomeOverlay{perspective:1000px}
-#vStoreWelcomeOverlay::after{height:44%!important;background:
- radial-gradient(420px 150px at 22% 88%,rgba(94,234,212,.28),transparent 70%),
- radial-gradient(520px 180px at 78% 92%,rgba(245,208,118,.26),transparent 70%),
- radial-gradient(300px 120px at 52% 100%,rgba(255,255,255,.16),transparent 70%)!important;
- transform:none!important;animation:vbkAirClouds 3.6s ease-in-out infinite alternate!important;filter:blur(6px)}
-@keyframes vbkAirClouds{from{transform:translateX(-2.5%) translateY(8px);opacity:.75}to{transform:translateX(2.5%) translateY(-6px);opacity:1}}
-.vstore-type-stage{background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;padding:0!important;
- animation:vbkWelcomeAir 3.4s ease-in-out infinite!important;transform-style:preserve-3d;will-change:transform}
-.vstore-type-stage::before{display:none!important;content:none!important}
-@keyframes vbkWelcomeAir{
- 0%{transform:perspective(900px) rotateX(7deg) rotateY(-6deg) translate3d(-14px,26px,0) scale(.94);opacity:.2;filter:blur(5px)}
- 22%{opacity:1;filter:blur(0)}
- 50%{transform:perspective(900px) rotateX(-3deg) rotateY(4deg) translate3d(10px,-16px,40px) scale(1.03)}
- 78%{transform:perspective(900px) rotateX(3deg) rotateY(-3deg) translate3d(-6px,-4px,18px) scale(1.01)}
- 100%{transform:perspective(900px) rotateX(7deg) rotateY(-6deg) translate3d(-14px,10px,0) scale(.98);opacity:1;filter:blur(0)}}
-#vStoreWelcomeWordmark{border-right:none!important;font-size:clamp(1.7rem,6.4vw,3.9rem)!important;
- filter:drop-shadow(0 6px 0 rgba(0,0,0,.35)) drop-shadow(0 22px 34px rgba(34,211,238,.45)) drop-shadow(0 0 34px rgba(245,208,118,.35))!important}
-#vStoreWelcomeSubTag{animation:vbkSubAir 3.4s ease-in-out infinite!important;text-shadow:0 0 20px rgba(245,208,118,.8),0 14px 26px rgba(0,0,0,.7)}
-@keyframes vbkSubAir{0%,100%{transform:translateY(6px);letter-spacing:.22em}50%{transform:translateY(-8px);letter-spacing:.30em}}
-/* ===== Login background: 3D depth layers, perspective floor grid, floating glow. Inputs unblocked. ===== */
-#authScreen{perspective:1100px;isolation:isolate}
-#authScreen::before{content:""!important;position:absolute!important;left:-25%!important;right:-25%!important;top:auto!important;bottom:-6%!important;height:52%!important;inset:auto -25% -6% -25%!important;z-index:0!important;pointer-events:none!important;opacity:.85!important;
- background:linear-gradient(rgba(94,234,212,.34) 2px,transparent 2px),linear-gradient(90deg,rgba(245,208,118,.30) 2px,transparent 2px),radial-gradient(ellipse at 50% 0%,rgba(45,212,191,.35),transparent 65%)!important;
- background-size:56px 56px,56px 56px,100% 100%!important;
- transform:perspective(640px) rotateX(62deg);transform-origin:top center;
- -webkit-mask:linear-gradient(180deg,transparent,#000 32%);mask:linear-gradient(180deg,transparent,#000 32%);
- animation:vbkLoginFloor 1.15s linear infinite!important}
-@keyframes vbkLoginFloor{to{background-position:0 56px,0 0,0 0}}
-#authScreen::after{content:""!important;position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;opacity:.9!important;
- background:radial-gradient(520px 320px at 14% 16%,rgba(45,212,191,.34),transparent 68%),radial-gradient(560px 340px at 88% 22%,rgba(245,208,118,.30),transparent 68%),radial-gradient(700px 420px at 50% 88%,rgba(16,185,129,.22),transparent 70%)!important;
- animation:vbkLoginGlow 5s ease-in-out infinite alternate!important}
-@keyframes vbkLoginGlow{from{transform:translate3d(-1.5%,-1%,0) scale(1);filter:hue-rotate(0deg)}to{transform:translate3d(1.5%,1.5%,0) scale(1.07);filter:hue-rotate(14deg)}}
-#authScreen .vbk-login-fx{position:absolute!important;inset:0;z-index:0!important;pointer-events:none!important}
-#authScreen .vbk-login-fx::before{filter:blur(10px);opacity:.8}
-#authScreen .vbk-auth-card{box-shadow:0 42px 90px -24px rgba(0,0,0,.92),0 0 0 1px rgba(245,208,118,.22),0 0 54px -12px rgba(45,212,191,.55)!important}
-#authScreen>*:not(.vbk-aurora-ribbon):not(.vbk-login-fx){position:relative;z-index:2}
-@media(max-height:700px){#vbkLoadLogoBox{width:clamp(78px,20vw,104px)!important}#vbkLoadScene{height:112px}#vbkLoadCart{font-size:68px;bottom:24px}}
-@media(prefers-reduced-motion:reduce){#vbkLoadCart,#vbkLoadTrack,.vstore-type-stage,#vStoreWelcomeSubTag,#vStoreWelcomeOverlay::after,#authScreen::before,#authScreen::after{animation:none!important}#vbkLoadCart{left:calc(50% - 45px);opacity:1}}
-</style>
+
+
 <style id="vbk-stocks-gap-fix">
 /* Stocks & Billing launch: PC right column under Instant Scan (fills gap beside Bill Cart). Single existing section, no duplicate. */
 @media(min-width:1024px){
@@ -53099,186 +52621,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  body #simSec_billing>.vbk-stocks-billing-launch{order:5!important;position:static!important;min-height:64px!important}
 }
 </style>
-<style id="vbkLoadingCleanPremium">
-/* Loading clean premium: no cart emoji, no tap text, animated name + bar */
-#vbkLoadScene,#vbkLoadCart{display:none!important}
-#vbkLoadName{animation:vbkName3d .75s cubic-bezier(.22,1.35,.36,1) .1s both,vbkShine 1.4s linear .8s infinite,vbkNameFloat 1.8s ease-in-out .9s infinite!important;background-size:220% 100%!important}
-@keyframes vbkNameFloat{0%,100%{transform:perspective(700px) rotateX(0) translateY(0) scale(1);filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(245,208,118,.25))}50%{transform:perspective(700px) rotateX(-4deg) translateY(-6px) scale(1.025);filter:drop-shadow(0 16px 26px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(45,212,191,.45))}}
-#vbkLoadQuote{animation:vbkQuotePulse 1.6s ease-in-out infinite}
-@keyframes vbkQuotePulse{0%,100%{opacity:.75;letter-spacing:.26em}50%{opacity:1;letter-spacing:.34em}}
-#vbkLoadBarWrap{position:relative;overflow:visible!important;height:14px!important;margin-top:22px!important;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 0 0 1px rgba(245,208,118,.28),0 0 28px -6px rgba(45,212,191,.55)!important}
-#vbkLoadBar{position:relative;overflow:hidden;background:linear-gradient(90deg,#0d9488,#2dd4bf 35%,#f5d076 70%,#fff4cc)!important;box-shadow:0 0 24px rgba(45,212,191,.9),0 0 34px rgba(245,208,118,.5)!important;animation:vbkLoadBar 1.65s cubic-bezier(.22,1,.36,1) forwards!important}
-#vbkLoadBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.55) 0 10px,transparent 10px 22px);animation:vbkBarStripes .45s linear infinite;mix-blend-mode:screen}
-@keyframes vbkBarStripes{to{background-position:31px 0}}
-#vbkLoadBarWrap::before{content:"";position:absolute;top:50%;left:0;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;background:radial-gradient(circle,#fff 0 18%,#f5d076 38%,rgba(45,212,191,.75) 62%,transparent 72%);filter:drop-shadow(0 0 14px rgba(245,208,118,.95));animation:vbkBarOrb 1.65s cubic-bezier(.22,1,.36,1) forwards}
-@keyframes vbkBarOrb{from{left:0}to{left:100%}}
-#vbkLoadBarWrap::after{content:"";position:absolute;left:4%;right:4%;top:22px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(45,212,191,.38),transparent 70%);filter:blur(5px);animation:vbkBarGlowPulse .8s ease-in-out infinite alternate}
-@keyframes vbkBarGlowPulse{from{opacity:.45;transform:scaleX(.92)}to{opacity:1;transform:scaleX(1.04)}}
-#vbkLoadHint{margin-top:14px;color:rgba(255,255,255,.72)!important}
-.vbkLoadDot{display:inline-block;animation:vbkDotBounce .75s ease-in-out infinite}
-.vbkLoadDot:nth-child(2){animation-delay:.14s}.vbkLoadDot:nth-child(3){animation-delay:.28s}
-@keyframes vbkDotBounce{0%,100%{transform:translateY(0);opacity:.35}45%{transform:translateY(-5px);opacity:1;color:#f5d076}}
-@media(prefers-reduced-motion:reduce){#vbkLoadName,#vbkLoadQuote,#vbkLoadBar::after,#vbkLoadBarWrap::before,#vbkLoadBarWrap::after,.vbkLoadDot{animation:none!important}}
-</style>
-
-<style id="vbkLoadingCartScene">
-/* ===== Loading second scene: realistic SVG cart moves across track (logo replaced) ===== */
-#vbkLoadWrap{width:min(94vw,920px)!important;gap:4px!important}
-#vbkLoadName{order:1!important}
-#vbkLoadQuote{order:2!important}
-#vbkLoadLogoBox{display:none!important}
-#vbkLoadScene{order:3!important;display:block!important;position:relative!important;width:100%!important;height:clamp(190px,31vw,252px)!important;overflow:visible!important;perspective:1000px!important;isolation:isolate}
-#vbkLoadScene::before{content:"";position:absolute;left:2%;right:2%;bottom:18px;height:76px;border-radius:50%;z-index:0;pointer-events:none;
- background:radial-gradient(ellipse at center,rgba(45,212,191,.30),rgba(245,208,118,.16) 44%,transparent 72%);
- transform:perspective(650px) rotateX(62deg);filter:blur(5px);animation:vbkSceneGlow 1.1s ease-in-out infinite alternate}
-#vbkLoadScene::after{content:"";position:absolute;inset:4% 0 0;z-index:0;pointer-events:none;opacity:.62;
- background:repeating-linear-gradient(90deg,rgba(245,208,118,.30) 0 2px,transparent 2px 9px,rgba(45,212,191,.25) 9px 11px,transparent 11px 22px);
- -webkit-mask:radial-gradient(ellipse at 50% 72%,#000 8%,transparent 68%);mask:radial-gradient(ellipse at 50% 72%,#000 8%,transparent 68%);
- animation:vbkSceneBarcode .55s linear infinite}
-@keyframes vbkSceneGlow{from{opacity:.55;transform:perspective(650px) rotateX(62deg) scaleX(.94)}to{opacity:1;transform:perspective(650px) rotateX(62deg) scaleX(1.04)}}
-@keyframes vbkSceneBarcode{to{background-position:44px 0}}
-#vbkLoadCartSvg{--cartW:clamp(178px,38vw,268px);position:absolute;left:0;bottom:26px;width:var(--cartW);z-index:4;pointer-events:none;will-change:left,transform,opacity;
- animation:vbkCartSceneTravel 1.65s cubic-bezier(.30,.72,.24,1) both}
-#vbkLoadCartSvg svg{display:block;width:100%;height:auto;overflow:visible;animation:vbkCartSceneBob .42s ease-in-out infinite alternate;transform-origin:50% 82%;
- filter:drop-shadow(0 24px 22px rgba(0,0,0,.68)) drop-shadow(0 0 26px rgba(45,212,191,.42))}
-@keyframes vbkCartSceneTravel{
- 0%{left:-3%;opacity:0;transform:perspective(900px) rotateY(-24deg) scale(.88)}
- 10%{opacity:1}
- 34%{transform:perspective(900px) rotateY(-8deg) scale(1)}
- 62%{transform:perspective(900px) rotateY(7deg) scale(1.045)}
- 84%{transform:perspective(900px) rotateY(15deg) scale(1.025)}
- 100%{left:calc(100% - var(--cartW));opacity:1;transform:perspective(900px) rotateY(18deg) scale(1.05)}}
-@keyframes vbkCartSceneBob{from{transform:translateY(3px) rotateZ(-1.15deg)}to{transform:translateY(-7px) rotateZ(1.35deg)}}
-.vbkCartWheelSpin{transform-box:fill-box;transform-origin:center;animation:vbkWheelSpin .42s linear infinite}
-@keyframes vbkWheelSpin{to{transform:rotate(360deg)}}
-.vbkCartShadow{transform-box:fill-box;transform-origin:center;animation:vbkCartShadowPulse .42s ease-in-out infinite alternate}
-@keyframes vbkCartShadowPulse{from{opacity:.58;transform:scaleX(.92)}to{opacity:.92;transform:scaleX(1.08)}}
-.vbkCartTrail{position:absolute;right:82%;top:47%;width:min(34vw,250px);height:54px;z-index:-1;pointer-events:none;
- background:repeating-linear-gradient(180deg,rgba(94,234,212,.95) 0 4px,transparent 4px 14px,rgba(245,208,118,.9) 14px 18px,transparent 18px 29px);
- -webkit-mask:linear-gradient(90deg,transparent,#000 72%);mask:linear-gradient(90deg,transparent,#000 72%);
- filter:blur(.35px) drop-shadow(0 0 12px rgba(45,212,191,.75));animation:vbkTrailFlicker .28s linear infinite alternate}
-@keyframes vbkTrailFlicker{from{opacity:.42;transform:translateX(10px) scaleX(.88)}to{opacity:1;transform:translateX(-8px) scaleX(1.08)}}
-#vbkLoadTrack{display:block!important;left:0!important;right:0!important;bottom:10px!important;height:42px!important;z-index:2!important;
- background:linear-gradient(90deg,transparent,rgba(245,208,118,.98) 10%,rgba(94,234,212,.98) 90%,transparent) top/100% 4px no-repeat,
- repeating-linear-gradient(90deg,rgba(255,255,255,.48) 0 4px,transparent 4px 38px)!important;
- box-shadow:0 0 26px rgba(45,212,191,.42);animation:vbkTrackMove .34s linear infinite!important}
-.vbkLoadPortal{position:absolute;right:1.5%;bottom:24px;width:clamp(58px,11vw,92px);height:clamp(118px,22vw,178px);z-index:1;pointer-events:none;border-radius:50%;
- border:3px solid rgba(94,234,212,.72);border-left-color:rgba(245,208,118,.98);border-right-color:rgba(255,255,255,.9);
- box-shadow:0 0 30px rgba(45,212,191,.72),inset 0 0 34px rgba(245,208,118,.38);
- transform:perspective(700px) rotateY(-58deg);animation:vbkPortalPulse .72s ease-in-out infinite alternate}
-@keyframes vbkPortalPulse{from{opacity:.55;filter:brightness(.9)}to{opacity:1;filter:brightness(1.35)}}
-.vbkLoadSpeed{display:block!important;position:absolute;left:0;height:4px;border-radius:999px;z-index:1;pointer-events:none;
- background:linear-gradient(90deg,transparent,#5eead4,#f5d076,transparent);filter:drop-shadow(0 0 10px rgba(45,212,191,.85));
- animation:vbkSpeedLine .62s linear infinite}
-.vbkLoadSpeed.s1{top:30%;width:34%;animation-delay:0s}.vbkLoadSpeed.s2{top:48%;width:46%;animation-delay:.18s}.vbkLoadSpeed.s3{top:66%;width:28%;animation-delay:.34s}
-@keyframes vbkSpeedLine{from{transform:translateX(-45vw);opacity:0}18%{opacity:1}to{transform:translateX(105vw);opacity:0}}
-.vbkLoadFx{display:block!important;z-index:1!important}
-.vbkLoadRing3d{display:block!important;opacity:.58}
-.vbkLoadWave{display:block!important}
-.vbkLoadScanBeam{display:block!important;z-index:5!important}
-#vbkLoadBarWrap{order:4!important;margin-top:4px!important}
-#vbkLoadHint{order:5!important}
-@media(max-height:700px){#vbkLoadScene{height:164px!important}#vbkLoadCartSvg{--cartW:clamp(150px,34vw,210px);bottom:20px}.vbkLoadPortal{height:112px;bottom:18px}}
-@media(prefers-reduced-motion:reduce){
- #vbkLoadScene::before,#vbkLoadScene::after,#vbkLoadCartSvg,#vbkLoadCartSvg svg,.vbkCartWheelSpin,.vbkCartShadow,.vbkCartTrail,#vbkLoadTrack,.vbkLoadPortal,.vbkLoadSpeed{animation:none!important}
- #vbkLoadCartSvg{left:calc(50% - var(--cartW)/2);opacity:1}.vbkLoadSpeed{display:none!important}
-}
-</style>
 
 
-<style id="vbk-cart-left-stocks-compact-3d">
-/* Home layout final: real Bill Cart left under Voice; compact animated 3D Stocks & Billing right under Instant Scan */
-@media(min-width:1024px){
- body #simSec_billing{display:grid!important;grid-template-columns:minmax(0,1.22fr) minmax(380px,.88fr)!important;gap:14px!important;align-items:start!important}
- body #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
- body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:2!important}
- body #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important}
- body #simSec_billing>#vbkMainBillCartCard{grid-column:1!important;grid-row:3!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;min-height:280px!important}
- body #simSec_billing>.vbk-stocks-billing-launch{grid-column:2!important;grid-row:3!important;align-self:start!important;height:118px!important;min-height:118px!important;max-height:118px!important}
- body #simSec_billing>*:nth-child(n+6){grid-column:1/-1!important}
-}
-@media(max-width:1023px){
- body #simSec_billing{display:flex!important;flex-direction:column!important;gap:12px!important}
- body #simSec_billing>#billingTopSalesTodayBar{order:1!important}
- body #simSec_billing>#billingAiHeroStage{order:2!important}
- body #simSec_billing>#vbkInstantScanCard{order:3!important}
- body #simSec_billing>#vbkMainBillCartCard{order:4!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important}
- body #simSec_billing>.vbk-stocks-billing-launch{order:5!important;height:88px!important;min-height:88px!important;max-height:88px!important}
- body #simSec_billing>*:nth-child(n+6){order:6!important}
-}
-body #simSec_billing>.vbk-stocks-billing-launch{position:relative!important;overflow:hidden!important;isolation:isolate;width:100%!important;padding:16px 18px!important;border-radius:22px!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;text-align:left!important;transform:perspective(800px) rotateX(2deg);transform-style:preserve-3d;box-shadow:0 18px 34px -14px rgba(0,0,0,.75),0 12px 0 -7px rgba(120,83,9,.55),0 0 28px -8px rgba(52,211,153,.75),inset 0 1px 0 rgba(255,255,255,.85)!important;animation:vbkStocks3dFloat 3.2s ease-in-out infinite!important}
-body #simSec_billing>.vbk-stocks-billing-launch::before{content:"";position:absolute;inset:-40% auto -40% -30%;width:42%;z-index:0;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:vbkStocksShine 2.8s ease-in-out infinite}
-body #simSec_billing>.vbk-stocks-billing-launch::after{content:"📦";position:absolute;right:92px;bottom:-12px;z-index:0;font-size:54px;opacity:.18;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35));animation:vbkStocksBox 2.6s ease-in-out infinite;pointer-events:none}
-body #simSec_billing>.vbk-stocks-billing-launch>*{position:relative;z-index:1}
-body #simSec_billing>.vbk-stocks-billing-launch>span:first-child{font-size:16px!important;line-height:1.25!important;max-width:72%}
-body #simSec_billing>.vbk-stocks-billing-launch>span:last-child{font-size:12px!important;padding:9px 14px!important;background:#06070a!important;color:#f5d076!important;border-radius:12px!important;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.35)}
-@keyframes vbkStocks3dFloat{0%,100%{transform:perspective(800px) rotateX(2deg) translateY(0)}50%{transform:perspective(800px) rotateX(-2deg) rotateY(-1deg) translateY(-4px)}}
-@keyframes vbkStocksShine{0%,35%{left:-45%}75%,100%{left:115%}}
-@keyframes vbkStocksBox{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
-@media(prefers-reduced-motion:reduce){body #simSec_billing>.vbk-stocks-billing-launch,body #simSec_billing>.vbk-stocks-billing-launch::before,body #simSec_billing>.vbk-stocks-billing-launch::after{animation:none!important}}
-</style>
-<script id="vbk-cart-left-stocks-compact-js">
-(function(){
- function fix(){
-  var sec=document.getElementById('simSec_billing'); if(!sec)return;
-  var carts=sec.querySelectorAll(':scope > #vbkMainBillCartCard');
-  carts.forEach(function(e,i){if(i>0)e.remove()});
-  var stocks=sec.querySelectorAll(':scope > .vbk-stocks-billing-launch');
-  stocks.forEach(function(e,i){if(i>0)e.remove()});
-  var voice=document.getElementById('billingAiHeroStage'),scan=document.getElementById('vbkInstantScanCard');
-  var cart=document.getElementById('vbkMainBillCartCard'),stock=sec.querySelector(':scope > .vbk-stocks-billing-launch');
-  if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';if(voice&&cart.previousElementSibling!==voice)voice.after(cart)}
-  if(stock&&scan&&stock.previousElementSibling!==scan)scan.after(stock);
- }
- function init(){fix();setInterval(fix,1500)}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
 
-<style id="vbk-stocks-right-gap-final">
-/* FINAL: Stocks & Billing OUT of Bill Cart -> right gap under Instant Scan (PC).
-   ID selectors beat legacy body:not([class*="vbk-dim-"]) nth-child grid rules. */
-@media(min-width:1024px){
- html body #simSec_billing{display:grid!important;grid-template-columns:minmax(0,1.22fr) minmax(380px,.88fr)!important;gap:14px!important;align-items:start!important}
- html body #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
- html body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:2!important}
- html body #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important}
- html body #simSec_billing>#vbkMainBillCartCard{grid-column:1!important;grid-row:3!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;min-height:280px!important;margin-top:0!important}
- html body #simSec_billing>#vbkStocksBillingLaunch{grid-column:2!important;grid-row:3!important;align-self:start!important;height:118px!important;min-height:118px!important;max-height:118px!important;position:relative!important;margin-top:0!important}
-}
-@media(max-width:1023px){
- html body #simSec_billing{display:flex!important;flex-direction:column!important;gap:12px!important}
- html body #simSec_billing>#billingTopSalesTodayBar{order:1!important}
- html body #simSec_billing>#billingAiHeroStage{order:2!important}
- html body #simSec_billing>#vbkInstantScanCard{order:3!important}
- html body #simSec_billing>#vbkMainBillCartCard{order:4!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important}
- html body #simSec_billing>#vbkStocksBillingLaunch{order:5!important;height:88px!important;min-height:88px!important;max-height:88px!important;position:relative!important}
-}
-html body #simSec_billing>#vbkStocksBillingLaunch{overflow:hidden!important;isolation:isolate;width:100%!important;padding:16px 18px!important;border-radius:22px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;text-align:left!important;transform-style:preserve-3d;box-shadow:0 18px 34px -14px rgba(0,0,0,.75),0 12px 0 -7px rgba(120,83,9,.55),0 0 28px -8px rgba(52,211,153,.75),inset 0 1px 0 rgba(255,255,255,.85)!important;animation:vbkStocks3dFloat 3.2s ease-in-out infinite!important}
-html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
-@media(prefers-reduced-motion:reduce){html body #simSec_billing>#vbkStocksBillingLaunch{animation:none!important}}
-</style>
-<script id="vbk-stocks-right-gap-js">
-(function(){
- function fix(){
-  var sec=document.getElementById('simSec_billing'); if(!sec)return;
-  var voice=document.getElementById('billingAiHeroStage'),scan=document.getElementById('vbkInstantScanCard');
-  var carts=sec.querySelectorAll('#vbkMainBillCartCard');
-  carts.forEach(function(e,i){if(i>0)e.remove()});
-  var cart=carts[0]||null;
-  var stocks=sec.querySelectorAll('.vbk-stocks-billing-launch');
-  stocks.forEach(function(e,i){if(i>0)e.remove()});
-  var stock=stocks[0]||null;
-  if(stock&&!stock.id)stock.id='vbkStocksBillingLaunch';
-  if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';
-    if(voice&&cart.parentElement!==sec||voice&&cart.previousElementSibling!==voice)voice.after(cart);}
-  /* Move stocks OUT wherever it is (even nested inside Bill Cart) to right after Instant Scan */
-  if(stock&&scan&&(stock.parentElement!==sec||stock.previousElementSibling!==scan))scan.after(stock);
- }
- function init(){fix();setInterval(fix,1200)}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
+
+
+
+
+
+
+
 
 <style id="vbk-mini-dashboard-css">
 /* 4 animated shop tabs fill PC right gap under Stocks & Billing; phone below Stocks */
@@ -53598,192 +52950,11 @@ html body #vStoreWelcomeOverlay.is-typing #vStoreWelcomeSubTag{animation:vsSubFa
 }
 </style>
 
-<style id="vbkCarThrowTabUpFix">
-/* ===== Car visibly runs + throws low-stock chips; tabs stick up close ===== */
-html body .vbk-car-stage{height:98px!important}
-html body .vbk-car-stage::before{bottom:30px!important}
-html body .vbk-car-road{bottom:40px!important;animation:vbkRoadMove .38s linear infinite!important;animation-play-state:running!important}
-html body .vbk-car-speed{animation:vbkSpeedMove .55s linear infinite!important;animation-play-state:running!important}
-html body .vbk-car-run{bottom:39px!important;width:134px!important;height:59px!important;z-index:3!important;animation:vbkCarRunThrow 4.6s linear infinite!important;animation-play-state:running!important;will-change:transform}
-html body .vbk-car-run svg{width:134px!important;height:59px!important}
-@keyframes vbkCarRunThrow{0%{transform:translateX(-155px) translateY(0)}18%{transform:translateX(8cqw) translateY(-2px)}38%{transform:translateX(32cqw) translateY(0)}58%{transform:translateX(55cqw) translateY(-2px)}78%{transform:translateX(78cqw) translateY(0)}100%{transform:translateX(calc(100cqw + 35px)) translateY(-1px)}}
-html body .vbk-car-bob{animation:vbkCarBob .3s ease-in-out infinite alternate!important;animation-play-state:running!important}
-html body .vbk-car-wheel{animation:vbkWheelSpin .34s linear infinite!important;animation-play-state:running!important}
-html body .vbk-car-puff{animation:vbkPuff .75s ease-out infinite!important;animation-play-state:running!important}
-html body .vbk-drop-zone{min-height:48px!important}
-html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36,1) infinite!important;animation-play-state:running!important}
-@keyframes vbkChipLandLoop{0%{opacity:0;transform:translateY(-30px) rotate(-6deg) scale(.82)}10%{opacity:1;transform:translateY(4px) rotate(2deg) scale(1.05)}16%,88%{opacity:1;transform:translateY(0) rotate(0) scale(1)}100%{opacity:.92;transform:translateY(0) scale(1)}}
-.vbk-thrown-chip{position:absolute;left:0;top:0;z-index:5;pointer-events:none;max-width:158px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:1000;color:#fff1f2;background:linear-gradient(135deg,rgba(190,24,93,.96),rgba(217,119,6,.96));border:1.5px solid rgba(253,164,175,.85);box-shadow:0 10px 20px -8px rgba(244,63,94,.95),0 0 16px rgba(245,208,118,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:transform,opacity}
-.vbk-thrown-chip b{color:#fde68a}
-.vbk-thrown-chip.ok{background:linear-gradient(135deg,rgba(5,150,105,.96),rgba(13,148,136,.96));border-color:rgba(110,231,183,.85);color:#ecfdf5}
-/* Page up: less top gap, tab rail sticks right under header (otti) */
-html body #mainApp>.vbk-top-bar{margin-top:6px!important;padding-top:8px!important;padding-bottom:8px!important}
-html body #royalHomeDashboard{padding-top:6px!important;padding-bottom:8px!important}
-html body #mainApp #simpleView,html body #mainApp #advanceView{padding-top:6px!important;margin-top:0!important}
-html body #simpleView>*+*,html body #advanceView>*+*{margin-top:10px!important}
-html body .vbk-tab-rail-simple,html body .vbk-tab-rail-advance{position:sticky!important;top:calc(var(--vbkHeaderH,72px) + 6px)!important;z-index:34!important;margin-top:0!important;box-shadow:0 14px 30px -14px rgba(0,0,0,.85),0 0 22px -8px rgba(245,208,118,.55)!important}
-html body #mainApp{padding-bottom:84px!important}
-@media (prefers-reduced-motion:reduce){
- html body .vbk-car-run{animation:vbkCarRunThrow 4.6s linear infinite!important}
- html body .vbk-car-bob{animation:vbkCarBob .3s ease-in-out infinite alternate!important}
- html body .vbk-car-wheel{animation:vbkWheelSpin .34s linear infinite!important}
- html body .vbk-car-road{animation:vbkRoadMove .38s linear infinite!important}
- html body .vbk-car-speed{animation:vbkSpeedMove .55s linear infinite!important}
- html body .vbk-car-puff{animation:vbkPuff .75s ease-out infinite!important}
- html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36,1) infinite!important}
-}
-</style>
-<script id="vbkCarThrowTabUpJs">
-(function(){
- function setHeaderH(){
-  var h=document.querySelector('#mainApp>.vbk-top-bar');
-  if(h){var r=h.getBoundingClientRect();if(r.height>0)document.documentElement.style.setProperty('--vbkHeaderH',Math.round(r.height)+'px');}
- }
- function lowItems(){
-  var u=window.currentUser||{};var products=Array.isArray(u.products)?u.products:[];
-  var empty=products.filter(function(p){return Number(p.stock||0)<=0});
-  var low=products.filter(function(p){var q=Number(p.stock||0);return q>0&&q<10}).sort(function(a,b){return Number(a.stock||0)-Number(b.stock||0)});
-  return empty.concat(low);
- }
- function throwChip(lane){return; /* throw chips removed: notice board instead */
-  var stage=lane.querySelector('.vbk-car-stage'),car=lane.querySelector('.vbk-car-run');
-  if(!stage||!car||!document.body.contains(lane))return;
-  var lr=lane.getBoundingClientRect();
-  if(lr.bottom<0||lr.top>window.innerHeight||lr.width===0)return; /* only when visible */
-  var items=lowItems();
-  var idx=Number(lane.getAttribute('data-throw-idx')||0);
-  lane.setAttribute('data-throw-idx',String(idx+1));
-  var chip=document.createElement('span');
-  if(items.length){
-   var p=items[idx%items.length];
-   var nm=String(p.name||'Item');if(nm.length>24)nm=nm.slice(0,23)+'…';
-   var q=Math.round(Number(p.stock||0)*100)/100;
-   chip.className='vbk-thrown-chip';
-   chip.innerHTML='📦 '+nm.replace(/[<>&"]/g,'')+' <b>'+(q<=0?'EMPTY':q+' left')+'</b>';
-  }else{
-   if(idx%3!==0)return;
-   chip.className='vbk-thrown-chip ok';chip.textContent='✅ Stock healthy';
-  }
-  stage.appendChild(chip);
-  var sr=stage.getBoundingClientRect(),cr=car.getBoundingClientRect();
-  var x=Math.max(4,cr.left-sr.left+16),y=Math.max(2,cr.top-sr.top-4);
-  var anim=chip.animate([
-   {transform:'translate('+x+'px,'+y+'px) rotate(0deg) scale(.85)',opacity:0},
-   {transform:'translate('+(x-34)+'px,'+(y-34)+'px) rotate(-9deg) scale(1.06)',opacity:1,offset:.38},
-   {transform:'translate('+(x-86)+'px,'+(y+30)+'px) rotate(7deg) scale(1)',opacity:1,offset:.78},
-   {transform:'translate('+(x-118)+'px,'+(y+58)+'px) rotate(2deg) scale(.96)',opacity:0}
-  ],{duration:980,easing:'cubic-bezier(.22,.9,.36,1)'});
-  anim.onfinish=function(){chip.remove()};
-  setTimeout(function(){if(chip.parentNode)chip.remove()},1300);
- }
- function initLane(lane){
-  if(lane.getAttribute('data-throw-init')==='1')return;
-  lane.setAttribute('data-throw-init','1');
-  throwChip(lane);
-  setInterval(function(){throwChip(lane)},680);
- }
- function scan(){setHeaderH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
- setInterval(scan,1500);
- window.addEventListener('resize',setHeaderH);
-})();
-</script>
 
-<style id="vbkCarAlwaysRunTopGapFix">
-/* FINAL: car always runs (JS-driven, no pause) + no big top gap above header/tab */
-html,body{margin:0!important;padding-top:0!important}
-html body #mainApp{margin-top:0!important;padding-top:0!important;gap:0!important}
-html body #mainApp>.vbk-top-bar{position:sticky!important;top:0!important;margin:0 auto!important;padding-top:6px!important;padding-bottom:6px!important}
-@media(min-width:640px){html body #mainApp>.vbk-top-bar{top:0!important;margin-top:0!important;width:100%!important;max-width:none!important;border-radius:0 0 18px 18px!important}}
-html body #mainApp .vbk-mode-dock{padding:4px 8px 2px!important;margin:0!important}
-html body #royalHomeDashboard{padding-top:4px!important;margin-top:0!important}
-html body #mainApp #simpleView,html body #mainApp #advanceView{padding-top:4px!important;margin-top:0!important}
-html body #simpleView>*:first-child,html body #advanceView>*:first-child{margin-top:0!important}
-html body .vbk-tab-rail-simple,html body .vbk-tab-rail-advance{position:sticky!important;top:calc(var(--vbkHeaderH,58px) + 2px)!important;margin-top:0!important;z-index:34!important}
-/* JS moves car; CSS animation off so nothing can freeze it mid-lane */
-html body .vbk-car-run{animation:none!important;left:0!important;will-change:transform!important}
-html body .vbk-car-bob{animation:vbkCarBob .3s ease-in-out infinite alternate!important;animation-play-state:running!important}
-html body .vbk-car-wheel{animation:vbkWheelSpin .34s linear infinite!important;animation-play-state:running!important}
-html body .vbk-car-road{animation:vbkRoadMove .38s linear infinite!important;animation-play-state:running!important}
-html body .vbk-car-speed{animation:vbkSpeedMove .55s linear infinite!important;animation-play-state:running!important}
-html body .vbk-car-puff{animation:vbkPuff .75s ease-out infinite!important;animation-play-state:running!important}
-html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36,1) infinite!important;animation-play-state:running!important}
-@media(prefers-reduced-motion:reduce){
- html body .vbk-car-bob{animation:vbkCarBob .3s ease-in-out infinite alternate!important}
- html body .vbk-car-wheel{animation:vbkWheelSpin .34s linear infinite!important}
- html body .vbk-car-road{animation:vbkRoadMove .38s linear infinite!important}
- html body .vbk-car-speed{animation:vbkSpeedMove .55s linear infinite!important}
- html body .vbk-car-puff{animation:vbkPuff .75s ease-out infinite!important}
- html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36,1) infinite!important}
-}
-</style>
-<script id="vbkCarAlwaysRunTopGapJs">
-(function(){
- function headerH(){
-  var h=document.querySelector('#mainApp>.vbk-top-bar');
-  if(h){var r=h.getBoundingClientRect();if(r.height>0)document.documentElement.style.setProperty('--vbkHeaderH',Math.round(r.height)+'px');}
- }
- function lowItems(){
-  var u=window.currentUser||{};var products=Array.isArray(u.products)?u.products:[];
-  var empty=products.filter(function(p){return Number(p.stock||0)<=0});
-  var low=products.filter(function(p){var q=Number(p.stock||0);return q>0&&q<10}).sort(function(a,b){return Number(a.stock||0)-Number(b.stock||0)});
-  return empty.concat(low);
- }
- function initLane(lane){
-  if(lane.getAttribute('data-always-run')==='1')return;
-  var stage=lane.querySelector('.vbk-car-stage'),car=lane.querySelector('.vbk-car-run');
-  if(!stage||!car)return;
-  lane.setAttribute('data-always-run','1');
-  var start=performance.now(),lastThrow=0,idx=0,DUR=7600;
-  function frame(now){
-   if(!document.body.contains(lane))return;
-   var w=stage.clientWidth||lane.clientWidth||320;
-   var t=((now-start)%DUR)/DUR;
-   var x=-445+t*(w+485);
-   var y=Math.sin(now/95)*2;
-   car.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
-   if(false&&now-lastThrow>650&&x>0&&x<w-40){
-    lastThrow=now;
-    var items=lowItems();var chip=document.createElement('span');
-    if(items.length){
-     var p=items[idx%items.length];idx++;
-     var nm=String(p.name||'Item');if(nm.length>24)nm=nm.slice(0,23)+'…';
-     var q=Math.round(Number(p.stock||0)*100)/100;
-     chip.className='vbk-thrown-chip';
-     chip.textContent='📦 '+nm+' '+(q<=0?'EMPTY':q+' left');
-    }else{
-     if(idx%3!==0){idx++;requestAnimationFrame(frame);return;}
-     idx++;chip.className='vbk-thrown-chip ok';chip.textContent='✅ Stock healthy';
-    }
-    stage.appendChild(chip);
-    var cx=Math.max(4,x+18),cy=8;
-    try{
-     var anim=chip.animate([
-      {transform:'translate('+cx+'px,'+cy+'px) rotate(0deg) scale(.85)',opacity:0},
-      {transform:'translate('+(cx-34)+'px,'+(cy-30)+'px) rotate(-9deg) scale(1.06)',opacity:1,offset:.38},
-      {transform:'translate('+(cx-82)+'px,'+(cy+34)+'px) rotate(7deg) scale(1)',opacity:1,offset:.78},
-      {transform:'translate('+(cx-112)+'px,'+(cy+58)+'px) rotate(2deg) scale(.96)',opacity:0}
-     ],{duration:980,easing:'cubic-bezier(.22,.9,.36,1)'});
-     anim.onfinish=function(){chip.remove()};
-    }catch(e){}
-    setTimeout(function(){if(chip.parentNode)chip.remove()},1300);
-   }
-   requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  /* Interval fallback: if rAF throttled, still nudge car */
-  setInterval(function(){
-   if(!document.body.contains(lane))return;
-   var w=stage.clientWidth||320;var t=((performance.now()-start)%DUR)/DUR;
-   car.style.transform='translate3d('+(-445+t*(w+485)).toFixed(1)+'px,0,0)';
-  },120);
- }
- function scan(){headerH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
- setInterval(scan,1200);
- window.addEventListener('resize',headerH);
-})();
-</script>
+
+
+
+
 
 <style id="vbkArrivalBoardFx">
 /* ===== Loading finale: light-cut flash -> train stops -> arrival board flips & lights up ===== */
@@ -53901,369 +53072,18 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
 }
 </style>
 
-<style id="vbkCarNoticeRopeFix">
-/* ===== Car (forward, facing right) rope-la notice board izhuthutu pogum; top gap fill ===== */
-html body .vbk-drop-zone,html body .vbk-thrown-chip,html body .vbk-drop-chip{display:none!important}
-/* Remaining 3 tabs in one row (Low Stock tab replaced by car notice above) */
-html body #vbkMiniDashboard .vbk-mini-grid{grid-template-columns:repeat(3,1fr)!important}
-html body #vbkMiniDashboard .vbk-mini-value{font-size:21px!important}
-html body #vbkMiniDashboard .vbk-mini-sub{white-space:normal!important}
-@media(max-width:560px){html body #vbkMiniDashboard .vbk-mini-grid{grid-template-columns:1fr 1fr 1fr!important;gap:7px!important}html body #vbkMiniDashboard .vbk-mini-card{padding:10px 8px!important}html body #vbkMiniDashboard .vbk-mini-value{font-size:18px!important}}
-/* Lane sits in the top gap: right column, under Instant Scan, bottom of row 2 */
-html body #simSec_billing>#vbkCarNoticeLane{margin-top:0!important;width:100%!important;z-index:2!important}
-@media(min-width:1024px){
- html body #simSec_billing>#vbkCarNoticeLane{grid-column:2!important;grid-row:2!important;align-self:end!important}
-}
-@media(max-width:1023px){
- html body #simSec_billing>#vbkCarNoticeLane{order:4!important}
- html body #simSec_billing>#vbkMainBillCartCard{order:5!important}
- html body #simSec_billing>#vbkStocksBillingLaunch{order:6!important}
- html body #simSec_billing>#vbkMiniDashboard{order:7!important}
-}
-html body #vbkCarNoticeLane .vbk-car-head{padding:8px 12px 0!important}
-html body #vbkCarNoticeLane .vbk-car-stage{height:100px!important}
-html body #vbkCarNoticeLane .vbk-car-stage::before{bottom:20px!important}
-html body #vbkCarNoticeLane .vbk-car-road{bottom:29px!important}
-html body #vbkCarNoticeLane .vbk-car-run{bottom:30px!important;overflow:visible!important}
-html body #vbkCarNoticeLane .vbk-car-run svg{transform:scaleX(1)!important} /* facing right, forward */
-html body #vbkCarNoticeLane .vbk-car-puff{left:-6px!important}
-/* Rope from car rear (left) to notice board */
-html body .vbk-rope{position:absolute;right:100%;bottom:24px;width:40px;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,#f5d076 0 6px,#92400e 6px 12px);transform:rotate(7deg);transform-origin:right center;box-shadow:0 2px 4px rgba(0,0,0,.55);z-index:1}
-/* Notice board trailing behind */
-html body .vbk-notice-board{position:absolute;right:calc(100% + 40px);bottom:2px;width:228px;max-width:62vw;padding:8px 11px 9px;border-radius:12px;color:#451a03;background:linear-gradient(165deg,#fff7d6,#fde68a 55%,#f5d076);border:3px solid #92400e;box-shadow:0 14px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.9);transform-origin:50% 0;animation:vbkNoticeSwing 1.15s ease-in-out infinite alternate;z-index:1}
-html body .vbk-notice-board::before,html body .vbk-notice-board::after{content:"";position:absolute;top:5px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#92400e 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-html body .vbk-notice-board::before{left:7px}html body .vbk-notice-board::after{right:7px}
-@keyframes vbkNoticeSwing{from{transform:rotate(-2.4deg) translateY(0)}to{transform:rotate(1.6deg) translateY(-2px)}}
-html body .vbk-notice-title{font-size:13px;font-weight:1000;line-height:1.25;text-align:center;color:#7c2d12}
-html body .vbk-notice-names{margin-top:4px;font-size:11px;font-weight:800;line-height:1.45;color:#451a03;white-space:normal;overflow:hidden}
-@media(prefers-reduced-motion:reduce){html body .vbk-notice-board{animation:vbkNoticeSwing 1.15s ease-in-out infinite alternate!important}}
-</style>
-<script id="vbkCarNoticeCleanupJs">
-(function(){function clean(){document.querySelectorAll('.vbk-thrown-chip,.vbk-drop-zone').forEach(function(e){e.remove()});}
-clean();setInterval(clean,900);})();
-</script>
 
-<style id="vbkCarLaneVisibleFix">
-/* ===== FINAL: car notice lane fully below Instant Scan, no overlap / no hidden board ===== */
-html body #simSec_billing>#vbkCarNoticeLane{
-  position:relative!important;
-  display:flex!important;
-  flex-direction:column!important;
-  width:100%!important;
-  min-height:160px!important;
-  margin:0!important;
-  overflow:hidden!important;
-  z-index:1!important;
-}
-html body #vbkCarNoticeLane .vbk-car-head{
-  flex:0 0 auto!important;
-  padding:9px 12px 2px!important;
-  font-size:11px!important;
-  line-height:1.25!important;
-}
-html body #vbkCarNoticeLane .vbk-car-stage{
-  flex:1 1 auto!important;
-  min-height:136px!important;
-  height:136px!important;
-  overflow:hidden!important;
-}
-html body #vbkCarNoticeLane .vbk-car-stage::before{bottom:12px!important;height:24px!important}
-html body #vbkCarNoticeLane .vbk-car-road{bottom:21px!important}
-html body #vbkCarNoticeLane .vbk-car-speed{top:8px!important}
-html body #vbkCarNoticeLane .vbk-car-run{bottom:22px!important;overflow:visible!important}
-html body #vbkCarNoticeLane .vbk-rope{bottom:22px!important}
-html body #vbkCarNoticeLane .vbk-notice-board{
-  bottom:5px!important;
-  width:min(252px,64vw)!important;
-  max-width:64vw!important;
-  padding:7px 10px 8px!important;
-}
-html body #vbkCarNoticeLane .vbk-notice-title{font-size:12.5px!important;line-height:1.2!important}
-html body #vbkCarNoticeLane .vbk-notice-names{font-size:10.8px!important;line-height:1.3!important;margin-top:3px!important}
 
-@media(min-width:1024px){
-  /* Row 2: Voice | Instant Scan. Row 3: Bill Cart starts | car lane directly under Instant.
-     Row 4: Stocks. Row 5: quick tabs. Nothing shares the Instant Scan cell. */
-  html body #simSec_billing{
-    grid-template-rows:auto auto auto auto auto!important;
-    row-gap:12px!important;
-  }
-  html body #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
-  html body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:2!important;align-self:stretch!important;height:100%!important;margin:0!important}
-  html body #simSec_billing>#vbkInstantScanCard{
-    grid-column:2!important;grid-row:2!important;
-    align-self:stretch!important;height:100%!important;margin:0!important;
-    display:flex!important;flex-direction:column!important;
-  }
-  html body #simSec_billing>#vbkInstantScanCard>*:last-child{margin-top:auto!important}
-  html body #simSec_billing>#vbkCarNoticeLane{
-    grid-column:2!important;grid-row:3!important;
-    align-self:stretch!important;height:100%!important;margin:0!important;
-  }
-  html body #simSec_billing>#vbkMainBillCartCard{
-    grid-column:1!important;grid-row:3/span 3!important;
-    align-self:start!important;margin:0!important;
-  }
-  html body #simSec_billing>#vbkStocksBillingLaunch{
-    grid-column:2!important;grid-row:4!important;
-    align-self:start!important;margin:0!important;
-  }
-  html body #simSec_billing>#vbkMiniDashboard{
-    grid-column:2!important;grid-row:5!important;
-    align-self:start!important;margin:0!important;width:100%!important;
-  }
-}
-@media(max-width:1023px){
-  html body #simSec_billing>#vbkInstantScanCard{order:3!important;margin:0!important}
-  html body #simSec_billing>#vbkCarNoticeLane{order:4!important;min-height:166px!important;margin:0!important}
-  html body #vbkCarNoticeLane .vbk-car-stage{min-height:142px!important;height:142px!important}
-  html body #vbkCarNoticeLane .vbk-notice-board{width:min(240px,68vw)!important;max-width:68vw!important}
-  html body #simSec_billing>#vbkMainBillCartCard{order:5!important;margin:0!important}
-  html body #simSec_billing>#vbkStocksBillingLaunch{order:6!important;margin:0!important}
-  html body #simSec_billing>#vbkMiniDashboard{order:7!important;margin:0!important}
-}
-</style>
 
-<style id="vbkPlayingCardsCss">
-/* ===== Playing-cards row below Stocks & Billing (Kadan / Hold / Stock Items) ===== */
-html body #vbkMiniDashboard{background:linear-gradient(150deg,rgba(5,18,24,.96),rgba(10,24,46,.96) 58%,rgba(30,22,6,.96))!important}
-html body #vbkMiniDashboard .vbk-mini-title{font-size:12.5px!important}
-html body #vbkMiniDashboard .vbk-mini-grid{grid-template-columns:repeat(3,1fr)!important;gap:14px!important;perspective:1100px!important;padding:4px 2px 2px!important}
-html body #vbkMiniDashboard .vbk-mini-card.vbk-play-card{
-  aspect-ratio:.74!important;min-height:196px!important;padding:0!important;overflow:visible!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important;
-  transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px))!important;transition:transform .25s ease!important;
-}
-html body #vbkMiniDashboard .vbk-mini-card.vbk-play-card::after{content:none!important}
-html body #vbkMiniDashboard .vbk-play-card:nth-child(1){--tilt:-4deg;--lift:5px;--suit:#e11d48;--suit2:#fb7185}
-html body #vbkMiniDashboard .vbk-play-card:nth-child(2){--tilt:0deg;--lift:-4px;--suit:#2563eb;--suit2:#38bdf8}
-html body #vbkMiniDashboard .vbk-play-card:nth-child(3){--tilt:4deg;--lift:5px;--suit:#059669;--suit2:#34d399}
-html body #vbkMiniDashboard .vbk-play-card:hover{transform:rotate(0deg) translateY(-9px) scale(1.035)!important;z-index:3}
-html body #vbkMiniDashboard .vbk-play-card:active{transform:rotate(0deg) translateY(-3px) scale(.98)!important}
-.vbk-play-inner{position:absolute;inset:0;transform-style:preserve-3d;animation:vbkPlayFlip 7.5s cubic-bezier(.4,.05,.25,1) infinite;will-change:transform}
-.vbk-play-card:nth-child(2) .vbk-play-inner{animation-delay:1.15s}
-.vbk-play-card:nth-child(3) .vbk-play-inner{animation-delay:2.3s}
-@keyframes vbkPlayFlip{
-  0%{transform:rotateY(-88deg) translateY(16px);opacity:0}
-  9%{transform:rotateY(0deg) translateY(0);opacity:1}
-  72%{transform:rotateY(0deg)}
-  82%{transform:rotateY(180deg)}
-  90%{transform:rotateY(180deg)}
-  100%{transform:rotateY(360deg)}
-}
-.vbk-play-face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
-  box-shadow:0 20px 30px -14px rgba(0,0,0,.88),inset 0 0 0 1px rgba(15,23,42,.14)}
-.vbk-play-front{
-  background:
-    radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--suit) 13%,transparent),transparent 58%),
-    linear-gradient(155deg,#ffffff 0%,#fffdf4 55%,#f1f5f9 100%);
-  border:2px solid color-mix(in srgb,var(--suit) 55%,#f5d076);
-  color:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:24px 8px 22px;text-align:center;
-}
-.vbk-play-front::before{content:"";position:absolute;inset:7px;border:1.5px solid color-mix(in srgb,var(--suit) 38%,transparent);border-radius:11px;pointer-events:none}
-.vbk-play-front::after{content:"";position:absolute;inset:-45%;background:linear-gradient(115deg,transparent 43%,rgba(255,255,255,.75) 50%,transparent 57%);transform:translateX(-60%);animation:vbkPlayShine 3.6s ease-in-out infinite;pointer-events:none}
-@keyframes vbkPlayShine{0%,55%{transform:translateX(-60%)}88%,100%{transform:translateX(60%)}}
-.vbk-play-corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:.92;font-weight:1000;color:var(--suit);font-size:19px;z-index:2}
-.vbk-play-corner small{font-size:16px}
-.vbk-play-corner.tl{top:8px;left:10px}
-.vbk-play-corner.br{bottom:8px;right:10px;transform:rotate(180deg)}
-.vbk-play-suit{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);font-size:104px;line-height:1;color:var(--suit);opacity:.14;pointer-events:none}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-ic{position:relative;z-index:1;width:46px!important;height:46px!important;font-size:25px!important;border-radius:50%!important;
-  background:linear-gradient(145deg,var(--suit2),var(--suit))!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 10px 18px -8px var(--suit)!important;margin:0 auto 3px!important}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-label{position:relative;z-index:1;color:var(--suit)!important;font-size:12px!important;letter-spacing:.1em!important}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-value{position:relative;z-index:1;color:#0f172a!important;font-size:29px!important;line-height:1.05!important;text-shadow:none!important}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-sub{position:relative;z-index:1;color:#475569!important;font-size:10.5px!important;white-space:normal!important;line-height:1.25!important;max-width:94%}
-.vbk-play-back{transform:rotateY(180deg);border:2px solid #f5d076;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px 8px;
-  background:
-    repeating-linear-gradient(45deg,rgba(245,208,118,.20) 0 7px,transparent 7px 14px),
-    repeating-linear-gradient(-45deg,rgba(94,234,212,.16) 0 7px,transparent 7px 14px),
-    linear-gradient(155deg,#123524,#0b1e3a 58%,#3a2703)}
-.vbk-play-back::before{content:"";position:absolute;inset:7px;border:1.5px solid rgba(245,208,118,.75);border-radius:11px}
-.vbk-play-back .bk-suit{font-size:52px;line-height:1;color:#f5d076;text-shadow:0 0 22px rgba(245,208,118,.8)}
-.vbk-play-back .bk-name{font-weight:1000;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
-.vbk-play-back .bk-tap{font-size:10.5px;font-weight:900;color:#a7f3d0}
-@media(max-width:640px){
-  html body #vbkMiniDashboard{padding:13px 11px!important}
-  html body #vbkMiniDashboard .vbk-mini-grid{gap:8px!important}
-  html body #vbkMiniDashboard .vbk-mini-card.vbk-play-card{min-height:158px!important}
-  .vbk-play-suit{font-size:76px}
-  .vbk-play-corner{font-size:16px}.vbk-play-corner small{font-size:13px}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-ic{width:38px!important;height:38px!important;font-size:21px!important}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-value{font-size:22px!important}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-label{font-size:10.5px!important}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-sub{font-size:9.5px!important}
-  .vbk-play-back .bk-suit{font-size:40px}
-}
-@media(prefers-reduced-motion:reduce){
-  .vbk-play-inner,.vbk-play-front::after{animation:none!important}
-}
-</style>
-<script id="vbkLowStocksPlayingCardsJs">
-(function(){
-  var SUITS={kadan:{rank:'K',suit:'♥',name:'Kadan'},hold:{rank:'Q',suit:'♠',name:'Hold Bills'},items:{rank:'J',suit:'♣',name:'Stock Items'}};
-  function openLowStocks(){
-    if(typeof window.openAllStocksFullscreenModal==='function')window.openAllStocksFullscreenModal('stocks');
-    var apply=function(){
-      var f=document.getElementById('fsStockFilterV95'); if(f)f.value='low';
-      var so=document.getElementById('fsStockSortV95'); if(so)so.value='stockLow';
-      if(typeof window.renderFsAllStocksGrid==='function')window.renderFsAllStocksGrid();
-    };
-    requestAnimationFrame(apply);
-  }
-  function openAllStocksNormal(){
-    if(typeof window.openAllStocksFullscreenModal==='function')window.openAllStocksFullscreenModal('stocks');
-    var apply=function(){
-      var f=document.getElementById('fsStockFilterV95'); if(f)f.value='all';
-      var so=document.getElementById('fsStockSortV95'); if(so)so.value='nameAsc';
-      if(typeof window.renderFsAllStocksGrid==='function')window.renderFsAllStocksGrid();
-    };
-    requestAnimationFrame(apply);
-  }
-  window.vbkOpenLowStocksPage=openLowStocks;
-  window.vbkOpenAllStocksPage=openAllStocksNormal;
-  function wireStocksLaunch(){
-    var b=document.getElementById('vbkStocksBillingLaunch')||document.querySelector('.vbk-stocks-billing-launch');
-    if(!b)return;
-    if(b.getAttribute('data-stocks-normal-wired')!=='1'){
-      b.setAttribute('data-stocks-normal-wired','1');
-      b.removeAttribute('data-low-wired');
-      b.setAttribute('onclick',"window.vbkOpenAllStocksPage && window.vbkOpenAllStocksPage()");
-      b.title='Open Stocks & Billing';
-      b.setAttribute('aria-label','Open Stocks and Billing');
-    }
-    var pill=b.querySelector(':scope > span:last-child');
-    if(pill)pill.textContent='Open →';
-  }
-  function makePlayingCards(){
-    var d=document.getElementById('vbkMiniDashboard'); if(!d)return;
-    var title=d.querySelector('.vbk-mini-title');
-    if(title&&title.textContent.indexOf('Playing')<0)title.textContent='🃏 Shop Playing Cards';
-    d.querySelectorAll('.vbk-mini-card[data-act]').forEach(function(card){
-      var act=card.getAttribute('data-act'), meta=SUITS[act]; if(!meta)return;
-      if(card.classList.contains('vbk-play-card'))return;
-      var inner=document.createElement('span'); inner.className='vbk-play-inner';
-      var front=document.createElement('span'); front.className='vbk-play-face vbk-play-front';
-      var suit=document.createElement('span'); suit.className='vbk-play-suit'; suit.textContent=meta.suit;
-      var tl=document.createElement('span'); tl.className='vbk-play-corner tl'; tl.innerHTML=meta.rank+'<small>'+meta.suit+'</small>';
-      var br=document.createElement('span'); br.className='vbk-play-corner br'; br.innerHTML=meta.rank+'<small>'+meta.suit+'</small>';
-      front.appendChild(suit); front.appendChild(tl); front.appendChild(br);
-      while(card.firstChild)front.appendChild(card.firstChild);
-      var back=document.createElement('span'); back.className='vbk-play-face vbk-play-back';
-      back.innerHTML='<span class="bk-suit">'+meta.suit+'</span><span class="bk-name">'+meta.name+'</span><span class="bk-tap">Tap to open →</span>';
-      inner.appendChild(front); inner.appendChild(back);
-      card.appendChild(inner);
-      card.classList.add('vbk-play-card');
-      card.setAttribute('aria-label','Open '+meta.name);
-    });
-  }
-  function ensure(){wireStocksLaunch();makePlayingCards();}
-  function init(){ensure();setInterval(ensure,1500);}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
 
-<style id="vbkPremiumTrainFinal">
-/* Premium cinematic loading train — final override */
-html body #splashScreen{background:
- radial-gradient(900px 480px at 50% 18%,rgba(45,212,191,.22),transparent 62%),
- radial-gradient(760px 420px at 82% 88%,rgba(245,208,118,.20),transparent 64%),
- radial-gradient(620px 380px at 12% 82%,rgba(20,184,166,.16),transparent 66%),
- linear-gradient(180deg,#07111f 0%,#03100e 48%,#010403 100%)!important}
-html body #splashScreen::before{content:"";position:absolute;inset:0;pointer-events:none;background:
- radial-gradient(2px 2px at 12% 18%,rgba(255,255,255,.9),transparent 60%),
- radial-gradient(1.5px 1.5px at 28% 10%,rgba(255,244,204,.8),transparent 60%),
- radial-gradient(2px 2px at 72% 14%,rgba(255,255,255,.75),transparent 60%),
- radial-gradient(1.5px 1.5px at 88% 26%,rgba(94,234,212,.8),transparent 60%),
- linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 46%,transparent 62%);
- animation:vbkCineSweep 1.8s ease-out both}
-@keyframes vbkCineSweep{from{opacity:0;transform:translateX(-4%)}35%{opacity:1}to{opacity:.85;transform:translateX(3%)}}
-html body #splashScreen #vbkLoadScene{width:min(98vw,980px)!important;height:clamp(190px,34vh,300px)!important;overflow:visible!important}
-html body #splashScreen #vbkTrainWrap{left:50%!important;width:min(94vw,820px)!important;bottom:30px!important;margin-left:calc(min(94vw,820px)/-2);animation:vbkPremTrainArrive 1.72s cubic-bezier(.25,.75,.25,1) 0s both!important;will-change:transform}
-@keyframes vbkPremTrainArrive{0%{transform:translateX(-82vw) translateY(4px);opacity:0}10%{opacity:1}58%{transform:translateX(2.4vw) translateY(-2px)}76%{transform:translateX(-.9vw) translateY(1px)}90%{transform:translateX(.3vw) translateY(0)}100%{transform:translateX(0) translateY(0);opacity:1}}
-html body #splashScreen #vbkTrainWrap svg{animation:vbkPremTrainShake .3s ease-in-out infinite alternate!important;filter:drop-shadow(0 26px 28px rgba(0,0,0,.72)) drop-shadow(0 0 34px rgba(45,212,191,.34)) drop-shadow(0 0 18px rgba(245,208,118,.28))!important}
-@keyframes vbkPremTrainShake{from{transform:translateY(0) rotate(-.18deg)}to{transform:translateY(-3px) rotate(.18deg)}}
-html body #splashScreen .vbkTrainWheel{animation:vbkWheelSpin .34s linear infinite!important}
-html body #splashScreen #vbkTrainTrack{height:46px!important;bottom:10px!important;background:linear-gradient(180deg,transparent 0 7px,rgba(255,255,255,.98) 7px 10px,transparent 10px 26px,rgba(245,208,118,.95) 26px 29px,transparent 29px),repeating-linear-gradient(90deg,rgba(69,26,3,.98) 0 30px,transparent 30px 62px),linear-gradient(180deg,rgba(15,23,42,.2),rgba(0,0,0,.72))!important;background-size:100% 100%,62px 20px,100% 100%!important;background-position:0 0,0 14px,0 0!important;animation:vbkPremTrack .22s linear infinite!important}
-@keyframes vbkPremTrack{from{background-position:0 0,0 14px,0 0}to{background-position:-62px 0,-62px 14px,0 0}}
-html body #splashScreen #vbkLoadLogo{filter:drop-shadow(0 26px 30px rgba(0,0,0,.72)) drop-shadow(0 0 42px rgba(245,208,118,.62)) drop-shadow(0 0 30px rgba(45,212,191,.5))!important}
-@media (max-width:640px){html body #splashScreen #vbkLoadScene{height:clamp(168px,30vh,240px)!important}html body #splashScreen #vbkTrainWrap{width:104vw!important;margin-left:-52vw;bottom:24px!important}}
-@media (min-width:1024px){html body #splashScreen #vbkLoadScene{height:clamp(230px,36vh,330px)!important}html body #splashScreen #vbkTrainWrap{width:min(78vw,900px)!important;margin-left:calc(min(78vw,900px)/-2)}}
-@media (max-height:720px){html body #splashScreen #vbkLoadScene{height:clamp(146px,27vh,200px)!important}html body #splashScreen #vbkTrainWrap{bottom:20px!important}}
-@media (prefers-reduced-motion:reduce){html body #splashScreen #vbkTrainWrap{animation:vbkPremTrainArrive 1.72s cubic-bezier(.25,.75,.25,1) 0s both!important}html body #splashScreen .vbkTrainWheel{animation:vbkWheelSpin .34s linear infinite!important}}
-</style>
-<style id="vbkTrainBigCargo">
-/* ===== Loading train BIG full-screen + visible products on wagons ===== */
-@keyframes vbkCargoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-html body #splashScreen #vbkLoadLogoBox{width:clamp(104px,22vmin,168px)!important}
-html body #splashScreen #vbkLoadName{font-size:clamp(38px,7.6vw,72px)!important}
-html body #splashScreen #vbkLoadScene{flex:1 1 auto!important;width:100vw!important;max-width:100vw!important;min-height:250px!important;height:auto!important;overflow:hidden!important}
-html body #splashScreen #vbkTrainWrap{left:.5%!important;bottom:30px!important;width:min(99vw,138dvh,1580px)!important}
-html body #splashScreen .vbkCargo{transform-box:fill-box;transform-origin:50% 100%;animation:vbkCargoBob .42s ease-in-out infinite alternate!important;animation-play-state:running!important}
-html body #splashScreen #vbkTrainScene::before{width:min(60vw,520px);margin-left:calc(min(60vw,520px)/-2);font-size:clamp(18px,3.4vw,32px);padding:8px 12px 7px}
-@media(max-width:700px){
- html body #splashScreen #vbkLoadLogoBox{width:clamp(96px,30vw,138px)!important}
- html body #splashScreen #vbkLoadName{font-size:clamp(34px,10.5vw,52px)!important}
- html body #splashScreen #vbkLoadScene{min-height:230px!important}
- html body #splashScreen #vbkTrainWrap{left:-7vw!important;width:min(114vw,150dvh)!important;bottom:28px!important}
- html body #splashScreen #vbkTrainScene::before{width:min(82vw,400px);margin-left:calc(min(82vw,400px)/-2);font-size:clamp(16px,5.2vw,23px)}
-}
-@media(max-height:620px){
- html body #splashScreen #vbkLoadLogoBox{width:clamp(78px,20vmin,112px)!important}
- html body #splashScreen #vbkLoadName{font-size:clamp(30px,7vw,48px)!important}
- html body #splashScreen #vbkLoadScene{min-height:180px!important}
- html body #splashScreen #vbkTrainWrap{width:min(99vw,118dvh,1200px)!important;bottom:24px!important}
-}
-@media(prefers-reduced-motion:reduce){html body #splashScreen .vbkCargo{animation:vbkCargoBob .42s ease-in-out infinite alternate!important}}
-</style>
 
-<style id="vbkFinalAutofillLogoTrainFirst">
-/* ===== FINAL: login autofill/logo fit + big train visible from first frame ===== */
-/* --- Login: no top clip, card centred, logo fully visible --- */
-html body #authScreen{justify-content:flex-start!important;align-items:center!important;overflow-y:auto!important;overflow-x:hidden!important;gap:10px!important;padding-top:max(22px,env(safe-area-inset-top))!important;padding-bottom:max(20px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
-html body #authScreen .vbk-login-hero{margin-top:auto!important;flex:0 0 auto!important}
-html body #authScreen .vbk-login-card{margin-bottom:auto!important;flex:0 0 auto!important;max-height:none!important;overflow:visible!important}
-html body #authScreen .vbk-login-logo-wrap{width:clamp(84px,16vh,116px)!important;height:clamp(84px,16vh,116px)!important;margin-top:10px!important}
-html body #authScreen #authBrandHeader{font-size:clamp(1.55rem,4.6vw,2.15rem)!important}
-@media(max-height:760px){html body #authScreen .vbk-login-logo-wrap{width:76px!important;height:76px!important}html body #authScreen #authBrandHeader{font-size:1.45rem!important}html body #authScreen{gap:7px!important}}
-/* --- Login inputs: dark in EVERY state incl. Chrome autofill (highest specificity, last in file) --- */
-html body #authScreen input#loginIdInput,html body #authScreen input#loginPassInput,
-html body #authScreen input#loginIdInput:hover,html body #authScreen input#loginPassInput:hover,
-html body #authScreen input#loginIdInput:focus,html body #authScreen input#loginPassInput:focus,
-html body #authScreen input#loginIdInput:active,html body #authScreen input#loginPassInput:active,
-html body #authScreen input#loginIdInput:-webkit-autofill,html body #authScreen input#loginPassInput:-webkit-autofill,
-html body #authScreen input#loginIdInput:-webkit-autofill:hover,html body #authScreen input#loginPassInput:-webkit-autofill:hover,
-html body #authScreen input#loginIdInput:-webkit-autofill:focus,html body #authScreen input#loginPassInput:-webkit-autofill:focus,
-html body #authScreen input#loginIdInput:-webkit-autofill:active,html body #authScreen input#loginPassInput:-webkit-autofill:active,
-html body #authScreen input#loginIdInput:autofill,html body #authScreen input#loginPassInput:autofill{
- background:#031a12!important;background-color:#031a12!important;background-image:none!important;
- color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#f5d076!important;
- border:1.5px solid rgba(245,208,118,.55)!important;
- box-shadow:0 0 0 1000px #031a12 inset,0 0 0 1px rgba(52,211,153,.18)!important;
- -webkit-box-shadow:0 0 0 1000px #031a12 inset,0 0 0 1px rgba(52,211,153,.18)!important;
- filter:none!important;transition:background-color 999999s ease-in-out 0s,color 999999s ease-in-out 0s!important}
-html body #authScreen input#loginIdInput:focus,html body #authScreen input#loginPassInput:focus,
-html body #authScreen input#loginIdInput:-webkit-autofill:focus,html body #authScreen input#loginPassInput:-webkit-autofill:focus{
- box-shadow:0 0 0 1000px #04231a inset,0 0 0 3px rgba(245,208,118,.22),0 0 24px rgba(16,185,129,.25)!important;
- -webkit-box-shadow:0 0 0 1000px #04231a inset,0 0 0 3px rgba(245,208,118,.22),0 0 24px rgba(16,185,129,.25)!important;
- border-color:rgba(245,208,118,.9)!important;outline:none!important}
-/* --- Loading: BIG train on FIRST screen, full visible from t=0 --- */
-@keyframes vbkTrainFirstFrame{0%{transform:translateX(-13vw) translateY(2px) rotate(-.4deg);opacity:1}34%{transform:translateX(-5vw) translateY(-2px) rotate(.25deg);opacity:1}62%{transform:translateX(1.2vw) translateY(1px) rotate(-.15deg);opacity:1}82%{transform:translateX(-.5vw) translateY(0);opacity:1}100%{transform:translateX(0) translateY(0) rotate(0);opacity:1}}
-html body #splashScreen{justify-content:flex-start!important;padding:10px 0 14px!important;box-sizing:border-box!important}
-html body #splashScreen #vbkLoadWrap{height:100%!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important}
-html body #splashScreen #vbkLoadLogoBox{order:1!important;width:clamp(78px,15vmin,118px)!important;flex:0 0 auto!important}
-html body #splashScreen #vbkLoadName{order:2!important;font-size:clamp(34px,6.4vw,60px)!important;flex:0 0 auto!important;line-height:1!important}
-html body #splashScreen #vbkLoadQuote{order:3!important;flex:0 0 auto!important}
-html body #splashScreen #vbkLoadScene{order:4!important;flex:1 1 auto!important;width:100vw!important;max-width:100vw!important;min-height:240px!important;height:auto!important;overflow:hidden!important;display:block!important;visibility:visible!important;opacity:1!important}
-html body #splashScreen #vbkTrainScene{display:block!important;visibility:visible!important;opacity:1!important}
-html body #splashScreen #vbkTrainWrap{left:.5%!important;right:auto!important;bottom:34px!important;width:min(99vw,150dvh,1600px)!important;margin-left:0!important;opacity:1!important;visibility:visible!important;animation:vbkTrainFirstFrame 1.55s cubic-bezier(.3,.7,.35,1) 0s both!important;animation-play-state:running!important;will-change:transform}
-html body #splashScreen #vbkTrainWrap svg{display:block!important;width:100%!important;height:auto!important;opacity:1!important;visibility:visible!important}
-html body #splashScreen #vbkTrainScene::before{opacity:1!important}
-html body #splashScreen #vbkLoadBarWrap{order:5!important;flex:0 0 auto!important}
-html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
-@media(max-width:700px){html body #splashScreen #vbkTrainWrap{left:0!important;width:100vw!important;bottom:30px!important}html body #splashScreen #vbkLoadScene{min-height:220px!important}html body #splashScreen #vbkLoadLogoBox{width:clamp(72px,22vw,104px)!important}}
-@media(max-height:620px){html body #splashScreen #vbkLoadLogoBox{width:64px!important}html body #splashScreen #vbkLoadName{font-size:30px!important}html body #splashScreen #vbkLoadScene{min-height:170px!important}}
-@media(prefers-reduced-motion:reduce){html body #splashScreen #vbkTrainWrap{animation:vbkTrainFirstFrame 1.55s cubic-bezier(.3,.7,.35,1) 0s both!important;animation-play-state:running!important}}
-</style>
+
+
+
+
+
+
+
 
 <!-- ===== VBK FINAL UX POLISH: CLEAN LOGIN + TRAIN-PAGE LOW STOCK CAR + RESTORED STOCKS BUTTON + SHARP FULL-SCREEN LOADING TRAIN ===== -->
 <style id="vbkFinalPolishV2">
@@ -63282,6 +62102,184 @@ window.vbkCreateLiveMic = function (o) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scrubCashierState);
   else scrubCashierState();
   window.addEventListener('load', function () { setTimeout(scrubCashierState, 200); });
+})();
+</script>
+
+<style id="vbkDec28CleanLayout">
+  /* =========================================================================
+     VBK CLEAN SINGLE-HUB + PERSONAL TAB + RESPONSIVE HEADER (ANDROID / iPHONE / PC)
+     ========================================================================= */
+  html, body {
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+
+  /* Login page can NEVER show behind mainApp */
+  body:has(#mainApp:not(.hidden)) #authScreen,
+  #authScreen.hidden {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  #mainApp {
+    background: linear-gradient(180deg, #060b14 0%, #0b1220 45%, #070d18 100%) !important;
+    min-height: 100dvh;
+  }
+
+  /* Header: safe-area aware, equal gaps, zero corner crowding, Retail Shop visible! */
+  header.vbk-top-bar {
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    padding-bottom: 8px !important;
+  }
+  header.vbk-top-bar > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 1440px !important;
+    margin: 0 auto !important;
+  }
+  header.vbk-top-bar button[onclick*="openLeftHubDrawer"],
+  header.vbk-top-bar button[onclick*="openProfileDrawer"],
+  #hdrCartBtn {
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  #hdrSubInfo {
+    display: inline-block !important;
+    max-width: 96px !important;
+    font-size: 9px !important;
+  }
+  #hdrShopName {
+    max-width: 112px !important;
+  }
+
+  /* Equal gaps on right utility buttons (3D, Cart, Personal) */
+  header.vbk-top-bar > div > div:last-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Tablet (>= 640px) */
+  @media (min-width: 640px) {
+    header.vbk-top-bar {
+      padding-left: 20px !important;
+      padding-right: 20px !important;
+      padding-top: max(10px, env(safe-area-inset-top)) !important;
+      padding-bottom: 10px !important;
+    }
+    header.vbk-top-bar > div > div:last-child { gap: 10px !important; }
+    header.vbk-top-bar button[onclick*="openLeftHubDrawer"],
+    header.vbk-top-bar button[onclick*="openProfileDrawer"],
+    #hdrCartBtn {
+      height: 40px !important;
+      min-width: 40px !important;
+    }
+    #hdrShopName { max-width: 210px !important; }
+    #hdrSubInfo { max-width: 140px !important; font-size: 9.5px !important; }
+  }
+
+  /* Windows / Desktop (>= 1024px) */
+  @media (min-width: 1024px) {
+    header.vbk-top-bar {
+      padding-left: 28px !important;
+      padding-right: 28px !important;
+    }
+    #hdrShopName { max-width: 280px !important; }
+  }
+
+  /* Small phones (360px / 375px): prevent crowding & keep shop name readable */
+  @media (max-width: 400px) {
+    header.vbk-top-bar > div { gap: 6px !important; }
+    header.vbk-top-bar > div > div:last-child { gap: 6px !important; }
+    #vsmartHdrLogoSvg { width: 32px !important; height: 32px !important; }
+    #hdrBrandName { font-size: 0.92rem !important; }
+    #hdrShopName { max-width: 78px !important; font-size: 9.5px !important; }
+    #hdrSubInfo { font-size: 8px !important; max-width: 72px !important; padding: 2px 4px !important; }
+  }
+
+  /* Mode switcher dock & main content safe padding on notched iPhones */
+  .vbk-mode-dock {
+    padding-top: 8px !important;
+    padding-bottom: 6px !important;
+  }
+  #mainApp {
+    padding-bottom: max(84px, calc(76px + env(safe-area-inset-bottom))) !important;
+  }
+  #leftHubPanel, #profileDrawerPanel {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #profileDrawerPanel #psec_personal,
+  #profileDrawerPanel #psec_lang,
+  #profileDrawerPanel #psec_help,
+  #profileDrawerPanel #psec_about {
+    color: #0f172a;
+  }
+
+  /* Permanently hide removed bloated tiles / pull rope / Funds section */
+  #vbkTopPullAnchor,
+  #advTile_watch_earn, #advTile_poster, #advTile_theme, #advTile_calendar,
+  #advTile_notes, #advTile_reminder, #advTile_requests, #advTile_branches,
+  #advTile_barcode_gen, #advTile_notification, #advTile_calc, #advTile_timepass,
+  #advTile_special_access, #advTile_refer_store, #advTile_posts,
+  #lhTile_rewards, #lhTile_trust, #lhTile_fun_ai, #lhTile_doubts_ai,
+  #lhTile_doubts, #lhTile_news, #lhTile_b2b_partner, #lhTile_company,
+  #lhTile_feedback, #lhTile_apps, #lhTile_jobs, #lhTile_secret, #lhTile_live, #lhTile_ops_suite,
+  #psec_funds {
+    display: none !important;
+  }
+</style>
+<script id="vbkDec28CleanScript">
+(function () {
+  'use strict';
+  // Open Hardware Hub or essential Store Tools inside ONE unified Left Tools Drawer!
+  window.vbkOpenUnifiedTool = function (kind, name) {
+    var hubPanel = document.getElementById('leftHubToolPanel');
+    var advPanel = document.getElementById('advToolPanel');
+    var mount = document.getElementById('vbkAdvPanelMount');
+    if (kind === 'hub') {
+      if (advPanel) { advPanel.classList.add('hidden'); }
+      if (hubPanel) { hubPanel.classList.remove('hidden'); hubPanel.style.display = ''; }
+      if (typeof window.openLeftHubTool === 'function') window.openLeftHubTool(name);
+      return;
+    }
+    if (kind === 'adv') {
+      if (hubPanel) { hubPanel.classList.add('hidden'); }
+      if (advPanel && mount && advPanel.parentNode !== mount) {
+        mount.appendChild(advPanel);
+      }
+      if (typeof window.openAdvTool === 'function') {
+        window.openAdvTool(name);
+      }
+      if (advPanel) {
+        advPanel.classList.remove('hidden');
+        advPanel.style.display = 'block';
+        advPanel.style.background = '#101627';
+        advPanel.style.borderColor = 'rgba(245,208,118,0.22)';
+        advPanel.style.color = '#f8fafc';
+      }
+    }
+  };
+  // Clean up any leftover train/car/playing-card overlay elements at boot
+  function scrubJunkOverlays() {
+    ['vbkTopPullAnchor', 'vbkPlayCardOverlay', 'vbkCarNoticeBanner'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scrubJunkOverlays);
+  else scrubJunkOverlays();
 })();
 </script>
 </body>
