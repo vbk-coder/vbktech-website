@@ -63544,7 +63544,14 @@ window.vbkCreateLiveMic = function (o) {
     billLinks: [],
     session: null,     // { token, member, shift, cloud }
     wsTab: '',
-    portals: {}        // key -> { el, marker }
+    portals: {},       // key -> { el, marker }
+    _cloudBills: [],
+    _ownerSyncPromise: null,
+    analysisLiveTimer: null,
+    analysisLiveBusy: false,
+    analysisLiveSig: '',
+    analysisLiveUpdatedAt: 0,
+    _analysisLiveListeners: false
   };
 
   var _shiftTimer = null;
@@ -63676,6 +63683,230 @@ window.vbkCreateLiveMic = function (o) {
     try { localStorage.setItem(keyFor(LS_SHIFTS), JSON.stringify(vtState.shifts.slice(0, 300))); } catch (_) {}
     try { localStorage.setItem(keyFor(LS_LOGS), JSON.stringify(vtState.stockLogs.slice(0, 400))); } catch (_) {}
     try { localStorage.setItem(keyFor(LS_SALES_LN), JSON.stringify(vtState.billLinks.slice(0, 600))); } catch (_) {}
+  }
+
+  // =========================================================================
+  // OWNER VTEAM ANALYSIS LIVE REFRESH (1 second, Analysis visible-na mattum)
+  // Sub-role bills / shifts / stock logs: local + cloud merge, duplicate illa.
+  // =========================================================================
+  function vtMergeRows(primary, secondary, keyFn) {
+    var out = [], seen = {};
+    (primary || []).concat(secondary || []).forEach(function (row) {
+      if (!row || typeof row !== 'object') return;
+      var key = String(keyFn(row) || '');
+      if (!key) key = 'row-' + out.length;
+      if (seen[key]) {
+        // Primary (cloud / latest) fields win; secondary fills missing fields.
+        out[seen[key] - 1] = Object.assign({}, row, out[seen[key] - 1]);
+        return;
+      }
+      seen[key] = out.length + 1;
+      out.push(row);
+    });
+    return out;
+  }
+  function vtShiftKey(sh) {
+    return sh.id ? 'id:' + sh.id : [sh.member_id || sh.member_name || '', sh.shift_code || '', sh.started_at || ''].join('|');
+  }
+  function vtStockLogKey(l) {
+    return l.id ? 'id:' + l.id : [l.actor_member_id || l.actor_name || '', l.product_id || l.product_name || '', l.created_at || '', l.delta_qty, l.new_stock].join('|');
+  }
+  function vtSortDesc(rows, fields) {
+    return (rows || []).slice().sort(function (a, b) {
+      function t(r) {
+        for (var i = 0; i < fields.length; i++) {
+          var v = Date.parse(r && r[fields[i]]);
+          if (Number.isFinite(v)) return v;
+        }
+        return 0;
+      }
+      return t(b) - t(a);
+    });
+  }
+  function vtReadAllLocalRows(base) {
+    var out = [];
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k !== base && !k.startsWith(base + ':')) return;
+        var arr = JSON.parse(localStorage.getItem(k) || '[]') || [];
+        if (Array.isArray(arr)) out = out.concat(arr);
+      });
+    } catch (_) {}
+    return out;
+  }
+  function vtMergeMembers(primary, secondary) {
+    var out = [], seen = {};
+    (primary || []).concat(secondary || []).forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      var key = vtNormId(m.vteam_id) || String(m.id || '');
+      if (!key) key = 'member-' + out.length;
+      if (seen[key]) {
+        var prev = out[seen[key] - 1];
+        out[seen[key] - 1] = Object.assign({}, m, prev, {
+          password_hash: prev.password_hash || m.password_hash
+        });
+        return;
+      }
+      seen[key] = out.length + 1;
+      out.push(m);
+    });
+    return out;
+  }
+  function refreshLocalAnalysisData() {
+    var cloudMembers = vtState.cloudSynced ? (vtState.members || []).slice() : [];
+    var cloudShifts = (vtState.shifts || []).slice();
+    var cloudLogs = (vtState.stockLogs || []).slice();
+    loadLocal();
+    vtState.members = vtMergeMembers(cloudMembers, vtState.members || []);
+    mergeLocalIntoState();
+    vtState.shifts = vtSortDesc(
+      vtMergeRows(cloudShifts, vtReadAllLocalRows(LS_SHIFTS), vtShiftKey),
+      ['started_at', 'created_at']
+    );
+    vtState.stockLogs = vtSortDesc(
+      vtMergeRows(cloudLogs, vtReadAllLocalRows(LS_LOGS), vtStockLogKey),
+      ['created_at']
+    );
+    vtState.billLinks = vtReadAllLocalRows(LS_SALES_LN);
+  }
+  function vtSaleMemberId(sale) {
+    return sale && (sale.vteam_member_id || sale.member_id || sale.created_by_member_id || '');
+  }
+  function vtSaleTimeMs(sale) {
+    var raw = sale && (sale.created_at || sale.time || sale.date || sale.timestamp);
+    var t = Date.parse(raw);
+    return Number.isFinite(t) ? t : 0;
+  }
+  function vtSaleItemsSig(sale) {
+    var items = sale && Array.isArray(sale.items) ? sale.items : [];
+    return items.map(function (it) {
+      return [String(it.name || it.product_name || '').toLowerCase(), num(it.qty, 0), num(it.sell != null ? it.sell : it.price, 0)].join(':');
+    }).sort().join('|');
+  }
+  function getAnalysisSales() {
+    var cloud = Array.isArray(vtState._cloudBills) ? vtState._cloudBills : [];
+    var local = (window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : [];
+    var isVTeam = function (sale) { return Boolean(sale && (vtSaleMemberId(sale) || sale.created_by_vteam)); };
+    var out = cloud.filter(isVTeam).slice();
+    var usedCloud = {};
+    local.filter(isVTeam).forEach(function (sale) {
+      var cloudId = sale.vteam_cloud_bill_id || sale.cloud_bill_id || '';
+      var dupIdx = -1;
+      for (var i = 0; i < out.length; i++) {
+        if (usedCloud[i]) continue;
+        var c = out[i];
+        if (cloudId && String(c.id || '') === String(cloudId)) { dupIdx = i; break; }
+        if (sale.id && c.id && String(sale.id) === String(c.id)) { dupIdx = i; break; }
+        var sameMember = String(vtSaleMemberId(sale)) === String(vtSaleMemberId(c));
+        var sameTotal = Math.round(num(sale.total, 0)) === Math.round(num(c.total, 0));
+        var sameMode = String(sale.payment_mode || sale.mode || 'Cash').toLowerCase() ===
+          String(c.payment_mode || c.mode || 'Cash').toLowerCase();
+        var saleItems = vtSaleItemsSig(sale), cloudItems = vtSaleItemsSig(c);
+        var sameItems = !saleItems || !cloudItems || saleItems === cloudItems;
+        var lt = vtSaleTimeMs(sale), ct = vtSaleTimeMs(c);
+        var sameTime = !lt || !ct || Math.abs(lt - ct) <= 120000;
+        if (sameMember && sameTotal && sameMode && sameItems && sameTime) { dupIdx = i; break; }
+      }
+      if (dupIdx >= 0) usedCloud[dupIdx] = true;
+      else out.push(sale);
+    });
+    return vtSortDesc(out, ['created_at', 'time', 'date']);
+  }
+  function analysisSignature() {
+    var u = window.currentUser || {};
+    var payload = {
+      minute: Math.floor(Date.now() / 60000),
+      cloud: Boolean(vtState.cloudSynced),
+      members: (vtState.members || []).map(function (m) {
+        return [m.id, m.vteam_id, m.name, m.role, m.is_active, m.can_view_payments, m.assigned_shift_id];
+      }),
+      shifts: (vtState.shifts || []).map(function (sh) {
+        return [vtShiftKey(sh), sh.member_id, sh.member_name, sh.role, sh.shift_code, sh.started_at, sh.ended_at, sh.status];
+      }),
+      logs: (vtState.stockLogs || []).map(function (l) {
+        return [vtStockLogKey(l), l.actor_type, l.actor_member_id, l.actor_name, l.product_name, l.method, l.delta_qty, l.new_stock, l.created_at];
+      }),
+      sales: getAnalysisSales().map(function (sale) {
+        return [sale.id, sale.vteam_cloud_bill_id, vtSaleMemberId(sale), sale.vteam_member_name, sale.total, sale.profit,
+          sale.payment_mode || sale.mode, sale.created_at || sale.time, vtSaleItemsSig(sale)];
+      }),
+      products: (Array.isArray(u.products) ? u.products : []).map(function (p) {
+        return [p && p.id, p && p.name, p && p.stock, p && p.expiry, p && (p.lowLimit || p.minStock), p && (p.highLimit || p.maxStock)];
+      })
+    };
+    var text = JSON.stringify(payload), hash = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return text.length + ':' + (hash >>> 0).toString(16);
+  }
+  function analysisIsVisible() {
+    var root = document.getElementById('vteamOwnerSec');
+    var main = document.getElementById('mainApp');
+    if (!root || vtState.ownerTab !== 'analysis' || vtState.session) return false;
+    if (root.classList.contains('hidden')) return false;
+    if (main && main.classList.contains('hidden')) return false;
+    var rect = root.getBoundingClientRect ? root.getBoundingClientRect() : null;
+    return !rect || rect.width > 0;
+  }
+  function analysisLiveStatusText() {
+    var when = vtState.analysisLiveUpdatedAt
+      ? new Date(vtState.analysisLiveUpdatedAt).toLocaleTimeString('en-IN', { hour12: false })
+      : 'updating…';
+    return '● LIVE · Sub-role data 1s auto-refresh · Updated ' + when;
+  }
+  function updateAnalysisLiveStatus() {
+    var el = document.getElementById('vtAnalysisLiveStatus');
+    if (el) el.textContent = analysisLiveStatusText();
+  }
+  function renderAnalysisIfChanged(force) {
+    var sig = analysisSignature();
+    if (force || sig !== vtState.analysisLiveSig) {
+      renderAnalysisTab();
+      return true;
+    }
+    updateAnalysisLiveStatus();
+    return false;
+  }
+  async function tickAnalysisLive(force) {
+    if (!analysisIsVisible()) { stopAnalysisLive(); return; }
+    if (document.hidden) return;
+    // Local sub-role data first: same-device update 1 second-kulla theriyum.
+    refreshLocalAnalysisData();
+    vtState.analysisLiveUpdatedAt = Date.now();
+    renderAnalysisIfChanged(Boolean(force));
+    updateAnalysisLiveStatus();
+    if (vtState.analysisLiveBusy) return;
+    vtState.analysisLiveBusy = true;
+    try {
+      // Cloud sub-role data: vera device update-um Analysis-la live-a varum.
+      await syncOwnerFromCloud();
+    } catch (_) {}
+    vtState.analysisLiveBusy = false;
+    if (!analysisIsVisible()) { stopAnalysisLive(); return; }
+    refreshLocalAnalysisData();
+    vtState.analysisLiveUpdatedAt = Date.now();
+    renderAnalysisIfChanged(false);
+    updateAnalysisLiveStatus();
+  }
+  function startAnalysisLive() {
+    if (!vtState._analysisLiveListeners) {
+      vtState._analysisLiveListeners = true;
+      window.addEventListener('storage', function (e) {
+        if (!e || !e.key || /^vbk_vteam_|^vbk_users/.test(e.key)) tickAnalysisLive(false);
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) tickAnalysisLive(false);
+      });
+    }
+    if (vtState.analysisLiveTimer) return;
+    vtState.analysisLiveTimer = setInterval(function () { tickAnalysisLive(false); }, 1000);
+    tickAnalysisLive(false);
+  }
+  function stopAnalysisLive() {
+    if (vtState.analysisLiveTimer) clearInterval(vtState.analysisLiveTimer);
+    vtState.analysisLiveTimer = null;
   }
 
   function toast(msg, kind) {
@@ -63865,6 +64096,7 @@ window.vbkCreateLiveMic = function (o) {
         var vs = document.getElementById('vteamOwnerSec');
         if (cs) cs.classList.add('hidden');
         if (vs) vs.classList.add('hidden');
+        stopAnalysisLive();
         if (mode === 'simple' || mode === 'advance') {
           restoreAllPortals();
           setNavActive(mode === 'simple' ? 'btnSimpleMode' : 'btnAdvanceMode');
@@ -63887,6 +64119,7 @@ window.vbkCreateLiveMic = function (o) {
     if (home) home.classList.add('hidden');
     if (cs) cs.classList.add('hidden');
     if (vs) vs.classList.add('hidden');
+    if (tab !== 'vteam') stopAnalysisLive();
 
     if (tab === 'customers') {
       setNavActive('btnCustomersMode');
@@ -64115,28 +64348,46 @@ window.vbkCreateLiveMic = function (o) {
   // =========================================================================
   // OWNER VTEAM DASHBOARD: A. CREATE TEAM  |  B. ANALYSIS
   // =========================================================================
-  async function syncOwnerFromCloud() {
-    var sb = getSb();
-    if (!sb) { vtState.cloudSynced = false; loadLocal(); return; }
-    try {
-      var [mRes, aRes] = await Promise.all([
-        sb.rpc('vteam_owner_list_members'),
-        sb.rpc('vteam_owner_get_analysis', { p_days: vtState.analysisRange })
-      ]);
-      if (!mRes.error && Array.isArray(mRes.data)) {
-        vtState.cloudSynced = true;
-        vtState.members = mRes.data;
-        mergeLocalIntoState();
-        if (!aRes.error && aRes.data && aRes.data.ok) {
-          vtState.shifts = aRes.data.shifts || [];
-          vtState.stockLogs = aRes.data.stock_logs || [];
-          vtState._cloudBills = aRes.data.bills || [];
+  function syncOwnerFromCloud() {
+    if (vtState._ownerSyncPromise) return vtState._ownerSyncPromise;
+    var run = (async function () {
+      refreshLocalAnalysisData();
+      var localShifts = (vtState.shifts || []).slice();
+      var localLogs = (vtState.stockLogs || []).slice();
+      var sb = getSb();
+      if (!sb) { vtState.cloudSynced = false; return; }
+      try {
+        var [mRes, aRes] = await Promise.all([
+          sb.rpc('vteam_owner_list_members'),
+          sb.rpc('vteam_owner_get_analysis', { p_days: vtState.analysisRange })
+        ]);
+        if (!mRes.error && Array.isArray(mRes.data)) {
+          vtState.cloudSynced = true;
+          vtState.members = mRes.data;
+          mergeLocalIntoState();
+          if (!aRes.error && aRes.data && aRes.data.ok) {
+            vtState.shifts = vtSortDesc(
+              vtMergeRows(aRes.data.shifts || [], localShifts, vtShiftKey),
+              ['started_at', 'created_at']
+            );
+            vtState.stockLogs = vtSortDesc(
+              vtMergeRows(aRes.data.stock_logs || [], localLogs, vtStockLogKey),
+              ['created_at']
+            );
+            vtState._cloudBills = aRes.data.bills || [];
+          }
+          return;
         }
-        return;
-      }
-    } catch (_) {}
-    vtState.cloudSynced = false;
-    loadLocal();
+      } catch (_) {}
+      vtState.cloudSynced = false;
+      refreshLocalAnalysisData();
+    })();
+    vtState._ownerSyncPromise = run.then(function () {
+      vtState._ownerSyncPromise = null;
+    }, function () {
+      vtState._ownerSyncPromise = null;
+    });
+    return vtState._ownerSyncPromise;
   }
 
   function renderOwnerVTeamDashboard() {
@@ -64162,8 +64413,13 @@ window.vbkCreateLiveMic = function (o) {
         '</div>' +
         '<div id="vtOwnerTabBody"></div>' +
       '</div>';
-    if (vtState.ownerTab === 'create') renderCreateTeamTab();
-    else renderAnalysisTab();
+    if (vtState.ownerTab === 'create') {
+      stopAnalysisLive();
+      renderCreateTeamTab();
+    } else {
+      renderAnalysisTab();
+      startAnalysisLive();
+    }
 
     // Non-blocking cloud sync refresh
     syncOwnerFromCloud().then(function () {
@@ -64173,7 +64429,12 @@ window.vbkCreateLiveMic = function (o) {
         badge.textContent = vtState.cloudSynced ? '☁ Cloud Synced' : '💾 Local Preview';
       }
       if (vtState.ownerTab === 'create') renderMembersList();
-      else renderAnalysisTab();
+      else if (analysisIsVisible()) {
+        refreshLocalAnalysisData();
+        vtState.analysisLiveUpdatedAt = Date.now();
+        renderAnalysisIfChanged(false);
+        updateAnalysisLiveStatus();
+      }
     });
   }
 
@@ -64185,6 +64446,7 @@ window.vbkCreateLiveMic = function (o) {
   };
   window.vtSwitchOwnerTab = function (t) {
     vtState.ownerTab = t;
+    if (t !== 'analysis') stopAnalysisLive();
     renderOwnerVTeamDashboard();
   };
 
@@ -64216,6 +64478,7 @@ window.vbkCreateLiveMic = function (o) {
   function renderCreateTeamTab() {
     var body = document.getElementById('vtOwnerTabBody');
     if (!body) return;
+    body.classList.remove('vt-analysis-body');
     body.innerHTML =
       '<div class="vt-subcard" style="margin-bottom:14px">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
@@ -64440,10 +64703,14 @@ window.vbkCreateLiveMic = function (o) {
   function renderAnalysisTab() {
     var body = document.getElementById('vtOwnerTabBody');
     if (!body) return;
+    body.classList.add('vt-analysis-body');
+    var keepScrollY = window.scrollY || window.pageYOffset || 0;
+    var keepTableScroll = Array.from(body.querySelectorAll('.vt-table-wrap')).map(function (el) {
+      return el.scrollLeft || 0;
+    });
     var inv = classifyInventory();
-    var rawSales = (vtState.cloudSynced && Array.isArray(vtState._cloudBills)) ? vtState._cloudBills : ((window.currentUser && Array.isArray(window.currentUser.sales)) ? window.currentUser.sales : []);
-    // STRICT VTEAM ISOLATION: show ONLY bills created by VTeam members (NOT main Owner app bills!)
-    var allSales = rawSales.filter(function (s) { return Boolean(s && (s.vteam_member_id || s.created_by_vteam)); });
+    // STRICT VTEAM ISOLATION: sub-role bills mattum; cloud + local merge, duplicate illa.
+    var allSales = getAnalysisSales();
     var payBreak = {};
     var totalSalesAmt = 0;
     allSales.forEach(function (s) {
@@ -64459,7 +64726,10 @@ window.vbkCreateLiveMic = function (o) {
       byCashier[m.id] = { name: m.name, vid: m.vteam_id, role: m.role, bills: 0, sales: 0, shifts: 0 };
     });
     allSales.forEach(function (s) {
-      var cid = s.vteam_member_id;
+      var cid = vtSaleMemberId(s);
+      if (cid && !byCashier[cid]) {
+        byCashier[cid] = { name: s.vteam_member_name || s.member_name || 'Team Member', vid: cid, role: s.vteam_role || 'cashier', bills: 0, sales: 0, shifts: 0 };
+      }
       if (cid && byCashier[cid]) { byCashier[cid].bills++; byCashier[cid].sales += num(s.total, 0); }
     });
     vtState.shifts.forEach(function (sh) {
@@ -64478,23 +64748,24 @@ window.vbkCreateLiveMic = function (o) {
       return '<tr><td><b>' + esc(sh.member_name || '—') + '</b></td><td>' + esc(sh.shift_code) + '</td><td>' + fmtTime(sh.started_at) + '</td><td>' + fmtTime(sh.ended_at) + '</td><td>' + fmtDur(sh.started_at, sh.ended_at) + '</td><td><span class="vt-badge ' + (sh.status === 'active' ? 'vt-badge-ok' : 'vt-badge-warn') + '">' + esc(sh.status) + '</span></td></tr>';
     }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8">No shifts recorded yet</td></tr>';
 
-    var stockRows = vtState.stockLogs.filter(function (l) { return l && l.actor_type === 'vteam'; }).slice(0, 30).map(function (l) {
+    var stockRows = vtState.stockLogs.filter(function (l) { return l && (l.actor_type === 'vteam' || l.actor_member_id); }).slice(0, 30).map(function (l) {
       return '<tr><td>' + esc(l.actor_name || 'Owner') + '</td><td>' + esc(l.product_name) + '</td><td>' + esc(l.method || 'manual') + '</td><td>' + num(l.delta_qty, 0) + '</td><td>' + num(l.new_stock, 0) + '</td><td>' + fmtTime(l.created_at) + '</td></tr>';
     }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8">No stock update activity yet</td></tr>';
 
     body.innerHTML =
+      '<div class="vt-analysis-livebar"><span id="vtAnalysisLiveStatus">' + esc(analysisLiveStatusText()) + '</span></div>' +
       '<div class="vt-kpi-grid" style="margin-bottom:14px">' +
         '<div class="vt-kpi"><div class="k-lbl">Total Team</div><div class="k-val">' + vtState.members.length + '</div></div>' +
         '<div class="vt-kpi"><div class="k-lbl">Total Bills</div><div class="k-val">' + allSales.length + '</div></div>' +
         '<div class="vt-kpi"><div class="k-lbl">Total Sales</div><div class="k-val" style="color:#6ee7b7">' + fmtMoney(totalSalesAmt) + '</div></div>' +
         '<div class="vt-kpi"><div class="k-lbl">Active Shifts</div><div class="k-val" style="color:#fde68a">' + vtState.shifts.filter(function (s) { return s.status === 'active'; }).length + '</div></div>' +
       '</div>' +
-      '<div style="display:grid;gap:14px">' +
+      '<div class="vt-analysis-stack">' +
         '<div class="vt-subcard">' +
           '<h3 style="margin:0 0 10px;font-size:15px;font-weight:900">🧾 Cashier Analysis &amp; Performance</h3>' +
           '<div class="vt-table-wrap" style="margin-bottom:10px"><table class="vt-table"><thead><tr><th>Member</th><th>Role</th><th>Shifts</th><th>Bills</th><th>Sales</th></tr></thead><tbody>' + cashierRows + '</tbody></table></div>' +
           '<div style="font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:6px">Payment Method Breakdown</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px">' + payRows + '</div>' +
+          '<div class="vt-pay-grid">' + payRows + '</div>' +
         '</div>' +
         '<div class="vt-subcard">' +
           '<h3 style="margin:0 0 10px;font-size:15px;font-weight:900">📦 Stock Updater Analysis &amp; Live Inventory Health</h3>' +
@@ -64511,6 +64782,13 @@ window.vbkCreateLiveMic = function (o) {
           '<div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>Member</th><th>Shift ID</th><th>Start</th><th>End</th><th>Duration</th><th>Status</th></tr></thead><tbody>' + shiftRows + '</tbody></table></div>' +
         '</div>' +
       '</div>';
+    vtState.analysisLiveSig = analysisSignature();
+    Array.from(body.querySelectorAll('.vt-table-wrap')).forEach(function (el, idx) {
+      if (keepTableScroll[idx]) el.scrollLeft = keepTableScroll[idx];
+    });
+    if (keepScrollY && Math.abs((window.scrollY || 0) - keepScrollY) > 1) {
+      window.scrollTo(window.scrollX || 0, keepScrollY);
+    }
   }
 
   // =========================================================================
@@ -64831,6 +65109,10 @@ window.vbkCreateLiveMic = function (o) {
               p_profit: num(sale.profit, 0),
               p_payment_mode: String(mode || 'Cash'),
               p_items: sale.items || []
+            }).then(function (r) {
+              var d = r && r.data;
+              var bid = d && (d.bill_id || d.id || (d.bill && d.bill.id));
+              if (bid) sale.vteam_cloud_bill_id = bid;
             }).catch(function () {});
           }
         }
@@ -67522,6 +67804,99 @@ html body #vteamWorkspaceShell.open .vt-ws-body .vt-subcard:last-child{margin-bo
   window.addEventListener('load',function(){setTimeout(install,500);});
 })();
 </script>
+
+
+<!-- V41 ONLY: Owner VTeam Analysis 1s live refresh + paadhi screen veliya pogama alignment.
+     Vera functions/design/order touch pannala. -->
+<style id="vbk-v41-vteam-analysis-live-alignment">
+html body #mainApp #vteamOwnerSec{
+  position:relative!important;left:auto!important;right:auto!important;transform:none!important;
+  width:min(1440px,100%)!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;
+  overflow-x:clip!important;box-sizing:border-box!important;min-width:0!important;
+}
+html body #vteamOwnerSec .vt-shell-card,
+html body #vteamOwnerSec #vtOwnerTabBody{
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+html body #vteamOwnerSec .vt-shell-card{overflow-x:clip!important}
+html body #vteamOwnerSec #vtOwnerTabBody.vt-analysis-body{
+  overflow-x:clip!important;padding:0!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body *,
+html body #vtOwnerTabBody.vt-analysis-body *::before,
+html body #vtOwnerTabBody.vt-analysis-body *::after{
+  box-sizing:border-box!important;min-width:0!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body img,
+html body #vtOwnerTabBody.vt-analysis-body video,
+html body #vtOwnerTabBody.vt-analysis-body canvas,
+html body #vtOwnerTabBody.vt-analysis-body svg{max-width:100%!important}
+html body #vtOwnerTabBody.vt-analysis-body .vt-analysis-livebar{
+  width:100%!important;max-width:100%!important;display:flex!important;flex-wrap:wrap!important;
+  align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+  margin:0 0 10px!important;padding:8px 11px!important;border-radius:12px!important;
+  background:rgba(6,78,59,.38)!important;border:1px solid rgba(52,211,153,.42)!important;
+  color:#a7f3d0!important;font-size:11.5px!important;font-weight:900!important;line-height:1.35!important;
+  overflow-wrap:anywhere!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-analysis-stack{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;
+  width:100%!important;max-width:100%!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-kpi-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+  width:100%!important;max-width:100%!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-kpi,
+html body #vtOwnerTabBody.vt-analysis-body .vt-subcard{
+  width:100%!important;max-width:100%!important;overflow:hidden!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-subcard{padding:14px!important}
+html body #vtOwnerTabBody.vt-analysis-body h3{
+  max-width:100%!important;overflow-wrap:anywhere!important;line-height:1.3!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-pay-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+  width:100%!important;max-width:100%!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-pay-grid>*{
+  max-width:100%!important;overflow-wrap:anywhere!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-table-wrap{
+  display:block!important;width:100%!important;max-width:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-x:contain!important;scrollbar-gutter:stable!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-table{
+  width:100%!important;min-width:560px!important;max-width:none!important;border-collapse:collapse!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-table th,
+html body #vtOwnerTabBody.vt-analysis-body .vt-table td{
+  overflow-wrap:anywhere!important;vertical-align:middle!important;
+}
+html body #vtOwnerTabBody.vt-analysis-body .vt-badge{
+  max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;
+}
+@media(min-width:768px){
+  html body #vtOwnerTabBody.vt-analysis-body .vt-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-pay-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}
+}
+@media(max-width:640px){
+  html body #mainApp #vteamOwnerSec{padding-left:10px!important;padding-right:10px!important}
+  html body #vteamOwnerSec .vt-shell-card{padding:11px!important;border-radius:18px!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-analysis-stack{gap:11px!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-kpi-grid{gap:8px!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-kpi{padding:10px!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-subcard{padding:11px!important;border-radius:15px!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-pay-grid{grid-template-columns:minmax(0,1fr)!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-table{min-width:520px!important}
+}
+@media(max-width:380px){
+  html body #mainApp #vteamOwnerSec{padding-left:8px!important;padding-right:8px!important}
+  html body #vteamOwnerSec .vt-shell-card{padding:9px!important}
+  html body #vtOwnerTabBody.vt-analysis-body .vt-kpi .k-val{font-size:17px!important;overflow-wrap:anywhere!important}
+}
+</style>
 
 </body>
 
