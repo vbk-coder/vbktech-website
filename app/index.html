@@ -75668,6 +75668,86 @@ setInterval(tick,350);
 })();
 </script>
 
+
+<!-- V65: Bill Cart pazhaya Normal/Dealer/Agent/Wholesale/VIC tabs remove; Select Rate mattum. -->
+<style id="vbk-v65-rate-tabs-remove-css">
+  /* Suite inject panra tier tabs flash aagaama maraikkum; JS DOM-laye remove pannum. */
+  html body .vbk-s12-tier-bar,
+  html body [data-vbk-tier-btn]{
+    display:none!important;visibility:hidden!important;width:0!important;height:0!important;
+    min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+    border:0!important;overflow:hidden!important;pointer-events:none!important;
+  }
+</style>
+<script id="vbk-v65-rate-tabs-remove-js">
+(function(){
+'use strict';
+if(window.__vbkV65RateTabsRemove)return;
+window.__vbkV65RateTabsRemove=true;
+var applying=false;
+var RATES={normal:1,dealer:1,agent:1,wholesale:1,vic:1};
+
+function all(sel){
+  return Array.prototype.slice.call(document.querySelectorAll(sel));
+}
+function selectedRate(){
+  var rate=String(window.vbkRateType||'').toLowerCase();
+  if(!RATES[rate]){
+    try{rate=String(localStorage.getItem('vbkRateType')||'normal').toLowerCase();}catch(e){rate='normal';}
+  }
+  return RATES[rate]?rate:'normal';
+}
+function syncTierState(){
+  /* Select Rate dhaan ore rate control; pazhaya tier state-um adhu kooda sync. */
+  try{
+    var rate=selectedRate();
+    var current=typeof window.vbkGetActivePriceTier==='function'
+      ? String(window.vbkGetActivePriceTier()||'').toLowerCase() : '';
+    if(current!==rate&&typeof window.vbkSetPriceTier==='function'){
+      window.vbkSetPriceTier(rate);
+    }
+  }catch(e){}
+}
+function removeRateTabs(){
+  if(applying)return 0;
+  applying=true;
+  var removed=0;
+  try{
+    all('.vbk-s12-tier-bar').forEach(function(bar){
+      bar.remove();
+      removed++;
+    });
+    /* Bar illama thaniya vandha pazhaya buttons-um remove. */
+    all('[data-vbk-tier-btn]').forEach(function(btn){
+      btn.remove();
+      removed++;
+    });
+    syncTierState();
+  }catch(e){}
+  finally{applying=false;}
+  return removed;
+}
+function tick(){return removeRateTabs();}
+
+window.vbkV65RateTabsRemove={tick:tick,removeRateTabs:removeRateTabs};
+tick();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);
+if(window.addEventListener)window.addEventListener('load',function(){setTimeout(tick,80);});
+document.addEventListener('vbk:rate-changed',function(){setTimeout(tick,0);});
+try{
+  if(typeof MutationObserver==='function'&&document.body){
+    var queued=false;
+    new MutationObserver(function(){
+      if(queued||applying)return;
+      queued=true;
+      setTimeout(function(){queued=false;tick();},40);
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+}catch(e){}
+setInterval(tick,300);
+})();
+</script>
+
 </body>
 
 </html>
