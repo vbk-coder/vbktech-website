@@ -3905,6 +3905,67 @@
 @media(max-width:640px){#authScreen .vbk-login-card{max-height:calc(100dvh - 150px)}}
 </style>
 <link id="v11Manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22VSmart%20Store%22%2C%22short_name%22%3A%22VSmart%20Store%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%230b1220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520120%2520120%2522%253E%253Crect%2520x%253D%25224%2522%2520y%253D%25224%2522%2520width%253D%2522112%2522%2520height%253D%2522112%2522%2520rx%253D%252228%2522%2520fill%253D%2522%2523ffffff%2522%2520stroke%253D%2522%25230b1220%2522%2520stroke-width%253D%25225%2522%252F%253E%253Cpath%2520d%253D%2522M26%252046%2520L60%252022%2520L94%252046%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523d97706%2522%2520stroke-width%253D%25229.5%2522%2520stroke-linecap%253D%2522round%2522%2520stroke-linejoin%253D%2522round%2522%252F%253E%253Cpath%2520d%253D%2522M36%252056%2520L60%252096%2520L84%252056%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%25230b1220%2522%2520stroke-width%253D%252212.5%2522%2520stroke-linecap%253D%2522round%2522%2520stroke-linejoin%253D%2522round%2522%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<style id="vbk-v9-alignment">
+/* V9 alignment: login + app all devices */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+img,video,canvas,svg{max-width:100%}
+#authScreen:not(.hidden){display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100dvh;max-height:none!important;overflow-y:auto;overflow-x:hidden;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))!important;gap:14px}
+#authScreen .vbk-login-hero,#authScreen .vbk-login-card{width:min(460px,100%)!important;max-width:460px!important;margin-inline:auto!important;flex:0 0 auto}
+#authScreen .vbk-login-hero{margin-top:auto}
+#authScreen .vbk-login-card{margin-bottom:auto;max-height:none!important;overflow:visible!important;padding:24px!important}
+.vbk-login-hero-row{justify-content:center!important;padding-inline:44px}
+.vbk-login-brand{justify-content:center;text-align:left;min-width:0}
+.vbk-login-logo-wrap{flex:0 0 auto;overflow:visible!important}
+.vbk-login-logo-wrap img,.vbk-login-logo-wrap svg{width:100%;height:100%;object-fit:contain}
+#authScreen input:not([type=checkbox]):not([type=hidden]),#authScreen select{min-height:52px;font-size:16px!important;width:100%}
+#btnMainLoginSubmit{min-height:56px;width:100%!important}
+#authTab_login,#authTab_signup{flex:1 1 0;min-height:48px}
+@media(max-width:480px){#authScreen{padding-inline:12px!important;gap:10px}#authScreen .vbk-login-card{padding:18px!important;border-radius:24px!important}.vbk-login-hero-row{padding-inline:38px}.vbk-login-logo-wrap{width:62px!important;height:62px!important}}
+@media(min-width:641px) and (max-width:1024px){#authScreen .vbk-login-hero,#authScreen .vbk-login-card{width:min(520px,100%)!important;max-width:520px!important}}
+@media(min-width:1025px){#authScreen .vbk-login-hero,#authScreen .vbk-login-card{width:min(480px,100%)!important;max-width:480px!important}}
+@media(max-height:700px){#authScreen .vbk-login-hero{margin-top:0}.vbk-login-logo-wrap{width:58px!important;height:58px!important}#authScreen .vbk-login-card{padding:16px!important}}
+/* app general */
+body{overflow-x:clip}
+[class*="modal"],[role=dialog]{max-width:100vw}
+table{display:block;max-width:100%;overflow-x:auto}
+@media(max-width:640px){button,input,select{min-height:44px}}
+</style><style id="vbk-v10-login-smooth">
+/* V10 smooth only: login-before animation GPU transform/opacity, design/function same */
+html body #splashScreen{contain:layout paint style;animation:vbkV10SplashHide .28s ease-out 1.62s forwards!important}
+@keyframes vbkV10SplashHide{to{opacity:0;visibility:hidden;pointer-events:none}}
+html body #splashScreen #vbkTrainWrap{animation:v5StoreZoomIn 1.55s cubic-bezier(.22,.9,.3,1) 0s both!important;will-change:transform,opacity;transform:translateZ(0);backface-visibility:hidden}
+html body #splashScreen #v5StoreSvg .s5-door-l{animation:v5DoorOpenL .95s cubic-bezier(.22,1,.36,1) .35s both!important;will-change:transform}
+html body #splashScreen #v5StoreSvg .s5-door-r{animation:v5DoorOpenR .95s cubic-bezier(.22,1,.36,1) .35s both!important;will-change:transform}
+html body #splashScreen #vbkLoadLogo,html body #splashScreen #vbkLoadCart,html body #splashScreen .vbkLoadProd{will-change:transform,opacity;backface-visibility:hidden}
+/* auth backdrop: background-position paint -> transform only */
+html body #authScreen::before{animation:vbkV10GradientMove 12s ease-in-out infinite alternate!important;will-change:transform;transform:translate3d(-2%,0,0)}
+@keyframes vbkV10GradientMove{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,1%,0)}}
+html body #authScreen::after{will-change:transform,opacity;transform:translateZ(0)}
+html body .vbk-login-fx::before{filter:blur(18px)!important;will-change:transform;transform:translateZ(0)}
+html body .vbk-login-fx::after{will-change:opacity}
+html body .vbk-aurora-ribbon{filter:blur(36px)!important;will-change:transform;transform:translateZ(0)}
+/* orbs: no scale repaint on blurred layer, translate only */
+html body .vbk-login-orb{filter:blur(30px)!important;will-change:transform;transform:translateZ(0);contain:paint}
+@keyframes vbkOrbFloat{from{transform:translate3d(0,0,0)}to{transform:translate3d(26px,34px,0)}}
+html body .vbk-login-float{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:transform;transform:translateZ(0)}
+@keyframes vbkFloatY{from{transform:translate3d(0,-8px,0) rotate(-4deg)}to{transform:translate3d(0,12px,0) rotate(5deg)}}
+html body .vbk-login-logo-wrap{will-change:transform;transform:translateZ(0)}
+@keyframes vbkLogoFloat{from{transform:translate3d(0,-4px,0)}to{transform:translate3d(0,6px,0)}}
+html body .vbk-login-logo-wrap::before{will-change:transform}
+html body .vbk-login-logo-wrap::after{filter:none!important;will-change:transform,opacity}
+html body .vbk-login-card{backdrop-filter:blur(10px) saturate(1.15)!important;-webkit-backdrop-filter:blur(10px) saturate(1.15)!important;transform:translateZ(0)}
+html body .vbk-login-card::before{will-change:transform}
+/* pause heavy on phone / lite / hidden tab (existing vbk-tab-hidden) */
+@media(max-width:768px){
+ html body .vbk-login-orb.o3,html body .vbk-aurora-ribbon{display:none!important}
+ html body .vbk-login-card{backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+ html body .vbk-login-fx::before{filter:blur(12px)!important}
+}
+html.vbk-perf-lite body .vbk-login-orb,html.vbk-perf-lite body .vbk-aurora-ribbon,html.vbk-perf-lite body .vbk-login-fx::before{animation-play-state:paused!important}
+html.vbk-tab-hidden body #authScreen::before,html.vbk-tab-hidden body #authScreen::after,html.vbk-tab-hidden body .vbk-login-orb,html.vbk-tab-hidden body .vbk-login-float,html.vbk-tab-hidden body .vbk-login-logo-wrap,html.vbk-tab-hidden body .vbk-login-logo-wrap::before,html.vbk-tab-hidden body .vbk-login-card::before{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){html body #splashScreen{animation-duration:.01s!important;animation-delay:.01s!important}}
+</style>
 </head>
 
 <body data-vbk-theme="sovereign_noir" class="min-h-screen flex flex-col">
