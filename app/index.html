@@ -65665,8 +65665,8 @@ html body #vbkUT_photos{display:none!important}
 </script>
 
 
-<!-- V28: Bill Cart single total + Go to Bill products render + Google-style intro (max 2s) -->
-<style id="vbk-v28-cart-intro-fix">
+<!-- V28: Bill Cart single total + Go to Bill products render; V31: original starting intro restored -->
+<style id="vbk-v28-cart-fix">
 /* One total only: original Total row (with Extra controls) stays,
    duplicate "Cart Total" inside Go to Bill bar hides. */
 html body #vbkGoToBillBar>div:first-child{display:none!important}
@@ -65677,24 +65677,8 @@ html body #vbkMainBillCartCard{scroll-margin-top:84px!important}
 html body #cartItemsList{display:block!important;visibility:visible!important;opacity:1!important;max-height:46vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
 html body #gtbItemsBox{display:grid!important;visibility:visible!important;opacity:1!important;max-height:38vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
 html body #gtbItemsBox .gtb-item-row{display:flex!important;visibility:visible!important;opacity:1!important;color:#f8fafc!important}
-/* Old heavy 3s intro off — clean intro below replaces it */
-html body #v9Intro{display:none!important;opacity:0!important;pointer-events:none!important}
-/* Google / Material professional intro: clean white, logo, name, progress */
-#vbkIntroV28{position:fixed;inset:0;z-index:99999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));background:#ffffff;color:#202124;font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;box-sizing:border-box;opacity:1;transition:opacity .28s ease;contain:layout paint}
-#vbkIntroV28.v28-out{opacity:0;pointer-events:none}
-#vbkIntroV28 .v28-logo{width:88px;height:88px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:#ffffff;border:1px solid #e8eaed;box-shadow:0 1px 2px rgba(60,64,67,.18),0 12px 32px -12px rgba(60,64,67,.28);animation:v28LogoIn .62s cubic-bezier(.2,0,0,1) both;will-change:transform,opacity}
-#vbkIntroV28 .v28-name{margin-top:22px;font-size:clamp(28px,6vw,40px);font-weight:500;letter-spacing:-.01em;line-height:1.15;color:#202124;animation:v28FadeUp .55s cubic-bezier(.2,0,0,1) .18s both}
-#vbkIntroV28 .v28-name b{font-weight:700;color:#137333}
-#vbkIntroV28 .v28-tag{margin-top:8px;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#5f6368;animation:v28FadeUp .55s cubic-bezier(.2,0,0,1) .32s both}
-#vbkIntroV28 .v28-bar{margin-top:30px;width:min(220px,64vw);height:4px;border-radius:99px;background:#e8eaed;overflow:hidden;animation:v28FadeUp .5s ease .42s both}
-#vbkIntroV28 .v28-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1a73e8,#34a853 55%,#f9ab00);animation:v28Bar 1.05s cubic-bezier(.2,0,0,1) .35s forwards}
-#vbkIntroV28 .v28-foot{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));font-size:12px;font-weight:500;letter-spacing:.04em;color:#80868b;animation:v28FadeUp .55s ease .5s both}
-@keyframes v28LogoIn{from{opacity:0;transform:scale(.82) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
-@keyframes v28FadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes v28Bar{to{width:100%}}
-@media(prefers-reduced-motion:reduce){#vbkIntroV28 .v28-logo,#vbkIntroV28 .v28-name,#vbkIntroV28 .v28-tag,#vbkIntroV28 .v28-bar,#vbkIntroV28 .v28-foot{animation-duration:.01s!important;animation-delay:0s!important}#vbkIntroV28 .v28-bar i{animation-duration:.01s!important;animation-delay:0s!important;width:100%}}
 </style>
-<script id="vbk-v28-cart-intro-fix-js">
+<script id="vbk-v28-cart-fix-js">
 (function(){
   'use strict';
   function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -65768,40 +65752,6 @@ html body #v9Intro{display:none!important;opacity:0!important;pointer-events:non
     }
   },1200);
 
-  /* Old intro restore, Google professional style, before login, max 2s */
-  function killOldIntro(){
-    var old=document.getElementById('v9Intro');
-    if(old)old.remove();
-  }
-  killOldIntro();
-  var killTimer=setInterval(killOldIntro,100);
-  setTimeout(function(){clearInterval(killTimer);killOldIntro();},3200);
-
-  if(!document.getElementById('vbkIntroV28')){
-    var ov=document.createElement('div');
-    ov.id='vbkIntroV28';
-    ov.setAttribute('role','status');
-    ov.setAttribute('aria-label','VSmart Store loading');
-    ov.innerHTML=
-      '<div class="v28-logo"><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><path d="M11 20 L27 9 L43 20" stroke="#f9ab00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 25 L27 44 L38 25" stroke="#137333" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'+
-      '<div class="v28-name"><b>VSmart</b> Store</div>'+
-      '<div class="v28-tag">Speak · Bill · Grow</div>'+
-      '<div class="v28-bar"><i></i></div>'+
-      '<div class="v28-foot">VBK Technology and Automation</div>';
-    document.body.appendChild(ov);
-    var done=false;
-    function finishIntro(){
-      if(done)return;done=true;
-      ov.classList.add('v28-out');
-      window.VSMART_INTRO_DONE=true;
-      try{window.dispatchEvent(new CustomEvent('vsmart-intro-complete',{detail:{duration:1.8}}));}catch(e){}
-      setTimeout(function(){if(ov.parentNode)ov.remove();},300);
-    }
-    ov.addEventListener('click',finishIntro);
-    ov.addEventListener('touchend',finishIntro,{passive:true});
-    setTimeout(finishIntro,1550);
-    setTimeout(function(){if(ov.parentNode)ov.remove();},2000);
-  }
 })();
 </script>
 
