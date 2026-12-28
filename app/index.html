@@ -9671,6 +9671,7 @@
                 delete copy.activeSessionToken;
                 delete copy.disabled;
                 delete copy.deactivated;
+                delete copy.cart; delete copy.parallelCarts; delete copy.heldBills; delete copy.extraCharge;
                 if (Array.isArray(copy.products)) {
                     copy.products = copy.products.map(p => {
                         if (!p || typeof p !== 'object') return p;
@@ -10535,6 +10536,7 @@
                             mergedUser.sales = Array.from(byId.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
                         }
 
+                        if (Array.isArray(existingLocal.cart)) mergedUser.cart = existingLocal.cart; if (existingLocal.parallelCarts) mergedUser.parallelCarts = existingLocal.parallelCarts; if (Array.isArray(existingLocal.heldBills)) mergedUser.heldBills = existingLocal.heldBills; if (existingLocal.extraCharge != null) mergedUser.extraCharge = existingLocal.extraCharge;
                         usersDb[targetUid] = mergedUser;
                         if (currentUser && currentUser.uniqueId === targetUid) currentUser = mergedUser;
                         hydratedResultUser = mergedUser;
@@ -15504,7 +15506,7 @@
             const arr = prods.filter(p => (activeCat === 'All' || inferLooseProductCategory(p) === activeCat) && p.name.toLowerCase().includes(q));
             const grid = document.getElementById('simpleProductGrid');
             if (!grid) return;
-            grid.innerHTML = arr.length ? arr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart(${p.id}, 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${p.name}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
+            grid.innerHTML = arr.length ? arr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart('${String(p.id).replace(/'/g, '')}', 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${p.name}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
         }
         function toggleLooseCalc() { setSimpleTab('loose'); populateLooseDropdown(); }
         window._looseCatFilter = 'All';
@@ -15604,9 +15606,9 @@
             let existing = null;
             if (!isDiscountOrBag) {
                 if (!entry.isOverridePrice && !isSyntheticPid) {
-                    existing = cart.find(c => String(c.productId) === pidStr && !c.isOverridePrice);
+                    existing = cart.find(c => String(c.productId) === pidStr && !c.isOverridePrice && Boolean(c.isLooseWeight) === Boolean(entry.isLooseWeight));
                 }
-                if (!existing && !entry.isOverridePrice && baseNorm.length >= 2) {
+                if (!existing && !entry.isOverridePrice && isSyntheticPid && baseNorm.length >= 2) {
                     existing = cart.find(c => {
                         const cPid = String(c.productId || '');
                         if (cPid.startsWith('DISC-') || cPid.startsWith('BAG-') || c.isOverridePrice) return false;
@@ -57371,10 +57373,9 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
 
       // Debounced persistence & background sync
       clearTimeout(_saveTimer);
-      _saveTimer = setTimeout(function () {
-        if (typeof saveUser === 'function') saveUser();
-        if (typeof window.renderFsBillCart === 'function') window.renderFsBillCart();
-      }, 220);
+      if (typeof saveUser === 'function') saveUser();
+      if (typeof window.renderFsBillCart === 'function') window.renderFsBillCart();
+      if (typeof window.renderCart === 'function') window.renderCart();
     };
     fastAdd._v8Fast = true;
     window.fsAddProductToCart = fastAdd;
@@ -65639,6 +65640,29 @@ html body #simpleProductGrid>button>div{min-width:0!important}
 html body #vbkUT_photos{display:none!important}
 </style>
 
+
+<script id="vbkV27CartGuard">
+(function(){
+ function dedupeIds(){try{var u=window.currentUser;if(!u||!Array.isArray(u.products))return;var seen={},changed=false;
+  u.products.forEach(function(p,i){if(!p)return;var id=String(p.id==null?'':p.id);
+   if(!id||seen[id]){p.id='v27-'+Date.now()+'-'+i+'-'+Math.floor(Math.random()*1e6);changed=true}else seen[id]=1});
+  if(changed&&typeof saveUser==='function')saveUser();}catch(e){}}
+ function qtyOf(pid){var u=window.currentUser;if(!u||!Array.isArray(u.cart))return 0;
+  return u.cart.filter(function(c){return String(c.productId)===String(pid)}).reduce(function(a,c){return a+Number(c.qty||0)},0)}
+ function wrapAdd(){if(typeof window.addToCart!=='function'||window.addToCart._v27)return;var o=window.addToCart;
+  var w=function(pid,qty){dedupeIds();var q=Number(qty||1);if(!(q>0))q=1;var before=qtyOf(pid);
+   var r=o.call(this,pid,q);
+   if(qtyOf(pid)<before+q-1e-9){var u=window.currentUser;var p=u&&u.products&&u.products.find(function(x){return String(x.id)===String(pid)});
+    if(p&&typeof window.vbkMergeOrPushCartItem==='function'){u.cart=u.cart||[];
+     window.vbkMergeOrPushCartItem(u.cart,{productId:p.id,name:p.name,qty:q,price:Number(p.sell||0),buy:Number(p.buy||0),_baseProductName:p.name});
+     if(typeof saveUser==='function')saveUser();if(typeof renderAll==='function')renderAll();}}
+   return r};
+  w._v27=1;w._vbkRates=o._vbkRates;w._u3d=o._u3d;window.addToCart=w;}
+ function init(){dedupeIds();wrapAdd()}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ setInterval(init,2000);
+})();
+</script>
 </body>
 
 </html>
