@@ -62527,7 +62527,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 
-<!-- VBK VTeam v22 : Cashier / Stock Updater / Cashier Manager / Owner --> : Cashier / Stock Updater / Cashier Manager / Owner -->
+<!-- VBK VTeam v23 : Cashier / Stock Updater / Cashier Manager / Owner --> : Cashier / Stock Updater / Cashier Manager / Owner -->
 <style>
 body[data-vbk-role="cashier"]{--role-accent:#0ea5e9}body[data-vbk-role="stock"]{--role-accent:#22c55e}
 body[data-vbk-role="manager"]{--role-accent:#a855f7}body[data-vbk-role="owner"]{--role-accent:#10b981}
@@ -62581,17 +62581,18 @@ function renderBar(){const bar=document.getElementById('vbkRoleBar');if(!bar)ret
  if(sig===_barSig&&bar.style.display==='flex')return;_barSig=sig;bar.style.display='flex';
  bar.innerHTML='<span>'+esc(ROLES[a.role]||a.role)+' • '+esc(a.id)+(a.counter?' • Counter '+esc(a.counter):'')+'</span>'+
  '<button onclick="vbkRoles.open()">📋 My Work</button>'+
- (a.role!=='owner'?'<button onclick="vbkRoles.returns()">↩️ Returns</button>':'')+
+ ((a.role==='cashier'||a.role==='manager')?'<button onclick="vbkRoles.returns()">↩️ Returns</button>':'')+
  '<button onclick="vbkRoles.syncNow()">☁️ Sync ('+db.queue.length+' waiting)</button>'+
  (session&&session.shiftId?'<button onclick="vbkRoles.closeShift()">⏹ Close Shift</button>':'')+
  (session?'<button onclick="vbkRoles.staffLogout()">Logout</button>':'');}
-const FORBID={cashier:['vteam','stock update','add product','edit stock','delete stock','analysis','b2b','my store','settings','profit'],
- stock:['vteam','checkout','bill cart','voice billing','barcode billing','photo ai','customer book','kadan','analysis','b2b','my store','settings','profit'],
- manager:['vteam','checkout','bill cart','add product','edit stock','delete stock','stock update','my store','voice billing','barcode billing','photo ai','customer book','kadan','settings']};
-function gate(){const r=session&&session.role;if(!r)return;const words=FORBID[r]||[];
+const FORBID={cashier:['vteam','stock update','add product','edit stock','delete stock','analysis','b2b','my store','settings','profit','advance'],
+ stock:['vteam','checkout','bill cart','voice billing','barcode billing','photo ai','customer book','kadan','analysis','b2b','my store','settings','profit','simple','billing','history'],
+ manager:['vteam','checkout','bill cart','add product','edit stock','delete stock','stock update','my store','voice billing','barcode billing','photo ai','customer book','kadan','settings','simple','billing']};
+const FORBID_EXACT={stock:['stocks'],manager:['stocks'],cashier:[]};
+function gate(){const r=session&&session.role;if(!r)return;const words=FORBID[r]||[];const exact=FORBID_EXACT[r]||[];
  document.querySelectorAll('button,a,[role=button]').forEach(el=>{if(el.closest('#vbkRoleBar,#vbkRoleModal,#vbkStaffLogin'))return;
   const t=(el.textContent||'').trim().toLowerCase();
-  if(t&&words.some(w=>t===w||t.startsWith(w))){el.dataset.vbkGated='1';el.style.display='none';}
+  if(t&&(exact.includes(t)||words.some(w=>t===w||t.startsWith(w)))){el.dataset.vbkGated='1';el.style.display='none';}
   else if(el.dataset.vbkGated){delete el.dataset.vbkGated;el.style.display='';}});}
 let _gateT=0;new MutationObserver(()=>{if(!session||_gateT)return;_gateT=setTimeout(()=>{_gateT=0;gate()},250)}).observe(document.documentElement,{childList:true,subtree:true});
 /* ---- staff login panel on auth screen ---- */
@@ -62604,6 +62605,11 @@ function injectStaffLogin(){const btn=document.getElementById('btnMainLoginSubmi
  const wrap=btn.closest('.vbk-login-btn-wrap')||btn;wrap.insertAdjacentElement('afterend',d);
  document.getElementById('vbkAreYouTeam').onclick=function(){const f=document.getElementById('vbkTeamForm');f.style.display=f.style.display==='none'?'block':'none';if(f.style.display==='block')document.getElementById('vbkStaffId').focus();};}
 setInterval(()=>{injectStaffLogin();if(window.currentUser&&!db.ownerId){db.ownerId=String(currentUser.uniqueId||currentUser.id||currentUser.userId||'');save()}setRoleTheme()},1500);
+function roleHome(role){
+ if(role==='cashier'){if(typeof setAppMode==='function')setAppMode('simple');}
+ else if(role==='stock'){if(typeof setAppMode==='function')setAppMode('advance');open('stock');}
+ else if(role==='manager'){if(typeof setAppMode==='function')setAppMode('advance');open('manager');}
+ gate();}
 async function staffLogin(){const id=document.getElementById('vbkStaffId').value.trim(),pw=document.getElementById('vbkStaffPw').value;
  const acc=db.accounts.find(a=>a.id.toLowerCase()===id.toLowerCase()&&a.active!==false);
  const msg=document.getElementById('vbkStaffMsg');
@@ -62614,7 +62620,7 @@ async function staffLogin(){const id=document.getElementById('vbkStaffId').value
  sessionStorage.setItem(SESS,JSON.stringify(session));window.currentUser=owner;
  audit('login',ROLES[acc.role]+' login');
  if(typeof openMainApp==='function')openMainApp();setRoleTheme();
- if(db.settings.shiftWise)startShiftPrompt();else if(acc.role==='stock'&&typeof openStocks==='function')setTimeout(openStocks,600);}
+ if(db.settings.shiftWise)startShiftPrompt();else setTimeout(()=>roleHome(acc.role),600);}
 function staffLogout(){audit('logout','');session=null;sessionStorage.removeItem(SESS);location.reload()}
 function startShiftPrompt(){openModal('<h2>▶️ Start Shift</h2><p>'+esc(ROLES[session.role])+' • '+esc(session.id)+'</p>'+
  '<input id="shName" placeholder="Your name" value="'+esc(session.name||'')+'">'+
@@ -62625,7 +62631,7 @@ function startShift(){const name=document.getElementById('shName').value.trim();
   openingCash:Number((document.getElementById('shCash')||{}).value||0),closingCash:null,cashRefunds:0};
  db.shifts.unshift(sh);session.shiftId=sh.id;session.name=name;sessionStorage.setItem(SESS,JSON.stringify(session));
  audit('shift_start',name);closeModal();setRoleTheme();
- if(session.role==='stock'&&typeof openStocks==='function')setTimeout(openStocks,400);}
+ setTimeout(()=>roleHome(session.role),400);}
 function closeShift(){const sh=db.shifts.find(s=>s.id===session.shiftId);if(!sh)return;
  const bills=myBills().filter(b=>b._shiftId===sh.id);const cash=bills.filter(b=>/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0)-Number(sh.cashRefunds||0);
  const expected=Number(sh.openingCash||0)+cash;
@@ -62664,10 +62670,11 @@ function openModal(html){const card='<div class="vbkRoleCard" style="margin:0;ma
 function openInline(tab,hostId){inlineHost=document.getElementById(hostId||'vbkRolesInlineHost');open(tab||'store')}
 function openInlineOrModal(tab){if(inlineHost&&document.body.contains(inlineHost))open(tab);else{inlineHost=null;open(tab)}}
 function closeModal(){document.getElementById('vbkRoleModal').style.display='none';if(inlineHost){inlineHost.innerHTML='';inlineHost=null}}
-function tabs(active){const a=actor();let t=[['work','My Work'],['returns','Returns']];
- if(a.role==='stock'||a.role==='owner'||a.role==='manager')t.push(['stock','Stock Arrivals/History']);
- if(a.role==='manager'||a.role==='owner')t.push(['manager','All Counters']);
- if(a.role==='owner')t.push(['store','VTeam'],['cashierHistory','🔒 Cashier History']);
+function tabs(active){const a=actor();let t=[];
+ if(a.role==='cashier')t=[['work','🧾 Billing / My Work'],['returns','↩️ Returns']];
+ else if(a.role==='stock')t=[['stock','📦 Stock Update / Check Stocks'],['work','📋 My Work']];
+ else if(a.role==='manager')t=[['manager','🧑‍💼 All Counters'],['stock','📦 Stocks Overview / Events'],['returns','↩️ Returns']];
+ else t=[['work','My Work'],['returns','Returns'],['stock','Stock Arrivals/History'],['manager','All Counters'],['store','VTeam'],['cashierHistory','🔒 Cashier History']];
  return '<div class="vbkRoleTabs">'+t.map(x=>'<button class="'+(x[0]===active?'on':'')+'" onclick="vbkRoles.openInlineOrModal(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
 function billRow(b,showPay){return '<div class="vbkRoleRow"><b>'+esc(b.id)+'</b> • '+esc(b.time||new Date(b.ts||0).toLocaleString())+
  ' • Cashier '+esc(b._cashierId||'owner')+' • Counter '+esc(b._counter||'-')+
@@ -62680,7 +62687,13 @@ function open(tab){tab=tab||(actor().role==='owner'?'store':'work');const a=acto
  if(tab==='stock')return stockPanel();
  if(tab==='cashierHistory')return cashierHistoryPanel();
  const bills=myBills();const rets=db.returns.filter(r=>a.role!=='cashier'||r.cashierId===a.id);
- openModal('<h2>'+esc(ROLES[a.role])+' — '+esc(a.id)+'</h2>'+tabs('work')+
+ const quick=a.role==='cashier'
+  ?'<div class="vbkRoleGrid"><button class="vbkRoleBtn" onclick="vbkRoles.goBilling()">🧾 Billing Modes + Bill Cart</button><button class="vbkRoleBtn2" onclick="vbkRoles.goStocksView()">📦 Stocks View</button></div>'
+  :a.role==='stock'
+  ?'<div class="vbkRoleGrid"><button class="vbkRoleBtn" onclick="vbkRoles.open(\'stock\')">📦 Stock Update / Check Stocks</button><button class="vbkRoleBtn2" onclick="vbkRoles.goStockUpdate()">Open Full Stock Update</button></div>'
+  :a.role==='manager'
+  ?'<div class="vbkRoleGrid"><button class="vbkRoleBtn" onclick="vbkRoles.open(\'manager\')">🧑‍💼 All Counters</button><button class="vbkRoleBtn2" onclick="vbkRoles.open(\'stock\')">📦 Stocks Overview / Events</button></div>':'';
+ openModal('<h2>'+esc(ROLES[a.role])+' — '+esc(a.id)+'</h2>'+tabs('work')+quick+
  '<div class="vbkRoleGrid"><div class="vbkRoleRow">Bills<br><b>'+bills.length+'</b></div>'+
  '<div class="vbkRoleRow">Returns<br><b>'+rets.length+'</b></div>'+
  '<div class="vbkRoleRow">Waiting sync<br><b>'+db.queue.length+'</b></div></div>'+
@@ -62718,17 +62731,43 @@ function doReturn(){const id=document.getElementById('retBill').value;const b=sa
  if(mode==='Cash'){const sh=db.shifts.find(s=>s.id===a.shiftId);if(sh)sh.cashRefunds=Number(sh.cashRefunds||0)+amount;}
  db.returns.unshift(rec);if(typeof saveUser==='function')saveUser();
  audit('return',b.id+' '+money(amount)+' '+rec.condition);queue('return',rec);save();alert('Return saved ✅');returnsPanel()}
+function stockRows(prods){return prods.map(p=>{const qty=Number(p.stock||0),sell=Number(p.sell??p.price??0);
+ return '<div class="vbkRoleRow"><b>'+esc(p.name)+'</b> — <b>'+qty+'</b> '+esc(p.unit||'pcs')+
+ ' • Sell '+money(sell)+(p.buy?' • Buy '+money(p.buy):'')+
+ (p.category?' • '+esc(p.category):'')+(p.barcode?' • Barcode '+esc(p.barcode):'')+
+ (p.expiry?' • Expiry '+esc(p.expiry):'')+
+ (qty<=0?' • <b>EMPTY</b>':qty<10?' • <b>LOW</b>':'')+'</div>'}).join('')}
+function stockOverview(prods){const low=prods.filter(p=>Number(p.stock||0)>0&&Number(p.stock||0)<10);
+ const empty=prods.filter(p=>Number(p.stock||0)<=0);
+ const qty=prods.reduce((x,p)=>x+Number(p.stock||0),0);
+ const val=prods.reduce((x,p)=>x+Number(p.stock||0)*Number(p.sell??p.price??0),0);
+ return {low,empty,html:'<div class="vbkRoleGrid">'+
+ '<div class="vbkRoleRow">Total Items<br><b>'+prods.length+'</b></div>'+
+ '<div class="vbkRoleRow">Total Qty<br><b>'+qty+'</b></div>'+
+ '<div class="vbkRoleRow">Low Stock<br><b>'+low.length+'</b></div>'+
+ '<div class="vbkRoleRow">Empty<br><b>'+empty.length+'</b></div>'+
+ '<div class="vbkRoleRow">Stock Value (Sell)<br><b>'+money(val)+'</b></div></div>'}}
+function stockEvents(){const ev=[];
+ db.arrivals.forEach(r=>ev.push({ts:r.ts,html:'📥 <b>'+esc(r.item)+'</b> × '+r.qty+' from '+esc(r.from||'-')+' • by '+esc(r.by)}));
+ db.returns.forEach(r=>ev.push({ts:r.ts,html:'↩️ <b>'+esc(r.billId)+'</b> '+esc(r.condition)+' • '+r.items.map(i=>esc(i.name)+' × '+i.qty+' ('+esc(i.condition)+')').join(', ')+' • by '+esc(r.cashierId)}));
+ db.audit.filter(x=>/stock|arrival|return/i.test(x.action||'')).forEach(x=>ev.push({ts:x.ts,html:'🕘 <b>'+esc(x.action)+'</b> '+esc(x.detail||'')+' • by '+esc(x.actorId)}));
+ ev.sort((a,b)=>b.ts-a.ts);
+ return ev.slice(0,60).map(e=>'<div class="vbkRoleRow">'+e.html+'<br>'+new Date(e.ts).toLocaleString()+'</div>').join('')||'No stock events yet.'}
 function stockPanel(){const a=actor();const prods=(window.currentUser&&currentUser.products)||[];
- const low=prods.filter(p=>Number(p.stock||0)<10);
- openModal('<h2>📦 Stock Arrivals & History</h2>'+tabs('stock')+
- (a.role!=='manager'?'<h3>Received Stock</h3><div class="vbkRoleGrid"><input id="arrItem" placeholder="Item name (existing or new)">'+
+ const ov=stockOverview(prods);
+ const title=a.role==='manager'?'📦 Stocks Overview / Stock Events':a.role==='stock'?'📦 Stock Update / Check Stocks':'📦 Stock Arrivals & History';
+ openModal('<h2>'+title+'</h2>'+tabs('stock')+
+ '<h3>Stocks Overview</h3>'+ov.html+
+ (a.role!=='manager'?'<h3>Stock Update — Received Stock</h3><div class="vbkRoleGrid"><input id="arrItem" placeholder="Item name (existing or new)">'+
  '<input id="arrQty" type="number" placeholder="Quantity"><input id="arrFrom" placeholder="Where it came from">'+
  '<input id="arrPrice" type="number" placeholder="Sell price (new item)"></div>'+
  '<button class="vbkRoleBtn" onclick="vbkRoles.addArrival()">Add Received Stock</button>'+
- '<button class="vbkRoleBtn2" onclick="vbkRoles.close();if(typeof openStocks===\'function\')openStocks()">Open Full Stock Update</button>':'')+
- '<h3>Low Stock ('+low.length+')</h3>'+low.slice(0,30).map(p=>'<div class="vbkRoleRow">'+esc(p.name)+' — <b>'+p.stock+'</b></div>').join('')+
- '<h3>Recent Arrivals</h3>'+db.arrivals.slice(0,30).map(r=>'<div class="vbkRoleRow"><b>'+esc(r.item)+'</b> × '+r.qty+' from '+esc(r.from)+' • '+new Date(r.ts).toLocaleString()+' • '+esc(r.by)+'</div>').join('')+
- '<h3>Returned / Damaged</h3>'+db.returns.slice(0,30).map(r=>'<div class="vbkRoleRow">'+esc(r.billId)+' '+esc(r.condition)+': '+r.items.map(i=>esc(i.name)+' × '+i.qty+' ('+i.condition+')').join(', ')+'</div>').join(''))}
+ '<button class="vbkRoleBtn2" onclick="vbkRoles.goStockUpdate()">Open Full Stock Update</button>'
+ :'<button class="vbkRoleBtn2" onclick="vbkRoles.goStocksView()">Open Stocks Check</button>')+
+ '<h3>Recent Stocks</h3>'+(db.arrivals.slice(0,30).map(r=>'<div class="vbkRoleRow"><b>'+esc(r.item)+'</b> × '+r.qty+' from '+esc(r.from)+' • '+new Date(r.ts).toLocaleString()+' • '+esc(r.by)+'</div>').join('')||'No recent stock entries.')+
+ '<h3>Stock Update Event History</h3>'+stockEvents()+
+ '<h3>Low / Empty Stock ('+(ov.low.length+ov.empty.length)+')</h3>'+(stockRows([...ov.empty,...ov.low])||'No low stock.')+
+ '<h3>Full Stock Details ('+prods.length+')</h3>'+(stockRows(prods)||'No stock items.'))}
 function addArrival(){const item=document.getElementById('arrItem').value.trim(),qty=Number(document.getElementById('arrQty').value||0),
  from=document.getElementById('arrFrom').value.trim(),price=Number(document.getElementById('arrPrice').value||0);
  if(!item||qty<=0)return alert('Item + quantity needed');
@@ -62740,15 +62779,34 @@ function addArrival(){const item=document.getElementById('arrItem').value.trim()
 function managerPanel(){const showPay=actor().role==='owner'||db.settings.managerPayments;
  const bills=sales(),cash=bills.filter(b=>/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
  const online=bills.filter(b=>!/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
+ const prods=(window.currentUser&&currentUser.products)||[];const ov=stockOverview(prods);
+ const counters={};
+ db.accounts.filter(a=>a.role==='cashier').forEach(a=>{counters[a.counter||'C1']=counters[a.counter||'C1']||{bills:[],cashiers:new Set()};counters[a.counter||'C1'].cashiers.add(a.id)});
+ bills.forEach(b=>{const c=b._counter||'OWNER';counters[c]=counters[c]||{bills:[],cashiers:new Set()};counters[c].bills.push(b);if(b._cashierId)counters[c].cashiers.add(b._cashierId)});
+ db.shifts.forEach(sh=>{const c=sh.counter||'OWNER';counters[c]=counters[c]||{bills:[],cashiers:new Set()};counters[c].cashiers.add(sh.actorId)});
+ const counterCards=Object.keys(counters).sort().map(c=>{const x=counters[c];
+  const cc=x.bills.filter(b=>/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
+  const oo=x.bills.filter(b=>!/cash/i.test(b.mode||'')).reduce((s,b)=>s+Number(b.total||0),0);
+  const rets=db.returns.filter(r=>x.cashiers.has(r.cashierId));
+  const openSh=db.shifts.filter(sh=>(sh.counter||'OWNER')===c&&!sh.endTs);
+  return '<div class="vbkRoleRow"><b>Counter '+esc(c)+'</b> • Cashier: '+esc([...x.cashiers].join(', ')||'-')+
+  '<br>Bills: <b>'+x.bills.length+'</b> • Returns: <b>'+rets.length+'</b> • Open shifts: <b>'+openSh.length+'</b>'+
+  (showPay?'<br>Cash: <b>'+money(cc)+'</b> • Online: <b>'+money(oo)+'</b> • Total: <b>'+money(cc+oo)+'</b>':'<br>Payment details: Owner Allow OFF')+
+  (x.bills[0]?'<br>Last bill: '+esc(x.bills[0].id)+' • '+esc(x.bills[0].time||new Date(x.bills[0].ts||0).toLocaleString()):'')+'</div>'}).join('');
  openModal('<h2>🧑‍💼 All Counters</h2>'+tabs('manager')+
- '<div class="vbkRoleGrid"><div class="vbkRoleRow">Bills<br><b>'+bills.length+'</b></div>'+
+ '<div class="vbkRoleGrid"><div class="vbkRoleRow">Counters<br><b>'+Object.keys(counters).length+'</b></div>'+
+ '<div class="vbkRoleRow">Bills<br><b>'+bills.length+'</b></div>'+
  '<div class="vbkRoleRow">Returns<br><b>'+db.returns.length+'</b></div>'+
  (showPay?'<div class="vbkRoleRow">Cash<br><b>'+money(cash)+'</b></div><div class="vbkRoleRow">Online<br><b>'+money(online)+'</b></div>'
   :'<div class="vbkRoleRow">Payment details<br><b>Owner Allow OFF</b></div>')+'</div>'+
+ '<h3>Counter Details</h3>'+(counterCards||'No counters yet.')+
  (db.conflicts.length?'<h3>⚠️ Stock Conflicts</h3>'+db.conflicts.slice(0,10).map(c=>'<div class="vbkRoleRow">'+esc(c.product)+' need '+c.need+' stock '+c.stock+' by '+esc(c.by)+'</div>').join(''):'')+
- '<h3>Shifts</h3>'+db.shifts.slice(0,30).map(s=>'<div class="vbkRoleRow">'+esc(s.actorId)+' '+esc(s.name)+' • '+new Date(s.startTs).toLocaleString()+' → '+(s.endTs?new Date(s.endTs).toLocaleString():'open')+'</div>').join('')+
- '<h3>Bills</h3>'+bills.slice(0,50).map(b=>billRow(b,showPay)).join('')+
- '<h3>Stock Updater Entries</h3>'+db.arrivals.slice(0,30).map(r=>'<div class="vbkRoleRow">'+esc(r.item)+' × '+r.qty+' from '+esc(r.from)+' by '+esc(r.by)+'</div>').join(''))}
+ '<h3>Shifts</h3>'+db.shifts.slice(0,30).map(s=>'<div class="vbkRoleRow">'+esc(s.actorId)+' '+esc(s.name)+' • Counter '+esc(s.counter||'-')+' • '+new Date(s.startTs).toLocaleString()+' → '+(s.endTs?new Date(s.endTs).toLocaleString():'open')+'</div>').join('')+
+ '<h3>Bills — All Counters</h3>'+bills.slice(0,50).map(b=>billRow(b,showPay)).join('')+
+ '<h3>Stocks Overview / Check</h3>'+ov.html+
+ '<button class="vbkRoleBtn2" onclick="vbkRoles.open(\'stock\')">Open Stocks Overview / Events</button>'+
+ '<button class="vbkRoleBtn2" onclick="vbkRoles.goStocksView()">Open Stocks Check</button>'+
+ '<h3>Stock Updater — Stock Update Event History</h3>'+stockEvents())}
 function storePanel(){if(actor().role!=='owner')return open('work');
  openModal('<h2>👥 VTeam</h2>'+tabs('store')+
  '<label><input type="checkbox" id="setPay" style="width:auto" '+(db.settings.managerPayments?'checked':'')+'> Manager can see cash/online payments</label><br>'+
@@ -62804,7 +62862,10 @@ async function unlockCashierHistory(){/* verify against owner account if passwor
  const by={};sales().forEach(b=>{(by[b._cashierId||'owner']=by[b._cashierId||'owner']||[]).push(b)});
  document.getElementById('chBody').innerHTML=Object.keys(by).map(k=>'<h3>'+esc(k)+' ('+by[k].length+' bills, '+money(by[k].reduce((s,b)=>s+Number(b.total||0),0))+')</h3>'+
   by[k].slice(0,50).map(b=>billRow(b,true)).join('')).join('')||'No bills.'}
-window.vbkRoles={open,openInline,openInlineOrModal,close:closeModal,staffLogin,staffLogout,startShift,closeShift,finishShift,returns:returnsPanel,retItems,doReturn,
+function goBilling(){closeModal();if(typeof setAppMode==='function')setAppMode('simple');gate()}
+function goStocksView(){closeModal();if(typeof openAllStocksFullscreenModal==='function')openAllStocksFullscreenModal('stocks');gate()}
+function goStockUpdate(){closeModal();if(typeof setAppMode==='function')setAppMode('advance');if(typeof setAdvanceTab==='function')setAdvanceTab('scan');gate()}
+window.vbkRoles={open,openInline,openInlineOrModal,close:closeModal,staffLogin,staffLogout,startShift,closeShift,finishShift,returns:returnsPanel,retItems,doReturn,goBilling,goStocksView,goStockUpdate,
  addArrival,saveSettings,createId,editId,removeId,idDetail,unlockCashierHistory,syncNow:flushQueue};
 setRoleTheme();flushQueue();
 })();
