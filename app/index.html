@@ -63513,6 +63513,8 @@ window.vbkCreateLiveMic = function (o) {
     visibility:visible!important;
     opacity:1!important;
   }
+  .vt-ws-actions{display:grid;gap:6px;margin-top:auto;grid-template-columns:1fr 1fr}
+  @media (min-width:960px){.vt-ws-actions{grid-template-columns:1fr}}
   /* Hide owner-only chrome while inside a VTeam Workspace */
   body.vbk-vteam-active #mainApp {
     display: none !important;
@@ -64074,16 +64076,8 @@ window.vbkCreateLiveMic = function (o) {
     }
   };
 
-  window.vtCloseShiftAndLogout = async function () {
-    if (!confirm('Close your current shift and sign out?')) return;
-    var s = vtState.session;
-    if (s && s.cloud && getSb()) {
-      try { await getSb().rpc('vteam_close_shift_logout', { p_session_token: s.token }); } catch (_) {}
-    } else if (s && s.shift) {
-      loadLocal();
-      var found = vtState.shifts.find(function (x) { return x.id === s.shift.id; });
-      if (found) { found.status = 'closed'; found.ended_at = new Date().toISOString(); saveLocal(); }
-    }
+  // Close Shift thani, simple Logout thani (ella role-kum)
+  function vtExitWorkspace(msg) {
     restoreAllPortals();
     clearInterval(_shiftTimer);
     vtState.session = null;
@@ -64092,8 +64086,31 @@ window.vbkCreateLiveMic = function (o) {
     var ws = document.getElementById('vteamWorkspaceShell');
     if (ws) ws.classList.remove('open');
     document.getElementById('authScreen')?.classList.remove('hidden');
-    toast('Shift closed & logged out ✓', 'ok');
+    toast(msg, 'ok');
+  }
+
+  // CLOSE SHIFT: shift close aagum, apram login screen
+  window.vtCloseShift = async function () {
+    if (!confirm('Close your current shift?')) return;
+    var s = vtState.session;
+    if (s && s.cloud && getSb()) {
+      try { await getSb().rpc('vteam_close_shift_logout', { p_session_token: s.token }); } catch (_) {}
+    } else if (s && s.shift) {
+      loadLocal();
+      var found = vtState.shifts.find(function (x) { return x.id === s.shift.id; });
+      if (found) { found.status = 'closed'; found.ended_at = new Date().toISOString(); saveLocal(); }
+    }
+    vtExitWorkspace('Shift closed ✓');
   };
+
+  // LOGOUT: simple logout mattum, shift close aagaadhu (active-ave irukkum)
+  window.vtSimpleLogout = function () {
+    if (!confirm('Logout? Your shift will stay open.')) return;
+    vtExitWorkspace('Logged out ✓ Shift still open');
+  };
+
+  // Pazhaya combined name compatibility-kaga
+  window.vtCloseShiftAndLogout = window.vtCloseShift;
 
   // =========================================================================
   // OWNER VTEAM DASHBOARD: A. CREATE TEAM  |  B. ANALYSIS
@@ -64511,8 +64528,9 @@ window.vbkCreateLiveMic = function (o) {
           '<div id="vtWsRoleBadge" style="margin-top:2px"></div></div>' +
         '</div>' +
         '<nav class="vt-ws-nav" id="vtWsNav"></nav>' +
-        '<div style="margin-top:auto;display:grid;gap:6px">' +
-          '<button type="button" class="vt-btn vt-btn-danger" style="width:100%" onclick="window.vtCloseShiftAndLogout()">⏹ Close Shift &amp; Logout</button>' +
+        '<div class="vt-ws-actions">' +
+          '<button type="button" class="vt-btn vt-btn-danger" style="width:100%" onclick="window.vtCloseShift()">⏹ Close Shift</button>' +
+          '<button type="button" class="vt-btn" style="width:100%;background:rgba(255,255,255,.08);color:#e2e8f0;border:1px solid rgba(148,163,184,.4)" onclick="window.vtSimpleLogout()">🚪 Logout</button>' +
         '</div>' +
       '</aside>' +
       '<div class="vt-ws-main">' +
