@@ -65804,6 +65804,329 @@ html body #v9Intro{display:none!important;opacity:0!important;pointer-events:non
   }
 })();
 </script>
+
+<!-- V29: Open/login apram Simple/Advance blank fix — direct Billing render guard -->
+<script id="vbk-v29-blank-guard-js">
+(function(){
+  'use strict';
+  if(window.__vbkV29BlankGuard)return;
+  window.__vbkV29BlankGuard=true;
+
+  var forcing=false;
+  var lastUserNavAt=0;
+  var lastOpenAt=0;
+
+  function el(id){return document.getElementById(id);}
+  function visible(node){
+    if(!node||node.classList.contains('hidden'))return false;
+    var st;
+    try{st=window.getComputedStyle(node);}catch(e){return true;}
+    return st.display!=='none'&&st.visibility!=='hidden';
+  }
+  function loggedIn(){
+    try{return !!(typeof currentUser!=='undefined'&&currentUser);}catch(e){return !!window.currentUser;}
+  }
+  function teamOrPortalActive(){
+    if(visible(el('vteamWorkspaceShell')))return true;
+    if(visible(el('customerAdminPortalView')))return true;
+    if(visible(el('officialPortalView')))return true;
+    var cls=document.body?document.body.className:'';
+    if(/vbk-cashier-mode|vbk-role-cashier|vbk-emp-temp-mode/.test(cls))return true;
+    return false;
+  }
+  function appReady(){
+    var app=el('mainApp'),auth=el('authScreen');
+    return !!(app&&visible(app)&&!(auth&&visible(auth))&&loggedIn()&&!teamOrPortalActive());
+  }
+  function anyVisible(ids){
+    for(var i=0;i<ids.length;i++){if(visible(el(ids[i])))return true;}
+    return false;
+  }
+
+  /* Direct Simple -> Billing. Existing functions reuse; manual fallback
+     only if a wrapper left every view hidden. */
+  function forceBilling(){
+    if(forcing||!appReady())return false;
+    forcing=true;
+    try{
+      var home=el('royalHomeDashboard');
+      if(home)home.classList.add('hidden');
+      var cs=el('customersTopSec');if(cs)cs.classList.add('hidden');
+      var vs=el('vteamOwnerSec');if(vs)vs.classList.add('hidden');
+      try{if(typeof window.setAppMode==='function')window.setAppMode('simple');}catch(e){}
+      try{if(typeof window.setSimpleTab==='function')window.setSimpleTab('billing');}catch(e){}
+      var sim=el('simpleView'),adv=el('advanceView'),bill=el('simSec_billing');
+      if(sim&&!visible(sim))sim.classList.remove('hidden');
+      if(adv)adv.classList.add('hidden');
+      if(home)home.classList.add('hidden');
+      if(bill&&!visible(bill)){
+        ['loose','stocks_ai','profit'].forEach(function(k){
+          var sec=el('simSec_'+k);if(sec)sec.classList.add('hidden');
+        });
+        bill.classList.remove('hidden');
+      }
+      try{if(typeof window.renderAll==='function')window.renderAll();}catch(e){}
+      return visible(sim)&&visible(bill);
+    }finally{forcing=false;}
+  }
+  window.vbkV29ForceBilling=forceBilling;
+
+  /* Advance visible aana ella section-um hidden-na (e.g. pazhaya
+     setAdvanceTab('customers') state) Analysis direct render. */
+  function fixAdvanceBlank(){
+    if(forcing||!appReady())return false;
+    var adv=el('advanceView');
+    if(!visible(adv))return false;
+    if(anyVisible(['advSec_analysis','advSec_scan','advSec_stocks','advSec_history','advSec_b2b']))return false;
+    forcing=true;
+    try{
+      try{if(typeof window.setAdvanceTab==='function')window.setAdvanceTab('analysis');}catch(e){}
+      var sec=el('advSec_analysis');
+      if(sec&&!visible(sec))sec.classList.remove('hidden');
+      try{if(typeof window.renderAll==='function')window.renderAll();}catch(e){}
+      return visible(sec);
+    }finally{forcing=false;}
+  }
+
+  function guard(){
+    if(forcing||!appReady())return;
+    var sim=el('simpleView'),adv=el('advanceView'),home=el('royalHomeDashboard');
+    var top=anyVisible(['customersTopSec','vteamOwnerSec']);
+    if(top)return;
+    if(visible(adv)){fixAdvanceBlank();return;}
+    if(visible(sim)){
+      if(!anyVisible(['simSec_billing','simSec_loose','simSec_stocks_ai','simSec_profit']))forceBilling();
+      return;
+    }
+    /* Home mattum visible (sections CSS hide = blank) illa
+       Simple+Advance rendu-me hidden-na direct Billing. */
+    forceBilling();
+  }
+  window.vbkV29BlankGuardCheck=guard;
+
+  /* User Advance/Customers/VTeam press panna guard avangala
+     Billing-ku thirumba izhukka koodadhu. */
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#btnSimpleMode,#btnAdvanceMode,#btnCustomersMode,#btnVTeamMode,[onclick*="setAppMode"],[onclick*="vtOpenTopTab"]'):null;
+    if(b)lastUserNavAt=Date.now();
+  },true);
+
+  /* Home = Simple Billing direct (blank home dashboard vendam). */
+  if(typeof window.showRoyalHomeDashboard==='function'&&!window.showRoyalHomeDashboard._v29){
+    var origHome=window.showRoyalHomeDashboard;
+    var homeWrap=function(){
+      if(appReady()){forceBilling();return;}
+      return origHome.apply(this,arguments);
+    };
+    homeWrap._v29=true;
+    window.showRoyalHomeDashboard=homeWrap;
+  }
+
+  /* Outermost openMainApp wrapper: pazhaya wrappers home-a
+     kaatunaalum, 120ms delayed home vandhaalum Billing dhaan. */
+  if(typeof window.openMainApp==='function'&&!window.openMainApp._v29){
+    var origOpen=window.openMainApp;
+    var openWrap=function(){
+      var r=origOpen.apply(this,arguments);
+      lastOpenAt=Date.now();
+      [0,80,220,600].forEach(function(ms){
+        setTimeout(function(){
+          if(lastUserNavAt>lastOpenAt)return;
+          forceBilling();
+        },ms);
+      });
+      return r;
+    };
+    openWrap._v29=true;
+    window.openMainApp=openWrap;
+  }
+
+  /* Blank guard: login/open apram mattum illa, eppo blank
+     state vandhaalum 500ms-kulla seri aagum. */
+  setInterval(guard,500);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(guard,300);});
+  else setTimeout(guard,300);
+})();
+</script>
+
+<!-- V29b: Simple active-na Advance categories hide + tab switch smooth fade, no layout jump -->
+<style id="vbk-v29b-tab-fade-css">
+/* Hidden view kandippa theriya koodadhu — pazhaya display rules override */
+html body #mainApp #simpleView.hidden,
+html body #mainApp #advanceView.hidden{display:none!important}
+/* Simple active-na Advance full hide (categories rail-um serthu),
+   Advance active-na Simple hide. Keezha scroll-la leak aagaadhu. */
+html body.vbk-v29-simple-active #mainApp #advanceView{display:none!important}
+html body.vbk-v29-advance-active #mainApp #simpleView{display:none!important}
+/* Tab switch: pazhaya slide/transform jump remove, fade mattum */
+@keyframes vbkV29Fade{from{opacity:.35}to{opacity:1}}
+html body #mainApp .tab-slide-in,
+html body #mainApp .mode-anim-left,
+html body #mainApp .mode-anim-right{
+  animation:vbkV29Fade .18s ease both!important;
+  transform:none!important;
+}
+html body #mainApp .vbk-v29-fade{animation:vbkV29Fade .18s ease both!important;transform:none!important}
+/* Scrollbar varadhu/poradhu layout shift create panna koodadhu */
+html{scrollbar-gutter:stable}
+@media(prefers-reduced-motion:reduce){
+  html body #mainApp .tab-slide-in,
+  html body #mainApp .mode-anim-left,
+  html body #mainApp .mode-anim-right,
+  html body #mainApp .vbk-v29-fade{animation-duration:.01s!important}
+}
+</style>
+<script id="vbk-v29b-tab-fade-js">
+(function(){
+  'use strict';
+  if(window.__vbkV29bTabFade)return;
+  window.__vbkV29bTabFade=true;
+  function el(id){return document.getElementById(id);}
+  function shown(node){return !!(node&&!node.classList.contains('hidden'));}
+  function intendedAdvance(){
+    var track=el('modeToggleTrack');
+    return !!(track&&track.classList.contains('is-advance'));
+  }
+  /* Ore nerathula ore view dhaan. Rendum visible-na intended
+     mode dhaan irukkum, innondhu hidden aagum. */
+  function syncMode(){
+    var sim=el('simpleView'),adv=el('advanceView');
+    if(!sim||!adv||!document.body)return;
+    if(shown(sim)&&shown(adv)){
+      if(intendedAdvance())sim.classList.add('hidden');
+      else adv.classList.add('hidden');
+    }
+    document.body.classList.toggle('vbk-v29-simple-active',shown(sim)&&!shown(adv));
+    document.body.classList.toggle('vbk-v29-advance-active',shown(adv)&&!shown(sim));
+  }
+  window.vbkV29SyncMode=syncMode;
+  function fade(node){
+    if(!node)return;
+    node.classList.remove('vbk-v29-fade');
+    void node.offsetWidth;
+    node.classList.add('vbk-v29-fade');
+    setTimeout(function(){node.classList.remove('vbk-v29-fade');},240);
+  }
+  /* Tab switch-la page scroll jump aaga koodadhu: position preserve,
+     Advance tab button scrollIntoView page-a izhukka koodadhu. */
+  function wrapSwitch(name,activeId){
+    var orig=window[name];
+    if(typeof orig!=='function'||orig._v29b)return;
+    var wrapped=function(){
+      var y=window.scrollY||window.pageYOffset||0;
+      var proto=window.HTMLElement&&HTMLElement.prototype;
+      var origScroll=proto?proto.scrollIntoView:null;
+      if(proto&&origScroll){
+        proto.scrollIntoView=function(opts){
+          if(this&&/^advModeTab_/.test(this.id||'')){
+            var rail=this.parentElement;
+            if(rail&&rail.scrollTo){
+              try{rail.scrollTo({left:Math.max(0,this.offsetLeft-(rail.clientWidth-this.clientWidth)/2),behavior:'smooth'});}catch(e){}
+            }
+            return;
+          }
+          return origScroll.apply(this,arguments);
+        };
+      }
+      var r;
+      try{r=orig.apply(this,arguments);}
+      finally{if(proto&&origScroll)proto.scrollIntoView=origScroll;}
+      syncMode();
+      var target=typeof activeId==='function'?activeId.apply(null,arguments):el(activeId);
+      fade(target);
+      requestAnimationFrame(function(){
+        var now=window.scrollY||window.pageYOffset||0;
+        if(Math.abs(now-y)>2)window.scrollTo(0,y);
+        syncMode();
+      });
+      return r;
+    };
+    wrapped._v29b=true;
+    window[name]=wrapped;
+  }
+  wrapSwitch('setAppMode',function(m){return el(m==='advance'?'advanceView':'simpleView');});
+  wrapSwitch('setSimpleTab',function(t){return el('simSec_'+t);});
+  wrapSwitch('setAdvanceTab',function(t){return el('advSec_'+t);});
+  syncMode();
+  setInterval(syncMode,300);
+})();
+</script>
+
+<!-- V29c: Views isolate — Advance options Simple-la theriya koodadhu, vice versa -->
+<style id="vbk-v29c-isolate-css">
+/* Simple active: Advance rail + ella Advance section-um hide,
+   engayavadhu relocate/clone aayirundhaalum theriyaadhu.
+   Customers top tab-la mount aana advSec_customers mattum exception
+   (adhu customersTopSec ulla irukkum, simple-active appodhu illa). */
+html body.vbk-v29-simple-active #mainApp .vbk-tab-rail-advance,
+html body.vbk-v29-simple-active #mainApp [id^="advModeTab_"],
+html body.vbk-v29-simple-active #mainApp [id^="advSec_"]:not(#advSec_customers){
+  display:none!important;
+}
+/* Advance active: Simple rail + ella Simple section-um hide */
+html body.vbk-v29-advance-active #mainApp .vbk-tab-rail-simple,
+html body.vbk-v29-advance-active #mainApp [id^="simTab_"],
+html body.vbk-v29-advance-active #mainApp [id^="simSec_"]{
+  display:none!important;
+}
+/* Customers / VTeam top tab active-na Simple+Advance rendu-me hide */
+html body.vbk-v29-top-active #mainApp #simpleView,
+html body.vbk-v29-top-active #mainApp #advanceView,
+html body.vbk-v29-top-active #mainApp .vbk-tab-rail-simple,
+html body.vbk-v29-top-active #mainApp .vbk-tab-rail-advance{
+  display:none!important;
+}
+</style>
+<script id="vbk-v29c-isolate-js">
+(function(){
+  'use strict';
+  if(window.__vbkV29cIsolate)return;
+  window.__vbkV29cIsolate=true;
+  function el(id){return document.getElementById(id);}
+  function shown(node){return !!(node&&!node.classList.contains('hidden'));}
+  /* Sections avanga view-kulla dhaan irukkanum. Portal/clone
+     veliya kondu poirundha thirumba ulla move pannu.
+     advSec_customers Customers tab mount exception. */
+  function isolate(){
+    var sim=el('simpleView'),adv=el('advanceView');
+    if(!sim||!adv)return;
+    ['simSec_billing','simSec_loose','simSec_stocks_ai','simSec_profit'].forEach(function(id){
+      var sec=el(id);
+      if(sec&&!sim.contains(sec))sim.appendChild(sec);
+    });
+    ['advSec_analysis','advSec_scan','advSec_stocks','advSec_history','advSec_b2b'].forEach(function(id){
+      var sec=el(id);
+      if(sec&&!adv.contains(sec))adv.appendChild(sec);
+    });
+    document.querySelectorAll('#mainApp .vbk-tab-rail-advance').forEach(function(rail){
+      if(!adv.contains(rail))adv.insertBefore(rail,adv.firstChild);
+    });
+    document.querySelectorAll('#mainApp .vbk-tab-rail-simple').forEach(function(rail){
+      if(!sim.contains(rail))sim.insertBefore(rail,sim.firstChild);
+    });
+    /* Top tab (Customers/VTeam) state body class sync */
+    var top=shown(el('customersTopSec'))||shown(el('vteamOwnerSec'));
+    if(document.body)document.body.classList.toggle('vbk-v29-top-active',top);
+    if(top){
+      sim.classList.add('hidden');
+      adv.classList.add('hidden');
+      if(document.body){
+        document.body.classList.remove('vbk-v29-simple-active','vbk-v29-advance-active');
+      }
+    }else if(typeof window.vbkV29SyncMode==='function'){
+      window.vbkV29SyncMode();
+    }
+  }
+  window.vbkV29IsolateViews=isolate;
+  /* Tab/mode switch apram udane isolate check */
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#btnSimpleMode,#btnAdvanceMode,#btnCustomersMode,#btnVTeamMode,[id^="simTab_"],[id^="advModeTab_"]'):null;
+    if(b){setTimeout(isolate,0);setTimeout(isolate,120);}
+  },true);
+  isolate();
+  setInterval(isolate,600);
+})();
+</script>
 </body>
 
 </html>
