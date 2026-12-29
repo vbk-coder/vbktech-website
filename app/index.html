@@ -66635,6 +66635,73 @@ window.addEventListener('storage',tick);
 })();
 </script>
 
+<!-- V99 ONLY: VTeam lock suthi chain real chain mari — interlocking oval links. Vera thodala. -->
+<style id="v99-vteam-real-chain">
+/* Real chain: links overlap and pass through each other, alternating
+   flat oval / edge-on oval like an actual metal chain, instead of
+   separated beads spread with space-between. */
+#btnVTeamMode.v86-vteam-locked .v86-chain,
+#btnVTeamMode.v86-unlocking .v86-chain{justify-content:center!important;height:20px!important;left:-16%!important;width:132%!important;filter:drop-shadow(0 4px 3px rgba(0,0,0,.9))!important}
+#btnVTeamMode.v86-vteam-locked .v86-chain-a{animation:v99ChainA 2.6s ease-in-out infinite!important}
+#btnVTeamMode.v86-vteam-locked .v86-chain-b{animation:v99ChainB 2.6s ease-in-out infinite!important}
+#btnVTeamMode .v86-chain .v86-link{position:relative!important;box-sizing:border-box!important;flex:0 0 auto!important;border-radius:999px!important;background:transparent!important;margin:0 -5px!important}
+/* Flat link: long oval lying along the chain. */
+#btnVTeamMode .v86-chain .v86-link:nth-child(odd){width:26px!important;height:15px!important;border:4.5px solid #c9971c!important;transform:rotate(-7deg)!important;z-index:2!important;box-shadow:inset 0 2px 2px rgba(255,248,220,.95),inset 0 -3px 3px rgba(60,35,0,.85),inset 3px 0 3px rgba(255,233,168,.55),inset -3px 0 3px rgba(60,35,0,.6),0 2px 3px rgba(0,0,0,.9)!important}
+/* Edge-on link: the next link turned 90 degrees, seen narrow and tall,
+   threaded through the flat links on both sides. */
+#btnVTeamMode .v86-chain .v86-link:nth-child(even){width:15px!important;height:20px!important;border:4.5px solid #e9c766!important;transform:rotate(6deg)!important;z-index:1!important;box-shadow:inset 2px 0 2px rgba(255,248,220,.95),inset -3px 0 3px rgba(60,35,0,.85),inset 0 3px 3px rgba(255,233,168,.5),inset 0 -3px 3px rgba(60,35,0,.6),0 2px 3px rgba(0,0,0,.9)!important}
+/* Cylindrical metal highlight on the top arc, dark shade on the bottom. */
+#btnVTeamMode .v86-chain .v86-link::before{content:"";position:absolute;inset:-4.5px;border:4.5px solid transparent;border-top-color:rgba(255,252,235,.95);border-left-color:rgba(255,233,168,.55);border-radius:999px;pointer-events:none}
+#btnVTeamMode .v86-chain .v86-link::after{content:"";position:absolute;inset:-4.5px;border:4.5px solid transparent;border-bottom-color:rgba(46,27,0,.9);border-right-color:rgba(92,58,0,.65);border-radius:999px;pointer-events:none}
+@keyframes v99ChainA{0%,100%{transform:translateY(-10px) rotate(-13deg) rotateX(8deg)}50%{transform:translateY(-11px) rotate(-12deg) rotateX(12deg)}}
+@keyframes v99ChainB{0%,100%{transform:translateY(4px) rotate(13deg) rotateX(-8deg)}50%{transform:translateY(3px) rotate(12deg) rotateX(-12deg)}}
+@media (max-width:480px){
+#btnVTeamMode .v86-chain .v86-link{margin:0 -4px!important}
+#btnVTeamMode .v86-chain .v86-link:nth-child(odd){width:21px!important;height:12px!important;border-width:3.5px!important}
+#btnVTeamMode .v86-chain .v86-link:nth-child(even){width:12px!important;height:16px!important;border-width:3.5px!important}
+#btnVTeamMode .v86-chain .v86-link::before,#btnVTeamMode .v86-chain .v86-link::after{inset:-3.5px;border-width:3.5px}
+}
+@media (prefers-reduced-motion:reduce){#btnVTeamMode.v86-vteam-locked .v86-chain{animation-duration:6s!important}}
+</style>
+<script id="v99-vteam-real-chain-js">
+(function(){
+'use strict';
+/* Enough links for the chain to wrap past both edges of the tab and
+   interlock with no gaps, on phone and desktop widths. */
+var LINKS=18,applying=false;
+function fill(){
+ var btn=document.getElementById('btnVTeamMode');if(!btn)return 0;
+ var total=0;
+ btn.querySelectorAll('.v86-chain').forEach(function(chain){
+  var links=chain.querySelectorAll('.v86-link');
+  total+=links.length;
+  if(links.length>=LINKS)return;
+  applying=true;
+  try{
+   for(var i=links.length;i<LINKS;i++){
+    var link=document.createElement('i');link.className='v86-link';
+    chain.appendChild(link);total++;
+   }
+  }finally{applying=false}
+ });
+ return total;
+}
+function watch(){
+ var btn=document.getElementById('btnVTeamMode');
+ if(!btn||btn.getAttribute('data-v99-chain')==='1')return;
+ btn.setAttribute('data-v99-chain','1');
+ if(window.MutationObserver){
+  new MutationObserver(function(){if(!applying)fill()})
+   .observe(btn,{childList:true,subtree:true});
+ }
+}
+window.__v99Test={fill:fill,links:LINKS};
+function tick(){watch();fill()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,900);
+})();
+</script>
+
 </body>
 
 </html>
