@@ -79168,6 +79168,448 @@ setInterval(function(){
 })();
 </script>
 
+
+<!-- V72 ONLY: app stabilize — hang less, tab intent lock, stable tabs/stocks, Tanglish to English. Vera mathala. -->
+<style id="vbk-v72-stabilize-css">
+  html{scrollbar-gutter:stable}
+  body{overflow-anchor:none}
+  /* Tab switch slide/cascade dhaan blink + thullal + forced reflow. Normal smooth fade mattum. */
+  html body .mode-anim-left,html body .mode-anim-right,
+  html body .tab-slide-in,html body .tab-slide-in>*{
+    animation:none!important;transform:none!important;opacity:1!important;
+  }
+  html body #simpleView,html body #advanceView,
+  html body #customersTopSec,html body #vteamOwnerSec{
+    overflow-anchor:none;contain:layout style;
+  }
+  /* Top tab stable: bounce/squash illa, height maaradhu, mela adikaadhu. */
+  html body #modeToggleTrack{contain:layout;min-height:52px}
+  html body #modeToggleTrack>button{
+    transform:none!important;transition:color .15s ease,background-color .15s ease!important;
+    will-change:auto!important;
+  }
+  html body #modeToggleTrack>#modeToggleThumb{transition:transform .18s ease!important;will-change:auto!important}
+  html body .tab-pill-btn{
+    transform:none!important;
+    transition:color .15s ease,background-color .15s ease,box-shadow .15s ease!important;
+    will-change:auto!important;
+  }
+  html body .tab-pill-btn:active{transform:none!important}
+  /* Stocks thullal: list height collapse aagaama reserve, cascade illa. */
+  html body #advSec_stocks{overflow-anchor:none}
+  html body #advSec_stocks .tab-slide-in,html body #advSec_stocks .tab-slide-in>*{
+    animation:none!important;transform:none!important;
+  }
+  /* Switch time + tab hidden time heavy animation pause — hang kammi. */
+  body.v72-switching #mainApp *:not(#modeToggleThumb),
+  body.v72-hidden #mainApp *{animation-play-state:paused!important}
+  @media(max-width:640px){
+    html body #modeToggleTrack{min-height:48px}
+  }
+</style>
+<script id="vbk-v72-stabilize-js">
+(function(){
+'use strict';
+if(window.__vbkV72Stabilize)return;window.__vbkV72Stabilize=true;
+var TOP={btnSimpleMode:'simple',btnAdvanceMode:'advance',btnCustomersMode:'customers',btnVTeamMode:'vteam'};
+var VIEW={simple:'simpleView',advance:'advanceView',customers:'customersTopSec',vteam:'vteamOwnerSec'};
+var ADV=['analysis','scan','stocks','history','b2b'];
+var intent='',intentAt=0,lastAnyClickAt=0,lastAdvanceTab='analysis';
+var assertCount=0,assertWindowAt=0,recovering=false;
+function el(id){try{return document.getElementById(id);}catch(e){return null;}}
+function now(){return Date.now();}
+function shown(n){return !!(n&&n.classList&&!n.classList.contains('hidden')&&(!n.style||n.style.display!=='none'));}
+
+/* ---------- Tanglish -> English (visible text + alerts mattum) ---------- */
+var PHRASES=[
+['No team members yet. Create Team-la member create pannunga.','No team members yet. Create a member in Create Team.'],
+['Member-a press pannunga — avanga work mattum ulla theriyum.','Press a member to see only their work.'],
+['Member-a press pannunga — total billing, bills, price, payment methods ellam ulla theriyum.','Press a member to see total billing, bills, prices and payment methods.'],
+['Member-a press pannunga — avanga numbers + work mattum ulla theriyum.','Press a member to see only their numbers and work.'],
+['Cashier-a press pannunga — avanga pota bills mattum ulla theriyum. Main Bills-la cashier bills varadhu.','Press a cashier to see only their bills. Cashier bills do not appear in Main Bills.'],
+['Updater-a press pannunga — avanga enna stock update pannanga-nu theriyum. Update panna stock Stocks-la automatic store aagum.','Press an updater to see what stock they updated. Updated stock is stored in Stocks automatically.'],
+['Shift mudinja keezha Close Shift press pannunga.','When the shift ends, press Close Shift below.'],
+['Indha member innum bill podala','This member has not made any bill yet'],
+['Indha cashier innum bill podala','This cashier has not made any bill yet'],
+['Indha stock updater innum stock update pannala','This stock updater has not updated any stock yet'],
+['Indha updater innum stock update pannala','This updater has not updated any stock yet'],
+['Innaiku innum bill podala','No bills yet today'],
+['Innaiku innum stock update pannala','No stock updates yet today'],
+['Innaiku payment details illa','No payment details today'],
+['Main bills illa. Cashier bills Cashier Bills tab-la irukku.','No main bills. Cashier bills are in the Cashier Bills tab.'],
+['No cashier bills yet. Cashier bill potta inga varum.','No cashier bills yet. They will appear here when a cashier makes a bill.'],
+['Cashier ID innum create pannala','Cashier ID not created yet'],
+['Stock Updater ID innum create pannala','Stock Updater ID not created yet'],
+['Operation odane update aagum','Updates immediately'],
+['Bill potta odane update aagum','Updates immediately after billing'],
+['Roles operation odane update aagum','Role activity updates immediately'],
+['Payment vandha odane update aagum','Updates immediately when payment is received'],
+['Stock update panna odane update aagum','Updates immediately after a stock update'],
+['Stock update panna odane theriyum','Shows immediately after a stock update'],
+['Avanga Stock Work','Their Stock Work'],['Avanga Bills','Their Bills'],['Avanga Shifts','Their Shifts'],
+['Payment details illa','No payment details'],['Items details illa','No item details'],
+['Shift history illa','No shift history'],
+['Browser settings-la Microphone Allow pannunga','Allow the microphone in browser settings'],
+['Live mic-ku Google Chrome use pannunga','Use Google Chrome for the live mic'],
+['Live mic-ku Google Chrome / Safari use pannunga','Use Google Chrome or Safari for the live mic'],
+['Barcode not clear (olunga theriyala)','Barcode is not clear'],
+['Barcode clear-aa theriyala','Barcode is not clear'],
+['Stock Update-la product photo illa!','No product photo in Stock Update!'],
+['Stock-la illa — enter rate to add','Not in stock — enter a rate to add'],
+['Stock-la illa','Not in stock'],['stock-la illa','not in stock'],
+['Stocks empty-aa iruku — Advance → Stock Update-la product add pannunga.','Stocks are empty — add products in Advance, then Stock Update.'],
+['Start press pannunga — mic open aagum, solla solla cart-la add aagum','Press Start — the mic opens and items are added to the cart as you speak'],
+['Stopped — Start press pannunga mic on panna','Stopped — press Start to turn on the mic'],
+['Stopped — Start press pannunga Stock AI on panna','Stopped — press Start to turn on Stock AI'],
+['Start press pannunga','Press Start'],
+['Mic paused — resume tap pannunga','Mic paused — tap to resume'],
+['Audio clear-aa kekkala — thirumba hold/tap panni pesunga','Audio was not clear — hold or tap and speak again'],
+['Hold panni pesunga — release panna udane billing aagum','Hold and speak — billing happens when you release'],
+['iOS Mic Recording ON — pesi mudichu Stop / Tap pannunga','iOS mic recording is on — press Stop or tap when you finish speaking'],
+['iOS Settings → Safari → Microphone & Dictation ON pannunga','Turn on Microphone and Dictation in iOS Settings, then Safari'],
+['Stable Mic ON — Solla solla accurate-aa bill aagum','Stable mic on — billing happens accurately as you speak'],
+['Microphone permission allow pannunga','Please allow microphone permission'],
+['Mic permission allow pannunga','Please allow mic permission'],
+['Solla solla words inga theriyum','Words will appear here as you speak'],
+['UPI Payment receive aagala. Bill cart safe-aa irukku.','UPI payment was not received. The bill cart is safe.'],
+['Photo-la irukkura actual products mattum count panni Stock Vault-oda compare panrom','Counting only the actual products in the photo and comparing with the Stock Vault'],
+['Cloud-la save aagala','Could not save to the cloud'],
+['Indha ID vera phone-la login aagaadhu','This ID will not log in on another phone'],
+['Enna venumnaalum kelunga','Ask anything'],['App doubt kelunga','Ask your app question'],
+['Stock epdi add pannurathu?','How do I add stock?'],['Stock epdi add panna?','How do I add stock?'],
+['Epdi use panrathu?','How do I use this?'],
+['Today reward already claimed! Naalaiku vaanga.','Today\u2019s reward is already claimed. Come back tomorrow.'],
+['Today 5 coins already claimed! Naalaiku vaanga.','Today\u2019s 5 coins are already claimed. Come back tomorrow.'],
+['Low stock illa pa','No low stock'],
+['retry pannunga','please retry'],['tap pannunga','tap'],['press pannunga','press'],
+['allow pannunga','please allow'],['photo edunga','take a photo'],['create pannunga','create'],
+['add pannunga','add'],['upload pannunga','upload'],['select pannunga','select'],
+['check pannunga','please check'],['type pannunga','type'],['enter pannunga','enter'],
+['Vendam','Remove'],['vendam','remove']
+];
+var WORDS={pannunga:'please do it',pannu:'do',panna:'do',pannala:'not done yet',panniten:'done',
+aagum:'will happen',aagaadhu:'will not happen',aagadhu:'will not happen',aagala:'did not happen',
+aagidum:'will be done',illa:'not available',illai:'not available',varum:'will come',varadhu:'will not come',
+theriyum:'will show',theriyala:'not clear',odane:'immediately',udane:'immediately',avanga:'their',
+indha:'this',apram:'then',appuram:'then',keezha:'below',keela:'below',mela:'above',seri:'okay',
+paaru:'see',paarunga:'please check',irukku:'is available',iruku:'is available',mudiyum:'can',
+mudiyaadhu:'cannot',mudiyathu:'cannot',mudiyala:'could not',thirumba:'again',marubadiyum:'again',
+ellam:'all',ellaame:'everything',konjam:'a little',pazhaya:'old',pudhu:'new',innum:'still',
+ipo:'now',ippo:'now',inga:'here',anga:'there',enna:'what',epdi:'how',sollunga:'please say',
+kudu:'give',kudunga:'please give',kelunga:'please ask',mudinja:'when finished',potta:'after adding',
+podala:'not added yet',vandha:'when received',edunga:'take',vechu:'keep',vachu:'keep',
+pesunga:'please speak',kekkala:'not heard clearly',seekaram:'soon',naalaiku:'tomorrow',innaiku:'today',
+vaanga:'come',thaan:'only',dhaan:'only',mattum:'only',romba:'very',nalla:'good',periya:'big',
+chinna:'small',veliya:'outside',ulla:'inside',mudhalla:'first',kidaikkum:'will be available',
+kidaikkala:'not found',aachu:'done',irundha:'if available',irundhaal:'if available',aana:'but',
+aanaal:'but',kuda:'also',kooda:'also',pathi:'about',maari:'like',maadhiri:'like'};
+function translateText(s){
+  if(!s||typeof s!=='string')return s;
+  var out=s;
+  for(var i=0;i<PHRASES.length;i++){
+    if(out.indexOf(PHRASES[i][0])>=0)out=out.split(PHRASES[i][0]).join(PHRASES[i][1]);
+  }
+  /* -la / -ku suffix: settings-la -> in settings, mic-ku -> for the mic */
+  out=out.replace(/\b([A-Za-z][A-Za-z ]{1,24}?)-la\b/g,'in $1');
+  out=out.replace(/\b([A-Za-z]+)-ku\b/g,'for $1');
+  out=out.replace(/\b([A-Za-z]+)-aa\b/g,'$1');
+  out=out.replace(/\b([A-Za-z]+)-ah\b/g,'$1');
+  out=out.replace(/[A-Za-z]+/g,function(w){
+    var r=WORDS[w.toLowerCase()];
+    if(!r)return w;
+    return w.charAt(0)===w.charAt(0).toUpperCase()&&w.length>1?r.charAt(0).toUpperCase()+r.slice(1):r;
+  });
+  return out.replace(/\s{2,}/g,' ').replace(/\s+([.,!?])/g,'$1');
+}
+function hasTanglish(s){
+  return /\b(pannunga|pannu|panna|pannala|aagum|aagaadhu|aagala|illa|illai|varum|varadhu|theriyum|theriyala|odane|avanga|indha|apram|keezha|keela|vendam|irukku|mudiyum|mudiyala|thirumba|marubadiyum|innum|innaiku|naalaiku|mudhalla|kidaikkala|kelunga|sollunga|paarunga|edunga|pesunga)\b/i.test(s)||/[A-Za-z]-(la|ku|aa|ah)\b/.test(s);
+}
+var translating=false;
+function translateNode(root){
+  if(!root||translating)return 0;
+  translating=true;var changed=0;
+  try{
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+      acceptNode:function(n){
+        var p=n.parentNode;if(!p)return NodeFilter.FILTER_REJECT;
+        var tag=(p.tagName||'').toLowerCase();
+        if(tag==='script'||tag==='style'||tag==='textarea'||tag==='code')return NodeFilter.FILTER_REJECT;
+        if(p.closest&&p.closest('[data-no-translate],[contenteditable="true"]'))return NodeFilter.FILTER_REJECT;
+        return hasTanglish(n.nodeValue||'')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+      }});
+    var nodes=[],n;
+    while((n=walker.nextNode())&&nodes.length<400)nodes.push(n);
+    nodes.forEach(function(node){
+      var t=translateText(node.nodeValue);
+      if(t!==node.nodeValue){node.nodeValue=t;changed++;}
+    });
+    if(root.querySelectorAll){
+      root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(elm){
+        ['placeholder','title','aria-label'].forEach(function(a){
+          var v=elm.getAttribute&&elm.getAttribute(a);
+          if(v&&hasTanglish(v)){elm.setAttribute(a,translateText(v));changed++;}
+        });
+      });
+    }
+  }catch(e){}
+  translating=false;
+  return changed;
+}
+['alert','confirm'].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig!=='function'||orig._v72)return;
+  var wrapped=function(msg){
+    if(typeof msg==='string'&&hasTanglish(msg))msg=translateText(msg);
+    return orig.call(window,msg);
+  };
+  wrapped._v72=true;window[name]=wrapped;
+});
+
+/* ---------- Tab intent lock: old tab thirumba varaadhu ---------- */
+function shouldBlock(requested){
+  if(!intent||requested===intent)return false;
+  /* User internal button click panni navigation panna allow; timer/guard switch block. */
+  if(now()-lastAnyClickAt<900)return false;
+  return true;
+}
+function syncButtons(key){
+  Object.keys(TOP).forEach(function(id){
+    var b=el(id);if(!b||!b.classList)return;
+    var on=TOP[id]===key;
+    b.classList.toggle('vt-nav-active',on);
+    if(b.setAttribute)b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var track=el('modeToggleTrack');
+  if(track){
+    if(track.dataset)track.dataset.v54Active=key;
+    if(track.classList)track.classList.toggle('is-advance',key==='advance');
+    if(track.style&&track.style.setProperty)
+      track.style.setProperty('--v54-index',String(['simple','advance','customers','vteam'].indexOf(key)));
+  }
+  if(document.body&&document.body.classList){
+    document.body.classList.toggle('vbk-v29-simple-active',key==='simple');
+    document.body.classList.toggle('vbk-v29-advance-active',key==='advance');
+    document.body.classList.toggle('vbk-v29-top-active',key==='customers'||key==='vteam');
+  }
+}
+function assertView(key){
+  if(!VIEW[key])return false;
+  var t=now();
+  if(t-assertWindowAt>2000){assertWindowAt=t;assertCount=0;}
+  if(++assertCount>6)return false; /* fight loop-na niruthu, hang varadhu */
+  Object.keys(VIEW).forEach(function(k){
+    var v=el(VIEW[k]);if(!v||!v.classList)return;
+    if(k===key){v.classList.remove('hidden');if(v.style)v.style.display='';}
+    else v.classList.add('hidden');
+  });
+  var home=el('royalHomeDashboard');
+  if(home&&key!=='simple')home.classList.add('hidden');
+  if(key==='advance'){
+    var anyVisible=ADV.some(function(k){return shown(el('advSec_'+k));});
+    if(!anyVisible){
+      ADV.forEach(function(k){
+        var s=el('advSec_'+k);
+        if(s&&s.classList)s.classList.toggle('hidden',k!==lastAdvanceTab);
+      });
+    }
+  }
+  syncButtons(key);
+  return shown(el(VIEW[key]));
+}
+function recoverIfEmpty(key){
+  if(recovering||intent!==key)return;
+  var view=el(VIEW[key]);
+  if(!view)return;
+  if(!shown(view)){assertView(key);view=el(VIEW[key]);}
+  var text=(view.textContent||'').replace(/\s+/g,'').length;
+  if(text>20)return;
+  recovering=true;
+  try{
+    if(key==='customers'||key==='vteam'){
+      if(typeof window.vtOpenTopTab==='function')window.vtOpenTopTab(key);
+    }else if(key==='advance'&&typeof window.setAdvanceTab==='function'){
+      window.setAdvanceTab(lastAdvanceTab);
+    }else if(key==='simple'&&typeof window.setAppMode==='function'){
+      window.setAppMode('simple');
+    }
+  }catch(e){}
+  setTimeout(function(){recovering=false;if(intent===key)assertView(key);},120);
+}
+function markSwitching(){
+  if(document.body&&document.body.classList){
+    document.body.classList.add('v72-switching');
+    setTimeout(function(){document.body.classList.remove('v72-switching');},420);
+  }
+}
+function copyProps(from,to){try{Object.keys(from).forEach(function(k){to[k]=from[k];});}catch(e){}}
+function wrapSetAppMode(){
+  var orig=window.setAppMode;
+  if(typeof orig!=='function'||orig._v72)return false;
+  var wrapped=function(mode){
+    var req=mode==='advance'?'advance':'simple';
+    if(shouldBlock(req)){assertView(intent);return undefined;}
+    intent=req;intentAt=now();markSwitching();
+    var r=orig.apply(this,arguments);
+    assertView(req);
+    return r;
+  };
+  copyProps(orig,wrapped);wrapped._v72=true;wrapped._v72Orig=orig;
+  window.setAppMode=wrapped;return true;
+}
+function wrapTopTab(){
+  var orig=window.vtOpenTopTab;
+  if(typeof orig!=='function'||orig._v72)return false;
+  var wrapped=function(tab){
+    var req=String(tab||'');
+    if((req==='customers'||req==='vteam')&&shouldBlock(req)){assertView(intent);return undefined;}
+    if(req==='customers'||req==='vteam'){intent=req;intentAt=now();markSwitching();}
+    var r=orig.apply(this,arguments);
+    if(req==='customers'||req==='vteam'){
+      assertView(req);
+      setTimeout(function(){recoverIfEmpty(req);},380);
+    }
+    return r;
+  };
+  copyProps(orig,wrapped);wrapped._v72=true;wrapped._v72Orig=orig;
+  window.vtOpenTopTab=wrapped;return true;
+}
+function wrapAdvanceTab(){
+  var orig=window.setAdvanceTab;
+  if(typeof orig!=='function'||orig._v72)return false;
+  var wrapped=function(tab){
+    var t=String(tab||'');
+    if(ADV.indexOf(t)>=0){
+      if((intent==='customers'||intent==='vteam')&&shouldBlock('advance')){
+        assertView(intent);return undefined;
+      }
+      lastAdvanceTab=t;
+      if(intent==='advance'||shown(el('advanceView')))markSwitching();
+    }
+    var r=orig.apply(this,arguments);
+    if(ADV.indexOf(t)>=0&&(intent==='advance'||shown(el('advanceView')))){
+      /* Ore section mattum visible, scroll jump illa. */
+      ADV.forEach(function(k){
+        var s=el('advSec_'+k);
+        if(s&&s.classList)s.classList.toggle('hidden',k!==t);
+      });
+    }
+    return r;
+  };
+  copyProps(orig,wrapped);wrapped._v72=true;wrapped._v72Orig=orig;
+  window.setAdvanceTab=wrapped;return true;
+}
+
+/* ---------- Hang less: renderAll burst coalesce + tab scrollIntoView block ---------- */
+function wrapRenderAll(){
+  var orig=window.renderAll;
+  if(typeof orig!=='function'||orig._v72)return false;
+  var lastRun=0,scheduled=false,lastThis=null,lastArgs=null;
+  var wrapped=function(){
+    var t=now();
+    if(t-lastRun>=90&&!scheduled){
+      lastRun=t;return orig.apply(this,arguments);
+    }
+    lastThis=this;lastArgs=arguments;
+    if(scheduled)return undefined;
+    scheduled=true;
+    var run=function(){
+      scheduled=false;lastRun=now();
+      try{orig.apply(lastThis,lastArgs);}catch(e){}
+    };
+    if(window.requestAnimationFrame)requestAnimationFrame(run);
+    else setTimeout(run,16);
+    return undefined;
+  };
+  copyProps(orig,wrapped);wrapped._v72=true;wrapped._v72Orig=orig;
+  window.renderAll=wrapped;return true;
+}
+try{
+  var proto=window.Element&&Element.prototype;
+  if(proto&&proto.scrollIntoView&&!proto.scrollIntoView._v72){
+    var origScroll=proto.scrollIntoView;
+    var patched=function(opts){
+      var id=this&&this.id?String(this.id):'';
+      if(/^advModeTab_/.test(id)||TOP[id]||(this.classList&&this.classList.contains('tab-pill-btn')))
+        return undefined; /* tab press-la page thullaadhu */
+      if(opts&&typeof opts==='object'&&opts.behavior==='smooth'&&document.body&&
+         document.body.classList.contains('v72-switching')){
+        opts=Object.assign({},opts,{behavior:'auto'});
+      }
+      return origScroll.call(this,opts);
+    };
+    patched._v72=true;proto.scrollIntoView=patched;
+  }
+}catch(e){}
+
+/* ---------- User intent capture + light observer (ore observer, debounce) ---------- */
+function onUserTap(e){
+  lastAnyClickAt=now();
+  var t=e&&e.target;
+  if(!t||!t.closest)return;
+  var top=t.closest('#btnSimpleMode,#btnAdvanceMode,#btnCustomersMode,#btnVTeamMode');
+  if(top&&TOP[top.id]){
+    intent=TOP[top.id];intentAt=now();assertCount=0;markSwitching();
+    setTimeout(function(){if(intent)assertView(intent);},60);
+    setTimeout(function(){recoverIfEmpty(intent);},420);
+    return;
+  }
+  var adv=t.closest('[id^="advModeTab_"]');
+  if(adv){
+    var k=adv.id.replace('advModeTab_','');
+    if(ADV.indexOf(k)>=0){lastAdvanceTab=k;if(intent==='advance')markSwitching();}
+  }
+}
+if(document.addEventListener){
+  document.addEventListener('pointerdown',onUserTap,true);
+  document.addEventListener('click',onUserTap,true);
+  document.addEventListener('visibilitychange',function(){
+    if(document.body&&document.body.classList)
+      document.body.classList.toggle('v72-hidden',!!document.hidden);
+  });
+}
+var observerTimer=null;
+function scheduleCheck(){
+  if(observerTimer)return;
+  observerTimer=setTimeout(function(){
+    observerTimer=null;
+    if(intent&&now()-lastAnyClickAt>900){
+      var view=el(VIEW[intent]);
+      var otherShown=Object.keys(VIEW).some(function(k){return k!==intent&&shown(el(VIEW[k]));});
+      if(view&&(!shown(view)||otherShown))assertView(intent);
+    }
+    var main=el('mainApp');
+    if(main)translateNode(main);
+  },180);
+}
+function install(){
+  wrapSetAppMode();wrapTopTab();wrapAdvanceTab();wrapRenderAll();
+}
+install();
+[150,600,1500,3500].forEach(function(ms){setTimeout(install,ms);});
+function startObserver(){
+  var main=el('mainApp')||document.body;
+  if(!main||typeof MutationObserver!=='function')return;
+  new MutationObserver(function(muts){
+    if(translating)return;
+    for(var i=0;i<muts.length;i++){
+      if(muts[i].type==='attributes'&&muts[i].attributeName==='class'){scheduleCheck();return;}
+      if(muts[i].addedNodes&&muts[i].addedNodes.length){scheduleCheck();return;}
+    }
+  }).observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  translateNode(main);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startObserver);
+else startObserver();
+
+window.vbkV72={
+  intent:function(){return intent;},
+  setIntent:function(k){intent=k;intentAt=now();},
+  shouldBlock:shouldBlock,assertView:assertView,
+  translateText:translateText,hasTanglish:hasTanglish,translateNode:translateNode
+};
+})();
+</script>
+
 </body>
 
 </html>
