@@ -67132,6 +67132,242 @@ setInterval(fix,400);
 })();
 </script>
 
+
+<!-- V105 ONLY: Expense & Return boxes colour matha boxes mari. Vera thodala. -->
+<style id="v105-expret-box-colour">
+/* Tab active: matha Simple tabs mari slate dark, rose/amber illa */
+html body #simTab_expret.v2-er-active{
+ background:linear-gradient(90deg,#0f172a,#1e293b)!important;
+ color:#fff!important;border-color:rgba(148,163,184,.35)!important;
+ box-shadow:0 8px 20px -6px rgba(15,23,42,.65)!important}
+/* Main box: matha v2-panel boxes athe dark navy + gold border */
+html body #simSec_expret .v2-er-hero{
+ background:linear-gradient(155deg,rgba(13,19,38,.96),rgba(9,13,24,.98))!important;
+ border:1px solid rgba(245,208,118,.28)!important;color:#f8fafc!important;
+ box-shadow:0 20px 44px -18px rgba(0,0,0,.78)!important}
+/* Ulla ella box-um ore colour: matha v2-card athe bg + border.
+   Expense rose / Return green / gold border ellaam remove. */
+html body #simSec_expret .v2-card{
+ background:rgba(2,6,23,.68)!important;
+ border:1px solid rgba(148,163,184,.2)!important;color:#e2e8f0!important}
+html body #simSec_expret .v2-er-pick{
+ background:rgba(2,6,23,.68)!important;
+ border:1px solid rgba(148,163,184,.2)!important;color:#e2e8f0!important}
+html body #simSec_expret .v2-er-pick:hover{border-color:#f5d076!important}
+/* Heading / amount / KPI colour-um matha boxes mari ore mari */
+html body #simSec_expret .v2-er-hero h2,
+html body #simSec_expret .v2-card b{color:#fde68a!important}
+html body #simSec_expret .v2-kpi-val{color:#fff!important}
+html body #simSec_expret .v2-kpi-lbl{color:#94a3b8!important}
+/* Chip active: Expense/Return rendu-me matha tab active athe colour */
+html body #simSec_expret .v2-er-chip.active,
+html body #simSec_expret .v2-er-chip.exp-active{
+ background:linear-gradient(135deg,#6366f1,#0ea5e9)!important;color:#fff!important;
+ border-color:rgba(165,180,252,.55)!important}
+/* Summary bar-um ore colour */
+html body #simSec_expret .v2-bar-fill{
+ background:linear-gradient(90deg,#6366f1,#10b981,#f5d076)!important}
+</style>
+
+
+<!-- V106 ONLY: Quick Board Add item eppovum visible + picker-la ella stock-um kamikanum. Vera thodala. -->
+<style id="v106-quick-board-add-visible">
+/* Quick Board heading-laye Add item button: phone-la 4 tile mattum
+   theriyum podhu Add tile 5th position-la hide aanalum, indha button
+   eppovum clear-a theriyum. */
+html body #vbkBoards .vb-face h3.v106-has-add{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;text-align:left!important}
+html body #vbkBoards .v106-quick-add-btn{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+ min-height:34px!important;padding:7px 12px!important;border-radius:999px!important;
+ border:2px solid #fde68a!important;background:linear-gradient(135deg,#f59e0b,#f97316)!important;
+ color:#1c1005!important;font-size:12px!important;font-weight:1000!important;line-height:1!important;
+ letter-spacing:.1px!important;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.65)!important;
+ cursor:pointer!important;pointer-events:auto!important;white-space:nowrap!important}
+html body #vbkBoards .v106-quick-add-btn:active{transform:scale(.96)!important}
+@media(max-width:760px){
+ html body #vbkBoards .vb-face h3.v106-has-add{justify-content:space-between!important}
+ html body #vbkBoards .v106-quick-add-btn{
+  min-height:32px!important;padding:7px 9px!important;font-size:11px!important}
+}
+/* Picker ella modal/screen-kum mela, full visible. */
+html body #v106QuickPicker{
+ position:fixed!important;inset:0!important;z-index:2147483000!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ align-items:center!important;justify-content:center!important;padding:14px!important;
+ background:rgba(2,6,23,.88)!important;box-sizing:border-box!important}
+html body #v106QuickPicker *{box-sizing:border-box!important}
+html body #v106QuickPicker .v106-card{
+ width:min(560px,100%)!important;max-height:min(88dvh,760px)!important;
+ display:flex!important;flex-direction:column!important;gap:10px!important;
+ padding:16px!important;border-radius:22px!important;background:#0f172a!important;
+ border:1px solid rgba(245,208,118,.45)!important;color:#f8fafc!important;
+ box-shadow:0 24px 60px rgba(0,0,0,.7)!important}
+html body #v106QuickPicker .v106-head{
+ display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
+html body #v106QuickPicker h3{margin:0!important;font-size:17px!important;font-weight:1000!important;color:#fde68a!important}
+html body #v106QuickPicker .v106-sub{margin-top:3px!important;font-size:12px!important;font-weight:700!important;color:#cbd5e1!important}
+html body #v106QuickPicker .v106-close{
+ flex:0 0 auto!important;min-height:38px!important;padding:8px 14px!important;border-radius:12px!important;
+ border:1px solid rgba(148,163,184,.4)!important;background:#1e293b!important;color:#fff!important;
+ font-size:13px!important;font-weight:1000!important;cursor:pointer!important}
+html body #v106QuickPicker .v106-search{
+ width:100%!important;min-height:46px!important;padding:11px 13px!important;border-radius:14px!important;
+ border:1.5px solid rgba(148,163,184,.45)!important;background:#020617!important;color:#fff!important;
+ font-size:16px!important;font-weight:800!important;outline:none!important}
+html body #v106QuickPicker .v106-search:focus{border-color:#f5d076!important}
+html body #v106QuickPicker .v106-list{
+ overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;min-height:120px!important;
+ display:flex!important;flex-direction:column!important;gap:8px!important;padding-right:2px!important}
+html body #v106QuickPicker .v106-row{
+ width:100%!important;display:flex!important;align-items:center!important;gap:10px!important;
+ padding:10px!important;border-radius:16px!important;text-align:left!important;cursor:pointer!important;
+ border:1px solid rgba(148,163,184,.28)!important;background:rgba(255,255,255,.055)!important;color:#f8fafc!important}
+html body #v106QuickPicker .v106-row.pinned{
+ border-color:#f5d076!important;background:rgba(245,158,11,.16)!important}
+html body #v106QuickPicker .v106-img{
+ width:46px!important;height:46px!important;flex:0 0 46px!important;border-radius:12px!important;
+ object-fit:cover!important;background:#1e293b!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;font-size:22px!important;overflow:hidden!important}
+html body #v106QuickPicker .v106-main{flex:1 1 auto!important;min-width:0!important}
+html body #v106QuickPicker .v106-name{
+ font-size:14px!important;font-weight:1000!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+html body #v106QuickPicker .v106-meta{
+ margin-top:3px!important;font-size:11.5px!important;font-weight:750!important;line-height:1.35!important;color:#cbd5e1!important;overflow-wrap:anywhere!important}
+html body #v106QuickPicker .v106-price{color:#6ee7b7!important;font-weight:1000!important}
+html body #v106QuickPicker .v106-pin{
+ flex:0 0 auto!important;min-width:66px!important;min-height:38px!important;padding:8px 10px!important;
+ border-radius:12px!important;background:#f59e0b!important;color:#1c1005!important;
+ font-size:12px!important;font-weight:1000!important;text-align:center!important}
+html body #v106QuickPicker .v106-row.pinned .v106-pin{background:#fde68a!important}
+html body #v106QuickPicker .v106-empty{
+ padding:28px 12px!important;text-align:center!important;color:#cbd5e1!important;
+ font-size:13px!important;font-weight:800!important}
+</style>
+<script id="v106-js">
+(function(){
+'use strict';
+function arr(v){return Array.isArray(v)?v:[]}
+function str(v){return String(v==null?'':v)}
+function num(v){var n=Number(v);return Number.isFinite(n)?n:0}
+function esc(v){return str(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+/* Ella stock-um: slice/limit/filter edhuvum illa. Search pannina mattum
+   matching items varum; search empty-na products ellaame varum. */
+function products(){var u=user();return arr(u&&u.products)}
+function pinnedIds(){var u=user();return arr(u&&u.pinnedTopSalesIds).map(str)}
+function filtered(q){
+ q=str(q).trim().toLowerCase();
+ var all=products();
+ if(!q)return all.slice();
+ return all.filter(function(p){
+  return [p&&p.name,p&&p.barcode,p&&p.category,p&&p.brand,p&&p.serialNo,p&&p.serial,p&&p.sku]
+   .some(function(v){return str(v).toLowerCase().indexOf(q)>=0});
+ });
+}
+function priceOf(p){return num(p&&(p.sell!=null?p.sell:(p.normalRate!=null?p.normalRate:p.price)))}
+function stockOf(p){return p&&(p.stock!=null?p.stock:(p.qty!=null?p.qty:p.quantity))}
+function imageOf(p){return str(p&&(p.image||p.image_url||p.photo||p.photoUrl||'')).trim()}
+function rowHtml(p,pinned){
+ var img=imageOf(p),stock=stockOf(p);
+ var meta=[];
+ if(p&&p.category)meta.push(str(p.category));
+ if(stock!=null&&stock!=='')meta.push('Stock: '+str(stock)+(p.unit?' '+str(p.unit):''));
+ if(p&&p.barcode)meta.push('Barcode: '+str(p.barcode));
+ var isPin=pinned.indexOf(str(p&&p.id))>=0;
+ return '<button type="button" class="v106-row'+(isPin?' pinned':'')+'" data-v106-pin="'+esc(p&&p.id)+'">'+
+  (img?'<img class="v106-img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;v106-img&quot;>📦</span>\'">'
+      :'<span class="v106-img">📦</span>')+
+  '<span class="v106-main"><span class="v106-name">'+esc((p&&p.name)||'Unnamed item')+'</span>'+
+  '<span class="v106-meta" style="display:block">'+esc(meta.join(' · ')||'Stock item')+
+  ' · <span class="v106-price">₹'+esc(priceOf(p))+'</span></span></span>'+
+  '<span class="v106-pin">'+(isPin?'📌 Pinned':'＋ Add')+'</span></button>';
+}
+function renderList(modal,q){
+ var list=modal.querySelector('.v106-list'),sub=modal.querySelector('.v106-sub');
+ var all=products(),items=filtered(q),pinned=pinnedIds();
+ if(sub)sub.textContent='Ella stock: '+all.length+' items · Quick Board: '+pinned.length+' / 8';
+ if(!list)return;
+ list.innerHTML=items.length?items.map(function(p){return rowHtml(p,pinned)}).join(''):
+  '<div class="v106-empty">'+(all.length?'No matching stock items.':'Stock-la item illa. Stock Update-la first add pannunga.')+'</div>';
+}
+function openPicker(){
+ var old=document.getElementById('v106QuickPicker');if(old)old.remove();
+ var oldModal=document.getElementById('vsmartPinTopSalesModal');if(oldModal)oldModal.remove();
+ var modal=document.createElement('div');
+ modal.id='v106QuickPicker';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ modal.innerHTML='<div class="v106-card">'+
+  '<div class="v106-head"><div><h3>📌 Quick Board — Add item</h3><div class="v106-sub"></div></div>'+
+  '<button type="button" class="v106-close">Done</button></div>'+
+  '<input class="v106-search" type="search" placeholder="Search name / barcode / category..." autocomplete="off">'+
+  '<div class="v106-list"></div></div>';
+ document.body.appendChild(modal);
+ var search=modal.querySelector('.v106-search');
+ renderList(modal,'');
+ search.addEventListener('input',function(){renderList(modal,search.value)});
+ modal.addEventListener('click',function(ev){
+  if(ev.target===modal||ev.target.closest('.v106-close')){modal.remove();return}
+  var row=ev.target.closest('[data-v106-pin]');if(!row)return;
+  var pid=row.getAttribute('data-v106-pin');
+  if(typeof window.togglePinTopSalesItem==='function')window.togglePinTopSalesItem(pid);
+  else{
+   var u=user();if(!u)return;
+   var pins=pinnedIds(),i=pins.indexOf(str(pid));
+   if(i>=0)pins.splice(i,1);
+   else if(pins.length>=8){alert('Quick Board full — maximum 8 items. Remove one first.');return}
+   else pins.unshift(str(pid));
+   u.pinnedTopSalesIds=pins;
+   try{if(typeof window.saveUser==='function')window.saveUser()}catch(e){}
+  }
+  setTimeout(function(){if(document.body.contains(modal))renderList(modal,search.value);ensureAddButton()},90);
+ });
+ return modal;
+}
+/* Quick Board heading-la Add item button eppovum visible.
+   Board rerender aanalum marubadiyum vandhurum. */
+function ensureAddButton(){
+ var box=document.getElementById('vbkBoards');if(!box)return false;
+ var faces=box.querySelectorAll('.vb-face'),face=null;
+ for(var i=0;i<faces.length;i++){
+  var h=faces[i].querySelector('h3');
+  if(h&&/Quick Board|My Items/i.test(h.textContent||'')){face=faces[i];break}
+ }
+ if(!face&&faces.length>1)face=faces[1];
+ if(!face)return false;
+ var heading=face.querySelector('h3');if(!heading)return false;
+ heading.classList.add('v106-has-add');
+ if(heading.querySelector('.v106-quick-add-btn'))return true;
+ var btn=document.createElement('button');
+ btn.type='button';btn.className='v106-quick-add-btn';btn.setAttribute('data-v106-add','1');
+ btn.textContent='＋ Add item';btn.title='Quick Board-la item add pannunga';
+ heading.appendChild(btn);
+ return true;
+}
+/* Pazhaya Add tile / pudhu heading button rendu-me indha picker dhaan
+   open pannum; window capture-la pudikuradhaala pazhaya handler
+   picker-a maraika / duplicate open panna mudiyadhu. */
+window.addEventListener('click',function(ev){
+ var t=ev.target&&ev.target.closest?ev.target.closest('[data-v106-add],[data-pin="1"],#vbkBoards .vb-new'):null;
+ if(!t)return;
+ ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ openPicker();
+},true);
+window.addEventListener('keydown',function(ev){
+ if(ev.key==='Escape'){var m=document.getElementById('v106QuickPicker');if(m)m.remove()}
+});
+window.openPinTopSalesPicker=openPicker;
+function tick(){ensureAddButton()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+try{
+ var mo=new MutationObserver(function(){ensureAddButton()});
+ mo.observe(document.documentElement,{childList:true,subtree:true});
+}catch(e){}
+setInterval(tick,600);
+window.__v106Test={products:products,filtered:filtered,openPicker:openPicker,ensureAddButton:ensureAddButton,rowHtml:rowHtml};
+})();
+</script>
 </body>
 
 </html>
