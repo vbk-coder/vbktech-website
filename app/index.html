@@ -67085,6 +67085,53 @@ html body #modeToggleTrack > #btnVTeamMode:not(.v86-vteam-locked):not(.v86-unloc
 }
 </style>
 
+
+<!-- V104 ONLY: phone boards 8 illama 4, size reduce, side-side. Laptop 8 athe mari. Vera thodala. -->
+<style id="v104-phone-boards-4">
+@media (max-width:760px){
+ html body #simSec_billing>#vbkBoards,html body #vbkBoards{
+  grid-template-columns:1fr 1fr!important;gap:6px!important;
+  margin:6px 0!important;align-items:start!important}
+ html body #vbkBoards>.vb-sign{padding-bottom:6px!important;min-width:0!important}
+ html body #vbkBoards>.vb-sign::before,html body #vbkBoards>.vb-sign::after{
+  width:6px!important;height:10px!important}
+ html body #vbkBoards .vb-face{
+  border-width:3px!important;padding:5px!important;border-radius:9px!important}
+ html body #vbkBoards .vb-face h3{
+  font-size:10px!important;line-height:1.15!important;
+  margin:0 0 4px!important;min-height:0!important}
+ html body #vbkBoards .vb-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ /* Phone-la ovvoru board-layum first 4 item mattum; 5-8 hide.
+    Laptop-la 8-um athe mari theriyum. */
+ html body #vbkBoards .vb-grid>.vb-tile:nth-child(n+5){display:none!important}
+ html body #vbkBoards .vb-tile{
+  min-height:44px!important;padding:4px 3px!important;
+  font-size:9.5px!important;line-height:1.12!important;border-radius:7px!important}
+ html body #vbkBoards .vb-tile b{font-size:11px!important}
+ html body #vbkBoards .vb-tile small{font-size:8px!important}
+ html body #vbkBoards .v76-qty{
+  top:2px!important;right:2px!important;min-width:15px!important;
+  height:15px!important;font-size:8.5px!important;padding:0 3px!important}
+}
+</style>
+<script>
+(function(){
+/* Phone heading-layum / 4 nu clear-a kaatum; laptop / 8 restore. */
+function fix(){
+ var phone=window.matchMedia&&window.matchMedia('(max-width:760px)').matches;
+ document.querySelectorAll('#vbkBoards .vb-face h3,#vbkBoards .vb-new small').forEach(function(el){
+  var t=el.textContent||'';
+  var n=phone?t.replace(/\/\s*8\b/g,'/ 4'):t.replace(/\/\s*4\b/g,'/ 8');
+  if(n!==t)el.textContent=n;
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+window.addEventListener('resize',fix);
+setInterval(fix,400);
+})();
+</script>
+
 </body>
 
 </html>
