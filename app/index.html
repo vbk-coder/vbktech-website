@@ -66186,6 +66186,99 @@ window.__v94Test={shortagesFor:shortagesFor,showPopup:showPopup,ignoreAndBill:ig
 })();
 </script>
 
+
+<!-- V95 ONLY: Paid bill printer-la irundhu vara mari nalla 3D printing animation. Vera thodala. -->
+<style id="v95-printer-3d">
+#v2DigitalBillModal{perspective:1400px!important;perspective-origin:50% 18%}
+#v2DigitalBillModal .v90-printer{display:none!important}
+#v2DigitalBillModal .v95-stage{position:relative;width:min(420px,calc(100vw - 24px));max-height:96dvh;padding-top:52px;transform-style:preserve-3d;box-sizing:border-box}
+#v2DigitalBillModal .v95-stage .v2-receipt-sheet{width:100%!important;max-width:420px!important;max-height:calc(96dvh - 52px)!important;box-sizing:border-box;position:relative;z-index:1;border-radius:4px 4px 18px 18px!important;transform-origin:50% 0;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,clip-path;box-shadow:0 34px 54px -22px rgba(0,0,0,.88),0 10px 18px -12px rgba(0,0,0,.55)!important}
+#v2DigitalBillModal .v95-printer{position:absolute;top:0;left:-12px;right:-12px;height:66px;z-index:4;pointer-events:none;transform-style:preserve-3d;transform:rotateX(7deg) translateZ(46px);filter:drop-shadow(0 22px 18px rgba(0,0,0,.55))}
+#v2DigitalBillModal .v95-roll{position:absolute;left:34px;right:34px;top:-9px;height:24px;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#fff 0 34%,#e2e8f0 55%,#94a3b8 82%,#64748b 100%);box-shadow:inset 0 -7px 10px rgba(71,85,105,.45),0 3px 5px rgba(0,0,0,.35);transform:rotateX(58deg);transform-origin:50% 100%}
+#v2DigitalBillModal .v95-roll:before,#v2DigitalBillModal .v95-roll:after{content:"";position:absolute;top:4px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#f8fafc 0 28%,#94a3b8 30% 58%,#334155 60% 100%)}
+#v2DigitalBillModal .v95-roll:before{left:-7px}#v2DigitalBillModal .v95-roll:after{right:-7px}
+#v2DigitalBillModal .v95-body{position:absolute;left:0;right:0;top:8px;height:54px;border-radius:18px 18px 13px 13px;background:linear-gradient(180deg,#64748b 0,#334155 18%,#172033 58%,#070d1a 100%);border:1.5px solid rgba(245,208,118,.72);box-shadow:inset 0 2px 2px rgba(255,255,255,.5),inset 0 -12px 18px rgba(0,0,0,.62),inset 14px 0 20px rgba(255,255,255,.07),inset -14px 0 20px rgba(0,0,0,.35);overflow:hidden}
+#v2DigitalBillModal .v95-body:before{content:"";position:absolute;left:10px;right:10px;top:5px;height:13px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0));transform:rotateX(52deg)}
+#v2DigitalBillModal .v95-body:after{content:"";position:absolute;left:0;right:0;bottom:0;height:11px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.55))}
+#v2DigitalBillModal .v95-label{position:absolute;top:17px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:1000;letter-spacing:.24em;color:#a7f3d0;text-shadow:0 0 9px rgba(52,211,153,.95);white-space:nowrap;animation:v95LedText .5s ease-in-out 5 alternate}
+#v2DigitalBillModal .v95-led{position:absolute;top:18px;right:22px;width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18),0 0 14px #34d399;animation:v95Led .42s ease-in-out 6 alternate}
+#v2DigitalBillModal .v95-power{position:absolute;top:16px;left:20px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e2e8f0,#64748b 55%,#1e293b);box-shadow:inset 0 1px 2px #fff,0 2px 4px rgba(0,0,0,.6)}
+#v2DigitalBillModal .v95-slot{position:absolute;left:24px;right:24px;bottom:8px;height:10px;border-radius:99px;background:linear-gradient(180deg,#000,#111827 55%,#334155);box-shadow:inset 0 4px 6px #000,inset 0 -1px 1px rgba(255,255,255,.35),0 1px 0 rgba(255,255,255,.18);overflow:hidden}
+#v2DigitalBillModal .v95-roller{position:absolute;left:8px;right:8px;top:2px;height:6px;border-radius:99px;background:repeating-linear-gradient(90deg,#475569 0 12px,#94a3b8 12px 15px,#1e293b 15px 27px);background-size:27px 100%;animation:v95Roller .28s linear 9}
+#v2DigitalBillModal .v95-lip{position:absolute;left:14px;right:14px;bottom:-3px;height:13px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#1e293b,#050914);border:1px solid rgba(245,208,118,.35);border-top:0;box-shadow:0 9px 13px -7px rgba(0,0,0,.9);transform:rotateX(-18deg);transform-origin:50% 0}
+#v2DigitalBillModal .v95-feed-line{position:absolute;left:18px;right:18px;top:60px;height:3px;z-index:3;pointer-events:none;border-radius:99px;background:linear-gradient(90deg,transparent,#34d399 18%,#ecfdf5 50%,#34d399 82%,transparent);box-shadow:0 0 13px rgba(52,211,153,.95),0 5px 9px rgba(15,23,42,.28);opacity:0}
+#v2DigitalBillModal .v95-stage.v95-feeding .v95-feed-line{animation:v95FeedLine 2.35s cubic-bezier(.25,.72,.25,1) both}
+#v2DigitalBillModal .v95-stage.v95-feeding .v2-receipt-sheet{animation:v95BillOut 2.35s cubic-bezier(.25,.72,.25,1) both!important}
+@keyframes v95BillOut{
+0%{opacity:1;clip-path:inset(0 0 100% 0 round 4px);transform:perspective(1400px) rotateX(13deg) translate3d(0,-16px,-42px) scale(.985)}
+7%{clip-path:inset(0 0 91% 0 round 4px);transform:perspective(1400px) rotateX(11deg) translate3d(0,-12px,-34px) scale(.99)}
+16%{clip-path:inset(0 0 78% 0 round 5px);transform:perspective(1400px) rotateX(9deg) translate3d(0,-9px,-25px) scale(.994)}
+27%{clip-path:inset(0 0 63% 0 round 6px);transform:perspective(1400px) rotateX(7deg) translate3d(0,-6px,-17px) scale(.997)}
+39%{clip-path:inset(0 0 48% 0 round 8px);transform:perspective(1400px) rotateX(5deg) translate3d(0,-4px,-11px) scale(.999)}
+52%{clip-path:inset(0 0 34% 0 round 10px);transform:perspective(1400px) rotateX(3.5deg) translate3d(0,-2px,-6px) scale(1)}
+65%{clip-path:inset(0 0 21% 0 round 12px);transform:perspective(1400px) rotateX(2deg) translate3d(0,-1px,-3px) scale(1.001)}
+78%{clip-path:inset(0 0 10% 0 round 15px);transform:perspective(1400px) rotateX(.8deg) translate3d(0,1px,2px) scale(1.002)}
+89%{clip-path:inset(0 0 2.5% 0 round 17px);transform:perspective(1400px) rotateX(-.7deg) translate3d(0,3px,7px) scale(1.003)}
+96%{clip-path:inset(0 0 0 0 round 18px);transform:perspective(1400px) rotateX(.35deg) translate3d(0,-1px,2px) scale(1.001)}
+100%{opacity:1;clip-path:inset(0 0 0 0 round 18px);transform:perspective(1400px) rotateX(0deg) translate3d(0,0,0) scale(1)}
+}
+@keyframes v95FeedLine{
+0%{top:58px;opacity:0}5%{opacity:1}16%{top:calc(52px + 22%)}39%{top:calc(52px + 52%)}65%{top:calc(52px + 79%)}89%{top:calc(100% - 14px);opacity:1}100%{top:calc(100% - 4px);opacity:0}
+}
+@keyframes v95Roller{from{background-position:0 0}to{background-position:27px 0}}
+@keyframes v95Led{from{opacity:.35;transform:scale(.82)}to{opacity:1;transform:scale(1.12)}}
+@keyframes v95LedText{from{opacity:.5}to{opacity:1}}
+@media (max-width:480px){#v2DigitalBillModal .v95-stage{padding-top:48px}#v2DigitalBillModal .v95-printer{left:-6px;right:-6px;height:62px}#v2DigitalBillModal .v95-stage .v2-receipt-sheet{max-height:calc(96dvh - 48px)!important}}
+@media print{#v2DigitalBillModal .v95-printer,#v2DigitalBillModal .v95-feed-line{display:none!important}#v2DigitalBillModal .v95-stage{padding-top:0!important}}
+@media (prefers-reduced-motion:reduce){#v2DigitalBillModal .v95-stage.v95-feeding .v2-receipt-sheet,#v2DigitalBillModal .v95-stage.v95-feeding .v95-feed-line,#v2DigitalBillModal .v95-roller,#v2DigitalBillModal .v95-led,#v2DigitalBillModal .v95-label{animation:none!important}}
+</style>
+<script id="v95-printer-3d-js">
+(function(){
+'use strict';
+if(window.__v95Printer)return;window.__v95Printer=true;
+function buildStage(m,sheet){
+ var stage=m.querySelector('.v95-stage');
+ if(!stage){
+  stage=document.createElement('div');stage.className='v95-stage';stage.setAttribute('aria-hidden','false');
+  m.insertBefore(stage,sheet);stage.appendChild(sheet);
+ }
+ if(sheet.parentNode!==stage)stage.appendChild(sheet);
+ var old=m.querySelector('.v90-printer');if(old)old.remove();
+ if(!stage.querySelector('.v95-printer')){
+  var pr=document.createElement('div');pr.className='v95-printer';pr.setAttribute('aria-hidden','true');
+  pr.innerHTML='<div class="v95-roll"></div><div class="v95-body"><span class="v95-power"></span><span class="v95-label">&#9679; PRINTING</span><span class="v95-led"></span><div class="v95-slot"><div class="v95-roller"></div></div></div><div class="v95-lip"></div>';
+  stage.insertBefore(pr,sheet);
+ }
+ if(!stage.querySelector('.v95-feed-line')){
+  var line=document.createElement('div');line.className='v95-feed-line';line.setAttribute('aria-hidden','true');stage.appendChild(line);
+ }
+ return stage;
+}
+function feed(m,sheet){
+ var stage=buildStage(m,sheet);
+ stage.classList.remove('v95-feeding');sheet.classList.remove('v90-printing');
+ void stage.offsetWidth;
+ stage.classList.add('v95-feeding');
+ return stage;
+}
+function wrap(){
+ if(typeof window.v2OpenDigitalBill!=='function'||window.v2OpenDigitalBill._v95)return false;
+ var orig=window.v2OpenDigitalBill;
+ var wrapped=function(){
+  var r=orig.apply(this,arguments);
+  var m=document.getElementById('v2DigitalBillModal');
+  var sheet=m&&m.querySelector('.v2-receipt-sheet');
+  if(m&&sheet)feed(m,sheet);
+  return r;
+ };
+ wrapped._v95=true;window.v2OpenDigitalBill=wrapped;return true;
+}
+wrap();
+var tries=0,timer=setInterval(function(){tries++;wrap();if(tries>20)clearInterval(timer)},450);
+window.__v95Test={buildStage:buildStage,feed:feed,wrap:wrap};
+})();
+</script>
+
 </body>
 
 </html>
