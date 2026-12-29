@@ -78067,6 +78067,104 @@ if(window.addEventListener)window.addEventListener('load',function(){installGuar
 })();
 </script>
 
+<!-- V69: Cashier strips remove + Voice Billing gap illama mela -->
+<style id="vbk-v69-cashier-gap">
+html body #vteamWorkspaceShell.open.vt-role-cashier #v51RecentStrip,
+html body #vteamWorkspaceShell.open.vt-role-cashier #v53SharedStrip{display:none!important}
+html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing:not(.hidden){
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:12px!important;align-items:start!important;align-content:start!important;
+}
+html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing>#billingTopSalesTodayBar,
+html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing>#vbkMainBillCartCard,
+html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing>#v6QuickBar,
+html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing>#vbkMiniDashboard{grid-column:1/-1!important}
+html body #vteamWorkspaceShell.open.vt-role-cashier #v69CashierLeft,
+html body #vteamWorkspaceShell.open.vt-role-cashier #v69CashierRight{
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  min-width:0!important;align-self:start!important;
+}
+html body #vteamWorkspaceShell.open.vt-role-cashier #v69CashierLeft>*,
+html body #vteamWorkspaceShell.open.vt-role-cashier #v69CashierRight>*{
+  margin-top:0!important;margin-bottom:0!important;min-width:0!important;
+}
+@media(min-width:960px){
+  html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing:not(.hidden){
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+  }
+  html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing>#billingTopSalesTodayBar{grid-row:1!important}
+  html body #vteamWorkspaceShell.open.vt-role-cashier #v69CashierLeft{grid-column:1!important;grid-row:2!important}
+  html body #vteamWorkspaceShell.open.vt-role-cashier #v69CashierRight{grid-column:2!important;grid-row:2!important}
+  html body #vteamWorkspaceShell.open.vt-role-cashier #simSec_billing>#vbkMainBillCartCard{grid-row:3!important}
+}
+</style>
+<script id="vbk-v69-cashier-gap-js">
+(function(){
+  'use strict';
+  if(window.__vbkV69CashierGap)return;
+  window.__vbkV69CashierGap=true;
+  function el(id){return document.getElementById?document.getElementById(id):null;}
+  function cashierOpen(){
+    var shell=el('vteamWorkspaceShell');
+    return !!(shell&&shell.classList&&shell.classList.contains('open')&&shell.classList.contains('vt-role-cashier'));
+  }
+  function removeStrips(){
+    if(!cashierOpen())return 0;
+    var shell=el('vteamWorkspaceShell'),removed=0;
+    ['v51RecentStrip','v53SharedStrip'].forEach(function(id){
+      var strip=el(id);
+      if(strip&&shell.contains(strip)){strip.remove();removed++;}
+    });
+    return removed;
+  }
+  function moveInto(parent,node){if(parent&&node&&node.parentElement!==parent)parent.appendChild(node);}
+  function ensureLayout(){
+    var sec=el('simSec_billing'),shell=el('vteamWorkspaceShell');
+    if(!sec||!shell||!cashierOpen()||!shell.contains(sec))return false;
+    var left=el('v69CashierLeft'),right=el('v69CashierRight');
+    if(!left){left=document.createElement('div');left.id='v69CashierLeft';}
+    if(!right){right=document.createElement('div');right.id='v69CashierRight';}
+    var top=el('billingTopSalesTodayBar'),cart=el('vbkMainBillCartCard');
+    if(left.parentElement!==sec){
+      if(top&&top.parentElement===sec&&top.nextSibling)sec.insertBefore(left,top.nextSibling);
+      else if(cart&&cart.parentElement===sec)sec.insertBefore(left,cart);
+      else sec.appendChild(left);
+    }
+    if(right.parentElement!==sec){
+      if(left.nextSibling)sec.insertBefore(right,left.nextSibling);
+      else sec.appendChild(right);
+    }
+    /* Voice Stocks & Billing keezha direct-a varum; Instant Scan height gap create pannaadhu. */
+    moveInto(left,el('vbkStocksBillingLaunch'));
+    moveInto(left,el('billingAiHeroStage'));
+    moveInto(right,el('vbkInstantScanCard'));
+    moveInto(right,el('vbkLowStockCarTab')||el('vbkCarNoticeLane'));
+    return true;
+  }
+  function unwrapLayout(){
+    if(cashierOpen())return false;
+    ['v69CashierLeft','v69CashierRight'].forEach(function(id){
+      var wrap=el(id);
+      if(!wrap||!wrap.parentElement)return;
+      while(wrap.firstChild)wrap.parentElement.insertBefore(wrap.firstChild,wrap);
+      wrap.remove();
+    });
+    return true;
+  }
+  function apply(){
+    try{
+      if(cashierOpen()){removeStrips();ensureLayout();}
+      else unwrapLayout();
+    }catch(e){}
+  }
+  window.vbkV69={apply:apply,removeStrips:removeStrips,ensureLayout:ensureLayout,unwrapLayout:unwrapLayout,cashierOpen:cashierOpen};
+  if(document.addEventListener)document.addEventListener('DOMContentLoaded',apply);
+  if(window.addEventListener)window.addEventListener('load',apply);
+  if(typeof setInterval==='function')setInterval(apply,300);
+  apply();
+})();
+</script>
+
 </body>
 
 </html>
