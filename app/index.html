@@ -56916,7 +56916,8 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
 
     var host = document.querySelector('#vbkCarNoticeLane .v4-tow-host');
     var tr = document.querySelector('#vbkCarNoticeLane .v4-tow-track');
-    if (host && tr) {
+    // iPhone blink fix: skip forced layout/transform when car lane is hidden (e.g. VTeam/Stocks pages!)
+    if (host && tr && host.offsetParent !== null) {
       var hw = host.clientWidth || 340;
       var tw = tr.offsetWidth || 300;
       if (carX === null) carX = 24; // start cleanly visible on screen!
@@ -73630,7 +73631,7 @@ function normalize(){
       list.slice(1).forEach(function(extra){extra.remove();});
       var id=canonicalId(surface);
       if(id&&wrap.id!==id)wrap.id=id;
-      if(surface!=='main'&&surface!=='workspace')wrap.classList.add('v51-rate-wrap');
+      if(surface!=='main'&&surface!=='workspace'&&!wrap.classList.contains('v51-rate-wrap'))wrap.classList.add('v51-rate-wrap');
       buildWrap(wrap,surface);
       if(surface==='main'||surface==='stocks'||surface==='voice')placeWrap(wrap,surface);
       kept[surface]=wrap;
@@ -77215,8 +77216,8 @@ function ensureCustomerPair(surface,anchor){
   }
   if(add.getAttribute('data-v66-customer-book')!=='only')add.setAttribute('data-v66-customer-book','only');
   if(status.getAttribute('data-v66-customer-status')!=='only')status.setAttribute('data-v66-customer-status','only');
-  add.classList.add('v66-customer-add');
-  status.classList.add('v66-customer-status');
+  if(!add.classList.contains('v66-customer-add'))add.classList.add('v66-customer-add');
+  if(!status.classList.contains('v66-customer-status'))status.classList.add('v66-customer-status');
   var barHost=add.parentNode;
   if(barHost&&status.parentNode===barHost&&!(typeof barHost.querySelector==='function'&&barHost.querySelector('.v66-customer-summary'))){
     var summary=document.createElement('div');
@@ -77432,16 +77433,30 @@ window.vbkVtUpsert=function(sb,p,args){
 }
 </style>
 <style id="vbkAntiBlinkV2Css">
-  /* STABILITY: zero sideways overflow on all phones/tablets/desktops + instant Stocks/History paint + crisp taps */
+  /* STABILITY: zero sideways overflow on all phones/tablets/desktops + crisp taps (no iOS white-flash content-visibility!) */
   html, body { margin: 0 !important; max-width: 100% !important; overflow-x: clip !important; }
   html body #vbkS12ModalsRoot { max-width: 100vw !important; overflow-x: clip !important; }
-  html body #proStockList > *,
-  html body #simpleAllStocksList > *,
-  html body #billingHistoryList > * {
-    content-visibility: auto;
-    contain-intrinsic-size: 76px;
-  }
   html body button, html body a { touch-action: manipulation; }
+  /* iOS Safari anti-blink for VTeam & Stocks: no oversized GPU tiles, no fade/slide flash on update! */
+  html body #vteamOwnerSec,
+  html body #vtOwnerTabBody,
+  html body #vtOwnerTabBody .vt-subcard,
+  html body #vtOwnerTabBody .vt-kpi,
+  html body #vteamOwnerSec .vbk-hex-v-badge,
+  html body #advSec_stocks,
+  html body #proStockList,
+  html body #vbkBatchHistoryPanel,
+  html body #vbkStocksV2Box,
+  html body #vbkAnalysisV2Box,
+  html body #vbkHistV2Box {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    -webkit-backface-visibility: visible !important;
+    backface-visibility: visible !important;
+  }
+  html body #v9Intro.v9i-exit { animation: none !important; display: none !important; pointer-events: none !important; }
   /* ROOT-CAUSE ANTI-BLINK (respects vbk-v29-simple-active / hidden display rules!) */
   html body #advanceView:not(.hidden),
   html body #simpleView:not(.hidden),
@@ -77451,13 +77466,6 @@ window.vbkVtUpsert=function(sb,p,args){
     transition: none !important;
     animation: none !important;
     opacity: 1 !important;
-  }
-  html body #advSec_stocks,
-  html body #advSec_history,
-  html body #vbkMainBillCartCard #cartItemsList {
-    will-change: auto;
-    transform: translateZ(0);
-    backface-visibility: hidden;
   }
   /* Preserve subtle, premium card animation on History bills */
   @keyframes vbkHistCardIn { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
