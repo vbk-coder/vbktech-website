@@ -66777,7 +66777,7 @@ html body #mainApp .vbk-v32-wave{
   }
   var ALLOWED={
     cashier:['billing','loose','stocks'],
-    cashier_manager:['manager_home','billing','loose','stock_update','stocks','recent','payments'],
+    cashier_manager:['manager_home','cashiers','stock_updaters','stocks','payments','shift'],
     stock_updater:['stock_update','stocks','recent']
   };
   function mapTab(name,arg){
@@ -66793,7 +66793,7 @@ html body #mainApp .vbk-v32-wave{
     if(name==='setAdvanceTab'){
       if(arg==='scan'||arg==='stock_update')return 'stock_update';
       if(arg==='stocks')return 'stocks';
-      if(arg==='history'||arg==='analysis'||arg==='b2b'||arg==='customers')return role()==='cashier_manager'?'manager_home':(role()==='stock_updater'?'recent':'stocks');
+      if(arg==='history'||arg==='analysis'||arg==='b2b'||arg==='customers')return role()==='cashier_manager'?'cashiers':(role()==='stock_updater'?'recent':'stocks');
       return role()==='stock_updater'?'stock_update':'stocks';
     }
     return '';
@@ -72404,7 +72404,14 @@ function tabsForRole(r){
     {k:'today_billing',label:'📅 Today Billing'},
     {k:'today_payments',label:'💰 Today Payments'}
   ];
-  if(r==='cashier_manager')return[{k:'shift',label:'⏱ Shift'}];
+  if(r==='cashier_manager')return[
+    {k:'manager_home',label:'📊 Manager Desk'},
+    {k:'cashiers',label:'🧾 Cashiers'},
+    {k:'stock_updaters',label:'📦 Stock Updaters'},
+    {k:'stocks',label:'📦 Stocks'},
+    {k:'payments',label:'💰 Payments'},
+    {k:'shift',label:'⏱ Shift'}
+  ];
   if(r==='stock_updater')return[
     {k:'stock_update',label:'➕ Stock Update'},
     {k:'stocks',label:'📦 Inventory'},
@@ -72624,11 +72631,23 @@ function wrapSwitch(){
   if(typeof orig!=='function'||orig._v55Wrapped)return false;
   var wrapped=function(tab){
     var r=role();
-    /* Manager-ku Shift mattum dhaan — vera tab vandhaalum Shift-ku dhaan pogum. */
-    if(r==='cashier_manager')return renderV55('shift');
+    /* V70 Manager original: Cashiers + Stock Updaters + Stocks + Payments + Shift. */
+    if(r==='cashier_manager'){
+      if(tab==='recent')tab='stock_updaters';
+      if(tab==='v49_bills')tab='cashiers';
+      if(['manager_home','cashiers','stock_updaters','stocks','payments'].indexOf(tab)>=0){
+        activeTab=tab;
+        if(window.vbkV70Manager&&window.vbkV70Manager.render)return window.vbkV70Manager.render(tab);
+        return false;
+      }
+      if(tab==='shift')return renderV55('shift');
+      tab='manager_home';activeTab=tab;
+      if(window.vbkV70Manager&&window.vbkV70Manager.render)return window.vbkV70Manager.render(tab);
+      return false;
+    }
     if(tab==='recent')tab=(r==='stock_updater'?'today_update':'today_billing');
     if(tab==='payments')tab='today_payments';
-    if(tab==='manager_home')tab='shift';
+    if(tab==='manager_home')tab='today_billing';
     if(tab==='today_billing'||tab==='today_payments'||tab==='today_update'||tab==='shift'){
       return renderV55(tab);
     }
@@ -72664,14 +72683,14 @@ function tick(){
       var nav=document.getElementById('vtWsNav');
       var cur=nav&&nav.querySelector('button.active');
       activeTab=(cur&&cur.getAttribute('data-tab'))||tabsForRole(role())[0].k;
-      if(role()==='cashier_manager')activeTab='shift';
+      if(role()==='cashier_manager'&&tabsForRole(role()).map(function(t){return t.k;}).indexOf(activeTab)<0)activeTab='manager_home';
     }
     rebuildNav();
     var body=document.getElementById('vtWsBody');
     var isV55=body&&body.querySelector&&body.querySelector('[data-v55-root]');
-    if(role()==='cashier_manager'&&!isV55){
+    if(role()==='cashier_manager'&&activeTab==='shift'&&!isV55){
       renderV55('shift');
-    }else if(isV55&&signature()!==lastSig){
+    }else if(role()!=='cashier_manager'&&isV55&&signature()!==lastSig){
       renderV55(activeTab);
     }
   }
@@ -73171,10 +73190,9 @@ setInterval(tick,350);
 </style>
 
 
-<!-- V59: VTeam Analysis/role duplicate guard. Today Billing/Payments/Update
-     V55 suitable tabs apdiye; Manager-ku Shift mattum. Vera mathala. -->
+<!-- V59: VTeam Analysis/role duplicate guard. V70 Manager original tabs allowed. -->
 <style id="vbkV59ManagerShiftOnlyCss">
-  html body #vteamWorkspaceShell.vt-role-cashier_manager #vtWsNav button:not([data-tab="shift"]) {
+  html body #vteamWorkspaceShell.vt-role-cashier_manager #vtWsNav button:not([data-tab="manager_home"]):not([data-tab="cashiers"]):not([data-tab="stock_updaters"]):not([data-tab="stocks"]):not([data-tab="payments"]):not([data-tab="shift"]) {
     display: none !important;
   }
 </style>
@@ -73200,7 +73218,7 @@ setInterval(tick,350);
     var seen = {}, removed = 0;
     Array.prototype.slice.call(nav.querySelectorAll('button')).forEach(function (btn) {
       var key = btn.getAttribute('data-tab') || norm(btn.textContent);
-      if (role === 'cashier_manager' && key !== 'shift') { btn.remove(); removed++; return; }
+      if (role === 'cashier_manager' && ['manager_home','cashiers','stock_updaters','stocks','payments','shift'].indexOf(key)<0) { btn.remove(); removed++; return; }
       if (!key) return;
       if (seen[key]) { btn.remove(); removed++; }
       else seen[key] = 1;
@@ -73615,7 +73633,7 @@ setInterval(queue,700);
   /* Role nav: suitable tabs mattum. Pazhaya Recent/Payments/Manager Desk/Bills flash aagaadhu. */
   #vteamWorkspaceShell.vt-role-cashier #vtWsNav button:not([data-tab="billing"]):not([data-tab="loose"]):not([data-tab="stocks"]):not([data-tab="today_billing"]):not([data-tab="today_payments"]),
   #vteamWorkspaceShell.vt-role-stock_updater #vtWsNav button:not([data-tab="stock_update"]):not([data-tab="stocks"]):not([data-tab="today_update"]),
-  #vteamWorkspaceShell.vt-role-cashier_manager #vtWsNav button:not([data-tab="shift"]){
+  #vteamWorkspaceShell.vt-role-cashier_manager #vtWsNav button:not([data-tab="manager_home"]):not([data-tab="cashiers"]):not([data-tab="stock_updaters"]):not([data-tab="stocks"]):not([data-tab="payments"]):not([data-tab="shift"]){
     display:none!important;visibility:hidden!important;width:0!important;height:0!important;
     min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
     border:0!important;overflow:hidden!important;pointer-events:none!important;
@@ -74336,7 +74354,14 @@ function tabsForRole(r){
     {k:'today_billing',label:'📅 Today Billing'},
     {k:'today_payments',label:'💰 Today Payments'}
   ];
-  if(r==='cashier_manager')return[{k:'shift',label:'⏱ Shift'}];
+  if(r==='cashier_manager')return[
+    {k:'manager_home',label:'📊 Manager Desk'},
+    {k:'cashiers',label:'🧾 Cashiers'},
+    {k:'stock_updaters',label:'📦 Stock Updaters'},
+    {k:'stocks',label:'📦 Stocks'},
+    {k:'payments',label:'💰 Payments'},
+    {k:'shift',label:'⏱ Shift'}
+  ];
   if(r==='stock_updater')return[
     {k:'stock_update',label:'➕ Stock Update'},
     {k:'stocks',label:'📦 Inventory'},
@@ -74481,10 +74506,23 @@ function wrapSwitch(){
   if(typeof orig!=='function'||orig._v61Wrapped)return false;
   var wrapped=function(tab){
     var r=workspaceRole();
-    if(r==='cashier_manager')return renderRole('shift');
+    /* V70 Manager original; Owner Analysis Manager Shift-only detail mathala. */
+    if(r==='cashier_manager'){
+      if(tab==='recent')tab='stock_updaters';
+      if(tab==='v49_bills')tab='cashiers';
+      if(['manager_home','cashiers','stock_updaters','stocks','payments'].indexOf(tab)>=0){
+        activeTab=tab;
+        if(window.vbkV70Manager&&window.vbkV70Manager.render)return window.vbkV70Manager.render(tab);
+        return false;
+      }
+      if(tab==='shift')return renderRole('shift');
+      tab='manager_home';activeTab=tab;
+      if(window.vbkV70Manager&&window.vbkV70Manager.render)return window.vbkV70Manager.render(tab);
+      return false;
+    }
     if(tab==='recent')tab=(r==='stock_updater'?'today_update':'today_billing');
     if(tab==='payments')tab=(r==='cashier'?'today_payments':'today_update');
-    if(tab==='manager_home'||tab==='v49_bills')tab=(r==='stock_updater'?'today_update':(r==='cashier'?'today_billing':'shift'));
+    if(tab==='manager_home'||tab==='v49_bills')tab=(r==='stock_updater'?'today_update':'today_billing');
     var allowed=tabsForRole(r).map(function(t){return t.k;});
     if(allowed.length&&allowed.indexOf(tab)<0)tab=allowed[0];
     if(tab==='today_billing'||tab==='today_payments'||tab==='today_update'||tab==='shift'){
@@ -74591,9 +74629,9 @@ function tick(){
     dedupeRoleBody();
     var body=document.getElementById('vtWsBody');
     var isV61=body&&body.querySelector&&body.querySelector('[data-v61-root="'+activeTab+'"]');
-    if(workspaceRole()==='cashier_manager'&&!isV61){
+    if(workspaceRole()==='cashier_manager'&&activeTab==='shift'&&!isV61){
       renderRole('shift');
-    }else if(['today_billing','today_payments','today_update','shift'].indexOf(activeTab)>=0&&(!isV61||roleSignature()!==lastRoleSig)){
+    }else if(workspaceRole()!=='cashier_manager'&&['today_billing','today_payments','today_update','shift'].indexOf(activeTab)>=0&&(!isV61||roleSignature()!==lastRoleSig)){
       renderRole(activeTab);
     }
   }
@@ -78162,6 +78200,504 @@ html body #vteamWorkspaceShell.open.vt-role-cashier #v69CashierRight>*{
   if(window.addEventListener)window.addEventListener('load',apply);
   if(typeof setInterval==='function')setInterval(apply,300);
   apply();
+})();
+</script>
+
+
+<!-- V70 ONLY: Manager ID original restore — ella Cashier details bills/sales,
+     Stock Updater details, Stocks check, payment details Owner allow only.
+     Owner Analysis-la Manager detail Shift only apdiye. Vera mathala. -->
+<style id="vbk-v70-manager-css">
+  #vtWsBody .v70-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  #vtWsBody .v70-kpi{padding:13px;border-radius:15px;background:rgba(2,6,23,.58);border:1px solid rgba(192,132,252,.34);color:#f5f3ff;box-sizing:border-box}
+  #vtWsBody .v70-kpi small{display:block;color:#c4b5fd;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+  #vtWsBody .v70-kpi strong{display:block;color:#fff;font-size:20px;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+  #vtWsBody .v70-list{display:grid;gap:9px}
+  #vtWsBody .v70-row{width:100%;min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:15px;border:1px solid rgba(192,132,252,.34);background:rgba(24,8,52,.62);color:#f5f3ff;cursor:pointer;box-sizing:border-box}
+  #vtWsBody .v70-row:hover{border-color:rgba(245,208,118,.72)}
+  #vtWsBody .v70-meta{font-size:11.5px;color:#cbd5e1;margin-top:3px;line-height:1.55;overflow-wrap:anywhere}
+  #vtWsBody .v70-count{font-size:12px;font-weight:950;color:#6ee7b7;white-space:nowrap;text-align:right}
+  #vtWsBody .v70-card{border:1px solid rgba(192,132,252,.30);background:rgba(2,6,23,.55);border-radius:15px;padding:13px 14px;color:#f5f3ff;margin-bottom:10px;box-sizing:border-box}
+  #vtWsBody .v70-empty{text-align:center;color:#cbd5e1;padding:20px 14px;font-size:12.5px}
+  #vtWsBody .v70-live{font-size:11.5px;font-weight:950;color:#6ee7b7;margin-top:4px}
+  #vtWsBody .v70-back{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid rgba(192,132,252,.5);background:rgba(24,8,52,.72);color:#fff;font-weight:950;cursor:pointer;margin-bottom:12px}
+  #vtWsBody .v70-lock{border-color:rgba(244,63,94,.5)!important;text-align:center;padding:28px 18px}
+  #vtWsBody .v70-search{width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(192,132,252,.55);background:rgba(2,6,23,.72);color:#fff;font-size:15px;font-weight:800;outline:none;margin:10px 0}
+  #vtWsBody .v70-search::placeholder{color:#a5b4fc}
+  #vtWsBody .v70-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:950;white-space:nowrap}
+  #vtWsBody .v70-ok{background:rgba(52,211,153,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.45)}
+  #vtWsBody .v70-low{background:rgba(245,158,11,.18);color:#fcd34d;border:1px solid rgba(245,158,11,.5)}
+  #vtWsBody .v70-empty-stock{background:rgba(244,63,94,.18);color:#fda4af;border:1px solid rgba(244,63,94,.5)}
+  @media(max-width:560px){#vtWsBody .v70-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vtWsBody .v70-kpi strong{font-size:17px}}
+</style>
+<script id="vbk-v70-manager-js">
+(function(){
+'use strict';
+if(window.__vbkV70Manager)return;
+window.__vbkV70Manager=true;
+
+var TABS=[
+  {k:'manager_home',label:'📊 Manager Desk'},
+  {k:'cashiers',label:'🧾 Cashiers'},
+  {k:'stock_updaters',label:'📦 Stock Updaters'},
+  {k:'stocks',label:'📦 Stocks'},
+  {k:'payments',label:'💰 Payments'},
+  {k:'shift',label:'⏱ Shift'}
+];
+var activeTab='';
+var selectedCashier='';
+var selectedUpdater='';
+var stockQuery='';
+var lastSig='';
+var applying=false;
+
+var DICT={
+'en-IN':{desk:'Manager Desk',live:'LIVE · Cashier, stock and payment details update immediately',cashiers:'Cashiers',stockUpdaters:'Stock Updaters',stocks:'Stocks',payments:'Payments',todayBills:'Today Bills',todaySales:'Today Sales',totalBills:'Total Bills',totalSales:'Total Sales',todayUpdates:'Today Updates',totalUpdates:'Total Updates',qtyAdded:'Qty Added',products:'Products',lowStock:'Low Stock',emptyStock:'Empty Stock',recentBills:'Recent Cashier Bills',recentStock:'Recent Stock Updates',noCashier:'No cashier details yet.',noUpdater:'No stock updater details yet.',noBills:'No cashier bills yet.',noStockWork:'No stock updates yet.',noProducts:'No products found.',search:'Search product, category or barcode',paymentLocked:'Payment Details Locked',paymentLockedText:'Payment details are available only when the Owner allows them for this Manager ID.',paymentAllowed:'Owner allowed payment details',cash:'Cash',online:'Online',other:'Other / Kadan',totalCollections:'Total Collections',paymentMethods:'Payment Methods',bill:'Bill',shift:'Shift',id:'ID',backCashiers:'Cashiers',backUpdaters:'Stock Updaters',theirBills:'Their Bills',theirStockWork:'Their Stock Work',newStock:'New Stock',from:'From',stockCheck:'Stocks Check',qty:'Qty',rate:'Rate',expiry:'Expiry',category:'Category',barcode:'Barcode',active:'Active',closed:'Closed',lastBill:'Last bill',lastUpdate:'Last update'},
+'ta-IN':{desk:'மேலாளர் பக்கம்',live:'நேரலை · காசாளர், இருப்பு மற்றும் கட்டண விவரங்கள் உடனே புதுப்பிக்கும்',cashiers:'காசாளர்கள்',stockUpdaters:'இருப்பு புதுப்பிப்பவர்கள்',stocks:'இருப்பு',payments:'கட்டணங்கள்',todayBills:'இன்றைய பில்கள்',todaySales:'இன்றைய விற்பனை',totalBills:'மொத்த பில்கள்',totalSales:'மொத்த விற்பனை',todayUpdates:'இன்றைய புதுப்பிப்புகள்',totalUpdates:'மொத்த புதுப்பிப்புகள்',qtyAdded:'சேர்த்த அளவு',products:'பொருட்கள்',lowStock:'குறைந்த இருப்பு',emptyStock:'இருப்பு இல்லை',recentBills:'சமீபத்திய காசாளர் பில்கள்',recentStock:'சமீபத்திய இருப்பு புதுப்பிப்புகள்',noCashier:'காசாளர் விவரங்கள் இல்லை.',noUpdater:'இருப்பு புதுப்பிப்பவர் விவரங்கள் இல்லை.',noBills:'காசாளர் பில்கள் இல்லை.',noStockWork:'இருப்பு புதுப்பிப்புகள் இல்லை.',noProducts:'பொருட்கள் இல்லை.',search:'பொருள், வகை அல்லது பார்கோடு தேடவும்',paymentLocked:'கட்டண விவரங்கள் பூட்டப்பட்டுள்ளன',paymentLockedText:'உரிமையாளர் இந்த மேலாளர் ஐடிக்கு அனுமதித்தால் மட்டுமே கட்டண விவரங்கள் தெரியும்.',paymentAllowed:'உரிமையாளர் கட்டண விவரங்களை அனுமதித்துள்ளார்',cash:'ரொக்கம்',online:'ஆன்லைன்',other:'மற்றவை / கடன்',totalCollections:'மொத்த வசூல்',paymentMethods:'கட்டண முறைகள்',bill:'பில்',shift:'பணி நேரம்',id:'ஐடி',backCashiers:'காசாளர்கள்',backUpdaters:'இருப்பு புதுப்பிப்பவர்கள்',theirBills:'அவர்களின் பில்கள்',theirStockWork:'அவர்களின் இருப்பு வேலை',newStock:'புதிய இருப்பு',from:'இருந்து',stockCheck:'இருப்பு சரிபார்ப்பு',qty:'அளவு',rate:'விலை',expiry:'காலாவதி',category:'வகை',barcode:'பார்கோடு',active:'செயலில்',closed:'மூடப்பட்டது',lastBill:'கடைசி பில்',lastUpdate:'கடைசி புதுப்பிப்பு'},
+'hi-IN':{desk:'मैनेजर डेस्क',live:'लाइव · कैशियर, स्टॉक और भुगतान विवरण तुरंत अपडेट होंगे',cashiers:'कैशियर',stockUpdaters:'स्टॉक अपडेट करने वाले',stocks:'स्टॉक',payments:'भुगतान',todayBills:'आज के बिल',todaySales:'आज की बिक्री',totalBills:'कुल बिल',totalSales:'कुल बिक्री',todayUpdates:'आज के अपडेट',totalUpdates:'कुल अपडेट',qtyAdded:'जोड़ी गई मात्रा',products:'उत्पाद',lowStock:'कम स्टॉक',emptyStock:'स्टॉक खत्म',recentBills:'हाल के कैशियर बिल',recentStock:'हाल के स्टॉक अपडेट',noCashier:'कैशियर विवरण नहीं है।',noUpdater:'स्टॉक अपडेट विवरण नहीं है।',noBills:'कैशियर बिल नहीं हैं।',noStockWork:'स्टॉक अपडेट नहीं हैं।',noProducts:'उत्पाद नहीं मिले।',search:'उत्पाद, श्रेणी या बारकोड खोजें',paymentLocked:'भुगतान विवरण लॉक हैं',paymentLockedText:'भुगतान विवरण केवल तब दिखेंगे जब मालिक इस मैनेजर आईडी को अनुमति देगा।',paymentAllowed:'मालिक ने भुगतान विवरण की अनुमति दी है',cash:'नकद',online:'ऑनलाइन',other:'अन्य / उधार',totalCollections:'कुल संग्रह',paymentMethods:'भुगतान विधियाँ',bill:'बिल',shift:'शिफ्ट',id:'आईडी',backCashiers:'कैशियर',backUpdaters:'स्टॉक अपडेट करने वाले',theirBills:'उनके बिल',theirStockWork:'उनका स्टॉक कार्य',newStock:'नया स्टॉक',from:'से',stockCheck:'स्टॉक जाँच',qty:'मात्रा',rate:'दर',expiry:'समाप्ति',category:'श्रेणी',barcode:'बारकोड',active:'सक्रिय',closed:'बंद',lastBill:'अंतिम बिल',lastUpdate:'अंतिम अपडेट'},
+'kn-IN':{desk:'ಮ್ಯಾನೇಜರ್ ಡೆಸ್ಕ್',live:'ಲೈವ್ · ಕ್ಯಾಷಿಯರ್, ಸ್ಟಾಕ್ ಮತ್ತು ಪಾವತಿ ವಿವರಗಳು ತಕ್ಷಣ ನವೀಕರಿಸುತ್ತವೆ',cashiers:'ಕ್ಯಾಷಿಯರ್‌ಗಳು',stockUpdaters:'ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರು',stocks:'ಸ್ಟಾಕ್',payments:'ಪಾವತಿಗಳು',todayBills:'ಇಂದಿನ ಬಿಲ್‌ಗಳು',todaySales:'ಇಂದಿನ ಮಾರಾಟ',totalBills:'ಒಟ್ಟು ಬಿಲ್‌ಗಳು',totalSales:'ಒಟ್ಟು ಮಾರಾಟ',todayUpdates:'ಇಂದಿನ ನವೀಕರಣಗಳು',totalUpdates:'ಒಟ್ಟು ನವೀಕರಣಗಳು',qtyAdded:'ಸೇರಿಸಿದ ಪ್ರಮಾಣ',products:'ಉತ್ಪನ್ನಗಳು',lowStock:'ಕಡಿಮೆ ಸ್ಟಾಕ್',emptyStock:'ಸ್ಟಾಕ್ ಇಲ್ಲ',recentBills:'ಇತ್ತೀಚಿನ ಕ್ಯಾಷಿಯರ್ ಬಿಲ್‌ಗಳು',recentStock:'ಇತ್ತೀಚಿನ ಸ್ಟಾಕ್ ನವೀಕರಣಗಳು',noCashier:'ಕ್ಯಾಷಿಯರ್ ವಿವರಗಳಿಲ್ಲ.',noUpdater:'ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರ ವಿವರಗಳಿಲ್ಲ.',noBills:'ಕ್ಯಾಷಿಯರ್ ಬಿಲ್‌ಗಳಿಲ್ಲ.',noStockWork:'ಸ್ಟಾಕ್ ನವೀಕರಣಗಳಿಲ್ಲ.',noProducts:'ಉತ್ಪನ್ನಗಳು ಸಿಗಲಿಲ್ಲ.',search:'ಉತ್ಪನ್ನ, ವರ್ಗ ಅಥವಾ ಬಾರ್‌ಕೋಡ್ ಹುಡುಕಿ',paymentLocked:'ಪಾವತಿ ವಿವರಗಳು ಲಾಕ್ ಆಗಿವೆ',paymentLockedText:'ಮಾಲೀಕರು ಈ ಮ್ಯಾನೇಜರ್ ಐಡಿಗೆ ಅನುಮತಿ ನೀಡಿದರೆ ಮಾತ್ರ ಪಾವತಿ ವಿವರಗಳು ಕಾಣುತ್ತವೆ.',paymentAllowed:'ಮಾಲೀಕರು ಪಾವತಿ ವಿವರಗಳಿಗೆ ಅನುಮತಿ ನೀಡಿದ್ದಾರೆ',cash:'ನಗದು',online:'ಆನ್‌ಲೈನ್',other:'ಇತರೆ / ಕಡನ್',totalCollections:'ಒಟ್ಟು ಸಂಗ್ರಹ',paymentMethods:'ಪಾವತಿ ವಿಧಾನಗಳು',bill:'ಬಿಲ್',shift:'ಶಿಫ್ಟ್',id:'ಐಡಿ',backCashiers:'ಕ್ಯಾಷಿಯರ್‌ಗಳು',backUpdaters:'ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರು',theirBills:'ಅವರ ಬಿಲ್‌ಗಳು',theirStockWork:'ಅವರ ಸ್ಟಾಕ್ ಕೆಲಸ',newStock:'ಹೊಸ ಸ್ಟಾಕ್',from:'ಇಂದ',stockCheck:'ಸ್ಟಾಕ್ ಪರಿಶೀಲನೆ',qty:'ಪ್ರಮಾಣ',rate:'ದರ',expiry:'ಅವಧಿ',category:'ವರ್ಗ',barcode:'ಬಾರ್‌ಕೋಡ್',active:'ಸಕ್ರಿಯ',closed:'ಮುಚ್ಚಲಾಗಿದೆ',lastBill:'ಕೊನೆಯ ಬಿಲ್',lastUpdate:'ಕೊನೆಯ ನವೀಕರಣ'}
+};
+
+function arr(v){return Array.isArray(v)?v:[];}
+function str(v){return v==null?'':String(v);}
+function norm(v){return str(v).replace(/\s+/g,' ').trim().toLowerCase();}
+function num(v){var n=Number(v);return isFinite(n)?n:0;}
+function esc(v){return str(v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(v){return '₹'+Math.round(num(v)).toLocaleString('en-IN');}
+function clone(v){try{return JSON.parse(JSON.stringify(v));}catch(e){return v;}}
+function readJson(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?f:v;}catch(e){return f;}}
+function getLang(){
+  var v='';
+  try{v=(window.currentUser&&window.currentUser.lang)||'';}catch(e){}
+  if(!v){try{var s=document.getElementById('profLangSelect');v=s&&s.value||'';}catch(e){}}
+  if(!v){try{v=localStorage.getItem('vbk_language')||'';}catch(e){}}
+  v=str(v||'en-IN');
+  return DICT[v]?v:'en-IN';
+}
+function t(k){var d=DICT[getLang()]||DICT['en-IN'];return d[k]||DICT['en-IN'][k]||k;}
+function roleNorm(r){r=norm(r).replace(/[\s-]+/g,'_');if(r==='manager'||r==='cashiermanager')return'cashier_manager';if(r==='updater'||r==='stockupdater')return'stock_updater';return r;}
+function session(){var s=readJson('vbk_vteam_session_v1',null);return s&&s.member?s:null;}
+function isManager(){var s=session();return Boolean(s&&roleNorm(s.member.role)==='cashier_manager');}
+function canViewPayments(){
+  var s=session();if(!s||!isManager())return false;
+  var v=s.member.can_view_payments;
+  return v===true||v===1||norm(v)==='true'||norm(v)==='yes'||norm(v)==='on';
+}
+function api(){return window.vbkV61VTeam3D||{};}
+function timeMs(row){
+  if(!row)return 0;
+  var rawTs=num(row.ts||row.timestamp_ms||row.created_ts);
+  if(rawTs>1000000000000)return rawTs;
+  if(rawTs>1000000000)return rawTs*1000;
+  var raw=row.created_at||row.sale_time||row.started_at||row.date||row.timestamp||row.time||'';
+  var n=Date.parse(raw);
+  if(isFinite(n))return n;
+  if(raw&&!/\b20\d\d\b/.test(str(raw))){n=Date.parse(str(raw)+' '+new Date().getFullYear());if(isFinite(n))return n;}
+  return 0;
+}
+function isToday(row){var n=timeMs(row);if(!n)return false;var d=new Date(n),now=new Date();return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();}
+function fmtTime(row){var n=timeMs(row);return n?new Date(n).toLocaleString(getLang(),{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):esc(row&&(row.time||row.created_at||row.started_at)||'');}
+function memberKey(m){return [norm(m&&m.owner_id),norm(m&&m.vteam_id)||str(m&&m.id),roleNorm(m&&m.role),norm(m&&m.name)].join('|');}
+function collectMembers(){
+  var raw=[];
+  try{if(typeof api().collectMembers==='function')raw=arr(api().collectMembers());}catch(e){}
+  if(!raw.length){
+    try{
+      var keys=[];
+      if(typeof localStorage.length==='number'&&typeof localStorage.key==='function'){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)keys.push(k);}}
+      else keys=Object.keys(localStorage);
+      keys.forEach(function(k){if(k==='vbk_vteam_members_v1'||k.indexOf('vbk_vteam_members_v1:')===0)raw=raw.concat(arr(readJson(k,[])));});
+    }catch(e){}
+  }
+  var seen={},out=[];
+  raw.forEach(function(m){
+    if(!m||typeof m!=='object')return;
+    var c=clone(m)||{};c.role=roleNorm(c.role);
+    if(['cashier','stock_updater','cashier_manager'].indexOf(c.role)<0)return;
+    var key=memberKey(c);
+    if(seen[key])return;seen[key]=1;out.push(c);
+  });
+  return out;
+}
+function collectBills(){
+  var out=[];
+  try{if(typeof api().collectBills==='function')out=arr(api().collectBills());}catch(e){}
+  if(!out.length)out=arr(window.currentUser&&window.currentUser.sales);
+  return out.slice().sort(function(a,b){return timeMs(b)-timeMs(a);});
+}
+function collectLogs(){
+  var out=[];
+  try{if(typeof api().collectStockLogs==='function')out=arr(api().collectStockLogs());}catch(e){}
+  if(!out.length)out=arr(window.currentUser&&window.currentUser.stockHistory);
+  return out.slice().sort(function(a,b){return timeMs(b)-timeMs(a);});
+}
+function collectShifts(){
+  var out=[];
+  try{if(typeof api().collectShifts==='function')out=arr(api().collectShifts());}catch(e){}
+  return out.slice().sort(function(a,b){return timeMs(b)-timeMs(a);});
+}
+function billsFor(m,members){
+  try{if(typeof api().billsFor==='function')return arr(api().billsFor(m,members));}catch(e){}
+  return [];
+}
+function logsFor(m,members){
+  try{if(typeof api().logsFor==='function')return arr(api().logsFor(m,members));}catch(e){}
+  return [];
+}
+function shiftsFor(m,members){
+  try{if(typeof api().shiftsFor==='function')return arr(api().shiftsFor(m,members));}catch(e){}
+  return [];
+}
+function paymentSummary(bills){
+  try{if(typeof api().paymentSummary==='function')return api().paymentSummary(bills);}catch(e){}
+  return{cash:{amount:0,count:0},online:{amount:0,count:0},other:{amount:0,count:0},byMode:{}};
+}
+function billActor(b){
+  return{
+    id:b&&(b.vteam_member_id||b.member_id||b.created_by_member_id||b.cashier_id||b.actor_member_id)||'',
+    vteam_id:b&&(b.vteam_id||b.member_vteam_id||b.cashier_vteam_id||b.actor_vteam_id)||'',
+    name:b&&(b.vteam_member_name||b.member_name||b.cashier_name||b.created_by_name||b.actor_name)||'',
+    role:roleNorm(b&&(b.vteam_role||b.actor_role||b.role)||'')
+  };
+}
+function logActor(l){
+  return{
+    id:l&&(l.actor_member_id||l.member_id)||'',
+    vteam_id:l&&(l.actor_vteam_id||l.vteam_id)||'',
+    name:l&&(l.actor_name||l.member_name)||'',
+    role:roleNorm(l&&(l.actor_role||l.role)||'')
+  };
+}
+function isCashierBill(b,members){
+  var a=billActor(b);
+  if(a.role==='cashier')return true;
+  if(a.role&&a.role!=='cashier')return false;
+  return members.some(function(m){return m.role==='cashier'&&billsFor(m,members).indexOf(b)>=0;});
+}
+function isUpdaterLog(l,members){
+  var a=logActor(l);
+  if(a.role==='stock_updater')return true;
+  if(a.role&&a.role!=='stock_updater')return false;
+  return members.some(function(m){return m.role==='stock_updater'&&logsFor(m,members).indexOf(l)>=0;});
+}
+function cashierBills(members){
+  members=members||collectMembers();
+  return collectBills().filter(function(b){return isCashierBill(b,members);});
+}
+function updaterLogs(members){
+  members=members||collectMembers();
+  return collectLogs().filter(function(l){return isUpdaterLog(l,members);});
+}
+function withDerivedMembers(members,rows,role,actorFn){
+  var out=members.filter(function(m){return m.role===role;}).slice();
+  rows.forEach(function(row){
+    var a=actorFn(row);
+    if(!a.id&&!a.vteam_id&&!a.name)return;
+    var found=out.some(function(m){
+      return (a.id&&(norm(m.id)===norm(a.id)||arr(m._ids).map(norm).indexOf(norm(a.id))>=0))||
+        (a.vteam_id&&norm(m.vteam_id)===norm(a.vteam_id))||
+        (a.name&&norm(m.name)===norm(a.name));
+    });
+    if(!found)out.push({id:a.id||a.vteam_id||a.name,vteam_id:a.vteam_id||a.id||'',name:a.name||a.vteam_id||a.id,role:role,_derived:true});
+  });
+  return out;
+}
+function cashierRows(){
+  var members=collectMembers();
+  var bills=cashierBills(members);
+  var cashiers=withDerivedMembers(members,bills,'cashier',billActor);
+  return cashiers.map(function(m){
+    var mine=billsFor(m,members);
+    if(!mine.length&&m._derived){
+      mine=bills.filter(function(b){var a=billActor(b);return norm(a.id)===norm(m.id)||norm(a.vteam_id)===norm(m.vteam_id)||norm(a.name)===norm(m.name);});
+    }
+    var today=mine.filter(isToday);
+    return{member:m,bills:mine,today:today,total:mine.reduce(function(x,b){return x+num(b.total);},0),todayTotal:today.reduce(function(x,b){return x+num(b.total);},0),shifts:shiftsFor(m,members)};
+  }).sort(function(a,b){return b.todayTotal-a.todayTotal||b.total-a.total||norm(a.member.name).localeCompare(norm(b.member.name));});
+}
+function updaterRows(){
+  var members=collectMembers();
+  var logs=updaterLogs(members);
+  var ups=withDerivedMembers(members,logs,'stock_updater',logActor);
+  return ups.map(function(m){
+    var mine=logsFor(m,members);
+    if(!mine.length&&m._derived){
+      mine=logs.filter(function(l){var a=logActor(l);return norm(a.id)===norm(m.id)||norm(a.vteam_id)===norm(m.vteam_id)||norm(a.name)===norm(m.name);});
+    }
+    var today=mine.filter(isToday);
+    var products={};mine.forEach(function(l){if(l.product_id||l.product_name)products[str(l.product_id||l.product_name)]=1;});
+    return{member:m,logs:mine,today:today,qty:mine.reduce(function(x,l){return x+Math.max(0,num(l.delta_qty));},0),todayQty:today.reduce(function(x,l){return x+Math.max(0,num(l.delta_qty));},0),products:Object.keys(products).length,shifts:shiftsFor(m,members)};
+  }).sort(function(a,b){return b.today.length-a.today.length||b.logs.length-a.logs.length||norm(a.member.name).localeCompare(norm(b.member.name));});
+}
+function collectProducts(){
+  var sources=[];
+  if(window.currentUser&&Array.isArray(window.currentUser.products))sources.push(window.currentUser.products);
+  try{
+    var db=readJson('vbk_users_db_v9',{});
+    var s=session(),ownerId=s&&s.member&&(s.member.owner_id||'');
+    var users=Object.keys(db||{}).map(function(k){return db[k];}).filter(function(u){return u&&typeof u==='object'&&Array.isArray(u.products);});
+    users.sort(function(a,b){
+      var am=ownerId&&(norm(a.uniqueId)===norm(ownerId)||norm(a.supabaseUserId)===norm(ownerId))?1:0;
+      var bm=ownerId&&(norm(b.uniqueId)===norm(ownerId)||norm(b.supabaseUserId)===norm(ownerId))?1:0;
+      return bm-am||b.products.length-a.products.length;
+    });
+    users.forEach(function(u){sources.push(u.products);});
+  }catch(e){}
+  try{
+    var keys=[];
+    if(typeof localStorage.length==='number'&&typeof localStorage.key==='function'){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)keys.push(k);}}
+    keys.forEach(function(k){
+      if(k.indexOf('vbk_v53_shared_db_v1:')===0){var d=readJson(k,null);if(d&&Array.isArray(d.products))sources.push(d.products);}
+    });
+  }catch(e){}
+  var seen={},out=[];
+  sources.forEach(function(list){
+    arr(list).forEach(function(raw){
+      if(!raw||typeof raw!=='object')return;
+      var p=clone(raw)||{};
+      p.name=p.name||p.product_name||'';
+      if(!p.name)return;
+      p.stock=num(p.stock!=null?p.stock:(p.qty!=null?p.qty:p.quantity));
+      p.sell=num(p.sell!=null?p.sell:(p.sell_price!=null?p.sell_price:(p.normal_price!=null?p.normal_price:p.price)));
+      p.category=p.category||'General';p.unit=p.unit||'pc';p.barcode=str(p.barcode||'');p.expiry=p.expiry||p.expiry_date||'';
+      var key=p.id!=null&&str(p.id)!==''?'id:'+norm(p.id):(p.barcode?'bc:'+norm(p.barcode):'nm:'+norm(p.name));
+      if(seen[key])return;seen[key]=1;out.push(p);
+    });
+  });
+  return out.sort(function(a,b){return norm(a.name).localeCompare(norm(b.name));});
+}
+function kpi(label,value){return '<div class="v70-kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';}
+function head(title){return '<div class="vt-subcard"><h3 style="margin:0;font-size:18px;font-weight:950">'+esc(title)+'</h3><div class="v70-live">● '+esc(t('live'))+'</div>';}
+function itemsHtml(b){
+  return arr(b&&b.items).map(function(it){
+    var qty=num(it.qty!=null?it.qty:1)||1;
+    var price=num(it.price!=null?it.price:(it.sell!=null?it.sell:it.rate));
+    var amt=num(it.amount!=null?it.amount:(it.total!=null?it.total:qty*price));
+    return esc(it.name||it.product_name||'Item')+' × '+esc(qty)+' @ '+money(price)+' = <b>'+money(amt)+'</b>';
+  }).join('<br>')||'—';
+}
+function billsHtml(bills,showPayment){
+  return arr(bills).map(function(b){
+    var a=billActor(b);
+    var mode=showPayment?('💰 '+esc(b.payment_mode||b.mode||'Cash')+' · '):'';
+    return '<div class="v70-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(t('bill'))+' '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div>'+
+      '<div class="v70-meta">'+itemsHtml(b)+'</div>'+
+      '<div class="v70-meta">'+(a.name?esc(a.name)+' · ':'')+mode+((b.vteam_shift_code||b.shift_code)?esc(t('shift'))+' '+esc(b.vteam_shift_code||b.shift_code)+' · ':'')+fmtTime(b)+'</div></div>';
+  }).join('')||'<div class="v70-card v70-empty">'+esc(t('noBills'))+'</div>';
+}
+function logsHtml(logs){
+  return arr(logs).map(function(l){
+    var a=logActor(l),d=num(l.delta_qty);
+    return '<div class="v70-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(l.product_name||'Product')+'</b><b style="color:'+(d>=0?'#6ee7b7':'#fda4af')+'">'+(d>0?'+':'')+esc(d)+'</b></div>'+
+      '<div class="v70-meta">'+(a.name?esc(a.name)+' · ':'')+esc(l.method||l.action||'Stock update')+(l.new_stock!=null?' · '+esc(t('newStock'))+': '+esc(l.new_stock):'')+(l.source?' · '+esc(t('from'))+': '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
+  }).join('')||'<div class="v70-card v70-empty">'+esc(t('noStockWork'))+'</div>';
+}
+function paymentSummaryHtml(bills){
+  if(!canViewPayments()){
+    return '<div class="v70-card v70-lock"><div style="font-size:34px">🔒</div><h3 style="margin:6px 0;font-size:17px;font-weight:950;color:#fda4af">'+esc(t('paymentLocked'))+'</h3><div class="v70-meta">'+esc(t('paymentLockedText'))+'</div></div>';
+  }
+  var sum=paymentSummary(bills);
+  var modes=Object.keys(sum.byMode||{}).map(function(k){
+    return '<div class="v70-card" style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span>'+esc(k)+' · '+esc(sum.byMode[k].count)+' '+esc(t('totalBills'))+'</span><b>'+money(sum.byMode[k].amount)+'</b></div>';
+  }).join('');
+  return '<div class="v70-live">✓ '+esc(t('paymentAllowed'))+'</div><div class="v70-grid">'+
+    kpi(t('totalCollections'),money(bills.reduce(function(x,b){return x+num(b.total);},0)))+
+    kpi(t('cash'),money(sum.cash&&sum.cash.amount))+
+    kpi(t('online'),money(sum.online&&sum.online.amount))+
+    (sum.other&&sum.other.amount?kpi(t('other'),money(sum.other.amount)):'')+
+    '</div><h4 style="margin:14px 0 8px">💰 '+esc(t('paymentMethods'))+'</h4>'+(modes||'<div class="v70-card v70-empty">'+esc(t('noBills'))+'</div>');
+}
+function cashierListHtml(rows){
+  return '<div class="v70-list">'+rows.map(function(r){
+    var m=r.member,active=r.shifts.some(function(s){return norm(s.status)==='active'||norm(s.status)==='open';});
+    return '<button type="button" class="v70-row" onclick="window.vbkV70OpenCashier(\''+esc(encodeURIComponent(memberKey(m)))+'\')"><span><b>'+esc(m.name||'Cashier')+'</b><div class="v70-meta">'+esc(t('id'))+': '+esc(m.vteam_id||m.id||'')+(active?' · <span class="v70-badge v70-ok">'+esc(t('active'))+'</span>':'')+(r.bills[0]?' · '+esc(t('lastBill'))+': '+fmtTime(r.bills[0]):'')+'</div></span><span class="v70-count">'+esc(r.today.length)+' '+esc(t('todayBills'))+'<br>'+money(r.todayTotal)+'</span></button>';
+  }).join('')+'</div>'+(rows.length?'':'<div class="v70-card v70-empty">'+esc(t('noCashier'))+'</div>');
+}
+function updaterListHtml(rows){
+  return '<div class="v70-list">'+rows.map(function(r){
+    var m=r.member,active=r.shifts.some(function(s){return norm(s.status)==='active'||norm(s.status)==='open';});
+    return '<button type="button" class="v70-row" onclick="window.vbkV70OpenUpdater(\''+esc(encodeURIComponent(memberKey(m)))+'\')"><span><b>'+esc(m.name||'Stock Updater')+'</b><div class="v70-meta">'+esc(t('id'))+': '+esc(m.vteam_id||m.id||'')+(active?' · <span class="v70-badge v70-ok">'+esc(t('active'))+'</span>':'')+(r.logs[0]?' · '+esc(t('lastUpdate'))+': '+fmtTime(r.logs[0]):'')+'</div></span><span class="v70-count">'+esc(r.today.length)+' '+esc(t('todayUpdates'))+'<br>+'+esc(r.todayQty)+'</span></button>';
+  }).join('')+'</div>'+(rows.length?'':'<div class="v70-card v70-empty">'+esc(t('noUpdater'))+'</div>');
+}
+function deskHtml(){
+  var members=collectMembers(),bills=cashierBills(members),logs=updaterLogs(members),products=collectProducts();
+  var todayBills=bills.filter(isToday),todayLogs=logs.filter(isToday);
+  var low=products.filter(function(p){return num(p.stock)>0&&num(p.stock)<10;}).length;
+  var empty=products.filter(function(p){return num(p.stock)<=0;}).length;
+  return '<div data-v70-root="manager_home">'+head('📊 '+t('desk'))+
+    '<div class="v70-grid">'+kpi(t('cashiers'),cashierRows().length)+kpi(t('todayBills'),todayBills.length)+kpi(t('todaySales'),money(todayBills.reduce(function(x,b){return x+num(b.total);},0)))+kpi(t('stockUpdaters'),updaterRows().length)+kpi(t('todayUpdates'),todayLogs.length)+kpi(t('products'),products.length)+kpi(t('lowStock'),low)+kpi(t('emptyStock'),empty)+'</div>'+
+    '<h4 style="margin:16px 0 8px">🧾 '+esc(t('cashiers'))+'</h4>'+cashierListHtml(cashierRows())+
+    '<h4 style="margin:16px 0 8px">📦 '+esc(t('stockUpdaters'))+'</h4>'+updaterListHtml(updaterRows())+
+    '<h4 style="margin:16px 0 8px">💰 '+esc(t('payments'))+'</h4>'+paymentSummaryHtml(bills)+
+    '<h4 style="margin:16px 0 8px">🧾 '+esc(t('recentBills'))+'</h4>'+billsHtml(bills.slice(0,20),canViewPayments())+
+    '<h4 style="margin:16px 0 8px">📦 '+esc(t('recentStock'))+'</h4>'+logsHtml(logs.slice(0,20))+
+    '</div></div>';
+}
+function cashiersHtml(){
+  var rows=cashierRows();
+  var selected=rows.filter(function(r){return memberKey(r.member)===selectedCashier;})[0];
+  if(selected){
+    var m=selected.member;
+    return '<div data-v70-root="cashiers"><button type="button" class="v70-back" onclick="window.vbkV70BackCashier()">← '+esc(t('backCashiers'))+'</button>'+head('🧾 '+(m.name||'Cashier'))+
+      '<div class="v70-meta">'+esc(t('id'))+': '+esc(m.vteam_id||m.id||'')+'</div><div class="v70-grid">'+
+      kpi(t('todayBills'),selected.today.length)+kpi(t('todaySales'),money(selected.todayTotal))+kpi(t('totalBills'),selected.bills.length)+kpi(t('totalSales'),money(selected.total))+'</div>'+
+      '<h4 style="margin:14px 0 8px">💰 '+esc(t('payments'))+'</h4>'+paymentSummaryHtml(selected.bills)+
+      '<h4 style="margin:14px 0 8px">🧾 '+esc(t('theirBills'))+'</h4>'+billsHtml(selected.bills,canViewPayments())+'</div></div>';
+  }
+  var bills=cashierBills(collectMembers()),today=bills.filter(isToday);
+  return '<div data-v70-root="cashiers">'+head('🧾 '+t('cashiers'))+'<div class="v70-grid">'+kpi(t('cashiers'),rows.length)+kpi(t('todayBills'),today.length)+kpi(t('todaySales'),money(today.reduce(function(x,b){return x+num(b.total);},0)))+kpi(t('totalSales'),money(bills.reduce(function(x,b){return x+num(b.total);},0)))+'</div>'+cashierListHtml(rows)+'</div></div>';
+}
+function updatersHtml(){
+  var rows=updaterRows();
+  var selected=rows.filter(function(r){return memberKey(r.member)===selectedUpdater;})[0];
+  if(selected){
+    var m=selected.member;
+    return '<div data-v70-root="stock_updaters"><button type="button" class="v70-back" onclick="window.vbkV70BackUpdater()">← '+esc(t('backUpdaters'))+'</button>'+head('📦 '+(m.name||'Stock Updater'))+
+      '<div class="v70-meta">'+esc(t('id'))+': '+esc(m.vteam_id||m.id||'')+'</div><div class="v70-grid">'+
+      kpi(t('todayUpdates'),selected.today.length)+kpi(t('totalUpdates'),selected.logs.length)+kpi(t('qtyAdded'),'+'+selected.qty)+kpi(t('products'),selected.products)+'</div>'+
+      '<h4 style="margin:14px 0 8px">📦 '+esc(t('theirStockWork'))+'</h4>'+logsHtml(selected.logs)+'</div></div>';
+  }
+  var logs=updaterLogs(collectMembers()),today=logs.filter(isToday);
+  return '<div data-v70-root="stock_updaters">'+head('📦 '+t('stockUpdaters'))+'<div class="v70-grid">'+kpi(t('stockUpdaters'),rows.length)+kpi(t('todayUpdates'),today.length)+kpi(t('totalUpdates'),logs.length)+kpi(t('qtyAdded'),'+'+logs.reduce(function(x,l){return x+Math.max(0,num(l.delta_qty));},0))+'</div>'+updaterListHtml(rows)+'</div></div>';
+}
+function stockListHtml(){
+  var q=norm(stockQuery);
+  var products=collectProducts().filter(function(p){
+    return !q||norm(p.name).indexOf(q)>=0||norm(p.category).indexOf(q)>=0||norm(p.barcode).indexOf(q)>=0;
+  });
+  return products.map(function(p){
+    var stock=num(p.stock),badge=stock<=0?'<span class="v70-badge v70-empty-stock">'+esc(t('emptyStock'))+'</span>':(stock<10?'<span class="v70-badge v70-low">'+esc(t('lowStock'))+'</span>':'<span class="v70-badge v70-ok">OK</span>');
+    return '<div class="v70-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(p.name)+'</b><span>'+badge+' <b>'+esc(stock)+' '+esc(p.unit||'pc')+'</b></span></div>'+
+      '<div class="v70-meta">'+esc(t('category'))+': '+esc(p.category||'General')+' · '+esc(t('rate'))+': '+money(p.sell)+(p.barcode?' · '+esc(t('barcode'))+': '+esc(p.barcode):'')+(p.expiry?' · '+esc(t('expiry'))+': '+esc(p.expiry):'')+'</div></div>';
+  }).join('')||'<div class="v70-card v70-empty">'+esc(t('noProducts'))+'</div>';
+}
+function stocksHtml(){
+  var products=collectProducts();
+  var low=products.filter(function(p){return num(p.stock)>0&&num(p.stock)<10;}).length;
+  var empty=products.filter(function(p){return num(p.stock)<=0;}).length;
+  return '<div data-v70-root="stocks">'+head('📦 '+t('stockCheck'))+'<div class="v70-grid">'+kpi(t('products'),products.length)+kpi(t('lowStock'),low)+kpi(t('emptyStock'),empty)+'</div>'+
+    '<input id="v70StockSearch" class="v70-search" type="search" value="'+esc(stockQuery)+'" placeholder="'+esc(t('search'))+'" oninput="window.vbkV70StockSearch(this.value)" autocomplete="off">'+
+    '<div id="v70StockList">'+stockListHtml()+'</div></div></div>';
+}
+function paymentsHtml(){
+  var bills=cashierBills(collectMembers());
+  return '<div data-v70-root="payments">'+head('💰 '+t('payments'))+paymentSummaryHtml(bills)+
+    (canViewPayments()?'<h4 style="margin:14px 0 8px">🧾 '+esc(t('recentBills'))+'</h4>'+billsHtml(bills.slice(0,60),true):'')+'</div></div>';
+}
+function shiftHtml(){
+  var inner='';
+  try{if(api()&&typeof api().shiftHtml==='function')inner=api().shiftHtml();}catch(e){}
+  if(!inner){
+    var s=session(),sh=(s&&s.shift)||{};
+    inner='<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:950">⏱ '+esc(t('shift'))+'</h3><div class="v70-grid">'+kpi(t('shift'),sh.shift_code||'OPEN')+'</div><button type="button" class="v61-close" onclick="window.vtCloseShift&&window.vtCloseShift()">⏹ Close Shift</button></div>';
+  }
+  return '<div data-v70-root="shift">'+inner+'</div>';
+}
+function viewHtml(tab){
+  if(tab==='cashiers')return cashiersHtml();
+  if(tab==='stock_updaters')return updatersHtml();
+  if(tab==='stocks')return stocksHtml();
+  if(tab==='payments')return paymentsHtml();
+  if(tab==='shift')return shiftHtml();
+  return deskHtml();
+}
+function signature(){
+  var members=collectMembers(),bills=cashierBills(members),logs=updaterLogs(members),products=collectProducts();
+  return [getLang(),canViewPayments()?'pay1':'pay0',activeTab,selectedCashier,selectedUpdater,
+    members.map(function(m){return memberKey(m);}).join(','),
+    bills.map(function(b){return str(b.id||b.bill_no)+':'+num(b.total)+':'+str(b.payment_mode||b.mode)+':'+timeMs(b);}).join(','),
+    logs.map(function(l){return str(l.id||l.product_name)+':'+num(l.delta_qty)+':'+num(l.new_stock)+':'+timeMs(l);}).join(','),
+    products.map(function(p){return str(p.id||p.barcode||p.name)+':'+num(p.stock)+':'+num(p.sell);}).join(',')
+  ].join('|');
+}
+function rebuildNav(){
+  var shell=document.getElementById&&document.getElementById('vteamWorkspaceShell');
+  var nav=document.getElementById&&document.getElementById('vtWsNav');
+  if(!shell||!nav||!shell.classList.contains('open')||!isManager())return false;
+  var buttons=Array.prototype.slice.call(nav.querySelectorAll('button'));
+  var keys=buttons.map(function(b){return b.getAttribute('data-tab')||'';});
+  var labels=buttons.map(function(b){return norm(b.textContent);});
+  var want=TABS.map(function(x){return x.k;}),wantLabels=TABS.map(function(x){return norm(x.label);});
+  var same=keys.length===want.length&&keys.every(function(k,i){return k===want[i]&&labels[i]===wantLabels[i];});
+  if(!same&&!applying){
+    applying=true;
+    try{nav.innerHTML=TABS.map(function(x){return '<button type="button" data-tab="'+x.k+'" data-v70-tab="1" onclick="window.vtSwitchWsTab(\''+x.k+'\')">'+x.label+'</button>';}).join('');}catch(e){}
+    applying=false;
+  }
+  Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('active',b.getAttribute('data-tab')===activeTab);});
+  return true;
+}
+function render(tab){
+  if(!isManager())return false;
+  if(TABS.map(function(x){return x.k;}).indexOf(tab)<0)tab='manager_home';
+  activeTab=tab;
+  var body=document.getElementById&&document.getElementById('vtWsBody');
+  if(!body)return false;
+  applying=true;
+  try{body.innerHTML=viewHtml(tab);}catch(e){applying=false;return false;}
+  applying=false;
+  lastSig=signature();
+  rebuildNav();
+  return true;
+}
+function wrapSwitch(){
+  var orig=window.vtSwitchWsTab;
+  if(typeof orig!=='function'||orig._v70Wrapped)return false;
+  var wrapped=function(tab){
+    if(isManager()){
+      if(tab==='recent')tab='stock_updaters';
+      if(tab==='v49_bills')tab='cashiers';
+      if(TABS.map(function(x){return x.k;}).indexOf(tab)<0)tab='manager_home';
+      return render(tab);
+    }
+    return orig.apply(this,arguments);
+  };
+  wrapped._v70Wrapped=true;wrapped._v70Orig=orig;
+  wrapped._v61Wrapped=true;wrapped._v55Wrapped=true;
+  window.vtSwitchWsTab=wrapped;
+  return true;
+}
+function tick(){
+  try{wrapSwitch();}catch(e){}
+  var shell=document.getElementById&&document.getElementById('vteamWorkspaceShell');
+  if(!shell||!shell.classList.contains('open')||!isManager())return;
+  if(TABS.map(function(x){return x.k;}).indexOf(activeTab)<0){
+    var nav=document.getElementById('vtWsNav');
+    var cur=nav&&nav.querySelector&&nav.querySelector('button.active');
+    var curTab=cur&&cur.getAttribute('data-tab');
+    activeTab=TABS.map(function(x){return x.k;}).indexOf(curTab)>=0?curTab:'manager_home';
+  }
+  rebuildNav();
+  var body=document.getElementById('vtWsBody');
+  var root=body&&body.querySelector&&body.querySelector('[data-v70-root="'+activeTab+'"]');
+  var typing=activeTab==='stocks'&&document.activeElement&&document.activeElement.id==='v70StockSearch';
+  if(!root||(!typing&&signature()!==lastSig))render(activeTab);
+}
+window.vbkV70OpenCashier=function(encoded){try{selectedCashier=decodeURIComponent(str(encoded));}catch(e){selectedCashier=str(encoded);}render('cashiers');};
+window.vbkV70BackCashier=function(){selectedCashier='';render('cashiers');};
+window.vbkV70OpenUpdater=function(encoded){try{selectedUpdater=decodeURIComponent(str(encoded));}catch(e){selectedUpdater=str(encoded);}render('stock_updaters');};
+window.vbkV70BackUpdater=function(){selectedUpdater='';render('stock_updaters');};
+window.vbkV70StockSearch=function(value){
+  stockQuery=str(value||'');
+  var list=document.getElementById&&document.getElementById('v70StockList');
+  if(list)list.innerHTML=stockListHtml();
+};
+window.vbkV70Manager={
+  tabs:TABS,render:render,tick:tick,rebuildNav:rebuildNav,canViewPayments:canViewPayments,
+  collectMembers:collectMembers,cashierBills:cashierBills,updaterLogs:updaterLogs,collectProducts:collectProducts,
+  cashierRows:cashierRows,updaterRows:updaterRows,deskHtml:deskHtml,cashiersHtml:cashiersHtml,
+  updatersHtml:updatersHtml,stocksHtml:stocksHtml,paymentsHtml:paymentsHtml,shiftHtml:shiftHtml,
+  paymentSummaryHtml:paymentSummaryHtml,signature:signature
+};
+tick();
+if(document.readyState==='loading'&&document.addEventListener)document.addEventListener('DOMContentLoaded',tick);
+if(window.addEventListener){
+  window.addEventListener('load',function(){setTimeout(tick,80);});
+  window.addEventListener('storage',function(){lastSig='';tick();});
+  window.addEventListener('online',tick);
+}
+if(document.addEventListener)document.addEventListener('visibilitychange',function(){if(!document.hidden)tick();});
+setInterval(tick,250);
 })();
 </script>
 
