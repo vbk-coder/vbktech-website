@@ -15911,7 +15911,11 @@
             if (!confirm(`Remove "${p.name}" from stocks?`)) return;
             currentUser.products = currentUser.products.filter(x => String(x.id) !== String(pid));
             currentUser.cart = (currentUser.cart || []).filter(c => String(c.productId) !== String(pid));
-            if (!navigator.onLine) {
+            /* delete panna product sync-la thirumba varaama */
+            const tb = currentUser._syncTombstones = currentUser._syncTombstones || {};
+            (tb.products = tb.products || {})[String(pid)] = Date.now();
+            currentUser.pendingCloudSync = true;
+            {
                 currentUser.pendingDeletedProductIds = Array.isArray(currentUser.pendingDeletedProductIds) ? currentUser.pendingDeletedProductIds : [];
                 if (!currentUser.pendingDeletedProductIds.includes(String(pid))) currentUser.pendingDeletedProductIds.push(String(pid));
                 currentUser.pendingCloudSync = true;
@@ -64461,6 +64465,7 @@ window.vbkCreateLiveMic = function (o) {
     try {
       for (var j = 0; j < toCreate.length; j++) {
         var item = toCreate[j];
+        var cloudErr = '';
         var doneCloud = false;
         if (sb && vtState.cloudSynced) {
           try {
@@ -64481,9 +64486,10 @@ window.vbkCreateLiveMic = function (o) {
               if (cloudMember.is_active == null) cloudMember.is_active = true;
               created.push({ member: cloudMember, tempPassword: item.password, mirrorHash: await hashPasswordLocal(randCode('S', 6), item.password) });
               doneCloud = true;
-            }
-          } catch (_) {}
+            } else { cloudErr = (r.error && r.error.message) || (r.data && r.data.error) || ''; }
+          } catch (e) { cloudErr = String((e && e.message) || e); }
         }
+        if (!doneCloud) alert('⚠ ' + item.vid + ': Cloud-la save aagala. Indha ID vera phone-la login aagaadhu.\n' + (cloudErr || 'Internet / owner cloud login check pannunga'));
         if (!doneCloud) {
           var salt = randCode('S', 6);
           var hash = await hashPasswordLocal(salt, item.password);
@@ -77307,6 +77313,15 @@ window.vbkVtUpsert=function(sb,p,args){
   });
 };
 </script>
+<style id="vbk-smooth-fx">
+@media (prefers-reduced-motion:no-preference){
+  @keyframes vbkFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  html body #advanceView section[id^="advSec_"]:not(.hidden),html body #mainApp [id^="simSec_"]:not(.hidden){animation:vbkFadeUp .28s ease-out both!important}
+  html body button{transition:transform .14s ease,filter .14s ease}
+  html body button:active{transform:scale(.96)}
+  @media (hover:hover){html body button:hover{filter:brightness(1.08)}}
+}
+</style>
 </body>
 
 </html>
