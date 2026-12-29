@@ -63373,6 +63373,203 @@ setTimeout(restoreCar,500);
 setTimeout(restoreCar,1500);
 })();
 </script>
+
+<!-- V79 ONLY: VTeam Staff Login fast open + screen jump fix. Vera thodala. -->
+<style id="v79-css">
+/* Staff Login modal instant open, blur/animation delay illa */
+#btnAreYouVTeam{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+#v2TeamLoginModal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#v2TeamLoginModal .v2-modal-sheet{animation:none!important;transition:none!important;transform:none!important}
+#v2TeamLoginForm button[type="submit"]{touch-action:manipulation!important}
+#v2TeamLoginForm button[type="submit"]:disabled{opacity:.75!important;cursor:wait!important}
+/* Workspace open aagum podhu section slide/blink jump varama stable */
+html.v79-opening{scroll-behavior:auto!important;overflow-anchor:none!important}
+html.v79-opening body{overflow-anchor:none!important}
+html.v79-opening #mainApp,html.v79-opening #simpleView,html.v79-opening #advanceView,
+html.v79-opening #v2RolePanel,html.v79-opening #v2RoleNav,html.v79-opening #v2RoleHeader,
+html.v79-opening #royalHomeDashboard{animation:none!important;transition:none!important;transform:none!important}
+</style>
+<script id="v79-js">
+(function(){
+'use strict';
+var SESS='vbk_v2_team_session_v1',busy=false,openedAt=0,lockUntil=0,lockOff=false;
+function str(v){return v==null?'':String(v)}
+function withTimeout(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(res){setTimeout(function(){res(null)},ms)})])}
+async function client(){
+  try{
+    if(window.supabaseClient)return window.supabaseClient;
+    if(window.vbkSupabaseSync&&window.vbkSupabaseSync.getClient)
+      return await withTimeout(window.vbkSupabaseSync.getClient(),3000);
+  }catch(e){}
+  return null;
+}
+function warm(){client()}
+function localMember(vid,pwd){
+  var low=vid.toLowerCase(),enc='';try{enc=btoa(pwd)}catch(e){}
+  try{
+    var keys=Object.keys(localStorage);
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i];
+      if(k.indexOf('vbk_v2_team_members_v1:')!==0&&k.indexOf('vbk_vteam_members_v1:')!==0)continue;
+      var arr=[];try{arr=JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){}
+      for(var j=0;j<arr.length;j++){
+        var m=arr[j];if(!m)continue;
+        if(str(m.vteam_id).trim().toLowerCase()===low&&((m.pass&&m.pass===enc)||(m.password&&m.password===pwd)))
+          return m;
+      }
+    }
+  }catch(e){}
+  return null;
+}
+function saveCloudMember(mem,pwd){
+  try{
+    var owner=str(mem.owner_uid||mem.owner_id||'default');
+    var key='vbk_v2_team_members_v1:'+owner,list=[];
+    try{list=JSON.parse(localStorage.getItem(key)||'[]')||[]}catch(e){}
+    var ex=list.find(function(x){return str(x.vteam_id).toLowerCase()===str(mem.vteam_id).toLowerCase()});
+    var rec=Object.assign({},ex||{},mem,{pass:btoa(pwd),owner_uid:owner});
+    if(ex)Object.assign(ex,rec);else list.push(rec);
+    localStorage.setItem(key,JSON.stringify(list));
+  }catch(e){}
+}
+
+function ensureOwnerRecord(mem){
+  /* Vera device-la main ID record illana, main data merge aaga owner record ready */
+  try{
+    if(window.currentUser&&Array.isArray(window.currentUser.products))return;
+    var owner=str((mem&&(mem.owner_uid||mem.owner_id))||'');
+    var db={};try{db=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'{}')||{}}catch(e){}
+    var rec=(owner&&db[owner])||Object.values(db).find(function(u){
+      return u&&(str(u.supabaseUserId)===owner||str(u.uniqueId)===owner);
+    });
+    if(!rec){
+      rec={uniqueId:owner||'vteam-owner',supabaseUserId:owner,products:[],sales:[],
+           customers:[],expenses:[],heldBills:[],kadanCustomers:[],cart:[]};
+      db[rec.uniqueId]=rec;
+      localStorage.setItem('vbk_users_db_v9',JSON.stringify(db));
+    }
+    ['products','sales','customers','expenses','heldBills','kadanCustomers','cart'].forEach(function(k){
+      if(!Array.isArray(rec[k]))rec[k]=[];
+    });
+    window.currentUser=rec;
+  }catch(e){}
+}
+function scheduleMainDataPull(){
+  /* Main ID data sub ID-kulla: token ready aanavudane workspace pull,
+     screen stable aanapram ore thadava, scroll jump illa */
+  setTimeout(function(){
+    var y=window.scrollY;
+    try{window.dispatchEvent(new Event('online'))}catch(e){}
+    setTimeout(function(){
+      if(!lockOff&&window.scrollY!==y){try{window.scrollTo(0,y)}catch(e){}}
+    },600);
+  },1400);
+}
+function startStableOpen(){
+  lockOff=false;lockUntil=Date.now()+1200;
+  document.documentElement.classList.add('v79-opening');
+  try{window.scrollTo(0,0)}catch(e){}
+  setTimeout(function(){
+    document.documentElement.classList.remove('v79-opening');
+  },1300);
+}
+['touchstart','wheel','keydown'].forEach(function(t){
+  window.addEventListener(t,function(){lockOff=true},{passive:true,capture:true});
+});
+window.addEventListener('scroll',function(){
+  if(!lockOff&&Date.now()<lockUntil&&window.scrollY!==0){
+    try{window.scrollTo(0,0)}catch(e){}
+  }
+},{passive:true,capture:true});
+function openWorkspace(form){
+  startStableOpen();
+  if(typeof form.onsubmit==='function'){
+    form.onsubmit({preventDefault:function(){},target:form});
+  }
+}
+async function backgroundToken(vid,pwd,shift){
+  /* Local fast-open apram cloud token silent-a attach; screen refresh/jump illa */
+  try{
+    if(!navigator.onLine)return;
+    var sb=await client();if(!sb||!sb.rpc)return;
+    var r=await withTimeout(sb.rpc('vteam_login',{
+      p_vteam_id:vid,p_password:pwd,p_shift_code:shift||null,
+      p_device_label:/iPhone|iPad/i.test(navigator.userAgent)?'Mobile':(/Android/i.test(navigator.userAgent)?'Android':'PC')
+    }),8000);
+    if(r&&!r.error&&r.data&&r.data.ok&&r.data.session_token){
+      var s=null;try{s=JSON.parse(localStorage.getItem(SESS)||'null')}catch(e){}
+      if(s){
+        s.cloud=true;s.token=r.data.session_token;s.session_token=r.data.session_token;
+        localStorage.setItem(SESS,JSON.stringify(s));
+      }
+      if(r.data.member)saveCloudMember(Object.assign({},r.data.member,{cloud:true,session_token:r.data.session_token,token:r.data.session_token}),pwd);
+      scheduleMainDataPull();
+    }
+  }catch(e){}
+}
+/* Staff Login button: press aanavudane modal, click duplicate open illa */
+window.addEventListener('pointerdown',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('#btnAreYouVTeam'):null;
+  if(!b)return;
+  warm();
+  if(Date.now()-openedAt<700)return;
+  openedAt=Date.now();
+  if(typeof window.v2OpenVTeamLogin==='function')window.v2OpenVTeamLogin();
+},true);
+window.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('#btnAreYouVTeam'):null;
+  if(b&&Date.now()-openedAt<700){ev.preventDefault();ev.stopPropagation()}
+},true);
+/* Submit: local member-na odane open; illana ore cloud RPC mattum, timeout-oda */
+window.addEventListener('submit',async function(ev){
+  var f=ev.target;
+  if(!f||f.id!=='v2TeamLoginForm')return;
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  if(busy)return;
+  var vid=str(f.vid&&f.vid.value).trim(),pwd=str(f.pwd&&f.pwd.value).trim(),
+      shift=str(f.shift_id&&f.shift_id.value).trim();
+  var btn=f.querySelector('button[type="submit"]'),err=f.querySelector('#v2VtLoginErr');
+  if(err)err.classList.add('hidden');
+  var local=localMember(vid,pwd);
+  if(local){
+    ensureOwnerRecord(local);
+    openWorkspace(f);
+    backgroundToken(vid,pwd,shift);
+    return;
+  }
+  busy=true;
+  var oldTxt=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='Logging in…'}
+  var mem=null,netErr=false;
+  try{
+    var sb=navigator.onLine?await client():null;
+    if(sb&&sb.rpc){
+      var r=await withTimeout(sb.rpc('vteam_login',{
+        p_vteam_id:vid,p_password:pwd,p_shift_code:shift||null,
+        p_device_label:/iPhone|iPad/i.test(navigator.userAgent)?'Mobile':(/Android/i.test(navigator.userAgent)?'Android':'PC')
+      }),8000);
+      if(!r)netErr=true;
+      else if(!r.error&&r.data&&r.data.ok&&r.data.member)
+        mem=Object.assign({},r.data.member,{cloud:true,session_token:r.data.session_token,token:r.data.session_token});
+    }else netErr=true;
+  }catch(e){netErr=true}
+  busy=false;
+  if(btn){btn.disabled=false;btn.textContent=oldTxt}
+  if(mem){
+    saveCloudMember(mem,pwd);
+    ensureOwnerRecord(mem);
+    openWorkspace(f);
+    scheduleMainDataPull();
+    return;
+  }
+  if(err){
+    err.textContent=netErr?'Network slow — try again':'Incorrect VTeam ID or Password';
+    err.classList.remove('hidden');
+  }
+},true);
+window.__v79Test={localMember:localMember,withTimeout:withTimeout};
+})();
+</script>
 </body>
 
 </html>
