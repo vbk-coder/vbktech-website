@@ -63807,6 +63807,81 @@ window.__v81Test={transform:transform,decorateRoot:decorateRoot,imageSrc:imageSr
 })();
 </script>
 
+
+<!-- V83: Offline popup mattum. 5 nimishathuku oru thadava, Don't show again press panna app close vara varadhu. -->
+<style id="v83OfflinePopupStyle">
+#v83OfflinePopup{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);z-index:2147483000;width:min(430px,calc(100vw - 24px));box-sizing:border-box;padding:16px 18px;border-radius:18px;background:linear-gradient(145deg,rgba(6,42,34,.97),rgba(8,24,38,.97));border:1px solid rgba(245,197,66,.55);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05) inset;color:#f4fff9;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+#v83OfflinePopup.v83-show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#v83OfflinePopup .v83-title{font-size:17px;font-weight:800;letter-spacing:.2px;margin:0 0 6px;color:#ffd95e}
+#v83OfflinePopup .v83-msg{font-size:15px;line-height:1.45;margin:0;color:#eafff3}
+#v83OfflinePopup .v83-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+#v83OfflinePopup button{flex:1 1 140px;min-height:44px;border-radius:12px;border:1px solid rgba(245,197,66,.65);background:rgba(245,197,66,.14);color:#ffe9a3;font-size:14px;font-weight:700;cursor:pointer}
+#v83OfflinePopup button.v83-ok{background:linear-gradient(145deg,#f5c542,#d99a16);color:#1c1602;border-color:transparent}
+#v83OfflinePopup button:active{transform:scale(.98)}
+</style>
+<script>
+(function(){
+'use strict';
+var FIVE_MIN=5*60*1000;
+var AUTO_HIDE=20000;
+var KEY='vbk_v83_offline_popup_dont_show';
+var dismissed=false,lastShown=0,hideTimer=null,popup=null;
+try{dismissed=sessionStorage.getItem(KEY)==='1'}catch(e){}
+function isOffline(){return navigator.onLine===false}
+function ensurePopup(){
+  if(popup&&document.body&&document.body.contains(popup))return popup;
+  if(!document.body)return null;
+  popup=document.createElement('div');
+  popup.id='v83OfflinePopup';
+  popup.setAttribute('role','alertdialog');
+  popup.setAttribute('aria-live','polite');
+  popup.innerHTML='<p class="v83-title">📡 You are offline</p>'+
+    '<p class="v83-msg">Don\u2019t worry, your data is stored safely. It will sync automatically as soon as you are back online.</p>'+
+    '<div class="v83-actions">'+
+    '<button type="button" class="v83-ok" id="v83OfflineOk">OK</button>'+
+    '<button type="button" id="v83OfflineDontShow">Don\u2019t show again</button>'+
+    '</div>';
+  document.body.appendChild(popup);
+  popup.querySelector('#v83OfflineOk').addEventListener('click',hide);
+  popup.querySelector('#v83OfflineDontShow').addEventListener('click',dontShowAgain);
+  return popup;
+}
+function hide(){
+  if(hideTimer){clearTimeout(hideTimer);hideTimer=null}
+  if(popup)popup.classList.remove('v83-show');
+}
+function dontShowAgain(){
+  dismissed=true;
+  /* sessionStorage: app/tab close panna clear aagum, adhuvare popup varadhu. */
+  try{sessionStorage.setItem(KEY,'1')}catch(e){}
+  hide();
+}
+function show(force){
+  if(dismissed||!isOffline())return false;
+  var now=Date.now();
+  if(!force&&lastShown&&now-lastShown<FIVE_MIN)return false;
+  var el=ensurePopup();
+  if(!el)return false;
+  if(el.classList.contains('v83-show'))return false;
+  lastShown=now;
+  el.classList.add('v83-show');
+  if(hideTimer)clearTimeout(hideTimer);
+  hideTimer=setTimeout(hide,AUTO_HIDE);
+  return true;
+}
+function check(){if(isOffline())show(false);else hide()}
+/* Offline aanavudane oru popup, apram offline-la irundha 5 nimishathuku oru thadava. */
+window.addEventListener('offline',function(){show(false)});
+window.addEventListener('online',hide);
+setInterval(check,FIVE_MIN);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(check,800)});
+else setTimeout(check,800);
+window.__v83Test={show:show,hide:hide,dontShowAgain:dontShowAgain,check:check,
+  state:function(){return{dismissed:dismissed,lastShown:lastShown,visible:!!(popup&&popup.classList.contains('v83-show'))}},
+  FIVE_MIN:FIVE_MIN,KEY:KEY};
+})();
+</script>
+
 </body>
 
 </html>
