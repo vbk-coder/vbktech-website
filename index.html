@@ -4167,6 +4167,8 @@ document.querySelectorAll('main :is(.chips>*,.dl-card,.g-card,.scene-card)').for
 
   var INTERACTIVE_SEL = 'a, button, [role="button"], summary, .btn, .cta, .pill, .tab, .card, .g-card, .scene-card, .stat, .st-scene, input[type="checkbox"], input[type="radio"]';
   var activeEl = null;
+  var lastRipple = [];
+  var downX = 0, downY = 0;
 
   function ensureLayer() {
     var l = document.getElementById('vbkRippleLayer');
@@ -4200,10 +4202,11 @@ document.querySelectorAll('main :is(.chips>*,.dl-card,.g-card,.scene-card)').for
 
     layer.appendChild(bloom);
     layer.appendChild(ring);
+    lastRipple = [bloom, ring];
     setTimeout(function () {
       if (bloom.parentNode) bloom.parentNode.removeChild(bloom);
       if (ring.parentNode) ring.parentNode.removeChild(ring);
-    }, 620);
+    }, 780);
   }
 
   function releasePress() {
@@ -4214,9 +4217,16 @@ document.querySelectorAll('main :is(.chips>*,.dl-card,.g-card,.scene-card)').for
     }
   }
 
+  function cancelTouchFx() {
+    releasePress();
+    lastRipple.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    lastRipple = [];
+  }
+
   document.addEventListener('pointerdown', function (e) {
     if (typeof e.clientX !== 'number' || (e.button !== undefined && e.button !== 0)) return;
     var target = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SEL) : null;
+    downX = e.clientX; downY = e.clientY;
     spawnRipple(e.clientX, e.clientY, Boolean(target));
 
     if (target) {
@@ -4235,8 +4245,11 @@ document.querySelectorAll('main :is(.chips>*,.dl-card,.g-card,.scene-card)').for
   }, { passive: true, capture: true });
 
   document.addEventListener('pointerup', releasePress, { passive: true, capture: true });
-  document.addEventListener('pointercancel', releasePress, { passive: true, capture: true });
-  window.addEventListener('scroll', releasePress, { passive: true });
+  document.addEventListener('pointercancel', cancelTouchFx, { passive: true, capture: true });
+  document.addEventListener('pointermove', function (e) {
+    if (Math.abs(e.clientX - downX) > 14 || Math.abs(e.clientY - downY) > 14) cancelTouchFx();
+  }, { passive: true, capture: true });
+  window.addEventListener('scroll', cancelTouchFx, { passive: true });
 })();
 </script>
 
@@ -4313,17 +4326,20 @@ document.querySelectorAll('main section,main [data-view],.st-scene,.lineup,.marq
 <style id="vbkTouchPremium20261230">
 /* Phone touch: premium smooth ripple + gentle spring press, transform/opacity only */
 @media(max-width:900px){
-  a,button,[role="button"],summary,.card,.g-card,.scene-card,.dl-card,.tab-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  .vbk-touch-target{transition:transform .3s cubic-bezier(.22,1.25,.36,1)!important}
+  a,button,[role="button"],summary,.btn,.tab-btn,.card,.g-card,.scene-card,.dl-card{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  a,button,[role="button"],summary,.btn,.tab-btn{transition:transform .3s cubic-bezier(.22,1.25,.36,1),box-shadow .45s ease!important}
+  .card,.g-card,.scene-card,.dl-card{transition:transform .32s cubic-bezier(.22,1.18,.36,1),box-shadow .45s ease!important}
+  .vbk-touch-target{transition:transform .3s cubic-bezier(.22,1.25,.36,1),box-shadow .45s ease!important}
   .vbk-pressing,a:active,button:active,[role="button"]:active,summary:active{transform:scale(.97)!important;filter:none!important;transition-duration:.09s!important}
-  .card:active,.g-card:active,.scene-card:active,.dl-card:active{transform:scale(.985)!important}
-  nav a:active,nav button:active,.tab-btn:active{transform:scale(.94)!important;filter:none!important}
-  .vbk-tapped{box-shadow:0 0 0 1.5px rgba(46,229,157,.55),0 10px 26px -14px rgba(46,229,157,.6)!important;transition:transform .3s cubic-bezier(.22,1.25,.36,1),box-shadow .45s ease!important}
-  .vbk-touch-ripple{background:radial-gradient(circle,rgba(255,255,255,.75) 0%,rgba(110,231,183,.5) 38%,rgba(253,230,138,.18) 66%,transparent 76%);animation:vbkTouchBloomP .68s cubic-bezier(.22,1,.36,1) forwards}
-  .vbk-touch-ring{border-width:1.5px;border-color:rgba(253,230,138,.85);box-shadow:0 0 12px rgba(46,229,157,.45);animation:vbkTouchRingP .62s cubic-bezier(.22,1,.36,1) forwards}
-  @keyframes vbkTouchBloomP{0%{transform:translate3d(0,0,0) scale(.3);opacity:.95}45%{opacity:.55}100%{transform:translate3d(0,0,0) scale(5.2);opacity:0}}
-  @keyframes vbkTouchRingP{0%{transform:translate3d(0,0,0) scale(.35);opacity:1}65%{opacity:.45}100%{transform:translate3d(0,0,0) scale(3.9);opacity:0}}
+  .card:active,.g-card:active,.scene-card:active,.dl-card:active{transform:scale(.986)!important}
+  nav a:active,nav button:active,.tab-btn:active{transform:scale(.95)!important;filter:none!important}
+  .vbk-tapped{box-shadow:0 0 0 1.5px rgba(46,229,157,.5),0 12px 28px -16px rgba(46,229,157,.55)!important}
+  .vbk-touch-ripple{background:radial-gradient(circle,rgba(255,255,255,.72) 0%,rgba(110,231,183,.46) 38%,rgba(253,230,138,.16) 66%,transparent 76%);animation:vbkTouchBloomP .72s cubic-bezier(.22,1,.36,1) forwards}
+  .vbk-touch-ring{border-width:1.5px;border-color:rgba(253,230,138,.82);box-shadow:0 0 12px rgba(46,229,157,.42);animation:vbkTouchRingP .66s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes vbkTouchBloomP{0%{transform:translate3d(0,0,0) scale(.3);opacity:.9}45%{opacity:.5}100%{transform:translate3d(0,0,0) scale(5.6);opacity:0}}
+  @keyframes vbkTouchRingP{0%{transform:translate3d(0,0,0) scale(.35);opacity:.95}65%{opacity:.42}100%{transform:translate3d(0,0,0) scale(4.2);opacity:0}}
 }
+@media(hover:none) and (max-width:900px){.card:hover,.g-card:hover,.scene-card:hover,.stat:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.vbk-touch-ripple,.vbk-touch-ring{display:none!important}.vbk-pressing,a:active,button:active{transform:none!important}}
 </style>
 </body>
