@@ -65223,6 +65223,41 @@ window.__v88Test={billGst:billGst,billGstHtml:billGstHtml,monthlyReport:monthlyR
 })();
 </script>
 
+
+<!-- V89: Advance Analysis gap alignment only -->
+<style>
+#advSec_analysis>*{box-sizing:border-box;max-width:100%;min-width:0}
+@media (min-width:1024px){
+  body:not([class*="vbk-dim-"]) #advSec_analysis:not(.hidden){
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:16px !important;
+    align-items:start !important;
+    width:100% !important;
+  }
+  body:not([class*="vbk-dim-"]) #advSec_analysis>*{
+    margin-top:0 !important;
+    margin-bottom:0 !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+  /* GST card (prepended) + KPI + Today Online/Cash + launchers + charts: full width, no side gap */
+  body:not([class*="vbk-dim-"]) #advSec_analysis>[data-v88-card],
+  body:not([class*="vbk-dim-"]) #advSec_analysis>div:nth-child(1),
+  body:not([class*="vbk-dim-"]) #advSec_analysis>div:nth-child(2),
+  body:not([class*="vbk-dim-"]) #advSec_analysis>div:nth-child(3),
+  body:not([class*="vbk-dim-"]) #advSec_analysis>div:nth-child(4),
+  body:not([class*="vbk-dim-"]) #advSec_analysis>#analysisMorePanel,
+  body:not([class*="vbk-dim-"]) #advSec_analysis>*:last-child{
+    grid-column:1 / -1 !important;
+  }
+}
+@media (max-width:1023px){
+  #advSec_analysis:not(.hidden){display:block !important;width:100% !important}
+  #advSec_analysis>*{width:100% !important}
+}
+</style>
+
 </body>
 
 </html>
