@@ -65415,6 +65415,111 @@ window.__v90Test={mergeAdd:mergeAdd,totalOf:totalOf,qtyOf:qtyOf,lineSub:lineSub,
 })();
 </script>
 
+
+<!-- V91 ONLY: Stock Update Add Product press hang 2-4 sec smooth odane add. Vera thodala. -->
+<style id="v91-addproduct-smooth">
+#v91AddedToast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:99999;padding:10px 18px;border-radius:999px;background:linear-gradient(145deg,#064e3b,#059669);border:1.5px solid #6ee7b7;color:#ecfdf5;font-size:13px;font-weight:900;box-shadow:0 16px 34px -10px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v91AddedToast.show{opacity:1;transform:translate(-50%,0)}
+button.v91-adding{opacity:.8!important}
+</style>
+<script id="v91-addproduct-smooth-js">
+(function(){
+'use strict';
+var stats={adds:0,suppressed:0,finalSave:0,finalRender:0,lightRefresh:0,coalesced:0};
+var HEAVY=['renderAll','saveUser','saveUsers','renderSimpleProducts','renderProStocks','renderStockHistory','renderProAnalytics','renderBillingHistory','renderB2BMarketplace','renderCart','renderSimpleAllStocks','renderSimpleProfit','populateLooseDropdown','updateBulkProdDatalist','renderFastMovingPhotoPad','vbkRenderQuickRestockList','refreshOfflineSyncBanner','updateNotificationDots','updateChatUnreadDot','renderChatAiAlertsAndB2BRecs','updateAllTopCartCounters'];
+var pendingSave=false,pendingRender=false,saveTimer=0,renderTimer=0,lastAddAt=0,toastTimer=0;
+var realSave=null,realRender=null;
+function idle(fn,timeout){
+ if(window.requestIdleCallback)return requestIdleCallback(fn,{timeout:timeout});
+ return setTimeout(fn,Math.min(timeout,600));
+}
+function flushSave(){
+ if(!pendingSave)return;pendingSave=false;
+ if(saveTimer){try{cancelIdleCallback(saveTimer)}catch(_){}clearTimeout(saveTimer);saveTimer=0}
+ if(realSave){try{realSave();stats.finalSave++}catch(_){}}
+}
+function flushRender(){
+ if(!pendingRender)return;pendingRender=false;
+ if(renderTimer){try{cancelIdleCallback(renderTimer)}catch(_){}clearTimeout(renderTimer);renderTimer=0}
+ if(realRender){try{realRender();stats.finalRender++}catch(_){}}
+}
+function scheduleSaveRender(){
+ if(pendingSave||pendingRender)stats.coalesced++;
+ pendingSave=true;pendingRender=true;
+ if(!saveTimer)saveTimer=idle(function(){saveTimer=0;flushSave()},900);
+ if(!renderTimer)renderTimer=idle(function(){renderTimer=0;flushRender()},1800);
+}
+function toast(name){
+ var t=document.getElementById('v91AddedToast');
+ if(!t){t=document.createElement('div');t.id='v91AddedToast';document.body.appendChild(t)}
+ t.textContent='✓ Added'+(name?' — '+name:'');
+ t.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},1600);
+}
+function visible(el){return !!(el&&el.offsetParent!==null&&el.getClientRects&&el.getClientRects().length)}
+function lightRefresh(){
+ /* Odane theriyura list mattum refresh; full renderAll idle-la. */
+ try{
+  var list=document.getElementById('proStockList');
+  if(visible(list)&&typeof window.renderProStocks==='function'){window.renderProStocks();stats.lightRefresh++;return}
+  var grid=document.getElementById('simpleProductGrid');
+  if(visible(grid)&&typeof window.renderSimpleProducts==='function'){window.renderSimpleProducts();stats.lightRefresh++}
+ }catch(_){}
+}
+function wrap(){
+ if(typeof window.addNewProduct!=='function'||window.addNewProduct._v91)return false;
+ var orig=window.addNewProduct;
+ var wrapped=function(){
+  var now=Date.now();
+  if(now-lastAddAt<350)return; /* double-press duplicate/alert block */
+  var nameEl=document.getElementById('newProdName');
+  var name=nameEl?(nameEl.value||'').trim():'';
+  var btn=document.querySelector('button[onclick="addNewProduct()"]');
+  var oldText=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.classList.add('v91-adding');btn.textContent='Adding...'}
+  /* Heavy save/render/sync ellaame press time-la suppress — product memory-la odane add aagum,
+     save + full render idle time-la ore thadava. Adhaan 2-4 sec hang pogum. */
+  var saved={};
+  HEAVY.forEach(function(k){
+   if(typeof window[k]==='function'){saved[k]=window[k];window[k]=function(){stats.suppressed++}}
+  });
+  var sync=window.vbkSupabaseSync,savedSync={};
+  if(sync)['flushUserSync','scheduleUserSync','rebuildBarcodeCache'].forEach(function(k){
+   if(typeof sync[k]==='function'){savedSync[k]=sync[k];sync[k]=function(){stats.suppressed++}}
+  });
+  if(saved.saveUser)realSave=saved.saveUser;
+  if(saved.renderAll)realRender=saved.renderAll;
+  var result,err=null;
+  try{result=orig.apply(this,arguments)}catch(e){err=e}
+  HEAVY.forEach(function(k){if(saved[k])window[k]=saved[k]});
+  if(sync)Object.keys(savedSync).forEach(function(k){sync[k]=savedSync[k]});
+  if(btn){btn.disabled=false;btn.classList.remove('v91-adding');btn.textContent=oldText||'Add to Stocks'}
+  if(err)throw err;
+  var cleared=!nameEl||!(nameEl.value||'').trim();
+  var exists=!!(name&&window.currentUser&&Array.isArray(window.currentUser.products)&&
+   window.currentUser.products.some(function(p){return p&&String(p.name||'').trim().toLowerCase()===name.toLowerCase()}));
+  if(name&&cleared&&exists){
+   lastAddAt=Date.now();stats.adds++;
+   toast(name);
+   scheduleSaveRender();
+   requestAnimationFrame(lightRefresh);
+   if(nameEl){try{nameEl.focus({preventScroll:true})}catch(_){try{nameEl.focus()}catch(__){}}}
+  }
+  return result;
+ };
+ wrapped._v91=true;
+ window.addNewProduct=wrapped;
+ return true;
+}
+if(!wrap()){
+ var tries=0,iv=setInterval(function(){if(wrap()||++tries>40)clearInterval(iv)},250);
+}
+window.addEventListener('pagehide',flushSave);
+window.addEventListener('beforeunload',flushSave);
+window.__v91Test={wrap:wrap,stats:stats,flushSave:flushSave,flushRender:flushRender,scheduleSaveRender:scheduleSaveRender};
+})();
+</script>
+
 </body>
 
 </html>
