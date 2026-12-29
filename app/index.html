@@ -62946,7 +62946,7 @@ window.vbkCreateLiveMic = function (o) {
   // Automatic Background Sync (replaces manual blue Sync button!)
   function runAutoBackgroundSync() {
     if (!navigator.onLine) return;
-    try { if (typeof window.syncOfflineBillsToHistory === 'function') window.syncOfflineBillsToHistory(); } catch (_) {}
+    try { if (typeof window.syncOfflineBillsToHistory === 'function') window.syncOfflineBillsToHistory(true); } catch (_) {}
     try {
       if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.scheduleUserSync === 'function') {
         window.vbkSupabaseSync.scheduleUserSync();
