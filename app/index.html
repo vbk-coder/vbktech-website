@@ -66979,6 +66979,112 @@ html body #modeToggleTrack > #btnVTeamMode:not(.v86-vteam-locked):not(.v86-unloc
 }
 </style>
 
+
+<!-- V103 ONLY: VTeam locked symbol 3D simple (romba animation vendam) + phone rendu board compact side-by-side, modes mela varum. Vera thodala. -->
+<style id="v103-lock-symbol-phone-boards">
+/* ===== VTeam locked: chain ellaam remove, ore 3D padlock symbol mattum.
+   Static, animation illa, neat professional. VTeam name clear. ===== */
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked{
+ min-height:42px!important;padding:8px 38px 12px 10px!important;
+ background:linear-gradient(180deg,#1e293b,#0f172a)!important;
+ border:1px solid rgba(212,175,55,.55)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+ animation:none!important;color:#e2e8f0!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-chain-a,
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-chain-b,
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v100-chain-side,
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-lock-shine{
+ display:none!important;animation:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v100-label{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;font-size:12px!important;font-weight:800!important;
+ letter-spacing:.2px!important;text-shadow:none!important;
+ color:#f1f5f9!important;-webkit-text-fill-color:#f1f5f9!important}
+/* 3D padlock symbol: metallic gradient + depth shadow, static */
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-padlock{
+ width:24px!important;height:20px!important;right:7px!important;top:50%!important;
+ transform:translateY(-50%)!important;animation:none!important;
+ filter:drop-shadow(0 3px 3px rgba(0,0,0,.65))!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-shackle{
+ left:5px!important;top:-11px!important;width:14px!important;height:14px!important;
+ border:3.5px solid #d9bc6a!important;border-bottom:0!important;
+ border-radius:10px 10px 0 0!important;
+ box-shadow:inset 1px 1px 1px rgba(255,255,255,.85),inset -1px 0 2px rgba(0,0,0,.45),1px 0 2px rgba(0,0,0,.5)!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-lock-body{
+ background:linear-gradient(145deg,#fff3c4 0%,#e7c873 32%,#c9a84c 62%,#9a741f 100%)!important;
+ border:1px solid rgba(255,244,204,.8)!important;border-radius:6px!important;
+ box-shadow:inset 0 2px 2px rgba(255,255,255,.9),inset 0 -4px 5px rgba(0,0,0,.38),0 3px 0 #7c5c14,0 5px 7px rgba(0,0,0,.55)!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-keyhole{
+ top:5px!important;width:6px!important;height:6px!important;
+ background:#241a05!important;box-shadow:0 5px 0 -1px #241a05!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked::after{
+ content:"LOCKED"!important;left:50%!important;right:auto!important;bottom:1px!important;
+ transform:translateX(-50%)!important;padding:0 5px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:#d9bc6a!important;-webkit-text-fill-color:#d9bc6a!important;
+ font-size:7px!important;font-weight:800!important;letter-spacing:1.4px!important;
+ animation:none!important}
+/* Press: animation vendam, chinna scale mattum */
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked.v86-lock-shake{animation:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked:active{transform:scale(.98)!important}
+/* Unlock: simple fade, apram normal VTeam tab */
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking{animation:none!important;box-shadow:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v86-chain-a,
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v86-chain-b,
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v100-chain-side{
+ display:none!important;animation:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v86-padlock{
+ animation:v103UnlockFade .3s ease-out forwards!important;filter:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking::after{
+ content:""!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;animation:none!important}
+@keyframes v103UnlockFade{to{opacity:0}}
+html body #modeToggleTrack > #btnVTeamMode:not(.v86-vteam-locked):not(.v86-unlocking) .v100-label{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;font-size:inherit!important;font-weight:inherit!important;
+ letter-spacing:normal!important;text-shadow:none!important;
+ color:inherit!important;-webkit-text-fill-color:currentColor!important}
+@media (max-width:480px){
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked{min-height:40px!important;padding-right:35px!important}
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v100-label{font-size:11px!important}
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-padlock{width:22px!important;height:18px!important;right:6px!important}
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-shackle{left:4px!important;top:-10px!important;width:13px!important;height:13px!important;border-width:3px!important}
+}
+/* ===== Phone: rendu board pakkathula pakkathula compact.
+   Munna keezha-keezha stack aagi modes romba keezha thalluchu.
+   Ippo ore row, height paadhi, modes mela varum. Laptop thodala. ===== */
+@media (max-width:760px){
+ html body #simSec_billing>#vbkBoards,html body #vbkBoards{
+  grid-template-columns:1fr 1fr!important;gap:8px!important;
+  margin:8px 0!important;align-items:start!important}
+ html body #vbkBoards>.vb-sign{padding-bottom:10px!important}
+ html body #vbkBoards>.vb-sign::before,html body #vbkBoards>.vb-sign::after{
+  width:8px!important;height:14px!important}
+ html body #vbkBoards .vb-face{
+  border-width:4px!important;padding:6px!important;border-radius:10px!important;
+  box-shadow:0 3px 0 #5b3410,0 8px 14px rgba(0,0,0,.4),inset 0 0 12px rgba(0,0,0,.45)!important}
+ html body #vbkBoards .vb-face h3{
+  font-size:10.5px!important;line-height:1.2!important;
+  margin:0 0 6px!important;min-height:26px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important}
+ html body #vbkBoards .vb-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+ html body #vbkBoards .vb-tile{
+  min-height:50px!important;padding:5px 4px!important;
+  font-size:10px!important;line-height:1.15!important;border-radius:8px!important}
+ html body #vbkBoards .vb-tile b{font-size:12px!important}
+ html body #vbkBoards .vb-tile small{font-size:8.5px!important}
+ html body #vbkBoards .v76-qty{
+  top:3px!important;right:3px!important;min-width:16px!important;
+  height:16px!important;font-size:9px!important;padding:0 4px!important}
+}
+@media (prefers-reduced-motion:reduce){
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked,
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked *,
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked::after{animation:none!important}
+}
+</style>
+
 </body>
 
 </html>
