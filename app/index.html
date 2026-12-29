@@ -64937,6 +64937,292 @@ window.__v87Test={detect:detect,catalog:CATALOG,gstForCategory:gstForCategory,no
 })();
 </script>
 
+<!-- V88: Bill CGST/SGST + Monthly GST Report + Tally Export (only) -->
+<style>
+.v88-gst-box{border:1px dashed #94a3b8;border-radius:12px;padding:9px 11px;margin-bottom:10px;font-size:11.5px;color:#334155;background:#f8fafc}
+.v88-gst-box b{color:#0f172a}
+.v88-gst-row{display:flex;justify-content:space-between;gap:8px;padding:1.5px 0}
+.v88-card{background:linear-gradient(160deg,rgba(6,40,32,.92),rgba(8,20,38,.94));border:1px solid rgba(52,211,153,.4);border-radius:18px;padding:14px;color:#e2e8f0;margin-bottom:14px}
+.v88-card h3{margin:0;font-size:15px;font-weight:900;color:#6ee7b7}
+.v88-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+.v88-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.v88-tools input[type=month]{padding:9px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:#0f172a;color:#fff;font-weight:800}
+.v88-btn{padding:10px 13px;border-radius:11px;border:0;font-weight:900;font-size:12px;cursor:pointer;background:#10b981;color:#022c22}
+.v88-btn-gold{background:linear-gradient(90deg,#fbf2d0,#e5be5c);color:#06070a}
+.v88-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:8px 0}
+.v88-kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px}
+.v88-kpi small{display:block;font-size:9.5px;font-weight:800;color:#94a3b8;text-transform:uppercase}
+.v88-kpi b{font-size:15px;color:#fff}
+.v88-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.v88-table th,.v88-table td{padding:6px 4px;border-bottom:1px dashed rgba(255,255,255,.16);text-align:right}
+.v88-table th:first-child,.v88-table td:first-child{text-align:left}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__v88GstReport)return;window.__v88GstReport=true;
+function num(v){var n=Number(v);return isFinite(n)?n:0}
+function r2(v){return Math.round(num(v)*100)/100}
+function money(v){return '₹'+r2(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function user(){try{return window.currentUser||null}catch(_){return null}}
+function pctOf(o){if(!o)return null;var v=o.gstPct!=null?o.gstPct:(o.gst_pct!=null?o.gst_pct:o.gstPercent);if(v==null||v==='')return null;var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):null}
+function itemPct(it,sale,u){
+ var p=pctOf(it);if(p!=null)return p;
+ if(u&&Array.isArray(u.products)){
+  var prod=null;
+  if(it&&(it.productId!=null||it.id!=null))prod=u.products.find(function(x){return String(x.id)===String(it.productId!=null?it.productId:it.id)});
+  if(!prod&&it&&it.name)prod=u.products.find(function(x){return String(x.name||'').toLowerCase()===String(it.name).toLowerCase()});
+  p=pctOf(prod);if(p!=null)return p;
+ }
+ p=pctOf(sale);if(p!=null)return p;
+ if(u){var up=u.gstPercent!=null?u.gstPercent:u.gstPct;if(up!=null&&up!=='')return Math.max(0,Math.min(100,num(up)))}
+ return 0;
+}
+function itemAmount(it){if(it&&it.customSubtotal!=null)return num(it.customSubtotal);return Math.round(num(it&&it.qty||1)*num(it&&(it.price!=null?it.price:it.sell)))}
+/* Bill amount GST-inclusive: slab-wise taxable + CGST + SGST (paisa exact) */
+function billGst(sale,u){
+ u=u||user();
+ var items=(sale&&sale.items)||[];
+ var raw=items.map(function(it){return{it:it,amt:itemAmount(it),pct:itemPct(it,sale,u)}});
+ var sum=raw.reduce(function(a,x){return a+x.amt},0);
+ var total=num(sale&&sale.total);
+ var scale=(sum>0&&total>0&&Math.abs(sum-total)>0.01)?total/sum:1;
+ var byPct={};
+ raw.forEach(function(x){
+  var amt=r2(x.amt*scale);
+  var taxable=x.pct>0?r2(amt/(1+x.pct/100)):amt;
+  var gst=r2(amt-taxable);
+  var cgst=r2(gst/2),sgst=r2(gst-cgst);
+  var k=String(x.pct);
+  if(!byPct[k])byPct[k]={pct:x.pct,amount:0,taxable:0,gst:0,cgst:0,sgst:0};
+  var g=byPct[k];g.amount=r2(g.amount+amt);g.taxable=r2(g.taxable+taxable);g.gst=r2(g.gst+gst);g.cgst=r2(g.cgst+cgst);g.sgst=r2(g.sgst+sgst);
+ });
+ var slabs=Object.keys(byPct).map(function(k){return byPct[k]}).sort(function(a,b){return a.pct-b.pct});
+ var out={slabs:slabs,amount:0,taxable:0,gst:0,cgst:0,sgst:0};
+ slabs.forEach(function(g){out.amount=r2(out.amount+g.amount);out.taxable=r2(out.taxable+g.taxable);out.gst=r2(out.gst+g.gst);out.cgst=r2(out.cgst+g.cgst);out.sgst=r2(out.sgst+g.sgst)});
+ return out;
+}
+function stampSale(sale,u){
+ if(!sale)return null;
+ var b=billGst(sale,u);
+ if(b.gst>0&&(sale.cgst==null||sale.sgst==null||sale.taxable==null||!sale.gstBreakup)){
+  sale.taxable=b.taxable;sale.cgst=b.cgst;sale.sgst=b.sgst;sale.gstBreakup=b.slabs;
+  if(sale.gstPct==null&&b.slabs.length===1)sale.gstPct=b.slabs[0].pct;
+  try{if(typeof window.saveUser==='function')window.saveUser()}catch(_){}
+ }
+ return b;
+}
+function billGstHtml(sale,u){
+ var b=billGst(sale,u);
+ if(!(b.gst>0))return '';
+ var rows=b.slabs.filter(function(g){return g.pct>0}).map(function(g){
+  return '<div class="v88-gst-row"><span>GST '+g.pct+'% on '+money(g.taxable)+'</span><span>CGST '+(g.pct/2)+'% <b>'+money(g.cgst)+'</b> · SGST '+(g.pct/2)+'% <b>'+money(g.sgst)+'</b></span></div>';
+ }).join('');
+ return '<div class="v88-gst-box" data-v88-bill-gst="1">'+
+  (u&&u.gstin?'<div class="v88-gst-row"><span>GSTIN</span><b>'+esc(u.gstin)+'</b></div>':'')+
+  '<div class="v88-gst-row"><span>Taxable Value</span><b>'+money(b.taxable)+'</b></div>'+rows+
+  '<div class="v88-gst-row" style="border-top:1px dashed #cbd5e1;margin-top:4px;padding-top:5px"><span>Total GST (incl. in bill)</span><b>'+money(b.gst)+'</b></div></div>';
+}
+/* Digital bill popup-la CGST/SGST */
+function wrapDigitalBill(){
+ if(typeof window.v2OpenDigitalBill!=='function'||window.v2OpenDigitalBill._v88)return;
+ var orig=window.v2OpenDigitalBill;
+ window.v2OpenDigitalBill=function(billId){
+  var r=orig.apply(this,arguments);
+  try{
+   var u=user();
+   var sale=((u&&u.sales)||[]).find(function(x){return String(x.id)===String(billId)});
+   var sheet=document.querySelector('#v2DigitalBillModal .v2-receipt-sheet');
+   if(sale&&sheet&&!sheet.querySelector('[data-v88-bill-gst]')){
+    stampSale(sale,u);
+    var html=billGstHtml(sale,u);
+    if(html){
+     var tbl=sheet.querySelector('table');
+     var holder=document.createElement('div');holder.innerHTML=html;
+     if(tbl&&tbl.parentNode)tbl.parentNode.insertBefore(holder.firstChild,tbl.nextSibling);
+     else sheet.appendChild(holder.firstChild);
+    }
+   }
+  }catch(_){}
+  return r;
+ };
+ window.v2OpenDigitalBill._v88=true;
+}
+/* Receipt modal GST box slab-wise */
+function refreshReceiptBox(){
+ try{
+  var modal=document.getElementById('receiptModal');
+  var box=document.getElementById('recGstSummaryBox');
+  if(!modal||!box||modal.classList.contains('hidden'))return;
+  var u=user();if(!u)return;
+  var sale=window.lastGeneratedSaleObj||((u.sales||[])[0]);
+  if(!sale)return;
+  var b=stampSale(sale,u);
+  if(!(b&&b.gst>0))return;
+  var sig=sale.id+'|'+b.taxable+'|'+b.cgst+'|'+b.sgst;
+  if(box.dataset.v88Sig===sig)return;
+  box.dataset.v88Sig=sig;
+  box.classList.remove('hidden');
+  box.innerHTML=
+   (u.gstin?'<div class="flex justify-between font-bold"><span>GSTIN:</span><span>'+esc(u.gstin)+'</span></div>':'')+
+   '<div class="flex justify-between"><span>Taxable Value:</span><span>'+money(b.taxable)+'</span></div>'+
+   b.slabs.filter(function(g){return g.pct>0}).map(function(g){
+    return '<div class="flex justify-between"><span>CGST ('+(g.pct/2)+'%) + SGST ('+(g.pct/2)+'%):</span><span>'+money(g.cgst)+' + '+money(g.sgst)+'</span></div>';
+   }).join('')+
+   '<div class="flex justify-between font-bold"><span>Total GST (incl.):</span><span>'+money(b.gst)+'</span></div>';
+ }catch(_){}
+}
+/* Monthly GST Report */
+function saleDate(s){
+ if(s&&s.ts){var d=new Date(num(s.ts));if(!isNaN(d))return d}
+ if(s&&s.date){var d2=new Date(s.date);if(!isNaN(d2))return d2}
+ return null;
+}
+function ymOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function monthlyReport(sales,ym,u){
+ u=u||user();
+ var list=(sales||[]).filter(function(s){var d=saleDate(s);return d&&ymOf(d)===ym});
+ var rep={month:ym,bills:list.length,total:0,taxable:0,gst:0,cgst:0,sgst:0,slabs:{},modes:{},sales:list};
+ list.forEach(function(s){
+  var b=billGst(s,u);
+  rep.total=r2(rep.total+num(s.total));rep.taxable=r2(rep.taxable+b.taxable);rep.gst=r2(rep.gst+b.gst);rep.cgst=r2(rep.cgst+b.cgst);rep.sgst=r2(rep.sgst+b.sgst);
+  b.slabs.forEach(function(g){
+   var k=String(g.pct);
+   if(!rep.slabs[k])rep.slabs[k]={pct:g.pct,amount:0,taxable:0,gst:0,cgst:0,sgst:0};
+   var t=rep.slabs[k];t.amount=r2(t.amount+g.amount);t.taxable=r2(t.taxable+g.taxable);t.gst=r2(t.gst+g.gst);t.cgst=r2(t.cgst+g.cgst);t.sgst=r2(t.sgst+g.sgst);
+  });
+  var mode=String(s.payment_mode||s.mode||'Cash');
+  rep.modes[mode]=r2((rep.modes[mode]||0)+num(s.total));
+ });
+ rep.slabList=Object.keys(rep.slabs).map(function(k){return rep.slabs[k]}).sort(function(a,b){return a.pct-b.pct});
+ return rep;
+}
+function csvCell(v){var s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function monthlyCsv(rep,u){
+ var rows=[['Monthly GST Report',rep.month],['Shop',(u&&u.shopName)||''],['GSTIN',(u&&u.gstin)||''],[],
+ ['Bill ID','Date','Payment Mode','Items','Taxable Value (INR)','CGST (INR)','SGST (INR)','Total GST (INR)','Grand Total (INR)']];
+ rep.sales.forEach(function(s){
+  var b=billGst(s,u),d=saleDate(s);
+  rows.push([s.id,d?d.toISOString().slice(0,10):(s.time||''),s.payment_mode||s.mode||'Cash',(s.items||[]).map(function(i){return i.name+' x'+i.qty}).join('; '),b.taxable.toFixed(2),b.cgst.toFixed(2),b.sgst.toFixed(2),b.gst.toFixed(2),num(s.total).toFixed(2)]);
+ });
+ rows.push([],['TOTAL ('+rep.bills+' bills)','','','',rep.taxable.toFixed(2),rep.cgst.toFixed(2),rep.sgst.toFixed(2),rep.gst.toFixed(2),rep.total.toFixed(2)],[],
+ ['GST Slab','Taxable Value (INR)','CGST (INR)','SGST (INR)','Total GST (INR)','Bill Amount (INR)']);
+ rep.slabList.forEach(function(g){rows.push([g.pct+'%',g.taxable.toFixed(2),g.cgst.toFixed(2),g.sgst.toFixed(2),g.gst.toFixed(2),g.amount.toFixed(2)])});
+ return rows.map(function(r){return r.map(csvCell).join(',')}).join('\n');
+}
+/* Tally Export (TallyPrime voucher import XML) */
+function xmlEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function tallyDate(s){var d=saleDate(s)||new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function debitLedger(s){
+ var mode=String(s.payment_mode||s.mode||'Cash').toLowerCase();
+ if(/kadan|credit|udhaar/.test(mode))return s.customerName||s.customer_name||'Sundry Debtors';
+ if(/upi|card|bank|online|gpay|phonepe|paytm/.test(mode))return 'Bank';
+ return 'Cash';
+}
+function ledgerEntry(name,amount,debit){
+ return '<ALLLEDGERENTRIES.LIST><LEDGERNAME>'+xmlEsc(name)+'</LEDGERNAME><ISDEEMEDPOSITIVE>'+(debit?'Yes':'No')+'</ISDEEMEDPOSITIVE><AMOUNT>'+(debit?'-':'')+r2(amount).toFixed(2)+'</AMOUNT></ALLLEDGERENTRIES.LIST>';
+}
+function tallyXml(rep,u){
+ var vouchers=rep.sales.map(function(s){
+  var b=billGst(s,u);
+  var entries=ledgerEntry(debitLedger(s),num(s.total),true);
+  var taxableSlabs=b.slabs.filter(function(g){return g.taxable>0});
+  if(taxableSlabs.length>1){
+   taxableSlabs.forEach(function(g){entries+=ledgerEntry(g.pct>0?('Sales @ '+g.pct+'% GST'):'Sales (Exempt)',g.taxable,false)});
+  }else{
+   entries+=ledgerEntry('Sales',b.taxable,false);
+  }
+  if(b.cgst>0)entries+=ledgerEntry('CGST',b.cgst,false);
+  if(b.sgst>0)entries+=ledgerEntry('SGST',b.sgst,false);
+  var narration=(s.items||[]).map(function(i){return i.name+' x'+i.qty}).join(', ');
+  return '<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER VCHTYPE="Sales" ACTION="Create">'+
+   '<DATE>'+tallyDate(s)+'</DATE><EFFECTIVEDATE>'+tallyDate(s)+'</EFFECTIVEDATE>'+
+   '<VOUCHERTYPENAME>Sales</VOUCHERTYPENAME><VOUCHERNUMBER>'+xmlEsc(s.id)+'</VOUCHERNUMBER>'+
+   '<PARTYLEDGERNAME>'+xmlEsc(debitLedger(s))+'</PARTYLEDGERNAME>'+
+   '<NARRATION>'+xmlEsc(narration)+'</NARRATION>'+entries+
+   '</VOUCHER></TALLYMESSAGE>';
+ }).join('');
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER>'+
+ '<BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>'+
+ '<STATICVARIABLES><SVCURRENTCOMPANY>'+xmlEsc((u&&u.shopName)||'')+'</SVCURRENTCOMPANY></STATICVARIABLES></REQUESTDESC>'+
+ '<REQUESTDATA>'+vouchers+'</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>';
+}
+function download(name,content,type){
+ var blob=new Blob([content],{type:type||'text/plain;charset=utf-8;'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+}
+function monthFrom(el){
+ var card=el&&el.closest?el.closest('[data-v88-card]'):null;
+ var inp=card?card.querySelector('[data-v88-month]'):document.querySelector('[data-v88-month]');
+ return (inp&&inp.value)||ymOf(new Date());
+}
+window.v88DownloadMonthlyCsv=function(el){
+ var u=user(),ym=monthFrom(el),rep=monthlyReport((u&&u.sales)||[],ym,u);
+ if(!rep.bills){alert('No bills in '+ym+' to export.');return}
+ download('VBK_Monthly_GST_Report_'+ym+'.csv',monthlyCsv(rep,u),'text/csv;charset=utf-8;');
+};
+window.v88DownloadTallyXml=function(el){
+ var u=user(),ym=monthFrom(el),rep=monthlyReport((u&&u.sales)||[],ym,u);
+ if(!rep.bills){alert('No bills in '+ym+' to export.');return}
+ download('VBK_Tally_Export_'+ym+'.xml',tallyXml(rep,u),'application/xml;charset=utf-8;');
+};
+function reportCardHtml(ym){
+ return '<h3>🧾 Monthly GST Report + Tally Export</h3>'+
+ '<div class="v88-sub">Month select pannunga — taxable, CGST, SGST slab-wise varum. CA-ku Tally XML file download pannalam.</div>'+
+ '<div class="v88-tools"><input type="month" data-v88-month value="'+ym+'">'+
+ '<button type="button" class="v88-btn" onclick="window.v88DownloadMonthlyCsv(this)">⬇ GST Report CSV</button>'+
+ '<button type="button" class="v88-btn v88-btn-gold" onclick="window.v88DownloadTallyXml(this)">⬇ Tally Export XML</button></div>'+
+ '<div data-v88-body></div>';
+}
+function renderCard(card){
+ var u=user();if(!u||!card)return;
+ var inp=card.querySelector('[data-v88-month]');
+ var ym=(inp&&inp.value)||ymOf(new Date());
+ var rep=monthlyReport(u.sales||[],ym,u);
+ var sig=ym+'|'+rep.bills+'|'+rep.total+'|'+rep.cgst+'|'+rep.sgst;
+ if(card.dataset.v88Sig===sig)return;
+ card.dataset.v88Sig=sig;
+ var body=card.querySelector('[data-v88-body]');if(!body)return;
+ body.innerHTML=
+  '<div class="v88-kpis">'+
+  '<div class="v88-kpi"><small>Bills</small><b>'+rep.bills+'</b></div>'+
+  '<div class="v88-kpi"><small>Total Sales</small><b>'+money(rep.total)+'</b></div>'+
+  '<div class="v88-kpi"><small>Taxable</small><b>'+money(rep.taxable)+'</b></div>'+
+  '<div class="v88-kpi"><small>CGST</small><b>'+money(rep.cgst)+'</b></div>'+
+  '<div class="v88-kpi"><small>SGST</small><b>'+money(rep.sgst)+'</b></div>'+
+  '<div class="v88-kpi"><small>Total GST</small><b>'+money(rep.gst)+'</b></div></div>'+
+  (rep.slabList.length?'<table class="v88-table"><thead><tr><th>GST Slab</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>Total GST</th></tr></thead><tbody>'+
+   rep.slabList.map(function(g){return '<tr><td>'+g.pct+'%</td><td>'+money(g.taxable)+'</td><td>'+money(g.cgst)+'</td><td>'+money(g.sgst)+'</td><td>'+money(g.gst)+'</td></tr>'}).join('')+
+   '</tbody></table>':'<div class="v88-sub">Indha month-la bills illa pa.</div>');
+}
+function ensureCard(host,prepend){
+ if(!host)return null;
+ var card=host.querySelector(':scope > [data-v88-card]');
+ if(!card){
+  card=document.createElement('div');card.className='v88-card';card.setAttribute('data-v88-card','1');
+  card.innerHTML=reportCardHtml(ymOf(new Date()));
+  card.addEventListener('change',function(ev){if(ev.target.hasAttribute('data-v88-month')){delete card.dataset.v88Sig;renderCard(card)}});
+  if(prepend&&host.firstChild)host.insertBefore(card,host.firstChild);else host.appendChild(card);
+ }
+ renderCard(card);
+ return card;
+}
+function tick(){
+ wrapDigitalBill();refreshReceiptBox();
+ ensureCard(document.getElementById('advSec_analysis'),true);
+ var panel=document.getElementById('advToolPanel');
+ if(panel&&panel.querySelector('#gstInInp'))ensureCard(panel,false);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+var qt=null;
+new MutationObserver(function(){clearTimeout(qt);qt=setTimeout(tick,300)}).observe(document.documentElement,{childList:true,subtree:true});
+setInterval(tick,1500);
+window.__v88Test={billGst:billGst,billGstHtml:billGstHtml,monthlyReport:monthlyReport,monthlyCsv:monthlyCsv,tallyXml:tallyXml,itemPct:itemPct};
+})();
+</script>
+
 </body>
 
 </html>
