@@ -66548,6 +66548,93 @@ window.__v96Test={relatedNumbers:relatedNumbers,commitPending:commitPending,earn
 @media (prefers-reduced-motion:reduce){#btnVTeamMode.v86-vteam-locked .v86-chain,#btnVTeamMode.v86-vteam-locked .v86-padlock,#btnVTeamMode.v86-vteam-locked::after{animation-duration:5s!important}}
 </style>
 
+<!-- V98 ONLY: Top Sales Today recent sales table change aite irukanum; date 24hrs apram board empty fresh start. Vera thodala. -->
+<script id="v98-js">
+(function(){
+'use strict';
+var DAY=86400000,lastSig='',applying=false,observedBox=null;
+function arr(v){return Array.isArray(v)?v:[]}
+function num(v){var n=Number(v);return Number.isFinite(n)?n:0}
+function str(v){return String(v==null?'':v)}
+function esc(v){return str(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function saleTs(s){if(!s)return 0;var t=num(s.ts)||num(s.timestamp)||num(s.createdAt);if(t)return t<100000000000?t*1000:t;return Date.parse(s.created_at||s.date||s.time||'')||0}
+function dayStart(now){var d=new Date(now==null?Date.now():now);d.setHours(0,0,0,0);return d.getTime()}
+function dayKey(now){var d=new Date(now==null?Date.now():now);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+/* Only the current date's sales count. Yesterday / older sales never carry
+   over, and no filler products are added: after the date changes (24 hrs)
+   the board is empty and starts fresh with the new day's first sale. */
+function computeTop(u,now){
+  var start=dayStart(now),end=start+DAY,P=arr(u&&u.products),agg={};
+  arr(u&&u.sales).forEach(function(s){
+    var ts=saleTs(s);if(ts<start||ts>=end)return;
+    arr(s.items).forEach(function(i){
+      if(!i)return;
+      var p=P.find(function(x){return str(x.id)===str(i.productId!=null?i.productId:i.id)})||
+            P.find(function(x){return str(x.name).trim().toLowerCase()===str(i.name).trim().toLowerCase()});
+      if(!p)return;
+      var a=agg[str(p.id)]||(agg[str(p.id)]={product:p,qty:0,revenue:0,lastTs:0});
+      var q=num(i.qty)||1;
+      a.qty+=q;
+      a.revenue+=num(i.subtotal||i.total)||q*(num(i.price)||num(p.sell)||num(p.price));
+      if(ts>a.lastTs)a.lastTs=ts;
+    });
+  });
+  return Object.keys(agg).map(function(k){return agg[k]})
+    .filter(function(a){return a.qty>0})
+    .sort(function(a,b){return b.qty-a.qty||b.revenue-a.revenue||b.lastTs-a.lastTs})
+    .slice(0,8);
+}
+function cartQty(u,p){var c=arr(u&&u.cart).find(function(x){return str(x.productId||x.id)===str(p.id)});return c?num(c.qty):0}
+function tileHtml(u,a){
+  var p=a.product,q=cartQty(u,p);
+  var sold=(Math.round(a.qty*100)/100)+' sold today';
+  return '<button type="button" class="vb-tile" data-add="'+esc(p.id)+'">'+
+    (q?'<span class="v76-qty">'+esc(q)+'</span>':'')+esc(p.name)+
+    '<b>₹'+esc(p.sell||p.price||0)+'</b><small>'+esc(sold)+'</small></button>';
+}
+function boardFaceHtml(u,now){
+  var top=computeTop(u,now);
+  var tiles=top.map(function(a){return tileHtml(u,a)});
+  while(tiles.length<8)tiles.push('<div class="vb-tile vb-empty">Empty slot</div>');
+  var d=new Date(now==null?Date.now():now);
+  var label=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+  return '<h3>🔥 Top Sales Today · '+top.length+' / 8 · '+esc(label)+'</h3>'+
+    '<div class="vb-grid">'+tiles.join('')+'</div>';
+}
+function renderTop(){
+  if(applying)return;
+  var box=document.getElementById('vbkBoards'),u=user();
+  if(!box||!u)return;
+  var signs=box.querySelectorAll('.vb-sign');
+  if(!signs.length)return;
+  var face=signs[0].querySelector('.vb-face');
+  if(!face)return;
+  var html=boardFaceHtml(u);
+  var sig=dayKey()+'|'+html;
+  if(sig===lastSig&&face.getAttribute('data-v98')==='1')return;
+  applying=true;
+  try{face.innerHTML=html;face.setAttribute('data-v98','1');lastSig=sig}
+  finally{applying=false}
+  watch(box);
+}
+function watch(box){
+  if(!window.MutationObserver||observedBox===box)return;
+  observedBox=box;
+  /* Older board renderers rewrite both boards; put the Top Sales face
+     back immediately, Quick Board untouched. */
+  new MutationObserver(function(){if(!applying)renderTop()})
+    .observe(box,{childList:true,subtree:true});
+}
+window.__v98Test={computeTop:computeTop,boardFaceHtml:boardFaceHtml,dayStart:dayStart,dayKey:dayKey};
+function tick(){renderTop()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,600);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+window.addEventListener('storage',tick);
+})();
+</script>
+
 </body>
 
 </html>
