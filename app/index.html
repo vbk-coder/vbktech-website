@@ -13159,6 +13159,11 @@
                 if (currentUser && typeof setLooseMicLang === 'function') setLooseMicLang(currentUser.looseMicLang || 'auto');
             } catch (_) { }
             renderAll();
+            // Go STRAIGHT to Simple -> Billing (no Command Center / Stocks first screen!)
+            document.getElementById('royalHomeDashboard')?.classList.add('hidden');
+            try { if (typeof setAppMode === 'function') setAppMode('simple'); } catch (_) {}
+            try { if (typeof setSimpleTab === 'function') setSimpleTab('billing'); } catch (_) {}
+            window.v2ShowLoginSuccess && window.v2ShowLoginSuccess();
         }
 
         function updateNotificationDots() {
@@ -35038,15 +35043,19 @@ Instructions:
                         <span id="fsCartTotalDisplay" class="text-2xl font-black text-emerald-300">₹0</span>
                     </div>
 
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" onclick="closeAllStocksFullscreenModal(); checkoutBill('Cash')"
-                            class="py-3 rounded-xl bg-gradient-to-r from-[#fbf2d0] to-[#e5be5c] text-[#06070a] font-black text-xs">Cash</button>
-                        <button type="button" onclick="closeAllStocksFullscreenModal(); checkoutBill('UPI')"
-                            class="py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">UPI QR</button>
-                        <button type="button" onclick="closeAllStocksFullscreenModal(); checkoutBill('Card')"
-                            class="py-3 rounded-xl bg-slate-800 border border-white/15 text-white font-black text-xs">Card</button>
-                        <button type="button" onclick="closeAllStocksFullscreenModal(); checkoutBill('Kadan')"
-                            class="py-3 rounded-xl bg-indigo-500 text-white font-black text-xs">Kadan</button>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold text-slate-300">Rate</span>
+                            <select class="v2-rate-btn v2-rate-sel" onchange="window.v2SetRate && window.v2SetRate(this.value)">
+                                <option value="normal">Normal</option>
+                                <option value="dealer">Dealer</option>
+                                <option value="wholesale">Wholesale</option>
+                                <option value="agent">Agent</option>
+                                <option value="vic">VIC</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="closeAllStocksFullscreenModal(); window.v2OpenGoToBill && window.v2OpenGoToBill();"
+                            class="v2-gtb-btn">Go to Bill →</button>
                     </div>
                 </div>
             </div>
@@ -36774,16 +36783,19 @@ Instructions:
                     <span class="text-xs font-extrabold text-slate-300">Grand Total</span>
                     <span id="fsAiCartTotal" class="text-2xl font-black text-emerald-300">₹0</span>
                 </div>
-                <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="stopFullBillingAiV62(); checkoutBill('Cash');"
-                        class="py-2.5 rounded-xl bg-gradient-to-r from-[#fbf2d0] to-[#e5be5c] text-[#06070a] font-black text-xs shadow">Cash</button>
-                    <button type="button" onclick="stopFullBillingAiV62(); checkoutBill('UPI');"
-                        class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shadow">UPI
-                        QR</button>
-                    <button type="button" onclick="stopFullBillingAiV62(); checkoutBill('Card');"
-                        class="py-2.5 rounded-xl bg-slate-800 border border-white/15 text-white font-black text-xs">Card</button>
-                    <button type="button" onclick="stopFullBillingAiV62(); checkoutBill('Kadan');"
-                        class="py-2.5 rounded-xl bg-indigo-500 text-white font-black text-xs">Kadan</button>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold text-slate-300">Rate</span>
+                        <select class="v2-rate-btn v2-rate-sel" onchange="window.v2SetRate && window.v2SetRate(this.value)">
+                            <option value="normal">Normal</option>
+                            <option value="dealer">Dealer</option>
+                            <option value="wholesale">Wholesale</option>
+                            <option value="agent">Agent</option>
+                            <option value="vic">VIC</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="stopFullBillingAiV62(); window.v2OpenGoToBill && window.v2OpenGoToBill();"
+                        class="v2-gtb-btn">Go to Bill →</button>
                 </div>
             </div>
         </div>
@@ -43113,6 +43125,13 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
         }
 
         function showRoyalHomeDashboard() {
+            const home = document.getElementById('royalHomeDashboard');
+            if (home) home.classList.add('hidden');
+            if (typeof setAppMode === 'function') setAppMode('simple');
+            if (typeof setSimpleTab === 'function') setSimpleTab('billing');
+            return;
+        }
+        function __unusedRoyalHome() {
             const home = document.getElementById('royalHomeDashboard');
             const sView = document.getElementById('simpleView');
             const aView = document.getElementById('advanceView');
@@ -53355,133 +53374,7 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){#vbkMiniDashboard,#vbkMiniDashboard::before,#vbkMiniDashboard::after,.vbk-mini-live i,.vbk-mini-card,.vbk-mini-ic,.vbk-car-run,.vbk-car-bob,.vbk-car-wheel,.vbk-car-road,.vbk-car-speed,.vbk-car-puff,.vbk-drop-chip{animation:none!important}.vbk-car-run{transform:translateX(38cqw)}}
 </style>
-<script id="vbk-mini-dashboard-js">
-(function(){
- function money(n){n=Math.round(Number(n)||0);return (n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN')}
- function call(name,arg){try{if(typeof window[name]==='function')window[name](arg)}catch(e){}}
- function openStocks(filter){
-  call('openAllStocksFullscreenModal','stocks');
-  setTimeout(function(){
-   var f=document.getElementById('fsStockFilterV95');
-   if(f){f.value=filter||'all';}
-   call('renderFsAllStocksGrid');
-  },120);
- }
- function build(){
-  var d=document.createElement('section');d.id='vbkMiniDashboard';d.setAttribute('aria-label','Shop quick tabs');
-  d.innerHTML='<div class="vbk-mini-head"><div class="vbk-mini-title">⚡ Shop Quick Tabs</div><span class="vbk-mini-live"><i></i>LIVE</span></div>'
-  +'<div class="vbk-mini-grid">'
-  +'<button type="button" class="vbk-mini-card vbk-mini-kadan" data-act="kadan"><span class="vbk-mini-ic">📒</span><div class="vbk-mini-label">Kadan</div><div class="vbk-mini-value" data-k="kadan">₹0</div><div class="vbk-mini-sub" data-k="kadansub">No pending kadan</div></button>'
-  +'<button type="button" class="vbk-mini-card vbk-mini-hold" data-act="hold"><span class="vbk-mini-ic">⏸️</span><div class="vbk-mini-label">Hold Bills</div><div class="vbk-mini-value" data-k="hold">0</div><div class="vbk-mini-sub" data-k="holdsub">No held bills</div></button>'
-  +'<button type="button" class="vbk-mini-card vbk-mini-items" data-act="items"><span class="vbk-mini-ic">🧺</span><div class="vbk-mini-label">Stock Items</div><div class="vbk-mini-value" data-k="items">0</div><div class="vbk-mini-sub" data-k="itemssub">Total products</div></button>'
-  +'</div>'
-  +'<div class="vbk-car-lane" id="vbkCarNoticeLane" data-act="low" role="button" tabindex="0" aria-label="Open low stock items" title="Tap to open low stock">'
-  +'<div class="vbk-car-head"><span>🚗 Low Stock Notice</span><span data-k="carcount">Checking…</span></div>'
-  +'<div class="vbk-car-stage"><div class="vbk-car-speed"></div><div class="vbk-car-road"></div>'
-  +'<div class="vbk-car-run"><div class="vbk-notice-board" data-k="noticeboard"><div class="vbk-notice-title">⚠️ Checking stock…</div><div class="vbk-notice-names"></div></div><div class="vbk-rope"></div><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span><span class="vbk-car-puff"></span>'
-  +'<svg class="vbk-car-bob" viewBox="0 0 118 52" width="118" height="52" aria-hidden="true"><defs><linearGradient id="vbkCarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>'
-  +'<polygon points="106,27 118,21 118,36" fill="#fde68a" opacity=".38"/>'
-  +'<path d="M34 18 L46 7 Q49 3 56 3 L76 3 Q82 3 87 8 L96 18 Z" fill="#115e59" stroke="#f5d076" stroke-width="1.6"/>'
-  +'<path d="M49 8 L56 8 L56 15 L42 15 Z" fill="#bae6fd" opacity=".92"/><path d="M60 8 L75 8 Q79 8 83 12 L87 15 L60 15 Z" fill="#bae6fd" opacity=".92"/>'
-  +'<rect x="6" y="19" width="106" height="19" rx="8" fill="url(#vbkCarBody)" stroke="#f5d076" stroke-width="1.6"/>'
-  +'<rect x="8" y="29" width="102" height="4" rx="2" fill="#f5d076" opacity=".9"/>'
-  +'<path d="M58 19 L58 36 M88 19 L88 36" stroke="rgba(6,40,34,.45)" stroke-width="2"/><rect x="63" y="23" width="10" height="3" rx="1.5" fill="#fef3c7"/>'
-  +'<circle cx="108" cy="26" r="3.2" fill="#fef08a"/><circle cx="10" cy="26" r="2.6" fill="#fb7185"/>'
-  +'<g class="vbk-car-wheel"><circle cx="30" cy="39" r="10" fill="#111827" stroke="#e2e8f0" stroke-width="2"/><path d="M30 30 L30 48 M21 39 L39 39 M24 33 L36 45 M36 33 L24 45" stroke="#94a3b8" stroke-width="2"/><circle cx="30" cy="39" r="3" fill="#f5d076"/></g>'
-  +'<g class="vbk-car-wheel"><circle cx="88" cy="39" r="10" fill="#111827" stroke="#e2e8f0" stroke-width="2"/><path d="M88 30 L88 48 M79 39 L97 39 M82 33 L94 45 M94 33 L82 45" stroke="#94a3b8" stroke-width="2"/><circle cx="88" cy="39" r="3" fill="#f5d076"/></g>'
-  +'</svg></div></div>'
-  +'</div>';
-  d.addEventListener('click',function(e){
-   var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
-   var u=window.currentUser||{};
-   if(a==='low')openStocks('low');
-   else if(a==='items')openStocks('all');
-   else if(a==='kadan'){call('openProfileDrawer');setTimeout(function(){call('openAdvTool','kadan')},80);}
-   else if(a==='hold'){
-    var held=Array.isArray(u.heldBills)?u.heldBills:[];
-    var cart=Array.isArray(u.cart)?u.cart:[];
-    if(held.length&&!cart.length)call('recallHeldBill');
-    else{
-     var t=document.getElementById('btnRecallBill')||document.getElementById('cartItemsList');
-     if(t)t.scrollIntoView({behavior:'smooth',block:'center'});
-    }
-   }
-  });
-  d.addEventListener('keydown',function(e){
-   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('vbk-car-lane')){e.preventDefault();openStocks('low');}
-  });
-  return d;
- }
- function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function update(d){
-  var u=window.currentUser||{};
-  var products=Array.isArray(u.products)?u.products:[];
-  var kadan=Array.isArray(u.kadan)?u.kadan:[];
-  var held=Array.isArray(u.heldBills)?u.heldBills:[];
-  var low=products.filter(function(p){var q=Number(p.stock||0);return q>0&&q<10}).sort(function(a,b){return Number(a.stock||0)-Number(b.stock||0)});
-  var empty=products.filter(function(p){return Number(p.stock||0)<=0});
-  var kadanTotal=kadan.reduce(function(a,x){return a+Number(x.amount||x.amt||x.balance||0)},0);
-  var heldTotal=held.reduce(function(a,h){
-   var items=h&&Array.isArray(h.cart)?h.cart:[];
-   return a+items.reduce(function(s,it){return s+(Number(it.customSubtotal)||Math.round(Number(it.qty||0)*Number(it.price||0)))},0)+Number(h&&h.extraCharge||0);
-  },0);
-  var totalQty=products.reduce(function(a,p){return a+Number(p.stock||0)},0);
-  function set(k,v){var e=d.querySelector('[data-k="'+k+'"]');if(e&&e.textContent!==v)e.textContent=v}
-  set('low',String(low.length));
-  set('lownames',low.length?low.slice(0,2).map(function(p){return p.name+' ('+p.stock+')'}).join(', '):(empty.length?empty.length+' empty items':'Stock healthy ✅'));
-  set('kadan',money(kadanTotal));
-  set('kadansub',kadan.length?kadan.length+' pending • tap to open':'No pending kadan');
-  set('hold',String(held.length));
-  set('holdsub',held.length?money(heldTotal)+' waiting • tap to recall':'No held bills');
-  set('items',String(products.length));
-  set('itemssub',(Math.round(totalQty*100)/100).toLocaleString('en-IN')+' qty in stock'+(empty.length?' • '+empty.length+' empty':''));
-  var lowCard=d.querySelector('[data-act="low"]');
-  if(lowCard)lowCard.classList.toggle('vbk-mini-alert',low.length>0||empty.length>0);
-  /* Car drops real low/empty stock names below as it runs */
-  set('carcount',(low.length||empty.length)?(low.length+' low'+(empty.length?' • '+empty.length+' empty':'')):'All healthy ✅');
-  var board=document.querySelector('[data-k="noticeboard"]');
-  if(board){
-   var drops=empty.concat(low);
-   var sig=drops.map(function(p){return p.name+':'+p.stock}).join('|');
-   if(board.getAttribute('data-sig')!==sig){
-    board.setAttribute('data-sig',sig);
-    if(!drops.length){
-     board.innerHTML='<div class="vbk-notice-title">✅ Ellam stock healthy</div><div class="vbk-notice-names">Low stock illa pa</div>';
-    }else{
-     var names=drops.slice(0,3).map(function(p){
-      var nm=String(p.name||'Item');if(nm.length>26)nm=nm.slice(0,25)+'…';
-      var q=Math.round(Number(p.stock||0)*100)/100;
-      return '• '+escHtml(nm)+' — '+(q<=0?'EMPTY':q+' left');
-     }).join('<br>');
-     if(drops.length>3)names+='<br>• +'+(drops.length-3)+' more…';
-     board.innerHTML='<div class="vbk-notice-title">⚠️ '+drops.length+' products low stock-la irukku</div><div class="vbk-notice-names">'+names+'</div>';
-    }
-   }
-  }
- }
- function ensure(){
-  var sec=document.getElementById('simSec_billing');if(!sec)return;
-  var all=sec.querySelectorAll('#vbkMiniDashboard');
-  all.forEach(function(e,i){if(i>0||!e.querySelector('[data-act="kadan"]'))e.remove()});
-  var d=sec.querySelector('#vbkMiniDashboard')||build();
-  /* Remove legacy bottom Voice/Barcode/Photo/Stocks quick-action buttons if any cached DOM has them */
-  d.querySelectorAll('button').forEach(function(b){
-   var t=(b.textContent||'').replace(/\s+/g,' ').trim().replace(/^[^\w]+/,'');
-   if(/^(Voice|Barcode|Photo AI|Photo|Stocks)$/i.test(t))b.remove();
-  });
-  var stocks=document.getElementById('vbkStocksBillingLaunch')||sec.querySelector('.vbk-stocks-billing-launch');
-  if(stocks&&stocks.parentElement===sec){if(d.parentElement!==sec||d.previousElementSibling!==stocks)stocks.after(d);}
-  else if(d.parentElement!==sec)sec.appendChild(d);
-  /* Car notice animation: keezha irundhu thooki top gap-la (Instant Scan keezha) vai */
-  var lane=d.querySelector('.vbk-car-lane')||sec.querySelector('#vbkCarNoticeLane');
-  var instant=document.getElementById('vbkInstantScanCard');
-  if(lane&&instant&&instant.parentElement===sec){if(lane.parentElement!==sec||lane.previousElementSibling!==instant)instant.after(lane);}
-  update(d);
- }
- function init(){ensure();setInterval(ensure,2000)}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
+<!-- Shop Quick Tabs removed -->
 
 <style id="vbkTrackDeviceLogoWelcomeFix">
 /* ===== FINAL loading: visible track + full-screen device layouts + new logo assemble + light Welcome typing ===== */
@@ -53923,7 +53816,7 @@ html body #simSec_billing>#vbkCarNoticeLane{margin-top:0!important;width:100%!im
 @media(max-width:1023px){
  html body #simSec_billing>#vbkCarNoticeLane{order:4!important}
  html body #simSec_billing>#vbkMainBillCartCard{order:5!important}
- html body #simSec_billing>#vbkStocksBillingLaunch{order:6!important}
+ html body #simSec_billing>#vbkStocksBillingLaunch{order:2!important}
  html body #simSec_billing>#vbkMiniDashboard{order:7!important}
 }
 html body #vbkCarNoticeLane .vbk-car-head{padding:8px 12px 0!important}
@@ -54025,7 +53918,7 @@ html body #vbkCarNoticeLane .vbk-notice-names{font-size:10.8px!important;line-he
   html body #vbkCarNoticeLane .vbk-car-stage{min-height:142px!important;height:142px!important}
   html body #vbkCarNoticeLane .vbk-notice-board{width:min(240px,68vw)!important;max-width:68vw!important}
   html body #simSec_billing>#vbkMainBillCartCard{order:5!important;margin:0!important}
-  html body #simSec_billing>#vbkStocksBillingLaunch{order:6!important;margin:0!important}
+  html body #simSec_billing>#vbkStocksBillingLaunch{order:2!important;margin:0!important}
   html body #simSec_billing>#vbkMiniDashboard{order:7!important;margin:0!important}
 }
 </style>
@@ -59930,14 +59823,62 @@ window.vbkCreateLiveMic = function (o) {
     .v2-bill-glow, .v2-3d-card { animation: none !important; transition: none !important; }
   }
 
-  /* 6. UNIFIED V2 UI PRIMITIVES (Responsive 360px -> 1920px, zero overflow) */
+  /* Hide Shop Quick Tabs, Home Dashboard, Old Rate Tabs & Modal Inline Payment Buttons */
+  #vbkMiniDashboard, #royalHomeDashboard,
+  #vbkRateTypeWrap, .vbk-s12-tier-bar, [data-vbk-tier-btn], .v51-rate-wrap,
+  #vbkAllStocksFsModal .grid.grid-cols-4:has(button[onclick*="checkoutBill"]),
+  #vbkFullBillingAiModal .grid.grid-cols-4:has(button[onclick*="checkoutBill"]) {
+    display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important;
+  }
+  /* Guarantee Stocks & Billing button is ALWAYS directly ABOVE Voice Billing AI (both Phone & PC!) */
+  @media (min-width: 1024px) {
+    html body #simSec_billing { display: grid !important; grid-template-columns: minmax(0, 1.22fr) minmax(380px, .88fr) !important; gap: 14px !important; align-items: start !important; }
+    html body #simSec_billing > #billingTopSalesTodayBar { grid-column: 1 / -1 !important; grid-row: 1 !important; order: 1 !important; }
+    html body #simSec_billing > #vbkStocksBillingLaunch { grid-column: 1 / -1 !important; grid-row: 2 !important; order: 2 !important; height: 64px !important; min-height: 64px !important; max-height: 76px !important; margin: 0 !important; }
+    html body #simSec_billing > #billingAiHeroStage { grid-column: 1 !important; grid-row: 3 !important; order: 3 !important; }
+    html body #simSec_billing > #vbkInstantScanCard { grid-column: 2 !important; grid-row: 3 !important; order: 4 !important; }
+    html body #simSec_billing > #vbkMainBillCartCard { grid-column: 1 / -1 !important; grid-row: 4 !important; order: 5 !important; }
+  }
+  @media (max-width: 1023px) {
+    html body #simSec_billing { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+    html body #simSec_billing > #billingTopSalesTodayBar { order: 1 !important; }
+    html body #simSec_billing > #vbkStocksBillingLaunch { order: 2 !important; height: 62px !important; min-height: 62px !important; max-height: 76px !important; margin: 0 !important; }
+    html body #simSec_billing > #billingAiHeroStage { order: 3 !important; }
+    html body #simSec_billing > #vbkInstantScanCard { order: 4 !important; }
+    html body #simSec_billing > #vbkMainBillCartCard { order: 5 !important; }
+  }
+  /* FULL SCREEN WIDTH: Customer Book, VTeam, Stocks, Stock Update & Billing History */
+  html body #v2CustomerBookSec,
+  html body #v2VTeamSec,
+  html body #advanceView,
+  html body #advSec_stocks,
+  html body #advSec_history,
+  html body #advSec_scan,
+  html body #v2CustomerBookSec .v2-panel,
+  html body #v2VTeamSec .v2-panel,
+  html body #v2HistoryPanel,
+  html body #v2StocksToolbar {
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html body #btnMainLoginSubmit.is-loading {
+    width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 48px !important;
+    border-radius: 9999px !important; padding: 0 !important; margin: 0 auto !important;
+  }
+  html body #btnMainLoginSubmit.is-success {
+    width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 48px !important;
+    border-radius: 9999px !important; padding: 0 !important; margin: 0 auto !important;
+    background: linear-gradient(135deg,#059669,#10b981) !important; color: #fff !important; font-size: 22px !important;
+  }
+  /* 6. UNIFIED V2 UI PRIMITIVES (Responsive 360px -> 1920px, FULL width, zero overflow) */
   .v2-panel {
-    margin: 0 auto 14px; padding: 14px; border-radius: 20px; width: 100%; max-width: 1120px;
+    margin: 0 0 14px; padding: 14px; border-radius: 20px; width: 100%; max-width: 100%;
     background: linear-gradient(155deg, rgba(13,19,38,.96), rgba(9,13,24,.98));
     border: 1px solid rgba(245,208,118,.28); color: #f8fafc; box-sizing: border-box;
     box-shadow: 0 20px 44px -18px rgba(0,0,0,.78);
   }
-  .v2-section-shell { padding: 12px 12px 92px; max-width: 1160px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+  .v2-section-shell { padding: 12px 12px 96px; max-width: 100%; width: 100%; margin: 0; box-sizing: border-box; }
   .v2-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .v2-tab {
     padding: 8px 13px; border-radius: 11px; font-size: 12px; font-weight: 800; cursor: pointer;
@@ -60080,6 +60021,24 @@ window.vbkCreateLiveMic = function (o) {
   // =========================================================================
   // 1. LOGIN INLINE 'INCORRECT' ERROR & SMOOTH BUTTON RESTORE
   // =========================================================================
+  window.v2ShowLoginSuccess = function () {
+    var btn = document.getElementById('btnMainLoginSubmit');
+    if (btn) {
+      btn.classList.remove('is-loading', 'v2-shake');
+      btn.classList.add('is-success');
+      btn.innerHTML = '✓';
+    }
+  };
+  document.addEventListener('submit', function (ev) {
+    if (ev.target && ev.target.querySelector && ev.target.querySelector('#btnMainLoginSubmit')) {
+      var btn = document.getElementById('btnMainLoginSubmit');
+      if (btn) {
+        btn.classList.remove('is-success', 'v2-shake');
+        btn.classList.add('is-loading');
+        btn.innerHTML = '<span class="vbk-btn-spinner" aria-hidden="true"></span>';
+      }
+    }
+  }, true);
   window.v2ShowLoginIncorrect = function (msg) {
     var btn = document.getElementById('btnMainLoginSubmit');
     var err = document.getElementById('v2LoginErrorBanner');
@@ -60524,13 +60483,18 @@ window.vbkCreateLiveMic = function (o) {
         '</button>';
       }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No Main Bills yet. First completed bill starts at <b>Bill 1</b>!</div>';
     } else {
+      // ONLY show currently active members (deleting a role removes it from History VTeam Bills immediately!)
+      var activeMems = getTeamMembers();
+      var activeIds = {};
       var byCashier = {};
-      getTeamMembers().filter(function (m) { return m.role === 'cashier' || m.role === 'cashier_manager'; }).forEach(function (m) {
-        byCashier[m.id] = { id: m.id, name: m.name, vid: m.vteam_id, count: 0, total: 0, bills: [] };
+      activeMems.forEach(function (m) {
+        if (m.role !== 'cashier' && m.role !== 'cashier_manager') return;
+        activeIds[String(m.id)] = true;
+        byCashier[m.id] = { id: m.id, name: m.name, vid: m.vteam_id, role: m.role, count: 0, total: 0, bills: [] };
       });
       teamBills.forEach(function (s) {
-        var k = String(s.vteam_member_id || s.vteam_member_name || 'Staff');
-        if (!byCashier[k]) byCashier[k] = { id: k, name: s.vteam_member_name || k, vid: '', count: 0, total: 0, bills: [] };
+        var k = String(s.vteam_member_id || '');
+        if (!k || !activeIds[k]) return;
         byCashier[k].count++; byCashier[k].total += num(s.total, 0); byCashier[k].bills.push(s);
       });
       if (!histState.cashier) {
@@ -60814,24 +60778,38 @@ window.vbkCreateLiveMic = function (o) {
           '</div>';
         }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No team members yet. Create Cashiers, Managers or Stock Updaters above!</div>') + '</div>';
     } else {
+      // Seed ALL currently created team members so Performance Analytics ALWAYS shows every created ID (even at 0 bills!)
       var byMem = {};
+      mems.forEach(function (m) {
+        byMem[m.id] = { id: m.id, name: m.name, vid: m.vteam_id, role: m.role, count: 0, total: 0 };
+      });
       sales.forEach(function (s) {
-        var k = String(s.vteam_member_id || s.vteam_member_name || 'Staff');
-        if (!byMem[k]) byMem[k] = { name: s.vteam_member_name || k, count: 0, total: 0 };
+        var k = String(s.vteam_member_id || '');
+        if (!k || !byMem[k]) return;
         byMem[k].count++; byMem[k].total += num(s.total, 0);
+      });
+      var stockLogsAll = getStockLogs();
+      var updCounts = {};
+      stockLogsAll.forEach(function (l) {
+        var nm = String(l.actor_name || '');
+        updCounts[nm] = (updCounts[nm] || 0) + 1;
       });
       var maxM = Math.max(1, ...Object.values(byMem).map(function (x) { return x.total; }));
       inner =
         '<div class="v2-grid" style="margin-bottom:12px">' +
+          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Team IDs</div><div class="v2-kpi-val" style="color:#a5b4fc">' + mems.length + '</div></div>' +
           '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Revenue</div><div class="v2-kpi-val" style="color:#6ee7b7">' + money(totalRev) + '</div></div>' +
           '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Bills</div><div class="v2-kpi-val">' + sales.length + '</div></div>' +
           '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Avg Bill Value</div><div class="v2-kpi-val" style="color:#fde68a">' + money(avgBill) + '</div></div>' +
           '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Online / Offline</div><div style="font-size:13px;font-weight:900;margin-top:6px"><span style="color:#7dd3fc">' + money(onlineAmt) + '</span> / <span style="color:#fde68a">' + money(offlineAmt) + '</span></div></div>' +
         '</div>' +
-        '<div class="v2-card v2-3d-card"><b style="font-size:12.5px;display:block;margin-bottom:8px">Cashier Efficiency Graph</b>' +
+        '<div class="v2-card v2-3d-card"><b style="font-size:12.5px;display:block;margin-bottom:8px">All Team IDs — Performance &amp; Efficiency</b>' +
           (Object.values(byMem).map(function (c) {
-            return '<div style="margin-bottom:7px"><div class="v2-row" style="font-size:11.5px"><b>' + esc(c.name) + '</b><span>' + c.count + ' bills · ' + money(c.total) + '</span></div><div class="v2-bar-track"><div class="v2-bar-fill" style="width:' + Math.max(5, Math.round(c.total / maxM * 100)) + '%"></div></div></div>';
-          }).join('') || '<div style="font-size:12px;color:#94a3b8">No VTeam sales recorded yet.</div>') +
+            var sub = c.role === 'stock_updater'
+              ? ((updCounts[c.name] || 0) + ' stock updates')
+              : (c.count + ' bills · ' + money(c.total));
+            return '<div style="margin-bottom:9px"><div class="v2-row" style="font-size:12px"><span><b>' + esc(c.name) + '</b> <span style="color:#fde68a;font-family:monospace;font-size:10.5px">(' + esc(c.vid) + ' · ' + esc(c.role.replace('_', ' ')) + ')</span></span><span>' + sub + '</span></div><div class="v2-bar-track"><div class="v2-bar-fill" style="width:' + Math.max(c.total ? 8 : 2, Math.round(c.total / maxM * 100)) + '%"></div></div></div>';
+          }).join('') || '<div style="font-size:12px;color:#94a3b8">No team members created yet.</div>') +
         '</div>';
     }
 
@@ -60858,6 +60836,9 @@ window.vbkCreateLiveMic = function (o) {
         var did = t.getAttribute('data-vt-del');
         saveTeamMembers(getTeamMembers().filter(function (x) { return x.id !== did; }));
         renderVTeamTopView();
+        renderHistoryPanel();
+        renderStocksToolbar();
+        toast('Role removed everywhere');
       } else if (t.hasAttribute('data-vt-open')) {
         var mem = getTeamMembers().find(function (x) { return x.id === t.getAttribute('data-vt-open'); });
         if (mem) openRoleWorkspace(mem);
@@ -60886,6 +60867,8 @@ window.vbkCreateLiveMic = function (o) {
       saveTeamMembers(arr);
       toast('Created ' + nm + ' (' + vid + ')' + (shiftId ? ' · Shift ' + shiftId : ''));
       renderVTeamTopView();
+      renderHistoryPanel();
+      renderStocksToolbar();
     };
   }
 
