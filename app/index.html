@@ -2,6 +2,15 @@
 <html lang="en">
 
 <head>
+<script id="vx-perf">
+/* Patch loops (250-900ms) slowed to 2s; they run once right after each tap instead. */
+(function(){var si=window.setInterval.bind(window),loops=[],t;
+window.setInterval=function(fn,ms){if(typeof fn==='function'&&ms<=1800&&/^(tick|queue|guard|syncMode|isolate|v\dTick)$/.test(fn.name)){loops.push(fn);return si(function(){if(!document.hidden)fn();},Math.max(ms,2000));}return si.apply(window,arguments);};
+document.addEventListener('click',function(){clearTimeout(t);t=setTimeout(function(){loops.forEach(function(f){try{f();}catch(e){}});},90);},true);
+var sv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){if(this.classList&&this.classList.contains('tab-pill-btn')){var p=this.parentElement;if(p)p.scrollLeft=this.offsetLeft-(p.clientWidth-this.offsetWidth)/2;return;}return sv.apply(this,arguments);};
+})();
+</script>
+
     <meta charset="UTF-8" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8011,7 +8020,7 @@
                         <span class="ai-wave-bar"></span>
                     </div>
                     <span id="checkAiVoiceBanner" class="text-[11px] font-semibold text-emerald-200 truncate">Ready —
-                        Start press pannunga</span>
+                        Press Start</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" id="btnCheckAiStart" onclick="startCheckAiSession()"
@@ -16511,8 +16520,8 @@
                     try { billingAiRec.stop(); } catch (e) { }
                 }
                 setBillingAiStatus(billingMicLang === 'ta-IN'
-                    ? '🔴 தமிழ் Mic ON — வெங்காயம், தக்காளி, சக்தி மசாலா 250g, பில் nu sollunga'
-                    : '🔴 Tanglish Mic ON — "Vengayam 1", "Sakthi masala 250g", "Bill" nu sollunga');
+                    ? '🔴 Tamil mic on. Say item names, then "Bill"'
+                    : '🔴 Mic on. Say "Onion 1", then "Bill"');
             }
         }
 
@@ -16711,7 +16720,7 @@
             lastBillingSpokenKey = '';
             lastBillingSpokenTime = 0;
             updateBillingAiUi();
-            setBillingAiStatus('🔴 Mic ON — "Vengayam 1", "Sakthi masala 250g", "Vengayam 1 vendam", "Bill" nu sollunga');
+            setBillingAiStatus('🔴 Mic on. Say "Onion 1", "Onion remove" or "Bill"');
             startBillingMicCycle();
         }
 
@@ -16726,7 +16735,7 @@
                 billingAiRec = null;
             }
             setBillingAiCaption('');
-            setBillingAiStatus('Stopped — Start press pannunga mic on panna');
+            setBillingAiStatus('Stopped. Press Start to turn the mic on');
             updateBillingAiUi();
         }
 
@@ -16934,7 +16943,7 @@ CRITICAL PRODUCT MATCHING RULES:
                         setBillingAiStatus(`✨ VBK AI: ${mode} Bill ₹${tot} Full Screen-la open aagiduchu!`);
                         return true;
                     } else {
-                        setBillingAiStatus('⚠️ Cart kaaliya iruku — item sollunga');
+                        setBillingAiStatus('⚠️ Cart is empty. Say an item.');
                         return true;
                     }
                 }
@@ -16962,8 +16971,8 @@ CRITICAL PRODUCT MATCHING RULES:
                 }
 
                 const currentInCart = (currentUser.cart || []).filter(c => String(c.productId) === String(prod.id)).reduce((s, c) => s + Number(c.qty || 0), 0);
-                if (Number(prod.stock) <= 0) { messages.push(`⚠️ ${prod.name} stock illa (0)`); continue; }
-                if (Number((currentInCart + qty).toFixed(3)) > Number(prod.stock)) { messages.push(`⚠️ ${prod.name} stock ${prod.stock} thaan iruku`); continue; }
+                if (Number(prod.stock) <= 0) { messages.push(`⚠️ ${prod.name} is out of stock (0)`); continue; }
+                if (Number((currentInCart + qty).toFixed(3)) > Number(prod.stock)) { messages.push(`⚠️ ${prod.name} stock ${prod.stock} only in stock`); continue; }
 
                 if (act.customSubtotal) {
                     currentUser.cart = currentUser.cart || [];
@@ -17020,11 +17029,11 @@ CRITICAL PRODUCT MATCHING RULES:
             if (!billingAiActive || billingAiListening) return;
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SR) {
-                setBillingAiStatus('⚠️ Live mic-ku Google Chrome use pannunga');
+                setBillingAiStatus('⚠️ Use Google Chrome for the live mic');
                 return;
             }
             if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                setBillingAiStatus('⚠️ Mic work aaga HTTPS link (secure HTTPS / localhost) venum');
+                setBillingAiStatus('⚠️ The mic needs an HTTPS link');
                 billingAiActive = false;
                 updateBillingAiUi();
                 return;
@@ -17048,8 +17057,8 @@ CRITICAL PRODUCT MATCHING RULES:
                     latestInterimAlts = [];
                     updateBillingAiUi();
                     setBillingAiStatus(billingMicLang === 'ta-IN'
-                        ? '🔴 Listening (தமிழ்)... item name & qty/weight sollunga'
-                        : '🔴 Listening (Tanglish)... item name & qty/weight sollunga');
+                        ? '🔴 Listening (Tamil). Say item and quantity'
+                        : '🔴 Listening. Say item and quantity');
                 };
 
                 rec.onresult = (ev) => {
@@ -17096,7 +17105,7 @@ CRITICAL PRODUCT MATCHING RULES:
                     if (ev.error === 'not-allowed') {
                         billingAiActive = false;
                         updateBillingAiUi();
-                        setBillingAiStatus('⚠️ Browser settings-la Microphone Allow pannunga');
+                        setBillingAiStatus('⚠️ Allow the microphone in browser settings');
                         return;
                     }
                     if (billingAiActive) {
@@ -18169,10 +18178,10 @@ CRITICAL PRODUCT MATCHING RULES:
             const q = normalizeSpokenNumbers(raw);
             if (!q || !currentUser) return;
             if (/(^|\s)(stop|podhum|bye|close|exit|niruthu)(\s|$)/.test(q)) { stopBillingAi(); return; }
-            if (/(clear cart|cart clear|cancel bill)/.test(q)) { clearCart(); playQuickAddBeep(); setBillingAiStatus('🗑️ Cart cleared — aduthu item sollunga'); return; }
+            if (/(clear cart|cart clear|cancel bill)/.test(q)) { clearCart(); playQuickAddBeep(); setBillingAiStatus('🗑️ Cart cleared. Say the next item'); return; }
             if (/\b(bill podu|bill pannu|save bill|complete bill|checkout|final bill|cash bill|upi bill|card bill|kadan bill)\b/i.test(q) && !matchStoreStockItem(q)) {
                 if ((currentUser.cart || []).length) { const mode = (q.includes('upi') || q.includes('gpay') || q.includes('phonepe')) ? 'UPI' : q.includes('card') ? 'Card' : q.includes('kadan') ? 'Kadan' : 'Cash'; const tot = getCartTotal(); checkoutBill(mode); playQuickAddBeep(); setBillingAiStatus(`✅ ${mode} Bill ₹${tot} Full Screen-la open aagiduchu!`); }
-                else setBillingAiStatus('⚠️ Cart kaaliya iruku — item sollunga');
+                else setBillingAiStatus('⚠️ Cart is empty. Say an item');
                 return;
             }
             // Only act on a completed transcript. Never commit interim speech.
@@ -18190,7 +18199,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 const idx = (currentUser.cart || []).findIndex(c => String(c.productId) === String(prod.id));
                 const current = idx >= 0 ? Number(currentUser.cart[idx].qty || 0) : 0;
                 if (isMinus) {
-                    if (idx < 0) { messages.push(`⚠️ ${prod.name} cart-la illa`); continue; }
+                    if (idx < 0) { messages.push(`⚠️ ${prod.name} is not in the cart`); continue; }
                     const removeAll = /\b(remove|delete|edu|vendam|venam)\b/i.test(clean) && !hasQty;
                     const amount = removeAll ? current : parsed.qty;
                     const next = Number((current - amount).toFixed(3));
@@ -18200,7 +18209,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 const addQty = hasQty ? parsed.qty : 1;
                 const stock = Number(prod.stock || 0);
                 const target = isPlus ? current + addQty : (idx >= 0 && hasQty ? current + addQty : (idx >= 0 ? current + 1 : addQty));
-                if (stock > 0 && target > stock) { messages.push(`⚠️ ${prod.name} stock ${stock} thaan iruku`); continue; }
+                if (stock > 0 && target > stock) { messages.push(`⚠️ ${prod.name} stock ${stock} only in stock`); continue; }
                 if (idx >= 0 && !isPlus && hasQty) { currentUser.cart[idx].qty = target; saveUser(); renderAll(); }
                 else addToCart(prod.id, addQty);
                 messages.push(`✅ ${prod.name} +${addQty} → Cart ${target}`);
@@ -21025,10 +21034,10 @@ CRITICAL PRODUCT MATCHING RULES:
         let activeLeftHubTool = 'rewards';
         let secretDoorUnlocked = false;
         let funAiHistory = [
-            { who: 'ai', text: 'Vanakkam boss! Naan thaan VBK AI 😎 Enna venum? Stock matter-aa, life advice-aa, illa summa kalai-kkanuma? Kelunga, punch-oda reply tharen!' }
+            { who: 'ai', text: 'Hello! I am VBK AI 😎 Ask about stock, business or just chat.' }
         ];
         let doubtsAiHistory = [
-            { who: 'ai', text: 'Vanakkam! Naan VBK App Guide AI 🤖 Indha app-la edhu enga iruku, epdi use pannurathu-nu enna venumnaalum kelunga! (Example: "Calculator enga iruku?", "Stock epdi add pannurathu?", "Secret Door epdi open pannurathu?")' }
+            { who: 'ai', text: 'Hello! I am the VBK App Guide 🤖 Ask where anything is or how to use it.' }
         ];
         let pendingJobResumeName = '';
 
@@ -21347,17 +21356,17 @@ CRITICAL PRODUCT MATCHING RULES:
             }
             if (!reply) {
                 const lower = msg.toLowerCase();
-                if (/hi|hello|vanakkam|hey/.test(lower)) reply = 'Vanakkam thalaiva! Tea saptingala illa bill podura tension-la irukingala? 😂 Enna matter sollunga!';
+                if (/hi|hello|vanakkam|hey/.test(lower)) reply = 'Hello! Busy with billing? 😂 Tell me what you need.';
                 else if (/joke|comedy|siripu/.test(lower)) reply = 'Oru kadi joke kelunga: Kadai-la kadan ketta "Naalaiku vaanga" nu board podalam, aana customer daily-um "Innaiku thaan naalaiku" nu vandha enna pannurathu! 🤣';
                 else if (/love|kalyanam|ponnu/.test(lower)) reply = 'Love matter-aa? First shop-la profit-a ethunga boss, appuram ponnu veetla red carpet pottu varaverpanga! 😎💰';
-                else if (/bore|sleep|thookam/.test(lower)) reply = 'Bore adikkudha? Right drawer-la Time Pass-la 20 games iruku, illa Check AI-la 100 Tamil jokes iruku! Thookam parandhu poidum! 🎮😂';
+                else if (/bore|sleep|thookam/.test(lower)) reply = 'Bored? Time Pass in the right drawer has 20 games, and Check AI has 100 Tamil jokes! 🎮😂';
                 else if (/money|kaasu|profit|labam/.test(lower)) reply = 'Kaasu matter-la oru secret: Extra charge +10 podama irundha customer happy, correct-aa stock track panna neenga crorepati! 💸😄';
                 else {
                     const witty = [
                         `"${msg}" — Super kelvi boss! Aana idhuku correct answer therinja naan yen phone-kulla ukkandhu irukka poren, oru Tea kadai vachu millionaire aagiruppen! 😂`,
-                        `Haha sema point! "${msg}" pathi yosicha enakke sirippu varudhu — aana unga style-eh vera level thalaiva! 🔥😄`,
-                        `Boss, "${msg}" kekkumbodhe theriyudhu neenga romba smart-nu! Oru cup strong filter coffee kudichittu mass-aa deal pannunga! ☕😎`,
-                        `Adada! "${msg}" — Idha ketta udane en CPU-ve dance aadudhu! Vera edhaavadhu semmaiya kelunga! 🕺😂`
+                        `Good point! Your style is on another level 🔥😄`,
+                        `Smart question, boss! Take a coffee break and close that deal ☕😎`,
+                        `That made my processor dance! Ask me another one 🕺😂`
                     ];
                     reply = witty[Math.floor(Math.random() * witty.length)];
                 }
@@ -21383,20 +21392,20 @@ CRITICAL PRODUCT MATCHING RULES:
             if (/(admin|password|passcode|backend|secret id|hack)/.test(q)) {
                 return '🔒 Sorry! Admin details, backend portals, or passwords pathi naan share panna maaten. App features & usage doubts mattum kelunga, full-aa guide panren!';
             }
-            if (/(calc|calculator)/.test(q)) return '🧮 **Calculator:** Top-right corner-la irukkara **ID ☰** button press pannunga → **Calculator** tile tap pannunga!';
-            if (/(theme|color|dark|light|white)/.test(q)) return '🎨 **Theme Change:** Top-right **ID ☰** press pannunga → **App Theme Studio** tap panni 5 luxury themes-la edhu venumo live-aa mathikalam!';
-            if (/(post|dealer|b2b|wholesale)/.test(q)) return '📢 **Post & B2B:** Mode bar-la **Advance** select pannunga → **B2B** tab → **Dealers Wholesale**-la unga product post pannalam. Post edit/delete panna Right Drawer → **My Posts** ponga!';
-            if (/(stock|upload|scan|camera|manual|add product|item)/.test(q)) return '📦 **Stock Upload:** **Advance Mode** → **Stock Update** tab ponga. Anga **Bill Photo / Camera Scanner** moolama automatic-aa stock add pannalam, illa keela **Manual Product Entry**-la item name, rate & stock enter pannalam!';
-            if (/(voice|mic|billing ai|speak|hold)/.test(q)) return '🎙️ **Billing AI (Voice):** **Simple Mode → Billing** tab-la **Start** press panni Tamil/Tanglish-la item name + qty sollunga — cart-la auto add aagum! "Bill" nu sonna final bill open aagum.';
-            if (/(secret|ledger|labam|profit)/.test(q)) return '🔐 **Secret Door & Labam Kanakku:** Top-left **VBK Logo** press pannunga → **Secret Door** → unga Login Unique ID & Password pottu unlock panna, ovvoru bill-oda Labam Kanakku & Private Ledger Notes paakalam!';
-            if (/(export|import|backup|data)/.test(q)) return '💾 **Data Import & Export:** Top-left **VBK Logo** press pannunga → **Import / Export** tap panni unga full shop data-va JSON file-aa download (Export) pannalam, thirumba upload (Import) pannalam!';
+            if (/(calc|calculator)/.test(q)) return '🧮 **Calculator:** Press **ID ☰** at the top right → tap **Calculator**.';
+            if (/(theme|color|dark|light|white)/.test(q)) return '🎨 **Theme:** Press **ID ☰** → **App Theme Studio** → pick one of 5 themes.';
+            if (/(post|dealer|b2b|wholesale)/.test(q)) return '📢 **Post & B2B:** **Advance** → **B2B** → **Dealers Wholesale** to post, edit or delete products.';
+            if (/(stock|upload|scan|camera|manual|add product|item)/.test(q)) return '📦 **Stock Upload:** **Advance** → **Stock Update**, then scan a bill, use voice, or upload Excel.';
+            if (/(voice|mic|billing ai|speak|hold)/.test(q)) return '🎙️ **Billing AI:** **Simple → Billing**, press **Start**, say the items, then say "bill".';
+            if (/(secret|ledger|labam|profit)/.test(q)) return '🔐 **Secret Door:** **VBK Logo** → **Secret Door** → enter your ID and password to see profit.';
+            if (/(export|import|backup|data)/.test(q)) return '💾 **Backup:** **VBK Logo** → **Import / Export** to download or restore your shop data.';
             if (/(kadan|credit)/.test(q)) return '📒 **Kadan Kanakku:** Top-right **ID ☰** → **Kadan Kanakku** tile-la customer kadan add/settle pannalam.';
-            if (/(note|sketch|draw)/.test(q)) return '📝 **Notes & Sketch:** Top-right **ID ☰** → **Notes** tile-la **Typing Notes** & **Full-Screen Sketching Pad** rendu option-um iruku!';
-            if (/(game|time pass|joke)/.test(q)) return '🎮 **Games & Jokes:** Top-right **ID ☰** → **Time Pass** (20 playable games!). Jokes-ku bottom-right **Check AI** → **Tamil Jokes (100)** tap pannunga!';
-            if (/(chat|video)/.test(q)) return '💬 **Chat & Video:** Bottom-left floating **Chat** button tap pannunga. Normal, Buy, Sell, Whole channels-la text & 🎥 video upload pannalam!';
+            if (/(note|sketch|draw)/.test(q)) return '📝 **Notes & Sketch:** **ID ☰** → **Notes** for typing notes and full-screen sketch.';
+            if (/(game|time pass|joke)/.test(q)) return '🎮 **Games & Jokes:** **ID ☰** → **Time Pass** has 20 games.';
+            if (/(chat|video)/.test(q)) return '💬 **Chat & Video:** Tap the **Chat** button at the bottom left.';
             if (/(screen|tablet|windows|landscape|size|dimension)/.test(q)) return '📱 **Screen Size / Orientation:** Top-left **VBK Logo** → **Screen Size** tap panni Mobile Portrait, Landscape, Tablet, Windows mode-ku mathikalam!';
-            if (/(delete|deactivate|logout)/.test(q)) return '⚙️ **Logout / Deactivate / Delete:** Top-right **ID ☰** scroll down pannunga — keela **Logout**, **Temp Deactivate**, **Delete Account** buttons iruku.';
-            if (/(job|partner|invest|feedback|comment|idea|support|mail)/.test(q)) return '📧 **Partners, Jobs & Feedback:** Top-left **VBK Logo** drawer-la **B2B Partners**, **Partnership**, **App Ideas**, **Ask for Job** ellame iruku. Official support mail: **vbktechautomations@gmail.com**.';
+            if (/(delete|deactivate|logout)/.test(q)) return '⚙️ **Account:** **ID ☰** → scroll down for **Logout**, **Temp Deactivate** and **Delete Account**.';
+            if (/(job|partner|invest|feedback|comment|idea|support|mail)/.test(q)) return '📧 **Partners & Feedback:** **VBK Logo** drawer → **B2B Partners**, **Partnership** or **Feedback**.';
             return '🤖 Indha app-la **Top-Left VBK Logo** = Hub (Rewards, Trust Score, Secret Door, Import/Export, Screen Size, Partners, Jobs, AI), **Top-Right ID ☰** = Tools (Calculator, Theme, Kadan, Notes, Calendar, Time Pass Games, Logout), **Simple/Advance Toggle** = Billing & Business Analytics! Specific-aa edhaavadhu kelunga (e.g. "Calculator enga?", "Stock epdi add panna?").';
         }
 
@@ -21510,7 +21519,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 panel.innerHTML = `
           <div class="flex items-center justify-between"><span class="font-extrabold text-cyan-200 text-sm">❓ Doubts with AI (App Guide)</span><span class="text-[9px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 font-bold">Full Guide</span></div>
           <div class="flex gap-1 overflow-x-auto no-scrollbar pb-1 text-[10px]">
-            <button type="button" onclick="sendDoubtsAiMessage('Calculator enga iruku?')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">Calculator?</button>
+            <button type="button" onclick="sendDoubtsAiMessage('Where is the calculator?')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">Calculator?</button>
             <button type="button" onclick="sendDoubtsAiMessage('Stock epdi upload pannurathu?')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">Stock Upload?</button>
             <button type="button" onclick="sendDoubtsAiMessage('Post epdi podurathu?')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">B2B Post?</button>
             <button type="button" onclick="sendDoubtsAiMessage('Theme epdi mathurathu?')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">Theme?</button>
@@ -21554,8 +21563,8 @@ CRITICAL PRODUCT MATCHING RULES:
                 const list = currentUser.appFeedbacks || [];
                 panel.innerHTML = `
           <div class="font-extrabold text-purple-200 text-sm">💬 Comments About App</div>
-          <p class="text-[11px] text-slate-300">Ungaluku indha app-la edhaavadhu improve panna idea irundha sollunga — seekaram adha naanga try pannuvom! 🙌</p>
-          <textarea id="fbIdeaText" rows="3" placeholder="Unga idea / feedback inga type pannunga..." class="w-full px-3 py-2 rounded-xl bg-[#05070d] border border-white/15 text-xs text-white"></textarea>
+          <p class="text-[11px] text-slate-300">Have an idea to improve this app? Tell us and we will try to add it.</p>
+          <textarea id="fbIdeaText" rows="3" placeholder="Type your idea or feedback here..." class="w-full px-3 py-2 rounded-xl bg-[#05070d] border border-white/15 text-xs text-white"></textarea>
           <button type="button" onclick="submitAppFeedback()" class="w-full py-2.5 rounded-xl bg-purple-500 text-white font-black text-xs">Submit Idea to VBK Team</button>
           <div class="space-y-1 max-h-24 overflow-y-auto">${list.map(f => `<div class="p-2 rounded-lg bg-white/5 text-[10px] text-slate-300">• ${f.text} <span class="text-slate-500">(${f.date})</span></div>`).join('')}</div>`;
             } else if (tool === 'screen') {
@@ -22201,13 +22210,13 @@ CRITICAL PRODUCT MATCHING RULES:
                 else if (/movie|cinema|punch|dialogue/.test(lower)) reply = '🎬 Mass Punch: "Naan oru thadava bill potta, nooru thadava profit vandha maari!" 😎🔥 Shop-la mass kaatunga thalaiva!';
                 else if (/roast|kalai/.test(lower)) reply = '🔥 Light Roast: Morning 5 maniku alarm vachittu 8 maniku endhirikkura Legend neenga thaane boss? 😂 Aana kadai open panna udane full speed-la mass panniduveenga!';
                 else if (/motivat|sad|stress|tired/.test(lower)) reply = '💪 Comedy Motivation: "Kastam ellam WiFi signal maari — konjam move aana full tower kidaichidum!" Oru strong tea saptu gethaa kelambunga boss! ☕✨';
-                else if (/shop|kadai|customer|kadan/.test(lower)) reply = '🏪 Shop Comedy: Customer 10 ruba item vaangittu "Anna 500 ku change irukka?" nu kekkumbodhu varra feeling irukke — adha vida periya thriller padame illa! 🤣';
+                else if (/shop|kadai|customer|kadan/.test(lower)) reply = '🏪 A customer buys a ₹10 item and asks, \"Do you have change for 500?\" 🤣';
                 else {
                     const witty = [
                         `Haha "${msg}" — Boss neenga pesura style paatha Vadivelu-ve ungaluku fan aagiduvaar pola! 😂 Next enna topic?`,
-                        `"${msg}" — Sema matter thalaiva! Indha dialogue-ku oru cup filter coffee + 2 medhu vada award tharalam! ☕😄`,
-                        `Adada! "${msg}" ketta udane en server-eh sirichittu reboot aaga paakudhu! 🤣 Vera edhaavadhu semmaiya podunga!`,
-                        `Boss, "${msg}" ku simple answer: Neenga mass-aa irukinga, shop profit-um mass-aa varum — tension-a dustbin-la pottu chill pannunga! 😎🔥`
+                        `Great line! That deserves a filter coffee and two vadas ☕😄`,
+                        `My server laughed so hard at that, it nearly rebooted! 🤣 Try another one.`,
+                        `Simple answer: stay cool, serve well, and profit will follow! 😎`
                     ];
                     reply = witty[Math.floor(Math.random() * witty.length)];
                 }
@@ -22305,7 +22314,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 ];
                 panel.innerHTML = `
           <div class="font-extrabold text-cyan-200 text-sm">📱 Screen Dimensions (Simple &amp; Advance)</div>
-          <p class="text-[11px] text-slate-400">iOS, Android &amp; Windows — Simple &amp; Advance rendulayum apply aagum:</p>
+          <p class="text-[11px] text-slate-400">Applies to iOS, Android &amp; Windows, in both Simple and Advance:</p>
           <div class="space-y-2.5">${groups.map(g => `
             <div class="space-y-1">
               <div class="text-[10px] font-extrabold text-amber-300 uppercase">${g.title}</div>
@@ -22315,11 +22324,11 @@ CRITICAL PRODUCT MATCHING RULES:
                 panel.innerHTML = `
           <div class="flex items-center justify-between"><span class="font-extrabold text-fuchsia-200 text-sm">🎭 Fun with VBK AI</span><span class="text-[9px] px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 font-bold">Tanglish Comedy</span></div>
           <div class="flex gap-1 overflow-x-auto no-scrollbar pb-1 text-[10px]">
-            <button type="button" onclick="sendFunAiQuickTopic('Oru shop comedy sollunga')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">🏪 Shop Comedy</button>
-            <button type="button" onclick="sendFunAiQuickTopic('Enna light-aa roast pannunga')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">🔥 Roast Me</button>
-            <button type="button" onclick="sendFunAiQuickTopic('Oru mass movie punch sollunga')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">🎬 Mass Punch</button>
+            <button type="button" onclick="sendFunAiQuickTopic('Tell me a shop joke')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">🏪 Shop Comedy</button>
+            <button type="button" onclick="sendFunAiQuickTopic('Roast me lightly')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">🔥 Roast Me</button>
+            <button type="button" onclick="sendFunAiQuickTopic('Give me a punch line')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">🎬 Mass Punch</button>
             <button type="button" onclick="sendFunAiQuickTopic('Oru Tamil puthir kelunga')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">🧠 Puthir</button>
-            <button type="button" onclick="sendFunAiQuickTopic('Comedy motivation sollunga')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">💪 Motivation</button>
+            <button type="button" onclick="sendFunAiQuickTopic('Motivate me with humour')" class="px-2.5 py-1 rounded-full bg-white/10 shrink-0">💪 Motivation</button>
           </div>
           <div id="funAiBox" class="h-44 overflow-y-auto space-y-2 p-2.5 rounded-xl bg-[#060912] border border-white/10 flex flex-col"></div>
           <div class="flex gap-1.5">
@@ -22553,7 +22562,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 draw();
             } else {
                 const fortunes = [
-                    '✨ Indha vaaram unga shop sales super-aa peak aagum!',
+                    '✨ Your shop sales may peak this week!',
                     '💰 Pudhu regular customer oruthar ungaluku big order tharuvaanga!',
                     '😊 Sirichitte irunga — nalla news seekaram varum!',
                     '🚀 Unga hard work-ku double labam kidaikka pogudhu!',
@@ -22714,11 +22723,11 @@ CRITICAL PRODUCT MATCHING RULES:
                 ensure1000TamilJokes();
                 text = '😂 Joke Drop: ' + TAMIL_50_JOKES[Math.floor(Math.random() * TAMIL_50_JOKES.length)];
             } else if (kind === 'poll') {
-                text = '📊 Mini Poll: Innaiku unga kadai business epdi pogudhu? Reply pannunga: 🔥 Mass | 😊 Normal | ☕ Tea Break!';
+                text = '📊 Poll: How is business today? 🔥 Great | 😊 Normal | ☕ Tea break';
             } else if (kind === 'icebreaker') {
                 const qs = [
                     '🎲 Fun Question: Unga kadai-la fastest-aa sell aagura item edhu?',
-                    '🎲 Fun Question: Morning kadai open panna udane first Tea-aa illa Coffee-aa? ☕',
+                    '🎲 Tea or coffee first after opening the shop? ☕',
                     '🎲 Fun Question: Customer ketta romba funny-aana discount request enna? 😂'
                 ];
                 text = qs[Math.floor(Math.random() * qs.length)];
@@ -24078,7 +24087,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'combos', cat: 'counter', icon: '🎁', name: 'Combo / Bundle Billing',
                 short: '1-tap kit & combo packs',
                 info: {
-                    tanglish: 'Pongal Kit, Tea+Biscuit, Grocery Pack maari combos create panni vachaa, 1 tap-la direct-aa billing cart-la add aagum.',
+                    tanglish: 'Create combos like a Pongal kit or grocery pack and bill them in one tap.',
                     tamil: 'பொங்கல் கிட், டீ+பிஸ்கட் போன்ற காம்போ பேக்குகளை உருவாக்கி வைத்து, ஒரே டச்சில் பில்லில் சேர்க்கலாம்.',
                     english: 'Create pre-priced product bundles (e.g., Festival Kit or Tea Combo) and add them to the cart with a single tap.'
                 }
@@ -24087,7 +24096,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'bt_scale', cat: 'counter', icon: '⚖️', name: 'Weighing Scale Connect',
                 short: 'Bluetooth / USB weight auto-read',
                 info: {
-                    tanglish: 'Digital weighing machine-a Bluetooth/Serial vazhiyaa connect panna, weight automatic-aa loose billing-la fill aagum. Demo test mode-um irukku.',
+                    tanglish: 'Connect a digital scale by Bluetooth or serial to fill weight automatically.',
                     tamil: 'டிஜிட்டல் எடை மிஷினை Bluetooth மூலம் இணைத்தால், எடை தானாகவே பில்லிங் கார்ட்டில் பதிவாகும்.',
                     english: 'Connect a Bluetooth or USB digital weighing scale to auto-fill exact product weight into the billing cart.'
                 }
@@ -24096,7 +24105,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'voice_kadan', cat: 'counter', icon: '🗣️', name: 'Voice-to-Kadan Entry',
                 short: 'Sonna udane kadan save',
                 info: {
-                    tanglish: 'Billing AI-la "Ramesh 350 kadan" nu sonnaalo, illa inga quick voice/type pannaalo direct-aa Kadan Kanakku-la save aagum.',
+                    tanglish: 'Say or type "Ramesh 350 credit" to save it in the credit book.',
                     tamil: 'பில்லிங் AI-ல் "ரமேஷ் 350 கடன்" என்று சொன்னாலே போதும், நேரடியாக கடன் கணக்கில் பதிவாகிவிடும்.',
                     english: 'Speak or type a quick command like "Ramesh 350 kadan" to directly record credit entries into Kadan Kanakku.'
                 }
@@ -24114,7 +24123,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'token_slip', cat: 'counter', icon: '🎫', name: 'Token / Queue Number',
                 short: 'Bakery & rush counter slip',
                 info: {
-                    tanglish: 'Bakery, juice shop, chicken stall maari rush kadaigaluku Token ON panna, ovvoru bill-layum Token #1, #2 nu print aagum.',
+                    tanglish: 'For busy shops, turn on tokens to number every bill.',
                     tamil: 'பேக்கரி, ஜூஸ் கடை, சிக்கன் கடைகளில் கூட்டத்தை சமாளிக்க ஒவ்வொரு பில்லிலும் டோக்கன் எண் (#1, #2) தானாக வரும்.',
                     english: 'Enable auto-incrementing Queue Token numbers (#1, #2, #3...) on every generated receipt for busy counters.'
                 }
@@ -24141,7 +24150,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'fast_pad', cat: 'counter', icon: '⚡', name: 'Top-20 Fast Photo Pad',
                 short: 'Pin daily fast items',
                 info: {
-                    tanglish: 'Daily adhigamaa sell aagura paal, mutta, thakkali, samosa maari items-a pin panni vachaa, search pannamale 1 tap-la bill aagum.',
+                    tanglish: 'Pin fast-selling items so you can bill without searching.',
                     tamil: 'தினமும் அதிகம் விற்கும் பால், முட்டை, தக்காளி போன்ற பொருட்களை பின் செய்து வைத்தால் தேடாமல் ஒரே டச்சில் பில் போடலாம்.',
                     english: 'Pin up to 20 fast-moving products as large 1-tap photo buttons right at the top of the Billing screen.'
                 }
@@ -24150,7 +24159,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'multi_mrp', cat: 'counter', icon: '🔖', name: 'Multi-MRP & Wt Barcode',
                 short: 'Old/New MRP + Scale barcode',
                 info: {
-                    tanglish: 'Ore product-ku old MRP (₹10) & new MRP (₹12) batches save pannalam. Weight-embedded barcode scan panna gram auto-detect aagum.',
+                    tanglish: 'Save old and new MRP batches of one product.',
                     tamil: 'ஒரே பொருளுக்கு பழைய MRP மற்றும் புதிய MRP விலைகளை சேமித்து பில் போடும்போது சரியான விலையை தேர்வு செய்யலாம்.',
                     english: 'Store multiple MRP price batches for the same product and auto-decode weight-embedded supermarket scale barcodes.'
                 }
@@ -24170,7 +24179,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'wastage_log', cat: 'fresh', icon: '🗑️', name: 'Daily Wastage & Spoilage',
                 short: 'Track rotten / damaged kg',
                 info: {
-                    tanglish: 'Pazham azhugurathu, keerai vaadurathu maari daily waste aagura weight-a log panna, stock & loss exact-aa track aagum.',
+                    tanglish: 'Log daily waste of fruit and greens to keep stock and loss accurate.',
                     tamil: 'பழம் அழுகுதல், கீரை வாடுதல் போன்ற தினசரி கழிவுகளைப் பதிவு செய்தால், நஷ்டம் மற்றும் ஸ்டாக் துல்லியமாக கணக்கிடப்படும்.',
                     english: 'Log daily spoiled or damaged stock quantities to automatically adjust inventory and track spoilage loss.'
                 }
@@ -24188,7 +24197,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'uom_convert', cat: 'fresh', icon: '📐', name: 'Crate/Dozen → Kg/Pcs',
                 short: 'Multi-UOM stock converter',
                 info: {
-                    tanglish: 'Mandi-la 1 Crate (20kg) thakkali illa 10 Dozen vazhaipazham nu vaangi enter panna, automatic-aa Kg / Pcs-aa convert aagi stock-la add aagum.',
+                    tanglish: 'Enter crates or dozens and they convert to Kg or pieces.',
                     tamil: 'மண்டியில் 1 கிரேட் (20 கிலோ) அல்லது 10 டஜன் என்று வாங்கிப் போட்டால், தானாக கிலோ/எண்ணிக்கையாக மாறி ஸ்டாக்கில் சேரும்.',
                     english: 'Convert wholesale crates, sacks, dozens, or bunches directly into retail kilograms or pieces in your stock.'
                 }
@@ -24206,7 +24215,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'recipe_cost', cat: 'fresh', icon: '🍲', name: 'Batch Recipe Cost Calc',
                 short: 'Snacks making cost per kg',
                 info: {
-                    tanglish: 'Kadalai maavu + oil + masala pottu 10 kg mixture/murukku ready panna, 1 kg-ku exact making cost & profit margin auto-calculate aagum.',
+                    tanglish: 'Work out the exact making cost and price of a batch of snacks.',
                     tamil: 'கடலை மாவு, எண்ணெய், மசாலா செலவுகளைப் போட்டு 1 கிலோ மிக்சர்/முறுக்கு தயாரிக்க எவ்வளவு செலவு மற்றும் லாபம் என கணக்கிடலாம்.',
                     english: 'Enter ingredient costs and batch yield (kg) to calculate exact making cost per kg and net profit margin.'
                 }
@@ -24356,7 +24365,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 id: 'b2b_rfq', cat: 'b2bsec', icon: '📢', name: 'B2B Bulk Price Quote (RFQ)',
                 short: 'Post need & compare quotes',
                 info: {
-                    tanglish: 'Ungaluku 50kg arisi / 10 tin oil venum-na B2B RFQ post potta, dealers avanga lowest rate quote anuppuvanga.',
+                    tanglish: 'Post a B2B request and dealers will send their lowest quotes.',
                     tamil: 'உங்களுக்கு மொத்தமாக தேவைப்படும் பொருட்களை பதிவிட்டால், வியாபாரிகள் தங்கள் குறைந்தபட்ச விலையை கொடுப்பார்கள்.',
                     english: 'Post bulk purchase requirements (RFQ) and compare competitive price quotes from wholesale dealers.'
                 }
@@ -24417,7 +24426,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             barcode_gen: { icon: '🏷️', name: 'Barcode Sticker Maker', tanglish: 'Barcode illadha loose items-ku pudhu barcode generate panni sticker print eduthu scan panni bill podalam.', tamil: 'பார்கோடு இல்லாத பொருட்களுக்கு புதிய பார்கோடு உருவாக்கி ஸ்டிக்கர் பிரிண்ட் எடுக்கலாம்.', english: 'Generate and print custom barcode stickers for loose or non-barcoded store items.' },
             poster: { icon: '🎨', name: 'Festival Offer Poster', tanglish: 'Pongal, Diwali, Weekend offers-ku shop name & rate pottu 1-tap HD poster download panni WhatsApp Status podalam.', tamil: 'பண்டிகை மற்றும் வார இறுதி ஆஃபர்களுக்கு HD போஸ்டர் உருவாக்கி WhatsApp ஸ்டேட்டஸில் பகிரலாம்.', english: 'Create and download ready-made festival and weekend sale posters for WhatsApp Status.' },
             branches: { icon: '🏪', name: 'Multi-Branch Manager', tanglish: '2-3 kadaigal irundhaa ore account-la irundhe separate stock, sales & profit switch panni manage pannalam.', tamil: 'ஒன்றுக்கு மேற்பட்ட கிளைகளை ஒரே கணக்கில் மாற்றி மாற்றி ஸ்டாக் மற்றும் விற்பனையை நிர்வகிக்கலாம்.', english: 'Manage multiple shop branches with isolated inventories and combined revenue tracking.' },
-            cashier: { icon: '🧑‍💼', name: 'Staff / Cashier Mode', tanglish: 'Owner PIN set panni Cashier Mode ON panna, staff bill mattum thaan poda mudiyum — profit & owner tools lock aagum.', tamil: 'PIN போட்டு கேஷியர் மோட் ஆன் செய்தால், ஊழியர்கள் பில் மட்டுமே போட முடியும்; லாபம் மறைக்கப்படும்.', english: 'PIN-locked mode restricting staff to Billing and Stock viewing while hiding Profit and Owner tools.' }
+            cashier: { icon: '🧑‍💼', name: 'Staff / Cashier Mode', tanglish: 'Set an owner PIN and turn on Cashier Mode so staff can only bill.', tamil: 'PIN போட்டு கேஷியர் மோட் ஆன் செய்தால், ஊழியர்கள் பில் மட்டுமே போட முடியும்; லாபம் மறைக்கப்படும்.', english: 'PIN-locked mode restricting staff to Billing and Stock viewing while hiding Profit and Owner tools.' }
         };
 
         // --- 1. 3-LANGUAGE ⓘ INFO MODAL CONTROLLER ---
@@ -25380,8 +25389,8 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             }
             out.innerHTML = `<div class="space-y-1.5 text-slate-100">
         <div><b>📊 Live Store Snapshot:</b> ${b.all.length} items • 30d Sales: ₹${m.totalSales} • Net Profit: ₹${m.netProfit}</div>
-        <div><b>📦 Stock Action:</b> ${b.low.length} low-stock &amp; ${b.empty.length} empty items irukku. Advance → B2B-la bulk rate compare panni restock pannunga.</div>
-        <div><b>🚀 Growth Tip:</b> Top selling items (${(m.sortedItems || []).slice(0, 3).map(x => x[0]).join(', ') || 'Daily essentials'}) ku Combo Pack create panni WhatsApp Online Shop link share pannunga!</div>
+        <div><b>📦 Stock Action:</b> ${b.low.length} low-stock &amp; ${b.empty.length} empty items. Compare bulk rates in Advance → B2B and restock.</div>
+        <div><b>🚀 Growth Tip:</b> Top selling items (${(m.sortedItems || []).slice(0, 3).map(x => x[0]).join(', ') || 'Daily essentials'}): create a combo pack and share your WhatsApp shop link!</div>
       </div>`;
         }
 
@@ -25495,11 +25504,11 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
         const VBK_CHAT_POLLS = [
             '📊 Poll: Innaiku unga shop sales epdi? 🔥 Mass | 😊 Normal | ☕ Slow',
             '📊 Poll: Weekend-ku endha item adhigamaa stock poduringa? 🍗 Chicken | 🥬 Veg | 🍪 Snacks',
-            '📊 Poll: UPI payment customers adhigamaa illa Cash-aa? 📱 UPI | 💵 Cash'
+            '📊 Poll: More UPI or cash customers? 📱 UPI | 💵 Cash'
         ];
         const VBK_CHAT_FUN_QS = [
             '🎲 Fun Q: Unga kadai-la fastest-aa sell aagura number 1 item edhu?',
-            '🎲 Fun Q: Morning kadai open panna udane first Tea-aa illa Coffee-aa? ☕',
+            '🎲 Tea or coffee first after opening the shop? ☕',
             '🎲 Fun Q: Customer ketta romba funny discount request enna? 😂',
             '🎲 Fun Q: Festival season-la unga best selling combo edhu?'
         ];
@@ -25657,7 +25666,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 hold: '⏸ Hold', clear: '✕ Clear',
                 searchPlaceholder: 'Porul thedunga or barcode scan...',
                 stockSearchPlaceholder: 'Stock items thedunga...',
-                aiReady: 'Start press pannunga — mic open aagum, solla solla cart-la add aagum'
+                aiReady: 'Press Start and speak; items are added to the cart'
             }
         };
 
@@ -26804,7 +26813,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 </div>`).join('')}
             </div>
             <div class="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-[10.5px] text-indigo-200 leading-relaxed">
-              ℹ️ <b>Info:</b> Ipothaiku innum Computer / Desktop, Laptop &amp; Tablet sync-ku software ready pannala — software ready aana udane indha Hardware Hub vazhiyaa direct-aa connect pannikalam!
+              ℹ️ <b>Info:</b>Computer, laptop and tablet sync software is not ready yet. You will be able to connect here once it is.
             </div>
           </div>
 
@@ -27394,7 +27403,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     waExpected: '📊 எதிர்பார்க்கப்படும் பாக்ஸ் பணம்',
                     waActual: '5️⃣ நாள் முடிவில் பாக்ஸ் பணம்',
                     waDiff: '6️⃣ வித்தியாசம்',
-                    enterActual: '5️⃣ நாள் முடிவில் உண்மையில் இருக்கும் Cash (Actual Box Cash ₹) enter pannunga.',
+                    enterActual: '5️⃣ Enter the actual cash in the box at the end of the day.',
                     savedExact: '✅ Exact Match (₹0)! தினசரி Cash கணக்கு save aagiduchu.',
                     savedMismatch: (msg) => `🚨 Owner Cash Mismatch Alert Created!\n${msg}\nRed alert banner-la irukura "📲 WhatsApp Owner Alert" button tap panni owner-ku report anuppalam.`
                 },
@@ -27895,7 +27904,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[9.5px] font-black">No ID/Pass Needed</span>
           </div>
           <p class="text-[11px] text-slate-300 leading-relaxed">
-            Temporary employee link generate pannunga — straight-aa unga shop ID-kulla pogum, live countdown timer odum. Profit, Analysis, Bank QR &amp; Secret Door locked.
+Generate a temporary employee link to open your workspace. Profit, Analysis, Bank QR &amp; Secret Door locked.
           </p>
 
           <div class="space-y-1.5">
@@ -28700,7 +28709,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 } else if (activeRecorder && activeRecorder.state === 'recording') {
                     try { activeRecorder.stop(); } catch (_) { }
                 }
-                onStatus('⏸️ Mic paused — resume tap pannunga.');
+                onStatus('⏸️ Mic paused. Tap resume.');
             }
 
             async function resume() {
@@ -28806,8 +28815,8 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 if (typeof updateBillingAiUi === 'function') updateBillingAiUi();
                 mr.start();
                 setBillingAiStatus(isHoldMode
-                    ? '🍎 Hold panni pesunga — release panna udane billing aagum'
-                    : '🍎 iOS Mic Recording ON — pesi mudichu Stop / Tap pannunga');
+                    ? '🍎 Hold and speak. Release to bill.'
+                    : '🍎 Recording. Tap Stop when done.');
                 return true;
             } catch (err) {
                 vbkIosRecordingActive = false;
@@ -28840,7 +28849,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
 
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                setBillingAiStatus('🍎 iOS Mic-ku HTTPS link (secure HTTPS / hosted URL) venum');
+                setBillingAiStatus('🍎 The iOS mic needs an HTTPS link');
                 billingAiActive = false;
                 updateBillingAiUi();
                 return;
@@ -28866,7 +28875,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     gotResult = false;
                     lastTxt = '';
                     updateBillingAiUi();
-                    setBillingAiStatus('🍎 iOS Mic ON — item & quantity sollunga');
+                    setBillingAiStatus('🍎 Mic on. Say item and quantity');
                 };
 
                 rec.onresult = (ev) => {
@@ -28887,7 +28896,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     billingAiListening = false;
                     updateBillingAiUi();
                     if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-                        setBillingAiStatus('⚠️ iOS Settings → Safari → Microphone & Dictation ON pannunga');
+                        setBillingAiStatus('⚠️ Turn on Microphone and Dictation in iOS Settings → Safari');
                     } else if (!gotResult && navigator.mediaDevices) {
                         // Fallback to Gemini Audio recording if iOS Speech engine misses Tamil/audio
                         startIosMediaRecorderBilling(false);
@@ -29387,11 +29396,11 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             if (!billingAiActive || billingAiListening) return;
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SR) {
-                setBillingAiStatus('⚠️ Live mic-ku Google Chrome use pannunga');
+                setBillingAiStatus('⚠️ Use Google Chrome for the live mic');
                 return;
             }
             if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                setBillingAiStatus('⚠️ Mic work aaga HTTPS link venum');
+                setBillingAiStatus('⚠️ The mic needs an HTTPS link');
                 billingAiActive = false;
                 updateBillingAiUi();
                 return;
@@ -29413,7 +29422,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     setBillingAiStatus(billingMicLang === 'auto'
                         ? '🟢 Non-Stop Multi-Lang Mic ON — Speak Tamil, English or any language'
                         : (billingMicLang === 'ta-IN'
-                            ? '🟢 Stable Mic ON — Solla solla accurate-aa bill aagum ("Bill" / "Exit" solra vara)'
+                            ? '🟢 Stable mic on. Items are billed as you speak ("Bill" / "Exit" solra vara)'
                             : '🟢 Stable Mic ON — Speak items & qty ("Bill" or "Exit" to finish)'));
                 };
 
@@ -29444,7 +29453,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                         billingAiActive = false;
                         clearInterval(billingWatchdogTimer);
                         updateBillingAiUi();
-                        setBillingAiStatus('⚠️ Browser settings-la Microphone Allow pannunga');
+                        setBillingAiStatus('⚠️ Allow the microphone in browser settings');
                     }
                     // For 'no-speech', 'aborted', or 'network', keep billingAiActive = true; watchdog/onend restarts seamlessly
                 };
@@ -29484,7 +29493,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     stopBillingAi();
                     setBillingAiStatus(`✅ ${mode} Bill ₹${tot} Generated!`);
                 } else {
-                    setBillingAiStatus('⚠️ Cart kaaliya iruku — item sollunga');
+                    setBillingAiStatus('⚠️ Cart is empty. Say an item');
                 }
                 return;
             }
@@ -29638,7 +29647,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 stockAiRec = null;
             }
             setStockAiCaption('');
-            setStockAiStatus('Stopped — Start press pannunga Stock AI on panna');
+            setStockAiStatus('Stopped. Press Start to turn Stock AI on');
             updateStockAiUi();
         }
 
@@ -29786,7 +29795,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             else if (unit === 'ml') { qty = Number((qty / 1000).toFixed(3)); storedUnit = 'l'; }
 
             if (!sell || sell <= 0) {
-                setStockAiStatus(`⚠️ ${finalName}-ku Selling Price sollunga (e.g. "${finalName} 5 kg ₹40")`);
+                setStockAiStatus(`⚠️ ${finalName} needs a selling price, say it (e.g. "${finalName} 5 kg ₹40")`);
                 return;
             }
 
@@ -30029,7 +30038,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                         stockAiActive = false;
                         clearInterval(stockAiWatchdog);
                         updateStockAiUi();
-                        setStockAiStatus('⚠️ Microphone permission allow pannunga');
+                        setStockAiStatus('⚠️ Allow microphone permission');
                         return;
                     }
                     if (errCode === 'service-not-allowed' || (!isAndroid && (errCode === 'network' || errCode === 'audio-capture' || errCode === 'language-not-supported'))) {
@@ -30234,7 +30243,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             }
 
             if (statusEl) {
-                statusEl.textContent = `❓ "${rawCmd}" puriyala — e.g. "Open calculator", "Go to stocks", "Open kadan" sollunga`;
+                statusEl.textContent = `❓ "${rawCmd}" not understood. Try "Open calculator" or "Go to stocks"`;
             }
         }
     </script>
@@ -30537,7 +30546,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 } else {
                     if (banner) {
                         banner.classList.remove('hidden');
-                        banner.innerHTML = `⚠️ Barcode <b>${code}</b> stock-la illa! <button type="button" onclick="quickAddMissingBarcodeToStockV49('${code.replace(/'/g, '')}')" class="ml-2 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">+ Add Stock →</button>`;
+                        banner.innerHTML = `⚠️ Barcode <b>${code}</b> is not in stock! <button type="button" onclick="quickAddMissingBarcodeToStockV49('${code.replace(/'/g, '')}')" class="ml-2 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">+ Add Stock →</button>`;
                     }
                 }
             };
@@ -30651,7 +30660,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 let q = (typeof tamilToLatin === 'function' ? tamilToLatin(raw || '') : String(raw || '')).toLowerCase();
                 q = q.replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
                 const fillers = [
-                    'hey vbk', 'vbk ai', 'vbk', 'please', 'open pannu', 'open panna', 'open panu', 'open pannunga',
+                    'hey vbk', 'vbk ai', 'vbk', 'please', 'open pannu', 'open panna', 'open panu', 'open it',
                     'open', 'show me', 'show', 'go to', 'goto', 'switch to', 'switch', 'launch', 'start',
                     'kaattu', 'kattu', 'kaatu', 'poganum', 'poga', 'po', 'edu', 'thira', 'pannu', 'venum',
                     'tab', 'page', 'section', 'option', 'screen', 'menu', 'tool', 'mode'
@@ -30950,7 +30959,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 }
 
                 if (statusEl) {
-                    statusEl.textContent = `❓ "${text}" match aagala — app-la iruka endha option/tab/tool name venalum sollunga`;
+                    statusEl.textContent = `❓ "${text}" did not match. Say an option, tab or tool name`;
                 }
             };
         })();
@@ -31070,7 +31079,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     const banner = document.getElementById('barcodeDetectedBanner');
                     if (banner) {
                         banner.classList.remove('hidden');
-                        banner.innerHTML = `✅ Scanned <b>${code}</b> (Stock-la illa) <button type="button" onclick="quickAddMissingBarcodeToStockV49('${code.replace(/'/g, '')}')" class="ml-2 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">+ Add Stock →</button>`;
+                        banner.innerHTML = `✅ Scanned <b>${code}</b> (Not in stock) <button type="button" onclick="quickAddMissingBarcodeToStockV49('${code.replace(/'/g, '')}')" class="ml-2 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">+ Add Stock →</button>`;
                     }
                 }
             };
@@ -31524,7 +31533,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 <div id="upiVerIdText" class="text-[11px] font-mono text-indigo-300 font-bold"></div>
                 <div class="text-[10px] text-slate-400 leading-snug px-2">
                     Customer UPI-la amount send pannathum, unga phone-la credit SMS / GPay alert paathu <b>"Payment
-                        Received"</b> tap pannunga.
+                        Received"</b> tap.
                 </div>
             </div>
 
@@ -31932,7 +31941,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
 
                 window.showVbkPayNotification(
                     `❌ NOT PAID — ₹${total.toLocaleString('en-IN')}`,
-                    'UPI Payment receive aagala. Bill cart safe-aa irukku.',
+                    'UPI payment not received. Your bill cart is safe.',
                     false
                 );
 
@@ -32229,7 +32238,7 @@ Instructions:
               <div id="photoUnmatchedRow_${idx}" class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-amber-200 truncate">⚠️ ${it.name} (×${qty})</div>
-                  <div class="text-[10px] text-slate-400">Stock-la illa — enter rate to add</div>
+                  <div class="text-[10px] text-slate-400">Not in stock list. Enter a rate to add</div>
                 </div>
                 <input id="photoUnmatchedRate_${idx}" type="number" placeholder="₹" class="w-16 px-2 py-1 rounded-lg bg-black/60 border border-white/20 text-xs text-white text-center" />
                 <button type="button" onclick="addUnmatchedPhotoItemToCart(${idx}, '${safeName}', ${qty})" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">+ Add</button>
@@ -32376,7 +32385,7 @@ Instructions:
                     rec.onstart = () => {
                         if (statusEl) {
                             statusEl.textContent = rec.lang === 'ta-IN'
-                                ? '🔴 Listening (தமிழ்)... endha option venalum sollunga!'
+                                ? '🔴 Listening. Say the option you want'
                                 : '🔴 Listening... Say any app option, tab or tool!';
                         }
                     };
@@ -32408,7 +32417,7 @@ Instructions:
 
                     rec.onerror = (ev) => {
                         if (ev && ev.error === 'not-allowed') {
-                            if (statusEl) statusEl.textContent = '⚠️ Mic permission allow pannunga — or type below';
+                            if (statusEl) statusEl.textContent = '⚠️ Allow mic permission — or type below';
                         } else if (!executed && lastAlts.length) {
                             runBestAlternative(lastAlts);
                         } else {
@@ -32490,7 +32499,7 @@ Instructions:
                 if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) { } }
 
                 if (typeof setBillingAiStatus === 'function') {
-                    setBillingAiStatus('🔴 Multi-Item ON! 10+ items sollunga (e.g. "Thakkali 250g vengayam 1kg aprm lays") — mudinjathum "✅ Done" tap pannunga!');
+                    setBillingAiStatus('🔴 Multi-Item ON! say 10+ items (e.g. "Thakkali 250g vengayam 1kg aprm lays") — mudinjathum "✅ Done" tap!');
                 }
 
                 const startCycle = () => {
@@ -32591,7 +32600,7 @@ Instructions:
 
                 if (!fullText) {
                     if (typeof setBillingAiStatus === 'function') {
-                        setBillingAiStatus('⚠️ Edhuvum kekkala — Hold 2s press panni items sollunga');
+                        setBillingAiStatus('⚠️ Nothing heard. Hold for 2s and say the items');
                     }
                     return;
                 }
@@ -32708,7 +32717,7 @@ Instructions:
                     placeholder="Search item (e.g. Thakkali, Vengayam, Oil)..."
                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#05070d] border border-white/15 text-xs text-white" />
                 <div class="text-[10.5px] text-emerald-300 font-semibold">
-                    💡 Rate maathina odane auto-save aagum — new bills, Barcode scan, Photo bill, Billing AI
+💡 Rate changes save automatically and apply to new billsI
                     ellathulayum pudhu rate thaan varum!
                 </div>
             </div>
@@ -33323,8 +33332,8 @@ Instructions:
 
                     if (statusBox) {
                         statusBox.innerHTML = candidates.length
-                            ? '⚡ <b>Closest Stock Matches:</b> 1-tap panni direct-aa Bill Cart-la add pannunga!'
-                            : 'ℹ️ Mudhalla Advance → Stock Update-la product + photo add pannunga.';
+                            ? '⚡ <b>Closest Stock Matches:</b> Tap once to add it to the bill cart.'
+                            : 'ℹ️ First add a product and photo in Advance → Stock Update.';
                     }
                     if (listBox && candidates.length) {
                         listBox.innerHTML = candidates.map(p => `
@@ -33406,7 +33415,7 @@ Instructions:
 
                     if (status) status.textContent = '⚠️ Match aagala — light-la clear photo edunga or type below';
                 } catch (e) {
-                    if (status) status.textContent = '⚠️ Photo scan retry pannunga';
+                    if (status) status.textContent = '⚠️ Retry the photo scan';
                 } finally {
                     if (ev && ev.target) ev.target.value = '';
                 }
@@ -34371,7 +34380,7 @@ Instructions:
 
                 if (!photoProds.length) {
                     if (statusBox) {
-                        statusBox.innerHTML = '⚠️ <b>Stock Update-la product photo illa!</b> Mudhalla Advance → Stock Update-la products-ku photo upload pannunga, apram Photo Billing-la auto-bill aagum.';
+                        statusBox.innerHTML = '⚠️ <b>No product photos in Stock Update!</b> Upload product photos in Advance → Stock Update to use Photo Billing.';
                     }
                     if (ev && ev.target) ev.target.value = '';
                     return;
@@ -34466,7 +34475,7 @@ Instructions:
 
                     // If lighting was too dim, show saved stock photo items for 1-tap instant Bill Cart add
                     if (statusBox) {
-                        statusBox.innerHTML = '⚡ <b>Saved Stock Photos:</b> 1-tap panni direct-aa Bill Cart-la add pannunga!';
+                        statusBox.innerHTML = '⚡ <b>Saved Stock Photos:</b> Tap once to add it to the bill cart.';
                     }
                     if (listBox) {
                         listBox.innerHTML = photoProds.slice(0, 8).map(p => `
@@ -34483,7 +34492,7 @@ Instructions:
                     }
                     if (footer) footer.classList.remove('hidden');
                 } catch (err) {
-                    if (statusBox) statusBox.textContent = '⚠️ Photo scan retry pannunga.';
+                    if (statusBox) statusBox.textContent = '⚠️ Retry the photo scan.';
                 } finally {
                     if (ev && ev.target) ev.target.value = '';
                 }
@@ -35379,7 +35388,7 @@ Instructions:
                         updateManualProductImgPreviewUi(pendingManualProdImg, '✅ Photo Ready (Saved for Photo Billing)');
                     }
                 } catch (err) {
-                    alert('Photo upload error — retry pannunga');
+                    alert('Photo upload failed, please retry');
                 }
             };
 
@@ -35408,7 +35417,7 @@ Instructions:
                         showVbkPayNotification('📸 Photo Saved', `${p.name} photo updated for Photo Billing`, true);
                     }
                 } catch (err) {
-                    alert('Photo save error — retry pannunga');
+                    alert('Photo save failed, please retry');
                 }
             };
 
@@ -35456,7 +35465,7 @@ Instructions:
                 const el = document.getElementById('billingLiveSpokenCaption');
                 if (!el) return;
                 el.classList.remove('hidden');
-                el.textContent = txt || '🎤 Solla solla words inga theriyum...';
+                el.textContent = txt || '🎤 Your words appear here...';
             };
 
             // Instant 0ms local utterance processor (NO 3.5-second API freeze!)
@@ -35493,11 +35502,11 @@ Instructions:
                 if (!billingAiActive || billingAiListening) return;
                 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (!SR) {
-                    setBillingAiStatus('⚠️ Live mic-ku Google Chrome / Safari use pannunga');
+                    setBillingAiStatus('⚠️ Use Chrome or Safari for the live mic');
                     return;
                 }
                 if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                    setBillingAiStatus('⚠️ Mic work aaga HTTPS link (secure HTTPS) venum');
+                    setBillingAiStatus('⚠️ The mic needs an HTTPS link');
                     billingAiActive = false;
                     updateBillingAiUi();
                     return;
@@ -35518,7 +35527,7 @@ Instructions:
                         lastProcessedIdx = -1;
                         latestAlts = [];
                         updateBillingAiUi();
-                        setBillingAiStatus('🔴 Continuous Mic ON — item name & qty sollunga (e.g. "Vengayam 2", "Egg 5", "Bill")');
+                        setBillingAiStatus('🔴 Continuous Mic ON — say item name & qty (e.g. "Vengayam 2", "Egg 5", "Bill")');
                     };
 
                     rec.onresult = (ev) => {
@@ -35567,7 +35576,7 @@ Instructions:
                         if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
                             billingAiActive = false;
                             updateBillingAiUi();
-                            setBillingAiStatus('⚠️ Browser settings-la Microphone Allow pannunga');
+                            setBillingAiStatus('⚠️ Allow the microphone in browser settings');
                             return;
                         }
                         if (billingAiActive) {
@@ -35682,7 +35691,7 @@ Instructions:
 
                 const allProds = (window.currentUser && Array.isArray(currentUser.products)) ? currentUser.products : [];
                 if (!allProds.length) {
-                    if (statusBox) statusBox.innerHTML = '⚠️ Stocks empty-aa iruku — Advance → Stock Update-la product add pannunga.';
+                    if (statusBox) statusBox.innerHTML = '⚠️ Stock is empty. Add a product in Advance → Stock Update.';
                     if (ev && ev.target) ev.target.value = '';
                     return;
                 }
@@ -35779,8 +35788,8 @@ Instructions:
                     const showList = photoProds.length ? photoProds.slice(0, 8) : allProds.slice(0, 8);
                     if (statusBox) {
                         statusBox.innerHTML = photoProds.length
-                            ? '⚡ <b>Closest Stock Items:</b> 1-tap panni direct-aa Bill Cart-la add pannunga!'
-                            : 'ℹ️ Photo save aagalana, Stock Update-la product photo thirumba upload pannunga (ipo 18KB-la auto-save aagum). Keela 1-tap Bill:';
+                            ? '⚡ <b>Closest Stock Items:</b> Tap once to add it to the bill cart.'
+                            : 'ℹ️ If the photo did not save, upload it again in Stock Update. Tap to bill:';
                     }
                     if (listBox) {
                         listBox.innerHTML = showList.map(p => `
@@ -35797,7 +35806,7 @@ Instructions:
                     }
                     if (footer) footer.classList.remove('hidden');
                 } catch (err) {
-                    if (statusBox) statusBox.textContent = '⚠️ Photo retry pannunga.';
+                    if (statusBox) statusBox.textContent = '⚠️ Retry the photo.';
                 } finally {
                     if (ev && ev.target) ev.target.value = '';
                 }
@@ -36011,7 +36020,7 @@ Instructions:
                         handleBillingVoiceSpoken(spoken);
                     }
                 } else {
-                    setBillingAiStatus('Ready — Start or Hold tap panni items sollunga');
+                    setBillingAiStatus('Ready. Tap Start or Hold and say items');
                 }
             }
 
@@ -36031,7 +36040,7 @@ Instructions:
                     _v61HoldActive = true;
                     _v61HoldText = '';
                     setHoldBtnState(true);
-                    setBillingAiStatus('🔴 Hold Mic ON — Ella items-um sollunga, mudichadhum "Done" tap pannunga');
+                    setBillingAiStatus('🔴 Hold Mic ON — Say all items, then "Done" tap');
                     window.setBillingAiCaption('🎤 Listening...');
                     _v61HoldAudioCtrl = window.vbkCreateContinuousAudioMic({
                         langHint: (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto',
@@ -36061,14 +36070,14 @@ Instructions:
                     return;
                 }
                 if (window.location.protocol === 'file:' || !window.isSecureContext) {
-                    setBillingAiStatus('⚠️ Mic work aaga HTTPS link (secure HTTPS) venum');
+                    setBillingAiStatus('⚠️ The mic needs an HTTPS link');
                     return;
                 }
 
                 _v61HoldActive = true;
                 _v61HoldText = '';
                 setHoldBtnState(true);
-                setBillingAiStatus('🔴 Hold Mic ON — Ella items-um sollunga, mudichadhum "Done" tap pannunga');
+                setBillingAiStatus('🔴 Hold Mic ON — Say all items, then "Done" tap');
                 window.setBillingAiCaption('🎤 Listening...');
 
                 try {
@@ -36723,7 +36732,7 @@ Instructions:
                 if (stkHint) stkHint.textContent = `${(currentUser.products || []).length} Stocks Linked`;
 
                 if (!cart.length) {
-                    listEl.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">Cart is empty — mic-la product name &amp; qty sollunga!</div>`;
+                    listEl.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">Cart is empty. Say the product name and quantity</div>`;
                     return;
                 }
 
@@ -37787,7 +37796,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
 
             function pbShowCandidates(matches, status, list, footer) {
                 const chosen = matches.slice(0, 8);
-                if (status) status.textContent = '⚡ Closest saved stock-photo matches — correct item-ai tap pannunga.';
+                if (status) status.textContent = '⚡ Closest saved stock-photo matches — correct item-ai tap.';
                 if (list) list.innerHTML = chosen.map((m, i) => {
                     const p = m.product;
                     const img = typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : (p.image || '');
@@ -37823,7 +37832,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 if (footer) footer.classList.add('hidden');
                 const products = Array.isArray(currentUser.products) ? currentUser.products : [];
                 if (!products.length) {
-                    if (status) status.textContent = '⚠️ Stock Update-la first product add pannunga.';
+                    if (status) status.textContent = '⚠️ Add a product in Stock Update first.';
                     if (ev.target) ev.target.value = '';
                     return;
                 }
@@ -37880,14 +37889,14 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                             if (typeof setSimpleTab === 'function') setSimpleTab('billing');
                             document.getElementById('billCartHeading')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         } else {
-                            if (status) status.textContent = '⚠️ Clear match kidaikkala. Stock Update-la product front photo save pannitu, product-ai frame centre-la vechu try pannunga.';
+                            if (status) status.textContent = '⚠️ No clear match. Save a front photo in Stock Update and centre the product.';
                             const withPhotos = products.filter(p => p.image && typeof p.image === 'string' && !p.image.startsWith('data:image/svg'));
                             if (withPhotos.length) pbShowCandidates(withPhotos.map(product => ({ product, score: 0 })), status, list, footer);
                         }
                     }
                 } catch (err) {
                     console.error('VBK Photo Billing V81:', err);
-                    if (status) status.textContent = '⚠️ Photo scan error. Another clear photo try pannunga.';
+                    if (status) status.textContent = '⚠️ Photo scan failed. Try a clearer photo.';
                 } finally {
                     if (objectUrl) URL.revokeObjectURL(objectUrl);
                     if (ev && ev.target) ev.target.value = '';
@@ -37962,12 +37971,12 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         const candidates = await pbRunLocalMatch(im, catalog);
                         if (candidates.length) {
                             pbShowCandidates(candidates, status, list, footer);
-                            if (status) status.textContent = '⚠️ AI exact multi-product match kidaikkala. Closest matches list — correct items mattum tap pannunga.';
+                            if (status) status.textContent = '⚠️ No exact match. Tap the correct items from this list.';
                         } else if (status) {
                             status.textContent = window._lastPhotoAiErr75 ? `⚠️ Photo AI (${window._lastPhotoAiErr75}). Tap Retry Photo.` : '⚠️ Clear match kidaikkala. Product front label-ai clear light-la photo edunga.';
                         }
                     }
-                } catch (err) { console.error('VBK V82 Photo AI', err); if (status) status.textContent = '⚠️ Photo analyze aagala. Clear photo try pannunga.'; }
+                } catch (err) { console.error('VBK V82 Photo AI', err); if (status) status.textContent = '⚠️ Could not read the photo. Try a clearer one.'; }
                 finally { if (url) URL.revokeObjectURL(url); if (ev?.target) ev.target.value = ''; }
             };
 
@@ -38010,7 +38019,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const banner = document.getElementById('barcodeDetectedBanner');
                 const availStock = Number(found.stock || 0);
                 if (availStock <= 0 && !confirm(found.name + ' stock 0. Bill-la add pannava?')) {
-                    if (st) st.textContent = '⚠️ ' + found.name + ' stock 0 — add pannala';
+                    if (st) st.textContent = '⚠️ ' + found.name + ' is out of stock, not added';
                     return;
                 }
 
@@ -43375,7 +43384,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             modal.classList.remove('hidden');
             if (stream && stream.children.length === 0) {
                 appendLoginHelpBubble('ai',
-                    'Vanakkam! 👋 Naan **VBK AI Support Assistant**.<br/>Login issue, Forgot Password, ID/Password change, OTP problem, or App Bug — edhuva irundhalum keela tap pannunga illa type pannunga.<br/><span class="text-[#f5d076] font-bold">Direct Mail:</span> vbktechautomations@gmail.com'
+                    'Vanakkam! 👋 Naan **VBK AI Support Assistant**.<br/>For login, password, ID, OTP or app problems, use the options below.<br/><span class="text-[#f5d076] font-bold">Direct Mail:</span> vbktechautomations@gmail.com'
                 );
             }
         }
@@ -43422,7 +43431,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             if (/forgot|password|maranthu|reset|pass/.test(q) && !/change/.test(q)) {
                 return {
                     summary: 'Forgot Password recovery steps shared',
-                    reply: '🔑 <b>Forgot Password Solution:</b><br/>1. Login card-la <b>"Forgot Password?"</b> button-a press pannunga.<br/>2. Ungal registered <b>10-digit Phone Number</b> or <b>Gmail</b> enter panni OTP verify pannunga.<br/>3. Pudhu password (min 5 letters/numbers, no symbols) set panni login pannalam.<br/>4. Phone/Gmail marandhurundha, unga details-a inga type panni <b>"Send Report Directly to VBK Support Admin"</b> press pannunga or mail <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>.'
+                    reply: '🔑 <b>Forgot Password Solution:</b><br/>1. Login card-la <b>"Forgot Password?"</b> press the button.<br/>2. Ungal registered <b>10-digit Phone Number</b> or <b>Gmail</b> enter it and verify the OTP.<br/>3. Pudhu password (min 5 letters/numbers, no symbols) set panni login pannalam.<br/>4. Phone/Gmail marandhurundha, unga details-a inga type panni <b>"Send Report Directly to VBK Support Admin"</b> press or mail <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>.'
                 };
             }
             if (/change id|change pass|id change|unique id|edit id/.test(q)) {
@@ -43434,25 +43443,25 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             if (/unable|login|invalid|mudiyala|error|locked|deactivat/.test(q)) {
                 return {
                     summary: 'Login troubleshooting & Admin alert logged',
-                    reply: '🚫 <b>Login Issue Checklist:</b><br/>1. First-time user-na <b>Sign Up</b> tab-la account create pannunga.<br/>2. Unique ID-la spaces illama correct-ah type pannunga.<br/>3. Innum login aagalana keela <b>"Send Report Directly to VBK Support Admin"</b> press pannunga — Admin unga account-a check panni reset pannuvanga. Mail: <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>'
+                    reply: '🚫 <b>Login Issue Checklist:</b><br/>1. First-time user-na <b>Sign Up</b> tab to create an account.<br/>2. Type the Unique ID correctly, without spaces.<br/>3. Innum login aagalana keela <b>"Send Report Directly to VBK Support Admin"</b> press it. Admin will check your account and reset it. Mail: <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>'
                 };
             }
             if (/bug|crash|hang|not working|issue|problem|slow|voice|barcode/.test(q)) {
                 return {
                     summary: 'Bug report logged for Support Admin',
-                    reply: '🐞 <b>Bug / Technical Issue Logged:</b><br/>• Page-a oru thadava refresh pannunga; offline mode-la irundha internet check pannunga.<br/>• Camera/Mic permission browser settings-la Allow kuduthurukkeengala nu paarunga.<br/>• Indha bug report automatically Support Desk-ku log aayiduchu. Urgent support-ku screenshot-oda <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>-ku mail anuppunga.'
+                    reply: '🐞 <b>Bug / Technical Issue Logged:</b><br/>• Refresh the page once; if offline, check the internet.<br/>• Camera/Mic permission browser settings-la Allow kuduthurukkeengala nu paarunga.<br/>• Indha bug report automatically Support Desk-ku log aayiduchu. Urgent support-ku screenshot-oda <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>-ku mail anuppunga.'
                 };
             }
             if (/otp|code|sms/.test(q)) {
                 return {
                     summary: 'OTP verification guidance provided',
-                    reply: '📲 <b>OTP Help:</b><br/>"Send OTP" press panna udane Admin approval apram dhaan account activate aagum. Phone number already registered-nu vandha, Login tab-la "Forgot Password?" use pannunga.'
+                    reply: '📲 <b>OTP Help:</b><br/>"Send OTP" is pressed, the account activates only after Admin approval. Phone number already registered-nu vandha, Login tab-la "Forgot Password?" use it.'
                 };
             }
             if (/new|create|sign up|account|register/.test(q)) {
                 return {
                     summary: 'New account setup instructions shared',
-                    reply: '🏪 <b>New Store Account Setup:</b><br/>1. Top-la <b>Sign Up</b> tab select pannunga.<br/>2. Name, Shop Name, State, District, City &amp; 10-digit Phone enter panni OTP verify pannunga.<br/>3. Ungalukku auto-generated <b>Unique ID</b> kidaikum — 5+ character password set panni account create pannunga!'
+                    reply: '🏪 <b>New Store Account Setup:</b><br/>1. Top-la <b>Sign Up</b> select the tab.<br/>2. Enter Name, Shop Name, State, District, City &amp; 10-digit Phone, then verify the OTP.<br/>3. Ungalukku auto-generated <b>Unique ID</b> arrives. Set a password of 5+ characters and create the account.'
                 };
             }
             return {
@@ -52403,7 +52412,7 @@ function importRows(rs){
 }
 window.vbkStockImport=function(input){var f=input.files&&input.files[0];input.value='';if(!f)return;
  if(/\.csv$/i.test(f.name)){f.text().then(function(t){importRows(parseCsv(t))});return}
- loadSheetJS(function(ok){if(!ok)return alert('Excel reader load failed. CSV file use pannunga.');
+ loadSheetJS(function(ok){if(!ok)return alert('Excel reader failed to load. Use a CSV file.');
   f.arrayBuffer().then(function(buf){var wb=XLSX.read(buf,{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];importRows(XLSX.utils.sheet_to_json(ws,{defval:''}))}).catch(function(e){alert('Import failed: '+e.message)})})};
 function panelHtml(){return '<h3>📥 Import / 📤 Export Stock (Excel)</h3><p>Excel sheet-la stocks import pannalam, current stocks export pannalam. Columns: Name, Barcode, Category, Qty, Buy, Dealer / Wholesale / Agent / Normal Rate, GST%</p><div class="row">'
  +'<label style="background:#059669;color:#fff">📥 Import Stock<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="vbkStockImport(this)"></label>'
@@ -52729,7 +52738,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(board.getAttribute('data-sig')!==sig){
     board.setAttribute('data-sig',sig);
     if(!drops.length){
-     board.innerHTML='<div class="vbk-notice-title">✅ Ellam stock healthy</div><div class="vbk-notice-names">Low stock illa pa</div>';
+     board.innerHTML='<div class="vbk-notice-title">✅ Ellam stock healthy</div><div class="vbk-notice-names">No low stock</div>';
     }else{
      var names=drops.slice(0,3).map(function(p){
       var nm=String(p.name||'Item');if(nm.length>26)nm=nm.slice(0,25)+'…';
@@ -52737,7 +52746,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       return '• '+escHtml(nm)+' — '+(q<=0?'EMPTY':q+' left');
      }).join('<br>');
      if(drops.length>3)names+='<br>• +'+(drops.length-3)+' more…';
-     board.innerHTML='<div class="vbk-notice-title">⚠️ '+drops.length+' products low stock-la irukku</div><div class="vbk-notice-names">'+names+'</div>';
+     board.innerHTML='<div class="vbk-notice-title">⚠️ '+drops.length+' products are low in stock</div><div class="vbk-notice-names">'+names+'</div>';
     }
    }
   }
@@ -54926,12 +54935,12 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
 
   async function vbkRequestAndStartMic(forceRetry) {
     if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      setMicBanner('🔒 Mic-ku HTTPS link venum (https://vbktech.in/app/)', true, false);
+      setMicBanner('🔒 The mic needs an HTTPS link ', true, false);
       return false;
     }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
-      setMicBanner('⚠️ Live Mic support illa — Google Chrome / Edge use pannunga', true, false);
+      setMicBanner('⚠️ Live mic not supported. Use Chrome or Edge.', true, false);
       return false;
     }
     if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
@@ -54939,20 +54948,20 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
         var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         // Immediately release probe stream so SpeechRecognition gets exclusive mic access!
         stream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
-        setMicBanner('🟢 Mic Live & Ready — item name & qty sollunga!', false, false);
+        setMicBanner('🟢 Mic Live & Ready — say item name & qty!', false, false);
       } catch (err) {
         var nm = err && err.name ? err.name : 'Blocked';
         if (nm === 'NotAllowedError' || nm === 'PermissionDeniedError') {
-          setMicBanner('🔒 Mic Blocked! Browser URL lock icon → Microphone → Allow panni Retry press pannunga.', true, true);
+          setMicBanner('🔒 Mic blocked. Lock icon → Microphone → Allow, then Retry.', true, true);
         } else if (nm === 'NotFoundError') {
-          setMicBanner('🎙️ Microphone device connect aagala — mic / headset check pannunga.', true, true);
+          setMicBanner('🎙️ No microphone found. Check your mic or headset.', true, true);
         } else {
-          setMicBanner('⚠️ Mic error: ' + nm + ' — Retry press pannunga.', true, true);
+          setMicBanner('⚠️ Mic error: ' + nm + ' — press Retry.', true, true);
         }
         return false;
       }
     } else if (SR) {
-      setMicBanner('🟢 Mic Live (SpeechRecognition) — sollunga!', false, false);
+      setMicBanner('🟢 Mic live. Speak now!', false, false);
     }
     if (forceRetry && typeof window._origOpenFullBillingAiV62 === 'function') {
       try { window._origOpenFullBillingAiV62(); } catch (_) {}
@@ -54976,7 +54985,7 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
           setTimeout(function () {
             var m = document.getElementById('vbkFullBillingAiModal');
             if (m && !m.classList.contains('hidden')) {
-              setMicBanner('🔒 Mic permission allow panni Retry press pannunga (URL bar lock icon → Mic → Allow).', true, true);
+              setMicBanner('🔒 Allow mic permission (URL bar lock icon → Mic → Allow), then press Retry.', true, true);
             }
           }, 250);
         }
@@ -55652,7 +55661,7 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
   async function enrollBiometric() {
     var ok = await checkBioSupport();
     if (!ok) {
-      alert('⚠️ Indha browser / device-la Fingerprint / Face / Windows Hello sensor ready illa.\n\nFix:\n• Open https://vbktech.in/app/ (HTTPS)\n• Phone: Settings → Security → Fingerprint / Face ID ON\n• Windows: Settings → Accounts → Sign-in options → Windows Hello ON\n\nIpo App PIN/Password Lock set pannikalam!');
+      alert('⚠️ Fingerprint, Face or Windows Hello is not set up on this device or browser. Set it up in device settings and retry.');
       return false;
     }
     try {
@@ -56466,8 +56475,8 @@ html body #splashScreen .vbkStationSign{transform-box:fill-box;transform-origin:
       title: '🚀 3 Steps-la VSmart Store Start Pannunga',
       sub: 'New shop owners-kku super simple guide',
       steps: [
-        ['Add Stock & Rates', 'Stocks & Billing → Excel / Bulk Grid-la Normal, Dealer, Wholesale, Agent rates oru click-la add pannunga.'],
-        ['Fast Bill Podunga', 'Voice AI (pesi), Photo AI, Barcode Scan, illa Loose Weight use panni seconds-la Cart fill pannunga.'],
+        ['Add Stock & Rates', 'Add Dealer, Wholesale and Agent rates in one click.'],
+        ['Fast Bill Podunga', 'Fill the cart in seconds with Voice AI, Photo AI, Barcode Scan or Loose Weight.'],
         ['Print, Share & Backup', 'Cash / UPI QR / Card / Kadan finish panni Print or WhatsApp anuppunga. Daily 1-Tap Backup safe-aa edunga!']
       ]
     },
@@ -64567,7 +64576,7 @@ window.vbkCreateLiveMic = function (o) {
             } else { cloudErr = (r.error && r.error.message) || (r.data && r.data.error) || ''; }
           } catch (e) { cloudErr = String((e && e.message) || e); }
         }
-        if (!doneCloud) alert('⚠ ' + item.vid + ': Cloud-la save aagala. Indha ID vera phone-la login aagaadhu.\n' + (cloudErr || 'Internet / owner cloud login check pannunga'));
+        if (!doneCloud) alert('⚠ ' + item.vid + ': Cloud-la save aagala. Indha ID vera phone-la login aagaadhu.\n' + (cloudErr || 'Check internet and owner cloud login'));
         if (!doneCloud) {
           var salt = randCode('S', 6);
           var hash = await hashPasswordLocal(salt, item.password);
@@ -67968,7 +67977,7 @@ async function verifyPortal(kind){try{var sess=(typeof getActiveAdminSession==='
 
 /* 5. Feedback goes to admin database; local copy kept as backup/outbox. */
 var origFeedback=window.submitAppFeedback;
-window.submitAppFeedback=async function(){var ta=document.getElementById('fbIdeaText');var idea=String(ta&&ta.value||'').trim();if(!idea)return alert('Type your suggestion or idea!');var u=user();if(u){u.appFeedbacks=u.appFeedbacks||[];u.appFeedbacks.unshift({id:Date.now(),text:idea,date:new Date().toLocaleDateString(),syncPending:true});try{saveUser();}catch(e){}}var sent=false;try{var client=await supaClient();if(client&&client.from){var r=await client.from('vbk_feedback').insert({unique_id:u&&u.uniqueId||null,shop_name:u&&u.shopName||null,message:idea,status:'new'});sent=!r.error;}}catch(e){}if(sent&&u&&u.appFeedbacks&&u.appFeedbacks[0]){u.appFeedbacks[0].syncPending=false;try{saveUser();}catch(e){}}if(ta)ta.value='';if(typeof openLeftHubTool==='function')openLeftHubTool('feedback');alert(sent?'Nandri! Feedback VBK Admin-ku send aayiduchu.':'Feedback device-la save aayiduchu. Internet/Admin database ready aanadhum sync aagum.');};
+window.submitAppFeedback=async function(){var ta=document.getElementById('fbIdeaText');var idea=String(ta&&ta.value||'').trim();if(!idea)return alert('Type your suggestion or idea!');var u=user();if(u){u.appFeedbacks=u.appFeedbacks||[];u.appFeedbacks.unshift({id:Date.now(),text:idea,date:new Date().toLocaleDateString(),syncPending:true});try{saveUser();}catch(e){}}var sent=false;try{var client=await supaClient();if(client&&client.from){var r=await client.from('vbk_feedback').insert({unique_id:u&&u.uniqueId||null,shop_name:u&&u.shopName||null,message:idea,status:'new'});sent=!r.error;}}catch(e){}if(sent&&u&&u.appFeedbacks&&u.appFeedbacks[0]){u.appFeedbacks[0].syncPending=false;try{saveUser();}catch(e){}}if(ta)ta.value='';if(typeof openLeftHubTool==='function')openLeftHubTool('feedback');alert(sent?'Nandri! Feedback VBK Admin-ku send aayiduchu.':'Feedback saved on this device. It will sync later.');};
 
 /* 6. Split pay must exactly equal bill total. */
 window.confirmSplitPaymentCheckout=function(){var total=window.getCartTotal();var c=num((document.getElementById('spCashInp')||{}).value,NaN),u=num((document.getElementById('spUpiInp')||{}).value,NaN);if(!Number.isFinite(c)||!Number.isFinite(u)||c<0||u<0||Math.abs((c+u)-total)>0.01)return alert('Cash + UPI must equal bill total ₹'+total);if(typeof closeSplitPaymentModal==='function')closeSplitPaymentModal();window.checkoutBill('Split (Cash ₹'+c+' + UPI ₹'+u+')');};
@@ -67983,7 +67992,7 @@ window.recallHeldBill=function(){var u=user();if(!u||!(u.heldBills||[]).length)r
 /* 9. Checkout guard: valid lines/total, split check, double-tap lock, GST paise split. */
 var checkoutLockUntil=0,lastFingerprint='';
 var origCheckout=window.checkoutBill;
-if(typeof origCheckout==='function'&&!origCheckout._v42){var wrappedCheckout=function(mode){var u=user();if(!u||!(u.cart||[]).length)return alert('Cart is empty');var bad=u.cart.some(function(it){return !it||!(num(it.qty,0)>0)||!Number.isFinite(num(it.price!=null?it.price:it.sell,NaN))||!Number.isFinite(lineTotal(it));});if(bad)return alert('Cart-la invalid qty/rate irukku. Check panni bill podunga.');var total=window.getCartTotal();if(!(total>=0))return alert('Bill total invalid. Discount check pannunga.');var sm=String(mode||'').match(/Split \(Cash ₹([\d.]+) \+ UPI ₹([\d.]+)\)/i);if(sm&&Math.abs(Number(sm[1])+Number(sm[2])-total)>0.01)return alert('Cash + UPI must equal bill total ₹'+total);var fp=JSON.stringify([mode,total,u.cart]);var now=Date.now();if(fp===lastFingerprint&&now<checkoutLockUntil)return;lastFingerprint=fp;checkoutLockUntil=now+1500;var before=(u.sales||[]).length;var r=origCheckout.apply(this,arguments);try{if(u.sales&&u.sales.length>before){var sale=u.sales[0];if(sale&&num(sale.gstPct,0)>0){var gstAmt=Math.round((num(sale.total,0)-num(sale.taxable,0))*100)/100;var cgst=Math.floor(gstAmt*50)/100;sale.cgst=cgst;sale.sgst=Math.round((gstAmt-cgst)*100)/100;try{saveUser();}catch(e){}}}}catch(e){}return r;};wrappedCheckout._v42=true;window.checkoutBill=wrappedCheckout;}
+if(typeof origCheckout==='function'&&!origCheckout._v42){var wrappedCheckout=function(mode){var u=user();if(!u||!(u.cart||[]).length)return alert('Cart is empty');var bad=u.cart.some(function(it){return !it||!(num(it.qty,0)>0)||!Number.isFinite(num(it.price!=null?it.price:it.sell,NaN))||!Number.isFinite(lineTotal(it));});if(bad)return alert('The cart has an invalid quantity or rate. Check it before billing.');var total=window.getCartTotal();if(!(total>=0))return alert('Invalid bill total. Check the discount.');var sm=String(mode||'').match(/Split \(Cash ₹([\d.]+) \+ UPI ₹([\d.]+)\)/i);if(sm&&Math.abs(Number(sm[1])+Number(sm[2])-total)>0.01)return alert('Cash + UPI must equal bill total ₹'+total);var fp=JSON.stringify([mode,total,u.cart]);var now=Date.now();if(fp===lastFingerprint&&now<checkoutLockUntil)return;lastFingerprint=fp;checkoutLockUntil=now+1500;var before=(u.sales||[]).length;var r=origCheckout.apply(this,arguments);try{if(u.sales&&u.sales.length>before){var sale=u.sales[0];if(sale&&num(sale.gstPct,0)>0){var gstAmt=Math.round((num(sale.total,0)-num(sale.taxable,0))*100)/100;var cgst=Math.floor(gstAmt*50)/100;sale.cgst=cgst;sale.sgst=Math.round((gstAmt-cgst)*100)/100;try{saveUser();}catch(e){}}}}catch(e){}return r;};wrappedCheckout._v42=true;window.checkoutBill=wrappedCheckout;}
 
 /* 10. Cart name XSS-safe render (same UI/controls). */
 var origRenderCart=window.renderCart;
@@ -68015,7 +68024,7 @@ var num=function(v,d){var n=Number(v);return Number.isFinite(n)?n:(d||0);};
 var user=function(){try{return (typeof currentUser!=='undefined'&&currentUser)||window.currentUser||null;}catch(e){return window.currentUser||null;}};
 /* Checkout: no previous-bill mutation, Kadan ledger, structured payments, un-embed extra */
 var orig=window.checkoutBill;
-if(typeof orig==='function'&&!orig._v42p0){var wrapped=function(mode){var u=user();if(!u||!(u.cart||[]).length)return alert('Cart is empty');var kadanName='';if(/kadan|credit/i.test(String(mode||''))){kadanName=String(prompt('Kadan customer name:','')||'').trim();if(!kadanName)return alert('Kadan customer name venum.');}
+if(typeof orig==='function'&&!orig._v42p0){var wrapped=function(mode){var u=user();if(!u||!(u.cart||[]).length)return alert('Cart is empty');var kadanName='';if(/kadan|credit/i.test(String(mode||''))){kadanName=String(prompt('Enter the credit customer name.','')||'').trim();if(!kadanName)return alert('Kadan customer name venum.');}
 var beforeSales=(u.sales||[]).length,beforeQ=(u.offlineBillsQueue||[]).length,beforeToken=num(u.tokenCounter,0);window.lastGeneratedSaleObj=null;try{lastGeneratedSaleObj=null;}catch(e){}
 var r=orig.apply(this,arguments);var newSale=(u.sales&&u.sales.length>beforeSales)?u.sales[0]:null;var offSale=(u.offlineBillsQueue&&u.offlineBillsQueue.length>beforeQ)?u.offlineBillsQueue[0]:null;var sale=newSale||offSale;
 if(!sale){u.tokenCounter=beforeToken;return r;}
@@ -68030,9 +68039,9 @@ try{saveUser();}catch(e){}return r;};wrapped._v42p0=true;window.checkoutBill=wra
 /* Offline sync: never drop, fresh unique ids, chronological */
 window.syncOfflineBillsToHistory=async function(silent){var u=user();if(!navigator.onLine){if(!silent)alert('Turn ON internet to upload offline bills to History.');return{ok:false,offline:true,count:0};}if(!u)return{ok:false,count:0};u.sales=Array.isArray(u.sales)?u.sales:[];var q=Array.isArray(u.offlineBillsQueue)?u.offlineBillsQueue.slice():[];if(!q.length&&!u.pendingCloudSync){if(!silent)alert('No offline bills pending.');return{ok:true,count:0};}var ids=new Set(u.sales.map(function(s){return String(s&&s.id);}));var cnt=0;q.slice().reverse().forEach(function(b){var id=(typeof vbkNextBillId==='function')?vbkNextBillId():'BILL-'+Date.now()+'-'+cnt;while(ids.has(String(id)))id='BILL-'+Date.now()+'-'+(++cnt);b.offlineId=b.id;b.id=id;b.mode=String(b.mode||'Cash').replace(' (Offline)',' (Synced)');u.sales.unshift(b);ids.add(String(id));cnt++;});u.offlineBillsQueue=[];u.pendingCloudSync=true;try{saveUser();renderAll();}catch(e){}if(!silent&&window.vbkSupabaseSync&&window.vbkSupabaseSync.flushPendingOfflineData)await window.vbkSupabaseSync.flushPendingOfflineData(true);if(!silent)alert('✅ '+cnt+' Offline Bill(s) synced to History!');return{ok:true,count:cnt};};
 /* Employee links: crypto token, max 24h, server-required, fail closed */
-window.generateEmployeeTempLink=async function(){var u=user();if(!u)return;var allowStock=!!(document.getElementById('empAllowStockChk')||{}).checked;var customH=num((document.getElementById('empCustomHoursInp')||{}).value,0);var hrs=Math.min(24,Math.max(1,customH>0?customH:(typeof empSelectedHours!=='undefined'?empSelectedHours:3)));var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);var token='EMP-'+Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('').toUpperCase();if(!window.vbkSupabaseSync||!window.vbkSupabaseSync.createSpecialAccessLink)return alert('Employee link server unavailable. Internet-la try pannunga.');var srv=await window.vbkSupabaseSync.createSpecialAccessLink(token,hrs,allowStock);if(!srv||!srv.ok)return alert('Employee link create aagala. Internet/server check pannunga.');var exp=srv.data&&srv.data.expires_at?Date.parse(srv.data.expires_at):Date.now()+hrs*3600000;u.empTempLinks=Array.isArray(u.empTempLinks)?u.empTempLinks:[];u.empTempLinks.unshift({token:token,hours:hrs,allowStock:allowStock,createdAt:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),expiresAt:exp,revoked:false});try{saveUser();openAdvTool('special_access');}catch(e){}};
+window.generateEmployeeTempLink=async function(){var u=user();if(!u)return;var allowStock=!!(document.getElementById('empAllowStockChk')||{}).checked;var customH=num((document.getElementById('empCustomHoursInp')||{}).value,0);var hrs=Math.min(24,Math.max(1,customH>0?customH:(typeof empSelectedHours!=='undefined'?empSelectedHours:3)));var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);var token='EMP-'+Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('').toUpperCase();if(!window.vbkSupabaseSync||!window.vbkSupabaseSync.createSpecialAccessLink)return alert('Employee link server unavailable. Try again online.');var srv=await window.vbkSupabaseSync.createSpecialAccessLink(token,hrs,allowStock);if(!srv||!srv.ok)return alert('Employee link not created. Check internet and server.');var exp=srv.data&&srv.data.expires_at?Date.parse(srv.data.expires_at):Date.now()+hrs*3600000;u.empTempLinks=Array.isArray(u.empTempLinks)?u.empTempLinks:[];u.empTempLinks.unshift({token:token,hours:hrs,allowStock:allowStock,createdAt:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),expiresAt:exp,revoked:false});try{saveUser();openAdvTool('special_access');}catch(e){}};
 var origActivate=window.activateEmployeeTempSession;
-if(typeof origActivate==='function'&&!origActivate._v42){var wrappedActivate=async function(sess){if(!navigator.onLine||!window.vbkSupabaseSync||!window.vbkSupabaseSync.redeemSpecialAccessLink){alert('Employee link-ku internet venum.');return false;}var srv=await window.vbkSupabaseSync.redeemSpecialAccessLink(sess&&sess.token);if(!srv||srv.valid!==true){alert('Special access link expired / invalid');return false;}var r=await origActivate.apply(this,arguments);try{history.replaceState({},document.title,location.href.split('?')[0]);}catch(e){}return r;};wrappedActivate._v42=true;window.activateEmployeeTempSession=wrappedActivate;}
+if(typeof origActivate==='function'&&!origActivate._v42){var wrappedActivate=async function(sess){if(!navigator.onLine||!window.vbkSupabaseSync||!window.vbkSupabaseSync.redeemSpecialAccessLink){alert('Internet is needed for the employee link.');return false;}var srv=await window.vbkSupabaseSync.redeemSpecialAccessLink(sess&&sess.token);if(!srv||srv.valid!==true){alert('Special access link expired / invalid');return false;}var r=await origActivate.apply(this,arguments);try{history.replaceState({},document.title,location.href.split('?')[0]);}catch(e){}return r;};wrappedActivate._v42=true;window.activateEmployeeTempSession=wrappedActivate;}
 })();
 </script>
 
@@ -68289,7 +68298,7 @@ window.syncOfflineBillsToHistory=async function(silent){
  if(res&&res.ok&&!u.pendingCloudSync){u.offlineBillsQueue=[];try{saveUser();renderAll()}catch(e){}}
  else{u.offlineBillsQueue=q;try{saveUser()}catch(e){}}
  if(typeof refreshOfflineSyncBanner==='function')refreshOfflineSyncBanner();renderDevices();
- if(!silent)alert(res&&res.ok&&!u.pendingCloudSync?'✅ Offline bills synced — duplicate illa.':'⚠️ Sync pending. Bills safe-a queue-la irukku, retry pannunga.');
+ if(!silent)alert(res&&res.ok&&!u.pendingCloudSync?'✅ Offline bills synced, no duplicates.':'⚠️ Sync pending. Bills are safe in the queue; please retry.');
  return{ok:!!(res&&res.ok&&!u.pendingCloudSync),count:cnt};
 };
 /* Multi-device: register this device; do not kick the other device. Account force-logout still works via session version. */
@@ -68316,9 +68325,9 @@ async function renderDevices(){
  box.innerHTML=html+'<div id="v44OtherDevices" style="color:#94a3b8">Other devices loading…</div>';
  var btn=document.getElementById('v44SyncNow');if(btn)btn.onclick=async function(){btn.disabled=true;btn.textContent='Syncing…';await sync.flushPendingOfflineData(true);await sync.syncUserToCloud(window.currentUser);renderDevices()};
  var ca=await clientAuth(),other=document.getElementById('v44OtherDevices');if(!other)return;
- if(!ca.client||!ca.auth){other.textContent='Login panna other devices theriyum.';return}
+ if(!ca.client||!ca.auth){other.textContent='Log in to see other devices.';return}
  try{var r=await ca.client.from('vbk_devices').select('device_id,device_name,last_seen_at,last_sync_at,sync_status,pending_count').eq('user_id',ca.auth.id).order('last_seen_at',{ascending:false});
-  if(r.error){other.textContent='Devices table SQL run panna other devices + real last-sync theriyum.';return}
+  if(r.error){other.textContent='Run the devices table SQL to see other devices and last sync.';return}
   other.innerHTML=(r.data||[]).filter(function(d){return d.device_id!==deviceId()}).map(function(d){return '<div style="padding:9px;border-radius:11px;background:rgba(255,255,255,.05)"><b>'+esc(d.device_name||'Device')+'</b> · '+esc(d.sync_status||'')+'<br>Last seen: '+esc(d.last_seen_at?new Date(d.last_seen_at).toLocaleString():'—')+'<br>Last sync: '+esc(d.last_sync_at?new Date(d.last_sync_at).toLocaleString():'—')+' · Pending: '+Number(d.pending_count||0)+'</div>'}).join('')||'No other device registered yet.';
  }catch(e){other.textContent='Other devices load aagala.'}
 }
@@ -68999,7 +69008,7 @@ function collectLocalTeamBills(){
     var bucketMember=isVtBucket?String(k).replace(/^VTEAM:/,''):'';
     arr(u.sales).concat(arr(u.offlineBillsQueue)).forEach(function(s){
       if(isTeamSale(s)){mergeSaleInto(out,s,{id:bucketMember,member_id:bucketMember});return;}
-      /* Pazhaya cashier bill: attribution save aagama VTEAM bucket-la mattum
+      /* Former cashiers bill: attribution save aagama VTEAM bucket-la mattum
          irundha, Owner sales-la illadha bill-a cashier bill-a recover pannu.
          Owner-la already irukura supplied old bill duplicate aagaadhu. */
       if(isVtBucket&&bucketMember&&!ownerSales.some(function(o){return sameSale(o,s);})){
@@ -69440,7 +69449,7 @@ function roleLabel(r){
 function itemsText(b){
   return arr(b.items).map(function(it){
     return esc(it.name||it.product_name||'Item')+' × '+esc(it.qty||1);
-  }).join(' · ')||'Items details illa';
+  }).join(' · ')||'No item details';
 }
 function listHtml(members){
   var groups=[
@@ -69449,7 +69458,7 @@ function listHtml(members){
     ['cashier_manager','🛡 Cashier Managers']
   ];
   var html='<div class="v50-list"><div class="vt-subcard"><h3 style="margin:0 0 4px;font-size:15px;font-weight:900">👥 Team Work</h3>'+
-    '<div class="v50-meta">Member-a press pannunga — avanga work mattum ulla theriyum.</div></div>';
+    '<div class="v50-meta">Tap a member to see their work.</div></div>';
   groups.forEach(function(g){
     var list=members.filter(function(m){return m.role===g[0];});
     if(!list.length)return;
@@ -69470,7 +69479,7 @@ function listHtml(members){
     });
     html+='</div></div>';
   });
-  if(!members.length)html+='<div class="vt-subcard v50-empty">No team members yet. Create Team-la member create pannunga.</div>';
+  if(!members.length)html+='<div class="vt-subcard v50-empty">No team members yet. Add one in Create Team.</div>';
   return html+'</div>';
 }
 function cashierDetailHtml(m){
@@ -69483,17 +69492,17 @@ function cashierDetailHtml(m){
   bills.forEach(function(b){var k=String(b.payment_mode||b.mode||'Cash');pay[k]=(pay[k]||0)+num(b.total);});
   var payHtml=Object.keys(pay).map(function(k){
     return '<div class="v50-card" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>'+esc(k)+'</span><b>'+money(pay[k])+'</b></div>';
-  }).join('')||'<div class="v50-empty">Payment details illa</div>';
+  }).join('')||'<div class="v50-empty">No payment details</div>';
   var billsHtml=bills.map(function(b){
     return '<div class="v50-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Bill '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div>'+
       '<div class="v50-meta">'+itemsText(b)+'</div>'+
       '<div class="v50-meta">'+esc(b.payment_mode||b.mode||'Cash')+(b.vteam_shift_code||b.shift_code?' · Shift '+esc(b.vteam_shift_code||b.shift_code):'')+' · '+fmtTime(b)+(b.offline?' · Offline':'')+'</div></div>';
-  }).join('')||'<div class="v50-empty">Indha cashier innum bill podala</div>';
+  }).join('')||'<div class="v50-empty">This cashier has no bills yet</div>';
   var shifts=shiftsFor(m);
   var shiftsHtml=shifts.map(function(s){
     return '<div class="v50-card"><b>Shift '+esc(s.shift_code||'')+'</b> · '+esc(s.status||'')+
       '<div class="v50-meta">'+fmtTime(s)+(s.ended_at?' → '+esc(new Date(s.ended_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'')+'</div></div>';
-  }).join('')||'<div class="v50-empty">Shift history illa</div>';
+  }).join('')||'<div class="v50-empty">No shift history</div>';
   return '<button type="button" class="v50-back" onclick="window.vbkV50Back()">← Team List</button>'+
     '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||'Cashier')+'</h3>'+
     '<div class="v50-meta">'+roleLabel(m.role)+' · ID: '+esc(m.vteam_id||'')+'</div>'+
@@ -69520,7 +69529,7 @@ function stockDetailHtml(m){
     return '<div class="v50-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(l.product_name||'Product')+'</b>'+
       '<b style="color:'+(d>=0?'#6ee7b7':'#fda4af')+'">'+(d>0?'+':'')+esc(d)+'</b></div>'+
       '<div class="v50-meta">'+esc(l.method||l.action||'Stock update')+(l.new_stock!=null?' · New Stock: '+esc(l.new_stock):'')+(l.source?' · From: '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
-  }).join('')||'<div class="v50-empty">Indha stock updater innum stock update pannala</div>';
+  }).join('')||'<div class="v50-empty">This stock updater has no updates yet</div>';
   return '<button type="button" class="v50-back" onclick="window.vbkV50Back()">← Team List</button>'+
     '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||'Stock Updater')+'</h3>'+
     '<div class="v50-meta">'+roleLabel(m.role)+' · ID: '+esc(m.vteam_id||'')+'</div>'+
@@ -70064,7 +70073,7 @@ function refreshRecentSurfaces(){
             (latest.delta_qty!=null?' · '+(num(latest.delta_qty,0)>0?'+':'')+esc(latest.delta_qty)+' · New Stock '+esc(latest.new_stock==null?'—':latest.new_stock):'')+
             ' · '+esc(latest.actor_name||'')+' · '+esc(fmtTime(latest.created_at||latest.ts))+
             '<br><span class="v51-status">'+esc(statusText(latest.sync_status))+'</span>'+(pending?' · <span class="v51-pending">'+pending+' pending</span>':'')
-          :'🕒 <b>Recent Update:</b> Stock / bill / payment operation panna odane inga theriyum.';
+          :'🕒 <b>Recent Update:</b> Stock, bill and payment activity appears here.';
       }else if(strip)strip.remove();
     }
     /* Existing Recent Stock Update History table: vtState stale-naalum local/cloud merged logs. */
@@ -70879,7 +70888,7 @@ function itemsHtml(b){
     var price=num(it.price!=null?it.price:(it.sell!=null?it.sell:it.rate));
     var amt=num(it.amount!=null?it.amount:(it.total!=null?it.total:qty*price));
     return esc(it.name||it.product_name||'Item')+' × '+esc(qty)+' @ '+money(price)+' = <b>'+money(amt)+'</b>';
-  }).join('<br>')||'Items details illa';
+  }).join('<br>')||'No item details';
 }
 function listHtml(members){
   var groups=[
@@ -70888,8 +70897,8 @@ function listHtml(members){
     ['cashier_manager','🛡 Cashier Managers']
   ];
   var html='<div class="v52-list" data-v52-root="1"><div class="vt-subcard"><h3 style="margin:0 0 4px;font-size:15px;font-weight:900">👥 Team Work</h3>'+
-    '<div class="v52-meta">Member-a press pannunga — total billing, bills, price, payment methods ellam ulla theriyum.</div>'+
-    '<div class="v52-live">● LIVE · Roles operation odane update aagum</div></div>';
+    '<div class="v52-meta">Tap a member to see total billing, bills, prices and payment methods.</div>'+
+    '<div class="v52-live">● LIVE · Updates after each action</div></div>';
   groups.forEach(function(g){
     var list=members.filter(function(m){return m.role===g[0];});
     if(!list.length)return;
@@ -70909,7 +70918,7 @@ function listHtml(members){
     });
     html+='</div></div>';
   });
-  if(!members.length)html+='<div class="vt-subcard v52-empty">No team members yet. Create Team-la member create pannunga.</div>';
+  if(!members.length)html+='<div class="vt-subcard v52-empty">No team members yet. Add one in Create Team.</div>';
   return html+'</div>';
 }
 function cashierDetailHtml(m){
@@ -70921,18 +70930,18 @@ function cashierDetailHtml(m){
   var pay=paymentBreakdown(bills);
   var payHtml=Object.keys(pay).map(function(k){
     return '<div class="v52-card" style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span>'+esc(k)+' · '+pay[k].count+' bills</span><b>'+money(pay[k].amount)+'</b></div>';
-  }).join('')||'<div class="v52-empty">Payment details illa</div>';
+  }).join('')||'<div class="v52-empty">No payment details</div>';
   var billsHtml=bills.map(function(b){
     var sync=b.vteam_cloud_bill_id||b.cloud_bill_id?'☁ Cloud':(b.offline?'📡 Offline':'💾 Saved');
     return '<div class="v52-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Bill '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div>'+
       '<div class="v52-items">'+itemsHtml(b)+'</div>'+
       '<div class="v52-meta">'+esc(paymentMode(b))+(b.vteam_shift_code||b.shift_code?' · Shift '+esc(b.vteam_shift_code||b.shift_code):'')+' · '+fmtTime(b)+' · '+sync+'</div></div>';
-  }).join('')||'<div class="v52-empty">Indha member innum bill podala</div>';
+  }).join('')||'<div class="v52-empty">This member has no bills yet</div>';
   var shifts=shiftsFor(m);
   var shiftsHtml=shifts.map(function(s){
     return '<div class="v52-card"><b>Shift '+esc(s.shift_code||'')+'</b> · '+esc(s.status||'')+
       '<div class="v52-meta">'+fmtTime(s)+(s.ended_at?' → '+esc(new Date(s.ended_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'')+'</div></div>';
-  }).join('')||'<div class="v52-empty">Shift history illa</div>';
+  }).join('')||'<div class="v52-empty">No shift history</div>';
   var logs=m.role==='cashier_manager'?logsFor(m):[];
   var logsHtml=logs.length?('<h4 style="margin:14px 0 8px">📦 Stock Work</h4>'+logs.map(function(l){
     var d=num(l.delta_qty);
@@ -70942,7 +70951,7 @@ function cashierDetailHtml(m){
   return '<div data-v52-root="1"><button type="button" class="v52-back" onclick="window.vbkV52Back()">← Team List</button>'+
     '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||'Cashier')+'</h3>'+
     '<div class="v52-meta">'+roleLabel(m.role)+' · ID: '+esc(m.vteam_id||'')+'</div>'+
-    '<div class="v52-live">● LIVE · Operation odane update aagum</div>'+
+    '<div class="v52-live">● LIVE · Updates after each action</div>'+
     '<div class="v52-kpis">'+
       '<div class="v52-kpi"><small>Total Billing</small><strong>'+money(total)+'</strong></div>'+
       '<div class="v52-kpi"><small>Total Bills</small><strong>'+bills.length+'</strong></div>'+
@@ -70967,11 +70976,11 @@ function stockDetailHtml(m){
     return '<div class="v52-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(l.product_name||'Product')+'</b>'+
       '<b style="color:'+(d>=0?'#6ee7b7':'#fda4af')+'">'+(d>0?'+':'')+esc(d)+'</b></div>'+
       '<div class="v52-meta">'+esc(l.method||l.action||'Stock update')+(l.new_stock!=null?' · New Stock: '+esc(l.new_stock):'')+(l.source?' · From: '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
-  }).join('')||'<div class="v52-empty">Indha stock updater innum stock update pannala</div>';
+  }).join('')||'<div class="v52-empty">This stock updater has no updates yet</div>';
   return '<div data-v52-root="1"><button type="button" class="v52-back" onclick="window.vbkV52Back()">← Team List</button>'+
     '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||'Stock Updater')+'</h3>'+
     '<div class="v52-meta">'+roleLabel(m.role)+' · ID: '+esc(m.vteam_id||'')+'</div>'+
-    '<div class="v52-live">● LIVE · Operation odane update aagum</div>'+
+    '<div class="v52-live">● LIVE · Updates after each action</div>'+
     '<div class="v52-kpis">'+
       '<div class="v52-kpi"><small>Today Updates</small><strong>'+todayLogs.length+'</strong></div>'+
       '<div class="v52-kpi"><small>Total Updates</small><strong>'+logs.length+'</strong></div>'+
@@ -71738,7 +71747,7 @@ function sharedPanelHtml(shared,actor){
   var latest=latestEvent(shared);
   var pending=arr(readJson(QUEUE_KEY,[])).length;
   var roleCount=arr(shared.members).length;
-  var latestText='Operation panna odane inga theriyum.';
+  var latestText='Activity appears here.';
   if(latest){
     latestText=esc(latest.title||latest.kind||'Operation');
     if(latest.kind==='stock'&&latest.delta_qty!=null){
@@ -72606,7 +72615,7 @@ function itemsHtml(b){
     var price=num(it.price!=null?it.price:(it.sell!=null?it.sell:it.rate));
     var amt=num(it.amount!=null?it.amount:(it.total!=null?it.total:qty*price));
     return esc(it.name||it.product_name||'Item')+' × '+esc(qty)+' @ '+money(price)+' = <b>'+money(amt)+'</b>';
-  }).join('<br>')||'Items details illa';
+  }).join('<br>')||'No item details';
 }
 function todayBillingHtml(){
   var bills=todayBills();
@@ -72616,9 +72625,9 @@ function todayBillingHtml(){
     return '<div class="v55-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Bill '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div>'+
       '<div class="v55-items">'+itemsHtml(b)+'</div>'+
       '<div class="v55-meta">💰 '+modes+' · '+fmtTime(b)+'</div></div>';
-  }).join('')||'<div class="v55-card v55-empty">Innaiku innum bill podala</div>';
+  }).join('')||'<div class="v55-card v55-empty">No bills today</div>';
   return '<div data-v55-root="today_billing"><div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">📅 Today Billing</h3>'+
-    '<div class="v55-live">● LIVE · Bill potta odane update aagum</div>'+
+    '<div class="v55-live">● LIVE · Updates after each bill</div>'+
     '<div class="v55-kpis"><div class="v55-kpi"><small>Today Bills</small><strong>'+bills.length+'</strong></div>'+
     '<div class="v55-kpi"><small>Today Billing</small><strong>'+money(total)+'</strong></div></div>'+list+'</div></div>';
 }
@@ -72627,9 +72636,9 @@ function todayPaymentsHtml(){
   var sum=paymentSummary(bills);
   var modes=Object.keys(sum.byMode).map(function(k){
     return '<div class="v55-card" style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(k)+' · '+sum.byMode[k].count+' payments</span><b>'+money(sum.byMode[k].amount)+'</b></div>';
-  }).join('')||'<div class="v55-card v55-empty">Innaiku payment details illa</div>';
+  }).join('')||'<div class="v55-card v55-empty">No payments today</div>';
   return '<div data-v55-root="today_payments"><div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">💰 Today Payments</h3>'+
-    '<div class="v55-live">● LIVE · Payment vandha odane update aagum</div>'+
+    '<div class="v55-live">● LIVE · Updates after each payment</div>'+
     '<div class="v55-kpis">'+
     '<div class="v55-kpi"><small>💵 Cash</small><strong>'+money(sum.cash.amount)+'</strong><div class="v55-meta">'+sum.cash.count+' payments</div></div>'+
     '<div class="v55-kpi"><small>📱 Online</small><strong>'+money(sum.online.amount)+'</strong><div class="v55-meta">'+sum.online.count+' payments</div></div>'+
@@ -72644,9 +72653,9 @@ function todayUpdateHtml(){
     return '<div class="v55-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(l.product_name||'Product')+'</b>'+
       '<b style="color:'+(d>=0?'#6ee7b7':'#fda4af')+'">'+(d>0?'+':'')+esc(d)+'</b></div>'+
       '<div class="v55-meta">'+esc(l.method||l.action||'Stock update')+(l.new_stock!=null?' · New Stock: '+esc(l.new_stock):'')+(l.source?' · From: '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
-  }).join('')||'<div class="v55-card v55-empty">Innaiku innum stock update pannala</div>';
+  }).join('')||'<div class="v55-card v55-empty">No stock updates today</div>';
   return '<div data-v55-root="today_update"><div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">📅 Today Update</h3>'+
-    '<div class="v55-live">● LIVE · Stock update panna odane update aagum</div>'+
+    '<div class="v55-live">● LIVE · Updates after each stock change</div>'+
     '<div class="v55-kpis"><div class="v55-kpi"><small>Today Updates</small><strong>'+logs.length+'</strong></div>'+
     '<div class="v55-kpi"><small>Qty Added</small><strong>'+esc(added)+'</strong></div></div>'+list+'</div></div>';
 }
@@ -72663,7 +72672,7 @@ function shiftHtml(){
     '<div class="v55-kpi"><small>Started</small><strong style="font-size:15px">'+esc(started)+'</strong></div>'+
     '<div class="v55-kpi"><small>Duration</small><strong>'+esc(dur)+'</strong></div>'+
     (sh.opening_cash!=null?'<div class="v55-kpi"><small>Opening Cash</small><strong>'+money(sh.opening_cash)+'</strong></div>':'')+
-    '</div><div class="v55-meta">Shift mudinja keezha Close Shift press pannunga.</div>'+
+    '</div><div class="v55-meta">When the shift ends, press Close Shift below.</div>'+
     '<button type="button" class="v55-close" onclick="window.vtCloseShift&&window.vtCloseShift()">⏹ Close Shift</button>'+
     '</div></div>';
 }
@@ -74254,7 +74263,7 @@ function itemsHtml(b){
     var price=num(it.price!=null?it.price:(it.sell!=null?it.sell:it.rate));
     var amt=num(it.amount!=null?it.amount:(it.total!=null?it.total:qty*price));
     return esc(it.name||it.product_name||'Item')+' × '+esc(qty)+' @ '+money(price)+' = <b>'+money(amt)+'</b>';
-  }).join('<br>')||'Items details illa';
+  }).join('<br>')||'No item details';
 }
 function billsHtml(bills){
   return arr(bills).map(function(b){
@@ -74263,7 +74272,7 @@ function billsHtml(bills){
     return '<div class="v61-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Bill '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div>'+
       '<div class="v61-items">'+itemsHtml(b)+'</div>'+
       '<div class="v61-meta">💰 '+modes+(b.vteam_shift_code||b.shift_code?' · Shift '+esc(b.vteam_shift_code||b.shift_code):'')+' · '+fmtTime(b)+' · '+sync+'</div></div>';
-  }).join('')||'<div class="v61-empty">Indha member innum bill podala</div>';
+  }).join('')||'<div class="v61-empty">This member has no bills yet</div>';
 }
 function logsHtml(logs){
   return arr(logs).map(function(l){
@@ -74271,14 +74280,14 @@ function logsHtml(logs){
     return '<div class="v61-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(l.product_name||'Product')+'</b>'+
       '<b style="color:'+(d>=0?'#6ee7b7':'#fda4af')+'">'+(d>0?'+':'')+esc(d)+'</b></div>'+
       '<div class="v61-meta">'+esc(l.method||l.action||'Stock update')+(l.new_stock!=null?' · New Stock: '+esc(l.new_stock):'')+(l.source?' · From: '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
-  }).join('')||'<div class="v61-empty">Indha stock updater innum stock update pannala</div>';
+  }).join('')||'<div class="v61-empty">This stock updater has no updates yet</div>';
 }
 function shiftsHtml(shifts){
   return arr(shifts).map(function(s){
     var ended=s.ended_at?new Date(s.ended_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     return '<div class="v61-card"><b>Shift '+esc(s.shift_code||'OPEN')+'</b> · '+esc(s.status||'')+
       '<div class="v61-meta">'+fmtTime(s)+(ended?' → '+esc(ended):'')+'</div></div>';
-  }).join('')||'<div class="v61-empty">Shift history illa</div>';
+  }).join('')||'<div class="v61-empty">No shift history</div>';
 }
 function paymentHtml(bills){
   var sum=paymentSummary(bills);
@@ -74290,14 +74299,14 @@ function paymentHtml(bills){
   var modes=Object.keys(sum.byMode).map(function(k){
     return '<div class="v61-card" style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span>'+esc(k)+' · '+sum.byMode[k].count+' payments</span><b>'+money(sum.byMode[k].amount)+'</b></div>';
   }).join('');
-  return html+(modes||'<div class="v61-empty">Payment details illa</div>');
+  return html+(modes||'<div class="v61-empty">No payment details</div>');
 }
 function detailHtml(m,members){
   members=members||collectMembers();
   var head='<div data-v61-root="detail" data-v52-root="1"><button type="button" class="v61-back" onclick="window.vbkV61Back()">← Team List</button>'+
     '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||'Team Member')+'</h3>'+
     '<div class="v61-meta">'+roleLabel(m.role)+' · ID: '+esc(m.vteam_id||'')+'</div>'+
-    '<div class="v61-live">● LIVE · Operation odane update aagum</div>';
+    '<div class="v61-live">● LIVE · Updates after each action</div>';
   if(m.role==='cashier_manager'){
     /* Manager-ku Shift mattum dhaan; billing/payment/stock sections illa. */
     return head+'<h4 style="margin:14px 0 8px">⏱ Avanga Shifts</h4>'+shiftsHtml(shiftsFor(m,members))+'</div></div>';
@@ -74335,8 +74344,8 @@ function listHtml(members){
   members=members||collectMembers();
   var groups=[['cashier','🧾 Cashiers'],['stock_updater','📦 Stock Updaters'],['cashier_manager','🛡 Cashier Managers']];
   var html='<div class="v61-list" data-v61-root="list" data-v52-root="1"><div class="vt-subcard"><h3 style="margin:0 0 4px;font-size:15px;font-weight:900">👥 Team Work</h3>'+
-    '<div class="v61-meta">Member-a press pannunga — avanga work mattum ulla theriyum.</div>'+
-    '<div class="v61-live">● LIVE · Roles operation odane update aagum</div></div>';
+    '<div class="v61-meta">Tap a member to see their work.</div>'+
+    '<div class="v61-live">● LIVE · Updates after each action</div></div>';
   groups.forEach(function(g){
     var list=members.filter(function(m){return m.role===g[0];});
     if(!list.length)return;
@@ -74355,7 +74364,7 @@ function listHtml(members){
     });
     html+='</div></div>';
   });
-  if(!members.length)html+='<div class="vt-subcard v61-empty">No team members yet. Create Team-la member create pannunga.</div>';
+  if(!members.length)html+='<div class="vt-subcard v61-empty">No team members yet. Add one in Create Team.</div>';
   return html+'</div>';
 }
 function ownerSignature(members){
@@ -74470,7 +74479,7 @@ function todayBillingHtml(){
   var bills=todayBillsForSession();
   var total=bills.reduce(function(a,b){return a+num(b.total);},0);
   return '<div data-v61-root="today_billing" data-v55-root="today_billing"><div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">📅 Today Billing</h3>'+
-    '<div class="v61-live">● LIVE · Bill potta odane update aagum</div>'+
+    '<div class="v61-live">● LIVE · Updates after each bill</div>'+
     '<div class="v61-kpis"><div class="v61-kpi"><small>Today Bills</small><strong>'+bills.length+'</strong></div>'+
     '<div class="v61-kpi"><small>Today Billing</small><strong>'+money(total)+'</strong></div></div>'+
     billsHtml(bills)+'</div></div>';
@@ -74478,14 +74487,14 @@ function todayBillingHtml(){
 function todayPaymentsHtml(){
   var bills=todayBillsForSession();
   return '<div data-v61-root="today_payments" data-v55-root="today_payments"><div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">💰 Today Payments</h3>'+
-    '<div class="v61-live">● LIVE · Payment vandha odane update aagum</div>'+
+    '<div class="v61-live">● LIVE · Updates after each payment</div>'+
     paymentHtml(bills)+'</div></div>';
 }
 function todayUpdateHtml(){
   var logs=todayUpdatesForSession();
   var added=logs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
   return '<div data-v61-root="today_update" data-v55-root="today_update"><div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">📅 Today Update</h3>'+
-    '<div class="v61-live">● LIVE · Stock update panna odane update aagum</div>'+
+    '<div class="v61-live">● LIVE · Updates after each stock change</div>'+
     '<div class="v61-kpis"><div class="v61-kpi"><small>Today Updates</small><strong>'+logs.length+'</strong></div>'+
     '<div class="v61-kpi"><small>Qty Added</small><strong>'+esc(added)+'</strong></div></div>'+
     logsHtml(logs)+'</div></div>';
@@ -74503,7 +74512,7 @@ function shiftHtml(){
     '<div class="v61-kpi"><small>Started</small><strong style="font-size:15px">'+esc(started)+'</strong></div>'+
     '<div class="v61-kpi"><small>Duration</small><strong>'+esc(dur)+'</strong></div>'+
     (sh.opening_cash!=null?'<div class="v61-kpi"><small>Opening Cash</small><strong>'+money(sh.opening_cash)+'</strong></div>':'')+
-    '</div><div class="v61-meta">Shift mudinja keezha Close Shift press pannunga.</div>'+
+    '</div><div class="v61-meta">When the shift ends, press Close Shift below.</div>'+
     '<button type="button" class="v61-close" onclick="window.vtCloseShift&&window.vtCloseShift()">⏹ Close Shift</button>'+
     '</div></div>';
 }
@@ -75152,7 +75161,7 @@ function itemsHtml(b){
     var price=num(it.price!=null?it.price:(it.sell!=null?it.sell:it.rate));
     var amt=num(it.amount!=null?it.amount:(it.total!=null?it.total:qty*price));
     return esc(it.name||it.product_name||'Item')+' × '+esc(qty)+' @ '+money(price)+' = <b>'+money(amt)+'</b>';
-  }).join('<br>')||'Items details illa';
+  }).join('<br>')||'No item details';
 }
 function billsHtml(bills){
   return arr(bills).map(function(b){
@@ -75161,7 +75170,7 @@ function billsHtml(bills){
       '<b>Bill '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div>'+
       '<div class="v63-items">'+itemsHtml(b)+'</div>'+
       '<div class="v63-meta">💰 '+esc(mode)+(b.vteam_shift_code||b.shift_code?' · Shift '+esc(b.vteam_shift_code||b.shift_code):'')+' · '+fmtTime(b)+'</div></div>';
-  }).join('')||'<div class="v63-empty">Indha cashier innum bill podala</div>';
+  }).join('')||'<div class="v63-empty">This cashier has no bills yet</div>';
 }
 function logsHtml(logs){
   return arr(logs).map(function(l){
@@ -75171,7 +75180,7 @@ function logsHtml(logs){
       '<div class="v63-meta">'+esc(l.method||l.action||'Stock update')+
       (l.new_stock!=null?' · New Stock: '+esc(l.new_stock):'')+
       (l.source?' · From: '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
-  }).join('')||'<div class="v63-empty">Indha updater innum stock update pannala</div>';
+  }).join('')||'<div class="v63-empty">This updater has no stock updates yet</div>';
 }
 function kpi(label,value){return '<div class="v63-kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';}
 
@@ -75180,10 +75189,10 @@ function cashierListHtml(){
   var ms=members();
   var cashiers=ms.filter(function(m){return norm(m.role)==='cashier';});
   var html='<div class="v63-card"><h3 style="margin:0;font-size:16px;font-weight:900">🧾 Cashier Bills</h3>'+
-    '<div class="v63-meta">Cashier-a press pannunga — avanga pota bills mattum ulla theriyum. Main Bills-la cashier bills varadhu.</div>'+
-    '<div class="v63-live">● LIVE · Bill potta odane update aagum</div></div>';
+    '<div class="v63-meta">Tap a cashier to see their bills.</div>'+
+    '<div class="v63-live">● LIVE · Updates after each bill</div></div>';
   if(!cashiers.length&&!orphanCashierBills(ms).length)
-    return html+'<div class="v63-card v63-empty">Cashier ID innum create pannala</div>';
+    return html+'<div class="v63-card v63-empty">No cashier ID created yet</div>';
   cashiers.forEach(function(m){
     var bills=billsFor(m,ms);
     var total=bills.reduce(function(a,b){return a+num(b.total);},0);
@@ -75258,7 +75267,7 @@ function filterMainBills(){
   if(histView==='main'&&visible===0&&removed>0&&!list.querySelector('[data-v63-main-empty]')){
     var d=document.createElement('div');
     d.setAttribute('data-v63-main-empty','1');d.className='v63-empty';
-    d.textContent='Main bills illa. Cashier bills Cashier Bills tab-la irukku.';
+    d.textContent='No main bills. Cashier bills are in the Cashier Bills tab.';
     list.appendChild(d);
   }
   return removed;
@@ -75315,10 +75324,10 @@ function updaterListHtml(){
   var ms=members();
   var ups=ms.filter(function(m){return norm(m.role)==='stock_updater';});
   var html='<div class="v63-card"><h3 style="margin:0;font-size:16px;font-weight:900">📦 Updated by UPDATER</h3>'+
-    '<div class="v63-meta">Updater-a press pannunga — avanga enna stock update pannanga-nu theriyum. Update panna stock Stocks-la automatic store aagum.</div>'+
-    '<div class="v63-live">● LIVE · Stock update panna odane theriyum</div></div>';
+    '<div class="v63-meta">Tap an updater to see their stock updates.</div>'+
+    '<div class="v63-live">● LIVE · Updates after each stock change</div></div>';
   if(!ups.length&&!orphanUpdaterLogs(ms).length)
-    return html+'<div class="v63-card v63-empty">Stock Updater ID innum create pannala</div>';
+    return html+'<div class="v63-card v63-empty">No Stock Updater ID created yet</div>';
   ups.forEach(function(m){
     var logs=logsFor(m,ms);
     var qty=logs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
@@ -75486,7 +75495,7 @@ function analysisSummaryHtml(){
     '<div class="v63-kpis">'+kpi('Cashiers',cashiers.length)+kpi('Cashier Bills',bills.length)+
     kpi('Total Billing',money(total))+kpi('Stock Updaters',ups.length)+
     kpi('Stock Updates',logs.length)+kpi('Qty Added','+'+qty)+'</div>'+
-    '<div class="v63-meta">Member-a press pannunga — avanga numbers + work mattum ulla theriyum.</div></div>';
+    '<div class="v63-meta">Tap a member to see their numbers and work.</div></div>';
 }
 function normalDetailHtml(m){
   var ms=members();
@@ -75494,7 +75503,7 @@ function normalDetailHtml(m){
     '<button type="button" class="v61-back" onclick="window.vbkV61Back()">← Team List</button>'+
     '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||'Team Member')+'</h3>'+
     '<div class="v63-meta">'+esc(norm(m.role).replace(/_/g,' '))+' · ID: '+esc(m.vteam_id||'')+'</div>'+
-    '<div class="v63-live">● LIVE · Operation odane update aagum</div>';
+    '<div class="v63-live">● LIVE · Updates after each action</div>';
   var shifts=shiftsFor(m,ms);
   var shiftHtml=shifts.length?('<h4 style="margin:14px 0 8px">⏱ Shift</h4>'+shifts.map(function(s){
     return '<div class="v63-bill"><b>Shift '+esc(s.shift_code||'OPEN')+'</b> · '+esc(s.status||'')+
@@ -78494,6 +78503,201 @@ window.vbkVtUpsert=function(sb,p,args){
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV2);
   else bootV2();
+})();
+</script>
+<style id="vx-css">
+html{scroll-behavior:auto!important}
+.tab-slide-in,.mode-anim-left,.mode-anim-right,.v63-fade{animation:none!important}
+#advSec_history>:not(#vxHist){display:none!important}
+#v63UpdaterPanel,#btnStkUpdatedByUpdater{display:none!important}
+#advSec_stocks.vx-sub #vbkBatchHistoryPanel{display:none!important}
+.vx{color:#f8fafc;display:grid;gap:8px}
+.vx-tabs{display:flex;gap:8px}
+.vx button{font:inherit;cursor:pointer}
+.vx-t{flex:1;min-height:44px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-weight:800;font-size:13px}
+.vx-t.on{background:#f5d076;color:#111827;border-color:#f5d076}
+.vx-c{width:100%;text-align:left;background:#0b1b33;border:1px solid #27405f;border-radius:14px;padding:12px;color:#f8fafc;display:flex;justify-content:space-between;gap:10px;align-items:center;overflow-wrap:anywhere}
+.vx small{color:#94a3b8;display:block;font-size:11px}
+.vx-d{background:#fff;color:#0f172a;border-radius:12px;padding:12px;font-size:12px}
+.vx-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #cbd5e1}
+.vx-d img{width:34px;height:34px;object-fit:cover;border-radius:8px}
+.vx-d img.big{width:100%;height:auto;margin-top:8px}
+.vx input{width:100%;padding:10px 12px;border-radius:12px;background:#f1f5f9;color:#0f172a;font-size:13px;box-sizing:border-box}
+</style>
+<script id="vx-js">
+(function(){
+'use strict';
+var S={tab:'main',who:'',open:'',q:'',n:30},K={tab:'recent',who:'',n:40};
+function $(id){return document.getElementById(id);}
+function A(v){return Array.isArray(v)?v:[];}
+function N(v){var n=Number(v);return isFinite(n)?n:0;}
+function L(v){return String(v==null?'':v).trim().toLowerCase();}
+function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function money(v){return '₹'+Math.round(N(v)).toLocaleString('en-IN');}
+function U(){return window.currentUser||{};}
+function api(n){try{return A(window.vbkV61VTeam3D[n]());}catch(e){return[];}}
+function ms(r){var t=N(r.ts);if(t>1e12)return t;return Date.parse(r.created_at||r.date||'')||N(r.id)>1e12&&N(r.id)||0;}
+function when(r){var t=ms(r);return t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):String(r.time||'');}
+function members(){var seen={};return api('collectMembers').filter(function(m){var k=L(m.vteam_id||m.id);if(!k||seen[k])return false;seen[k]=1;return true;});}
+function ids(r,keys){return keys.map(function(k){return L(r[k]);}).filter(Boolean);}
+var BK=['vteam_member_id','member_id','created_by_member_id','cashier_id','actor_member_id','vteam_id','member_vteam_id','cashier_vteam_id','actor_vteam_id','created_by_cashier_id'];
+function ownerOfRow(r,list){var x=ids(r,BK);return list.filter(function(m){return x.indexOf(L(m.id))>=0||x.indexOf(L(m.vteam_id))>=0;})[0];}
+/* Oru bill: cashier ID match aana mattum cashier bill; illaina Main bill. */
+function bills(){
+  var seen={},out=[];
+  A(U().sales).concat(api('collectBills')).forEach(function(b){
+    if(!b||b.bill_status==='cancelled')return;
+    var k=[b.id,b.clientSaleId,b.client_sale_id].filter(Boolean).map(L);
+    var dup=k.map(function(x){return seen[x];}).filter(Boolean)[0];
+    if(dup){Object.keys(b).forEach(function(p){if(dup[p]==null||dup[p]==='')dup[p]=b[p];});k.forEach(function(x){seen[x]=dup;});return;}
+    var c=Object.assign({},b);k.forEach(function(x){seen[x]=c;});out.push(c);
+  });
+  return out.sort(function(a,b){return ms(b)-ms(a);});
+}
+function prod(it){return A(U().products).filter(function(p){return L(p.id)===L(it.id||it.product_id)||L(p.name)===L(it.name||it.product_name);})[0]||{};}
+function img(src,cls){return src&&/^(data:image|https?:|blob:)/.test(src)?'<img loading="lazy" alt="" class="'+(cls||'')+'" src="'+E(src)+'">':'';}
+function detail(b){
+  var rows=A(b.items).map(function(it){
+    var p=prod(it),q=N(it.qty!=null?it.qty:1),pr=N(it.price!=null?it.price:it.sell);
+    var sub=it.customSubtotal!=null&&it.customSubtotal!==''?N(it.customSubtotal):q*pr;
+    return '<div class="vx-r">'+img(it.img||it.image||p.img||p.image||p.photo)+'<span style="flex:1">'+E(it.name||it.product_name)+' × '+q+'</span><b>'+money(sub)+'</b></div>';
+  }).join('')||'<div class="vx-r">No item details</div>';
+  var pays=A(b.payments).map(function(p){return E(p.mode||p.method)+' '+money(p.amount);}).join(', ');
+  return '<div class="vx-d"><b>'+E(U().shopName||'Store')+'</b><br>Bill '+E(b.id)+' · '+E(when(b))+rows+
+    '<div class="vx-r"><b>Total</b><b>'+money(b.total)+'</b></div><div>Payment: '+(pays||E(b.mode||b.payment_mode||'Cash'))+'</div>'+
+    img(b.billImage||b.bill_image||b.image||b.photo,'big')+'</div>';
+}
+function billList(list){
+  var q=L(S.q);
+  if(q)list=list.filter(function(b){return L(b.id+' '+(b.mode||b.payment_mode)+' '+A(b.items).map(function(i){return i.name||i.product_name;}).join(' ')).indexOf(q)>=0;});
+  if(!list.length)return '<div class="vx-c">No bills yet</div>';
+  return list.slice(0,S.n).map(function(b){
+    var id=String(b.id),o=S.open===id;
+    return '<button type="button" class="vx-c" data-open="'+E(id)+'"><span><b>Bill '+E(id.slice(0,18))+'</b><small>'+E(when(b))+' · '+E(b.mode||b.payment_mode||'Cash')+' · '+A(b.items).length+' items</small></span><b>'+money(b.total)+(o?' ▲':' ▼')+'</b></button>'+(o?detail(b):'');
+  }).join('')+(list.length>S.n?'<button type="button" class="vx-t" data-more="1">Show more</button>':'');
+}
+function tabs(cur,arr){return '<div class="vx-tabs">'+arr.map(function(t){return '<button type="button" class="vx-t'+(cur===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';}
+function back(label){return '<button type="button" class="vx-t" data-who="">← '+label+'</button>';}
+function put(el,html){if(el._h!==html){el._h=html;el.innerHTML=html;}}
+function histRoot(){
+  var sec=$('advSec_history');if(!sec)return null;
+  var r=$('vxHist');
+  if(!r){
+    r=document.createElement('div');r.id='vxHist';r.className='vx';
+    r.innerHTML='<div></div><input type="search" placeholder="Search bill ID, item or payment mode"><div class="vx"></div>';
+    sec.appendChild(r);
+    r.children[1].addEventListener('input',function(){S.q=this.value;hist();});
+    r.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+      if(d.tab){S.tab=d.tab;S.who='';S.open='';S.n=30;}
+      else if(d.who!=null){S.who=d.who;S.open='';S.n=30;}
+      else if(d.open!=null)S.open=S.open===d.open?'':d.open;
+      else if(d.more)S.n+=30;
+      hist();
+    });
+  }
+  return r;
+}
+function hist(){
+  var r=histRoot();if(!r)return;
+  var team=members(),cash=team.filter(function(m){return L(m.role)!=='stock_updater';});
+  var unlocked=team.length>0,all=bills();
+  if(!unlocked)S.tab='main';
+  var mine=[],by={},other=[];
+  all.forEach(function(b){
+    var m=ownerOfRow(b,cash);
+    if(m){var k=L(m.vteam_id||m.id);(by[k]=by[k]||[]).push(b);}
+    else if(unlocked&&L(b.vteam_id||b.vteam_member_id||b.cashier_id))other.push(b);
+    else mine.push(b);
+  });
+  put(r.children[0],unlocked?tabs(S.tab,[['main','Main Bills'],['team','VTeam Bills']]):'');
+  var html,search=true;
+  if(S.tab==='main')html=billList(unlocked?mine:all);
+  else if(S.who){html=back('Cashiers')+billList(S.who==='__o'?other:by[S.who]||[]);}
+  else{
+    search=false;
+    var row=function(k,name,vid,list){return '<button type="button" class="vx-c" data-who="'+E(k)+'"><span><b>'+E(name)+'</b><small>'+E(vid)+'</small></span><b>'+list.length+' bills · '+money(list.reduce(function(a,b){return a+N(b.total);},0))+' ›</b></button>';};
+    html='<b style="color:#64748b">Cashier Bills</b>'+(cash.map(function(m){var k=L(m.vteam_id||m.id);return row(k,m.name||'Cashier','ID: '+(m.vteam_id||''),by[k]||[]);}).join('')||'<div class="vx-c">No cashier ID created yet</div>')+(other.length?row('__o','Former cashiers','Bills from deleted IDs',other):'');
+  }
+  r.children[1].style.display=search?'':'none';
+  put(r.children[2],html);
+}
+/* Stocks: Recent history | Updaters | Batches */
+function logs(){
+  var have={},seen={};A(U().products).forEach(function(p){have[L(p.id)]=1;have[L(p.name)]=1;});
+  return api('collectStockLogs').concat(ownLogs()).filter(function(l){
+    if(!(N(l.delta_qty)>0)||!(have[L(l.product_id)]||have[L(l.product_name)]))return false;
+    var k=[L(l.product_name),N(l.delta_qty),N(l.new_stock),Math.floor(ms(l)/60000)].join('|');
+    if(seen[k])return false;seen[k]=1;return true;
+  }).sort(function(a,b){return ms(b)-ms(a);});
+}
+function logList(list){return list.slice(0,K.n).map(function(l){return '<div class="vx-c"><span><b>'+E(l.product_name)+'</b><small>'+E(l.actor_name||l.member_name||'Owner')+' · '+E(when(l))+(l.new_stock!=null?' · Stock: '+N(l.new_stock):'')+'</small></span><b style="color:#6ee7b7">+'+N(l.delta_qty)+'</b></div>';}).join('')+(list.length>K.n?'<button type="button" class="vx-t" data-more="1">Show more</button>':'')||'<div class="vx-c">No stock added yet</div>';}
+function stock(){
+  var sec=$('advSec_stocks'),p=$('vbkBatchHistoryPanel');if(!sec||!p)return;
+  var r=$('vxStock'),open=p.classList.contains('open');
+  if(!r){
+    r=document.createElement('div');r.id='vxStock';r.className='vx';p.parentNode.insertBefore(r,p);
+    r.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+      if(d.tab){K.tab=d.tab;K.who='';K.n=40;}else if(d.who!=null){K.who=d.who;K.n=40;}else if(d.more)K.n+=40;
+      stock();
+    });
+  }
+  r.style.display=open?'grid':'none';
+  sec.classList.toggle('vx-sub',open&&K.tab!=='batch');
+  if(!open)return;
+  var team=members(),html=tabs(K.tab,[['recent','Recent History'],['upd','Updaters'],['batch','Batches']]);
+  if(K.tab==='recent')html+=logList(logs());
+  if(K.tab==='upd'){
+    var ups=team.filter(function(m){return L(m.role)==='stock_updater';}),all=logs();
+    var of=function(m){return all.filter(function(l){var o=ownerOfRow(l,[m]);return o||L(l.actor_name)===L(m.name);});};
+    var one=ups.filter(function(m){return L(m.vteam_id||m.id)===K.who;})[0];
+    if(one)html+=back('Updaters')+logList(of(one));
+    else html+=ups.map(function(m){return '<button type="button" class="vx-c" data-who="'+E(L(m.vteam_id||m.id))+'"><span><b>'+E(m.name||'Updater')+'</b><small>ID: '+E(m.vteam_id)+'</small></span><b>'+of(m).length+' updates ›</b></button>';}).join('')||'<div class="vx-c">No Stock Updater ID created yet</div>';
+  }
+  put(r,html);
+}
+/* Blank screen / Analysis page maraiyaama irukkaradhai sari pannum */
+function shown(e){return !!(e&&e.getClientRects().length);}
+function heal(){
+  var app=$('mainApp'),s=$('simpleView'),a=$('advanceView');if(!s||!a||!shown(app))return;
+  var top=['customersTopSec','vteamOwnerSec'].some(function(i){var e=$(i);return e&&!e.classList.contains('hidden');});
+  s.style.display=a.style.display='';s.style.opacity=a.style.opacity='';
+  if(top)return;
+  var adv=typeof appMode!=='undefined'&&appMode==='advance';
+  s.classList.toggle('hidden',adv);a.classList.toggle('hidden',!adv);
+  if(adv){
+    var keys=['analysis','scan','stocks','history','b2b'];
+    var cur=typeof advanceTab!=='undefined'&&keys.indexOf(advanceTab)>=0?advanceTab:'analysis';
+    keys.forEach(function(k){var e=$('advSec_'+k);if(e)e.classList.toggle('hidden',k!==cur);});
+  }
+}
+/* Main ID manual stock additions -> Recent History; no-change redraw skip */
+var snap=null,snapU='';
+function ownLogs(){try{return JSON.parse(localStorage.getItem('vx_own_'+U().uniqueId)||'[]');}catch(e){return[];}}
+function track(){
+  var now={},add=[],team=api('collectStockLogs');
+  A(U().products).forEach(function(p){
+    var k=String(p.id),v=N(p.stock);now[k]=v;
+    if(snap&&snapU===U().uniqueId&&k in snap&&v>snap[k]&&!team.some(function(l){return L(l.product_name)===L(p.name)&&N(l.new_stock)===v;}))
+      add.push({product_id:k,product_name:p.name,delta_qty:v-snap[k],new_stock:v,actor_name:'Owner',ts:Date.now()});
+  });
+  snap=now;snapU=U().uniqueId;
+  if(add.length)try{localStorage.setItem('vx_own_'+snapU,JSON.stringify(add.concat(ownLogs()).slice(0,200)));}catch(e){}
+}
+setInterval(track,2000);
+function steady(e){
+  if(!e||e._steady)return;e._steady=1;
+  var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'),last,out;
+  Object.defineProperty(e,'innerHTML',{configurable:true,get:function(){return d.get.call(this);},set:function(h){if(h===last&&d.get.call(this)===out)return;d.set.call(this,h);last=h;out=d.get.call(this);}});
+}
+function refresh(){if(document.hidden)return;['vbkAnalysisV2Box','vtOwnerTabBody'].forEach(function(i){steady($(i));});try{if(shown($('advSec_history')))hist();if(shown($('advSec_stocks')))stock();}catch(e){console.warn(e);}}
+document.addEventListener('click',function(){setTimeout(function(){heal();refresh();},60);},true);
+setInterval(function(){
+  var app=$('mainApp');
+  if(shown(app)&&!['simpleView','advanceView','customersTopSec','vteamOwnerSec'].some(function(i){return shown($(i));}))heal();
+  refresh();
+},2000);
 })();
 </script>
 </body>
