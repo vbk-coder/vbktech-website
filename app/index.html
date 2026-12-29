@@ -67845,3 +67845,110 @@ html body #vbkLoadLogo{border-radius:22%!important;object-fit:cover!important}
 
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
+
+<!-- V109: security + VTeam server allow + speed guard + data safety + long voice -->
+<style id="v109Style">
+body.v109-hidden *,body.v109-hidden *::before,body.v109-hidden *::after{animation-play-state:paused!important}
+@media (pointer:coarse),(max-width:820px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
+<script id="v109Block">
+(function(){
+'use strict';
+var stats={fiveTapBlocked:0,otpServer:0,vteamServer:null,idbBackups:0,quotaWarn:0,voiceChunks:0};
+function sb(){return window.supabaseClient||null}
+function toast(msg){try{var e=document.getElementById('v109Toast');if(!e){e=document.createElement('div');e.id='v109Toast';e.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:999999;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 10px 30px #0008;max-width:92vw;text-align:center';document.body.appendChild(e)}e.textContent=msg;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},4200)}catch(_){}}
+/* 1 SECURITY: 5-tap bypass full block */
+window.handleSecretAuthFiveTap=function(){stats.fiveTapBlocked++;return false};
+window.quickEnterAppDirectly=function(){stats.fiveTapBlocked++;return false};
+try{window.handleSecretAuthFiveTap=window.handleSecretAuthFiveTap}catch(_){ }
+function stripFiveTap(){document.querySelectorAll('[onclick*="handleSecretAuthFiveTap"]').forEach(function(el){el.removeAttribute('onclick')})}
+/* OTP: server mattum, screen-la code kaatadhu */
+window.sendForgotOtp=async function(){
+ var inp=document.getElementById('fpContactInput'),contact=inp?(inp.value||'').trim().toLowerCase():'';
+ if(!contact)return alert('Enter your registered Phone Number or Gmail');
+ var c=sb();if(!c||!c.rpc)return alert('OTP service is not enabled. Please contact VBK support.');
+ try{
+  var r=await c.rpc('request_password_otp',{p_contact:contact});
+  if(r.error)throw r.error;
+  stats.otpServer++;
+  var box=document.getElementById('fpOtpBox');if(box)box.classList.remove('hidden');
+  var n=document.getElementById('fpOtpNotice');if(n)n.textContent='OTP sent to your registered phone/Gmail. Enter the 6-digit code.';
+  window.__v109OtpContact=contact;
+ }catch(e){alert('OTP service is not enabled yet. Please contact VBK support.')}
+};
+window.verifyForgotOtp=async function(){
+ var inp=document.getElementById('fpOtpInput'),code=inp?(inp.value||'').trim():'';
+ var contact=window.__v109OtpContact||((document.getElementById('fpContactInput')||{}).value||'').trim().toLowerCase();
+ var c=sb();if(!c||!c.rpc||code.length!==6)return alert('Enter valid 6-digit OTP');
+ try{
+  var r=await c.rpc('verify_password_otp',{p_contact:contact,p_code:code});
+  if(r.error||!r.data)throw r.error||new Error('invalid');
+  var uid=(typeof r.data==='object')?(r.data.unique_id||r.data.uniqueId||r.data.user_id):r.data;
+  try{fpMatchedUserId=uid;fpOtpCode=null}catch(_){ }
+  var m=document.getElementById('fpMatchedId');if(m)m.textContent=uid||'';
+  var s1=document.getElementById('fpStep1'),s2=document.getElementById('fpStep2');
+  if(s1)s1.classList.add('hidden');if(s2)s2.classList.remove('hidden');
+ }catch(e){alert('Enter valid 6-digit OTP')}
+};
+/* 2 VTEAM server allow: RPC irundha server decision, illana pazhaya local logic break aagadhu */
+async function checkVTeamServer(){
+ var c=sb();if(!c||!c.rpc)return null;
+ try{
+  var r=await c.rpc('vteam_access_allowed');
+  if(r.error||r.data===null||r.data===undefined)return null;
+  var allowed=(r.data===true||r.data==='true'||(r.data&&r.data.allowed===true));
+  if(r.data===false||r.data==='false'||(r.data&&r.data.allowed===false))allowed=false;
+  window.__vbkVTeamAccess=allowed;stats.vteamServer=allowed;
+  return allowed;
+ }catch(_){return null}
+}
+/* 3 SPEED safe guard */
+document.addEventListener('visibilitychange',function(){document.body.classList.toggle('v109-hidden',document.hidden);if(!document.hidden)checkVTeamServer()});
+/* 4 DATA safety: IndexedDB backup + quota warning + corrupt guard */
+function idb(){return new Promise(function(res,rej){try{var q=indexedDB.open('vsmart-v109',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
+var lastBackup=0;
+async function backupDb(force){
+ var now=Date.now();if(!force&&now-lastBackup<30000)return;lastBackup=now;
+ try{var raw=localStorage.getItem('vbk_users_db_v9');if(!raw)return;JSON.parse(raw);
+  var db=await idb();await new Promise(function(res,rej){var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(raw,'usersDb');tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}});
+  stats.idbBackups++;
+ }catch(_){}
+}
+async function restoreIfMissing(){
+ try{var raw=localStorage.getItem('vbk_users_db_v9');
+  if(raw){try{JSON.parse(raw);return}catch(_){try{localStorage.setItem('vbk_users_db_corrupt_backup_v109',raw)}catch(__){}}}
+  var db=await idb();var saved=await new Promise(function(res){var rq=db.transaction('kv').objectStore('kv').get('usersDb');rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){res(null)}});
+  if(saved){JSON.parse(saved);localStorage.setItem('vbk_users_db_v9',saved);toast('Store data restored from safe backup.')}
+ }catch(_){}
+}
+var origSet=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){
+ try{return origSet.apply(this,arguments)}catch(e){
+  if(k==='vbk_users_db_v9'){stats.quotaWarn++;backupDb(true);toast('⚠️ Storage full — data safe backup-la irukku. Photo kammi pannunga / cloud sync check pannunga.')}
+  throw e;
+ }
+};
+window.addEventListener('beforeunload',function(){backupDb(true)});
+/* 5 VOICE long sentence Android/Windows: full sentence chunks sequential observe */
+function splitLong(text){
+ var t=String(text||'').trim();if(!t)return[];
+ var parts=t.split(/\s*(?:,|;|\band\b|\bapram\b|\baprndhu\b|\bthen\b|\bplus\b|\+)\s*/i).map(function(x){return x.trim()}).filter(Boolean);
+ return parts.length>1?parts:[t];
+}
+function wrapVoice(){
+ if(typeof window.processBillingUtteranceOnce!=='function'||window.processBillingUtteranceOnce._v109)return;
+ var orig=window.processBillingUtteranceOnce;
+ window.processBillingUtteranceOnce=async function(altsOrText){
+  var text=Array.isArray(altsOrText)?altsOrText[0]:altsOrText;
+  var chunks=splitLong(text);
+  if(chunks.length<2||String(text).split(/\s+/).length<7)return orig.apply(this,arguments);
+  for(var i=0;i<chunks.length;i++){stats.voiceChunks++;await orig.call(this,chunks[i])}
+ };
+ window.processBillingUtteranceOnce._v109=true;
+}
+function init(){stripFiveTap();wrapVoice();restoreIfMissing().then(function(){backupDb(true)});checkVTeamServer()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+setInterval(function(){stripFiveTap();wrapVoice();backupDb(false)},60000);
+window.__v109Test={stats:stats,splitLong:splitLong,checkVTeamServer:checkVTeamServer,backupDb:backupDb};
+})();
+</script>
