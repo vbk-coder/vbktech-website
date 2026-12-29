@@ -5439,7 +5439,7 @@
                         onpointercancel="handleVbkWakePointerUp(event)" title="Double-tap or swipe up for VSmart AI"
                         class="flex flex-col items-start justify-center select-none touch-none min-w-0 flex-1 leading-none overflow-hidden">
                         <div class="flex items-center gap-1.5 min-w-0 max-w-full">
-                            <button type="button" id="v2LogoDrawerBtn" onclick="openLeftHubDrawer()" title="Open Command Hub" class="p-0 m-0 bg-transparent border-0 rounded-2xl focus:outline-none active:scale-95 transition shrink-0"><img id="vsmartHdrLogoSvg" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="VSmart Store" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 object-contain" style="filter:drop-shadow(0 3px 10px rgba(245,208,118,.35))" /></button>
+                            <button type="button" id="v2LogoDrawerBtn" onclick="window.v2OpenUnifiedDrawer && window.v2OpenUnifiedDrawer()" title="Open Menu" class="p-0 m-0 bg-transparent border-0 rounded-2xl focus:outline-none active:scale-95 transition shrink-0"><img id="vsmartHdrLogoSvg" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="VSmart Store" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 object-contain" style="filter:drop-shadow(0 3px 10px rgba(245,208,118,.35))" /></button>
                             <span id="hdrBrandName" data-no-i18n
                                 style="font-family:'Plus Jakarta Sans','Inter','Outfit',sans-serif; font-size: clamp(0.98rem, 2.5vw, 1.42rem); letter-spacing: -0.02em;"
                                 class="font-extrabold bg-gradient-to-b from-white via-[#fff4cc] to-[#f5d076] bg-clip-text text-transparent leading-none whitespace-nowrap truncate">VSmart</span>
@@ -59733,33 +59733,110 @@ window.vbkCreateLiveMic = function (o) {
   @keyframes v2Spin { to { transform: rotate(360deg); } }
 
   /* 2. TOP BAR & FLOATING CLUTTER CLEANUP */
-  /* Hide floating hex V menu + old 3D toggle (KEEP Left Command Hub & Right Profile/Settings drawers!) */
+  /* ONE UNIFIED LEFT DRAWER (hide duplicate 3-lines hamburger, redundant right settings btn, hex V & old 3D toggle) */
   #vbkUnifiedAssistant, #vbkAssistantMenu, #vbkFloatingVLauncher,
+  header button[onclick="openLeftHubDrawer()"],
+  header button[onclick="openProfileDrawer()"]:not(#v2LogoDrawerBtn),
+  #simTab_stocks_ai, #simSec_stocks_ai,
   .v4-anim-wrap, .v4-anim-pill, .v4-anim-gear,
   #v4MainAnimWrap, #v4LoginAnimWrap, #vbk3dInfoBackdrop,
   #v7AnimModal, #v8LvlModal, #v4SelectiveModal, #vbkMotionControlCard {
     display: none !important; visibility: hidden !important; pointer-events: none !important;
   }
-  /* 4-tab balanced navigation bar (Simple | Advance | Customer Book | VTeam) */
+  /* Simple Mode tab rail is now 3 crisp columns (Billing | Loose Items | Profit) */
+  html body nav.vbk-tab-rail-simple {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important;
+  }
+  /* 4-tab balanced navigation bar (Simple | Advance | Customer Book | VTeam) with DISTINCT colors + instant tap */
   html body #modeToggleTrack {
     display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 4px !important; width: 100% !important; max-width: 680px !important;
-    padding: 4px !important; border-radius: 16px !important;
+    gap: 5px !important; width: 100% !important; max-width: 720px !important;
+    padding: 5px !important; border-radius: 16px !important;
     background: rgba(9,13,26,.94) !important; border: 1px solid rgba(245,208,118,.28) !important;
-    overflow: hidden !important;
+    overflow: hidden !important; touch-action: manipulation !important;
   }
   html body #modeToggleThumb { display: none !important; }
   html body #modeToggleTrack > button {
-    padding: 8px 4px !important; border-radius: 12px !important; font-size: clamp(10px, 2.6vw, 12px) !important;
+    padding: 9px 4px !important; border-radius: 12px !important; font-size: clamp(10px, 2.6vw, 12px) !important;
     font-weight: 800 !important; color: #cbd5e1 !important; white-space: nowrap !important;
     overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important;
-    transition: background .2s ease, color .2s ease, transform .15s ease !important;
+    touch-action: manipulation !important; cursor: pointer !important;
+    transition: background .22s ease, color .18s ease, transform .14s cubic-bezier(.22,1,.36,1), box-shadow .22s ease !important;
   }
-  html body #modeToggleTrack > button.v2-nav-active {
-    background: linear-gradient(135deg,#fff4cc,#f5d076,#d4af37) !important;
-    color: #050609 !important; font-weight: 900 !important;
-    box-shadow: 0 6px 18px -6px rgba(245,208,118,.65) !important;
+  html body #modeToggleTrack > button:active { transform: scale(.94) !important; }
+  html body #modeToggleTrack > #btnSimpleMode.v2-nav-active {
+    background: linear-gradient(135deg,#059669,#10b981) !important; background-image: linear-gradient(135deg,#059669,#10b981) !important;
+    color: #fff !important; -webkit-text-fill-color: #fff !important; font-weight: 900 !important;
+    box-shadow: 0 6px 20px -5px rgba(16,185,129,.75) !important; transform: translateY(-1px) scale(1.02) !important;
   }
+  html body #modeToggleTrack > #btnAdvanceMode.v2-nav-active {
+    background: linear-gradient(135deg,#4f46e5,#6366f1) !important; background-image: linear-gradient(135deg,#4f46e5,#6366f1) !important;
+    color: #fff !important; -webkit-text-fill-color: #fff !important; font-weight: 900 !important;
+    box-shadow: 0 6px 20px -5px rgba(99,102,241,.75) !important; transform: translateY(-1px) scale(1.02) !important;
+  }
+  html body #modeToggleTrack > #btnCustomerBookMode.v2-nav-active {
+    background: linear-gradient(135deg,#0284c7,#0ea5e9) !important; background-image: linear-gradient(135deg,#0284c7,#0ea5e9) !important;
+    color: #fff !important; -webkit-text-fill-color: #fff !important; font-weight: 900 !important;
+    box-shadow: 0 6px 20px -5px rgba(14,165,233,.75) !important; transform: translateY(-1px) scale(1.02) !important;
+  }
+  html body #modeToggleTrack > #btnVTeamMode.v2-nav-active {
+    background: linear-gradient(135deg,#fff4cc,#f5d076,#d4af37) !important; background-image: linear-gradient(135deg,#fff4cc,#f5d076,#d4af37) !important;
+    color: #050609 !important; -webkit-text-fill-color: #050609 !important; font-weight: 900 !important;
+    box-shadow: 0 6px 20px -5px rgba(245,208,118,.78) !important; transform: translateY(-1px) scale(1.02) !important;
+  }
+  /* Unified LEFT Side Drawer (#v2UnifiedDrawer) */
+  #v2UnifiedDrawer {
+    position: fixed; inset: 0; z-index: 99950; background: rgba(2,6,23,.72); backdrop-filter: blur(8px);
+    display: flex; justify-content: flex-start; opacity: 1; transition: opacity .2s ease;
+  }
+  #v2UnifiedDrawer.hidden { display: none !important; }
+  .v2-ud-panel {
+    width: min(360px, 90vw); height: 100%; background: linear-gradient(180deg, #0b1120 0%, #070b14 100%);
+    border-right: 1.5px solid rgba(245,208,118,.32); color: #f8fafc;
+    display: flex; flex-direction: column; box-shadow: 24px 0 60px -16px rgba(0,0,0,.9);
+    animation: v2SlideInLeft .24s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes v2SlideInLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  .v2-ud-head {
+    padding: 16px; border-bottom: 1px solid rgba(255,255,255,.1);
+    background: linear-gradient(135deg, rgba(15,23,42,.95), rgba(30,27,75,.85));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .v2-ud-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .v2-ud-tab {
+    padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(148,163,184,.2);
+    background: rgba(255,255,255,.04); color: #cbd5e1; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .v2-ud-tab.active { background: linear-gradient(135deg,#fff4cc,#f5d076); color: #050609; border-color: #f5d076; font-weight: 900; }
+  .v2-ud-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .v2-ud-item {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 12px; border-radius: 13px; background: rgba(255,255,255,.04);
+    border: 1px solid rgba(148,163,184,.18); color: #f1f5f9; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; text-align: left; transition: transform .14s ease, background .16s ease, border-color .16s ease;
+  }
+  .v2-ud-item:hover { background: rgba(245,208,118,.12); border-color: rgba(245,208,118,.4); transform: translateX(2px); }
+  .v2-ud-item-l { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  /* Top Sales Today smooth bounce + emerald flash animation */
+  @keyframes v2TopPop { 0%{transform:scale(1)} 40%{transform:scale(1.12);box-shadow:0 0 0 4px rgba(16,185,129,.45);border-color:#34d399;background:#065f46} 100%{transform:scale(1)} }
+  .v2-top-pop { animation: v2TopPop .38s cubic-bezier(.22,1,.36,1) !important; }
+  /* History Bills responsive BOX GRID */
+  .v2-hist-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; width: 100%;
+  }
+  .v2-hist-box {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 116px;
+    padding: 13px; border-radius: 16px; text-align: left; cursor: pointer;
+    background: linear-gradient(155deg, rgba(15,23,42,.95), rgba(30,27,75,.6));
+    border: 1px solid rgba(245,208,118,.34); color: #f8fafc;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .v2-hist-box:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -12px rgba(245,208,118,.35); }
+  /* Role grouping sections in VTeam */
+  .v2-role-group { margin-top: 14px; padding: 12px; border-radius: 16px; background: rgba(2,6,23,.52); border: 1px solid rgba(148,163,184,.2); }
+  .v2-role-group.rg-cashier { border-color: rgba(6,182,212,.45); }
+  .v2-role-group.rg-manager { border-color: rgba(245,158,11,.45); }
+  .v2-role-group.rg-stock { border-color: rgba(16,185,129,.45); }
   /* Hide top-bar header right clutter overflow on 360px phone */
   header #hdrCheckAiBtn span:last-child { display: none; }
   @media (min-width: 480px) { header #hdrCheckAiBtn span:last-child { display: inline; } }
@@ -60052,23 +60129,28 @@ window.vbkCreateLiveMic = function (o) {
   }
   body.v2-role-mode #simpleView,
   body.v2-role-mode #advanceView,
+  body.v2-role-mode #advSec_stocks,
+  body.v2-role-mode #advSec_scan,
   body.v2-role-mode #simSec_billing,
-  body.v2-role-mode #simSec_loose {
+  body.v2-role-mode #simSec_loose,
+  body.v2-role-mode #v2CustomerBookSec {
     max-width: 100% !important;
     width: 100% !important;
     margin: 0 !important;
     box-sizing: border-box !important;
     position: relative !important;
-    z-index: 2 !important;
+    z-index: 1 !important;
   }
   body.v2-role-mode #v2RolePanel {
     position: relative !important;
-    z-index: 2 !important;
+    z-index: 1 !important;
   }
+  body.v2-role-mode.v2-role-allow-cb #v2CustomerBookSec { display: block !important; }
+  body.v2-role-mode.v2-role-allow-cb #v2CustomerBookSec.hidden { display: none !important; }
   #v2RoleHeader {
-    display: none; position: fixed; top: 0; left: 0; right: 0; height: 58px; z-index: 9500;
+    display: none; position: fixed; top: 0; left: 0; right: 0; height: 58px; z-index: 9600 !important;
     padding: 0 12px; align-items: center; justify-content: space-between; gap: 10px;
-    background: rgba(2,6,23,.92); backdrop-filter: blur(14px);
+    background: rgba(2,6,23,.95); backdrop-filter: blur(14px);
     border-bottom: 1.5px solid var(--v2-role-border); color: #f8fafc;
     box-shadow: 0 10px 28px -14px rgba(0,0,0,.85); box-sizing: border-box;
   }
@@ -60081,42 +60163,25 @@ window.vbkCreateLiveMic = function (o) {
   .v2-rh-meta { min-width: 0; line-height: 1.15; }
   .v2-rh-title { font-size: 13.5px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .v2-rh-sub { font-size: 10.5px; font-weight: 700; color: var(--v2-role-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .v2-rh-exit {
-    padding: 7px 11px; border-radius: 10px; border: 1px solid rgba(251,113,133,.5);
-    background: rgba(225,29,72,.2); color: #fda4af; font-size: 11px; font-weight: 900;
-    cursor: pointer; white-space: nowrap; flex-shrink: 0;
-  }
   #v2RoleNav {
-    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9500;
-    background: rgba(2,6,23,.96); backdrop-filter: blur(14px);
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9600 !important;
+    background: rgba(2,6,23,.97); backdrop-filter: blur(14px);
     border-top: 1.5px solid var(--v2-role-border);
     padding: 6px 6px max(8px, env(safe-area-inset-bottom));
     gap: 5px; justify-content: space-around; align-items: stretch; box-sizing: border-box;
     overflow-x: auto;
   }
   body.v2-role-mode #v2RoleNav { display: flex !important; }
-  .v2-rn-btn {
-    flex: 1 1 0; min-width: 60px; padding: 7px 6px; border-radius: 12px; border: 1px solid transparent;
-    background: transparent; color: #94a3b8; font-size: 10.5px; font-weight: 800;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    cursor: pointer; white-space: nowrap; transition: all .18s ease;
-  }
-  .v2-rn-btn .v2-rn-ic { font-size: 16px; line-height: 1; }
-  .v2-rn-btn.active {
-    background: var(--v2-role-accent-soft); border-color: var(--v2-role-border); color: #fff;
-    box-shadow: 0 0 18px -6px var(--v2-role-accent);
-  }
-  #v2RolePanel { display: none; width: 100%; padding: 12px; box-sizing: border-box; }
-  body.v2-role-mode #v2RolePanel.active { display: block !important; }
   @media (min-width: 1024px) {
     body.v2-role-mode #mainApp {
       padding-left: 248px !important; padding-right: 16px !important; padding-bottom: 32px !important;
+      overflow-x: hidden !important;
     }
     #v2RoleNav {
-      top: 58px; right: auto; bottom: 0; width: 232px;
-      flex-direction: column; justify-content: flex-start; align-items: stretch;
-      border-top: 0; border-right: 1.5px solid var(--v2-role-border);
-      padding: 14px 10px; gap: 6px; overflow-y: auto; overflow-x: hidden;
+      top: 58px !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 232px !important;
+      flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important;
+      border-top: 0 !important; border-right: 1.5px solid var(--v2-role-border) !important;
+      padding: 14px 10px !important; gap: 6px !important; overflow-y: auto !important; overflow-x: hidden !important;
     }
     .v2-rn-btn {
       flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: 10px;
@@ -60136,8 +60201,8 @@ window.vbkCreateLiveMic = function (o) {
 (function () {
   'use strict';
 
-  var K_SEQ_RESET  = 'vbk_seq_reset_v26_done';
-  var K_SEQ_NUM    = 'vbk_seq_bill_counter_v26';
+  var K_SEQ_RESET  = 'vbk_seq_reset_v27_fresh';
+  var K_SEQ_NUM    = 'vbk_seq_bill_counter_v27';
   var K_CUSTOMERS  = 'vbk_v2_customers_v1';
   var K_LOYALTY    = 'vbk_v2_loyalty_rules_v1';
   var K_VTEAM_MEM  = 'vbk_v2_team_members_v1';
@@ -60259,6 +60324,16 @@ window.vbkCreateLiveMic = function (o) {
   // =========================================================================
   // 1. LOGIN INLINE 'INCORRECT' ERROR & SMOOTH BUTTON RESTORE
   // =========================================================================
+  window.v2ResetLoginBtn = function () {
+    var btn = document.getElementById('btnMainLoginSubmit');
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('is-loading', 'is-success', 'v2-shake');
+      btn.removeAttribute('aria-busy');
+      btn.innerHTML = '<span>Login</span>';
+    }
+    document.getElementById('v2LoginErrorBanner')?.classList.add('hidden');
+  };
   window.v2ShowLoginSuccess = function () {
     var btn = document.getElementById('btnMainLoginSubmit');
     if (btn) {
@@ -60710,17 +60785,22 @@ window.vbkCreateLiveMic = function (o) {
         '<div><h3 style="margin:0;font-size:16px;font-weight:900;color:#fde68a">🧾 Bills History</h3><div style="font-size:11px;color:#94a3b8">' + sales.length + ' Bills · Total: ' + money(totalSalesAmt) + '</div></div>' +
         '<span class="v2-badge v2-badge-green">' + sales.length + ' Saved</span>' +
       '</div>';
-    var body = sales.map(function (s) {
+    var body = '<div class="v2-hist-grid">' + sales.map(function (s) {
       var staffTag = (s.vteam_member_name || s.created_by_vteam)
-        ? ' <span class="v2-badge v2-badge-amber">' + esc(s.vteam_member_name || 'Staff') + '</span>'
-        : '';
-      var payTag = s.payment_mode || s.mode ? ' · ' + esc(s.payment_mode || s.mode) : '';
-      var rateTag = s.rate_tier ? ' · ' + esc(String(s.rate_tier).toUpperCase()) : '';
-      return '<button type="button" class="v2-card v2-bill-glow v2-row v2-3d-card" style="width:100%;text-align:left;cursor:pointer;margin-bottom:7px" data-hb="' + esc(s.id) + '">' +
-        '<div><b style="color:#fff;font-size:13px">' + esc(s.id) + '</b>' + staffTag + '<div style="font-size:10.5px;color:#94a3b8">' + esc(s.time || fmtTime(s.ts)) + ' · ' + (s.items || []).length + ' item(s)' + payTag + rateTag + '</div></div>' +
-        '<div style="text-align:right"><b style="color:#6ee7b7;font-size:14px">' + money(s.total) + '</b><div style="font-size:9.5px;color:#fde68a">View Bill ↗</div></div>' +
+        ? '<span class="v2-badge v2-badge-amber">' + esc(s.vteam_member_name || 'Staff') + '</span>'
+        : '<span class="v2-badge v2-badge-green">Owner</span>';
+      var payTag = esc(s.payment_mode || s.mode || 'Cash');
+      var rateTag = s.rate_tier ? esc(String(s.rate_tier).toUpperCase()) : 'NORMAL';
+      return '<button type="button" class="v2-hist-box v2-bill-glow v2-3d-card" data-hb="' + esc(s.id) + '">' +
+        '<div class="v2-row"><b style="color:#fde68a;font-size:14.5px">' + esc(s.id) + '</b>' + staffTag + '</div>' +
+        '<div style="font-size:11px;color:#cbd5e1">' + esc(s.time || fmtTime(s.ts)) + ' · ' + (s.items || []).length + ' item(s)</div>' +
+        '<div class="v2-row" style="margin-top:auto;padding-top:6px;border-top:1px dashed rgba(245,208,118,.22)">' +
+          '<span style="font-size:10px;color:#94a3b8;font-weight:800">' + payTag + ' · ' + rateTag + '</span>' +
+          '<b style="color:#6ee7b7;font-size:17px">' + money(s.total) + '</b>' +
+        '</div>' +
       '</button>';
-    }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No bills saved yet. Completed bills start at <b>Bill 1</b>!</div>';
+    }).join('') + '</div>';
+    if (!sales.length) body = '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No bills saved yet. Fresh start begins at <b>Bill 1</b>!</div>';
     box.innerHTML = hdr + body;
   }
 
@@ -60946,18 +61026,31 @@ window.vbkCreateLiveMic = function (o) {
             '<button type="submit" class="v2-btn v2-btn-gold">Create Member</button>' +
           '</div>' +
         '</form>' +
-        '<div class="v2-grid-2">' + (mems.map(function (m) {
-          var badge = m.role === 'cashier_manager' ? 'v2-badge-amber' : (m.role === 'stock_updater' ? 'v2-badge-green' : 'v2-badge');
-          var roleLbl = m.role === 'cashier_manager' ? 'Manager' : (m.role === 'stock_updater' ? 'Stock Updater' : 'Cashier');
-          var payBtn = m.role === 'cashier_manager'
-            ? '<button type="button" class="v2-btn v2-btn-sm ' + (m.can_view_payments ? 'v2-btn-ok' : '') + '" data-vt-pay="' + esc(m.id) + '">Payments: ' + (m.can_view_payments ? 'ON' : 'OFF') + '</button>'
-            : '';
-          return '<div class="v2-card v2-3d-card v2-vt-card role-' + esc(m.role) + '">' +
-            '<div class="v2-row"><b style="font-size:15px;color:#fff">' + esc(m.name) + '</b><span class="v2-badge ' + badge + '">' + roleLbl + '</span></div>' +
-            '<div style="font-size:11.5px;color:#fde68a;font-family:monospace;margin-top:5px">ID: ' + esc(m.vteam_id) + (m.shift_id ? ' · Shift: ' + esc(m.shift_id) : ' · Shift: Optional') + '</div>' +
-            '<div class="v2-row" style="margin-top:10px;gap:6px">' + payBtn + '<button type="button" class="v2-btn v2-btn-gold v2-btn-sm" data-vt-open="' + esc(m.id) + '">Enter →</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vt-del="' + esc(m.id) + '">Remove</button></div>' +
-          '</div>';
-        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No team members yet. Create Cashiers, Managers, or Stock Updaters above!</div>') + '</div>' +
+        (function () {
+          function drawGroup(title, cls, list, roleLbl) {
+            if (!list.length) return '';
+            return '<div class="v2-role-group ' + cls + '">' +
+              '<div class="v2-row" style="margin-bottom:8px"><b style="font-size:13px;color:#fff">' + title + '</b><span class="v2-badge v2-badge-amber">' + list.length + '</span></div>' +
+              '<div class="v2-grid-2">' + list.map(function (m) {
+                var badge = m.role === 'cashier_manager' ? 'v2-badge-amber' : (m.role === 'stock_updater' ? 'v2-badge-green' : 'v2-badge');
+                var payBtn = m.role === 'cashier_manager'
+                  ? '<button type="button" class="v2-btn v2-btn-sm ' + (m.can_view_payments ? 'v2-btn-ok' : '') + '" data-vt-pay="' + esc(m.id) + '">Payments: ' + (m.can_view_payments ? 'ON' : 'OFF') + '</button>'
+                  : '';
+                return '<div class="v2-card v2-3d-card v2-vt-card role-' + esc(m.role) + '">' +
+                  '<div class="v2-row"><b style="font-size:15px;color:#fff">' + esc(m.name) + '</b><span class="v2-badge ' + badge + '">' + roleLbl + '</span></div>' +
+                  '<div style="font-size:11.5px;color:#fde68a;font-family:monospace;margin-top:5px">ID: ' + esc(m.vteam_id) + (m.shift_id ? ' · Shift: ' + esc(m.shift_id) : ' · Shift: Optional') + '</div>' +
+                  '<div class="v2-row" style="margin-top:10px;gap:6px">' + payBtn + '<button type="button" class="v2-btn v2-btn-gold v2-btn-sm" data-vt-open="' + esc(m.id) + '">Enter →</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vt-del="' + esc(m.id) + '">Remove</button></div>' +
+                '</div>';
+              }).join('') + '</div></div>';
+          }
+          var cs = mems.filter(function (m) { return m.role === 'cashier'; });
+          var ms = mems.filter(function (m) { return m.role === 'cashier_manager'; });
+          var ss = mems.filter(function (m) { return m.role === 'stock_updater'; });
+          var html = drawGroup('🧾 Cashiers', 'rg-cashier', cs, 'Cashier') +
+                     drawGroup('👑 Cashier Managers', 'rg-manager', ms, 'Manager') +
+                     drawGroup('📦 Stock Updaters', 'rg-stock', ss, 'Stock Updater');
+          return html || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No team members yet. Create Cashiers, Managers, or Stock Updaters above!</div>';
+        })() +
       '</div>';
 
     sec.onclick = function (ev) {
@@ -61037,10 +61130,19 @@ window.vbkCreateLiveMic = function (o) {
       if (member.can_view_payments) tabs.push({ key: 'payments', icon: '💰', label: 'Payments' });
       return tabs;
     }
+    if (member.is_cashier_mode) {
+      return [
+        { key: 'billing', icon: '🧾', label: 'Billing' },
+        { key: 'loose', icon: '⚖️', label: 'Loose Items' },
+        { key: 'stocks', icon: '📦', label: 'Stocks' },
+        { key: 'customerbook', icon: '👥', label: 'Customer Book' }
+      ];
+    }
     return [
       { key: 'billing', icon: '🧾', label: 'Billing' },
       { key: 'loose', icon: '⚖️', label: 'Loose Items' },
       { key: 'stocks', icon: '📦', label: 'Stocks' },
+      { key: 'customerbook', icon: '👥', label: 'Customer Book' },
       { key: 'mybills', icon: '📋', label: 'My Bills' }
     ];
   }
@@ -61339,7 +61441,16 @@ window.vbkCreateLiveMic = function (o) {
     document.getElementById('v2CustomerBookSec')?.classList.add('hidden');
     document.getElementById('v2VTeamSec')?.classList.add('hidden');
 
-    if (tabKey === 'billing' || tabKey === 'loose') {
+    if (tabKey === 'customerbook') {
+      if (panel) panel.classList.remove('active');
+      if (sim) sim.classList.add('hidden');
+      if (adv) adv.classList.add('hidden');
+      document.body.classList.add('v2-role-allow-cb');
+      ensureTopSections();
+      var cbEl = document.getElementById('v2CustomerBookSec');
+      if (cbEl) { cbEl.classList.remove('hidden'); renderCustomerBookTopView(); }
+    } else if (tabKey === 'billing' || tabKey === 'loose') {
+      document.body.classList.remove('v2-role-allow-cb');
       if (panel) panel.classList.remove('active');
       if (adv) adv.classList.add('hidden');
       if (sim) sim.classList.remove('hidden');
@@ -61382,21 +61493,24 @@ window.vbkCreateLiveMic = function (o) {
       toast('Shift ended for ' + cur.name);
     }
     localStorage.removeItem(K_VTEAM_SESS);
+    localStorage.removeItem('vbk_cashier_mode_on');
     _v2RoleState = { active: false, member: null, tab: '' };
-    document.body.classList.remove('v2-role-mode', 'v2-role-cashier', 'v2-role-cashier_manager', 'v2-role-stock_updater', 'v2-role-can-pay');
+    document.body.classList.remove('v2-role-mode', 'v2-role-cashier', 'v2-role-cashier_manager', 'v2-role-stock_updater', 'v2-role-can-pay', 'v2-role-allow-cb', 'vbk-cashier-mode');
     var panel = document.getElementById('v2RolePanel');
     if (panel) panel.classList.remove('active');
     if (wasOwnerPreview || localStorage.getItem('vbk_logged_in_user')) {
       document.getElementById('mainApp')?.classList.remove('hidden');
       document.getElementById('authScreen')?.classList.add('hidden');
-      window.v2OpenTopTab && window.v2OpenTopTab(wasOwnerPreview ? 'vteam' : 'customerbook');
-      if (!wasOwnerPreview) {
+      if (wasOwnerPreview && !(cur && cur.is_cashier_mode)) {
+        window.v2OpenTopTab && window.v2OpenTopTab('vteam');
+      } else {
         try { if (typeof window.setAppMode === 'function') window.setAppMode('simple'); } catch (_) {}
         try { if (typeof window.setSimpleTab === 'function') window.setSimpleTab('billing'); } catch (_) {}
       }
     } else {
       document.getElementById('mainApp')?.classList.add('hidden');
       document.getElementById('authScreen')?.classList.remove('hidden');
+      window.v2ResetLoginBtn && window.v2ResetLoginBtn();
     }
   }
 
@@ -61577,9 +61691,10 @@ window.vbkCreateLiveMic = function (o) {
         }
         document.getElementById('v2CustomerBookSec')?.classList.add('hidden');
         document.getElementById('v2VTeamSec')?.classList.add('hidden');
+        var rMode = orig.apply(this, arguments);
         if (mode === 'simple') setNavActive('btnSimpleMode');
         else if (mode === 'advance') setNavActive('btnAdvanceMode');
-        return orig.apply(this, arguments);
+        return rMode;
       };
       window.setAppMode._v2Suite = true;
     }
@@ -61668,6 +61783,151 @@ window.vbkCreateLiveMic = function (o) {
     }
   }
 
+  // =========================================================================
+  // 13. UNIFIED SINGLE LEFT SIDE DRAWER (Personal | Tools | Hub) + CLEAN CASHIER MODE
+  // =========================================================================
+  var _udTab = 'personal';
+  function runDrawerFn(fn) {
+    document.getElementById('v2UnifiedDrawer')?.classList.add('hidden');
+    setTimeout(fn, 20);
+  }
+  function renderUnifiedDrawer() {
+    var d = document.getElementById('v2UnifiedDrawer');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'v2UnifiedDrawer';
+      d.className = 'hidden';
+      d.onclick = function (ev) { if (ev.target === d) d.classList.add('hidden'); };
+      document.body.appendChild(d);
+    }
+    var u = getUser();
+    var shop = (u && u.shopName) || 'VSmart Store';
+    var myId = (u && u.uniqueId) || 'Owner';
+    var content = '';
+    if (_udTab === 'personal') {
+      content =
+        '<button type="button" class="v2-ud-item" data-ud-act="profile"><span class="v2-ud-item-l"><span>👤</span><span>Account &amp; Store Settings</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="theme"><span class="v2-ud-item-l"><span>🎨</span><span>Theme Studio</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="cashiermode"><span class="v2-ud-item-l"><span>🧑‍💼</span><span>Cashier Mode (Billing + Stocks + Loose + Customer Book)</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="branches"><span class="v2-ud-item-l"><span>🏪</span><span>Multi-Branch</span></span><span class="v2-badge v2-badge-amber">Locked</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="vteam"><span class="v2-ud-item-l"><span>🧑‍🤝‍🧑</span><span>VTeam Command Center</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="custbook"><span class="v2-ud-item-l"><span>👥</span><span>Customer Book</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="notif"><span class="v2-ud-item-l"><span>🔔</span><span>Notifications</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" style="border-color:rgba(251,113,133,.45);background:rgba(225,29,72,.16);color:#fda4af" data-ud-act="logout"><span class="v2-ud-item-l"><span>🚪</span><span>Logout</span></span><span>→</span></button>';
+    } else if (_udTab === 'tools') {
+      content =
+        '<button type="button" class="v2-ud-item" data-ud-act="prosuite"><span class="v2-ud-item-l"><span>🚀</span><span>VSmart Pro Suite (37 Tools)</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="payhub"><span class="v2-ud-item-l"><span>💳</span><span>WhatsApp Pay, PhonePe &amp; Bank</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="kadan"><span class="v2-ud-item-l"><span>📒</span><span>Kadan Kanakku</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="notes"><span class="v2-ud-item-l"><span>📝</span><span>Notes</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="reminder"><span class="v2-ud-item-l"><span>⏰</span><span>Reminders</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="orders"><span class="v2-ud-item-l"><span>📦</span><span>Orders</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="gst"><span class="v2-ud-item-l"><span>🧾</span><span>GST &amp; CA Export</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="zreport"><span class="v2-ud-item-l"><span>💵</span><span>Day-End Tally</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="photos"><span class="v2-ud-item-l"><span>🖼️</span><span>Photos Library</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="barcode"><span class="v2-ud-item-l"><span>🏷️</span><span>Barcode Maker</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="poster"><span class="v2-ud-item-l"><span>🎉</span><span>Offer Poster</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="hardware"><span class="v2-ud-item-l"><span>🔌</span><span>Hardware Hub</span></span><span>→</span></button>';
+    } else {
+      content =
+        '<button type="button" class="v2-ud-item" data-ud-act="live"><span class="v2-ud-item-l"><span>🔴</span><span>Live — Orders &amp; Bookings</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="secret"><span class="v2-ud-item-l"><span>🔐</span><span>Secret Door</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="opssuite"><span class="v2-ud-item-l"><span>✨</span><span>Growth &amp; Ops Suite</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="rewards"><span class="v2-ud-item-l"><span>🏆</span><span>Rewards</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="trust"><span class="v2-ud-item-l"><span>🛡️</span><span>Trust Score</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="doubts"><span class="v2-ud-item-l"><span>🧠</span><span>VBK Advisor</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="news"><span class="v2-ud-item-l"><span>📰</span><span>Upcoming News</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="b2bp"><span class="v2-ud-item-l"><span>🤝</span><span>B2B Partners</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="company"><span class="v2-ud-item-l"><span>🏢</span><span>Partnership</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="feedback"><span class="v2-ud-item-l"><span>💬</span><span>App Ideas &amp; Feedback</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="apps"><span class="v2-ud-item-l"><span>🔗</span><span>Our Apps</span></span><span>→</span></button>' +
+        '<button type="button" class="v2-ud-item" data-ud-act="jobs"><span class="v2-ud-item-l"><span>💼</span><span>Ask for Job</span></span><span>→</span></button>';
+    }
+    d.innerHTML =
+      '<div class="v2-ud-panel">' +
+        '<div class="v2-ud-head">' +
+          '<div style="min-width:0"><div style="font-size:15px;font-weight:900;color:#fff4cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(shop) + '</div><div style="font-size:11px;font-family:monospace;color:#6ee7b7">ID: ' + esc(myId) + '</div></div>' +
+          '<button type="button" class="v2-btn v2-btn-sm" id="v2UdCloseBtn">✕</button>' +
+        '</div>' +
+        '<div class="v2-ud-tabs">' +
+          '<button type="button" class="v2-ud-tab ' + (_udTab === 'personal' ? 'active' : '') + '" data-ud-tab="personal">👤 Personal</button>' +
+          '<button type="button" class="v2-ud-tab ' + (_udTab === 'tools' ? 'active' : '') + '" data-ud-tab="tools">🧰 Tools</button>' +
+          '<button type="button" class="v2-ud-tab ' + (_udTab === 'hub' ? 'active' : '') + '" data-ud-tab="hub">✨ Hub</button>' +
+        '</div>' +
+        '<div class="v2-ud-body">' + content + '</div>' +
+      '</div>';
+    d.querySelector('#v2UdCloseBtn').onclick = function () { d.classList.add('hidden'); };
+    d.onclick = function (ev) {
+      if (ev.target === d) { d.classList.add('hidden'); return; }
+      var tb = ev.target.closest('[data-ud-tab]');
+      if (tb) { _udTab = tb.getAttribute('data-ud-tab'); renderUnifiedDrawer(); return; }
+      var it = ev.target.closest('[data-ud-act]');
+      if (!it) return;
+      var act = it.getAttribute('data-ud-act');
+      var map = {
+        profile: function () { window.openProfileDrawer && window.openProfileDrawer(); },
+        theme: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('theme'); },
+        cashiermode: function () { window.toggleCashierMode && window.toggleCashierMode(); },
+        branches: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('branches'); },
+        vteam: function () { window.v2OpenTopTab && window.v2OpenTopTab('vteam'); },
+        custbook: function () { window.v2OpenTopTab && window.v2OpenTopTab('customerbook'); },
+        notif: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('notification'); },
+        logout: function () {
+          localStorage.removeItem('vbk_logged_in_user');
+          localStorage.removeItem(K_VTEAM_SESS);
+          localStorage.removeItem('vbk_cashier_mode_on');
+          document.body.classList.remove('v2-role-mode','v2-role-cashier','v2-role-cashier_manager','v2-role-stock_updater','v2-role-can-pay','vbk-cashier-mode');
+          document.getElementById('mainApp')?.classList.add('hidden');
+          document.getElementById('authScreen')?.classList.remove('hidden');
+          window.v2ResetLoginBtn && window.v2ResetLoginBtn();
+        },
+        prosuite: function () { window.openProSuiteHub && window.openProSuiteHub('all'); },
+        payhub: function () { window.openVsmartPayHubModal && window.openVsmartPayHubModal(); },
+        kadan: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('kadan'); },
+        notes: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('notes'); },
+        reminder: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('reminder'); },
+        orders: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('orders'); },
+        gst: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('gst'); },
+        zreport: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('zreport'); },
+        photos: function () { window.openPicturesVaultV72 && window.openPicturesVaultV72(); },
+        barcode: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('barcode_gen'); },
+        poster: function () { window.openProfileDrawer && window.openProfileDrawer(); window.openAdvTool && window.openAdvTool('poster'); },
+        hardware: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('printer'); },
+        live: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('live'); },
+        secret: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('secret'); },
+        opssuite: function () { window.openVsmartOpsSuite && window.openVsmartOpsSuite('loyalty'); },
+        rewards: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('rewards'); },
+        trust: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('trust'); },
+        doubts: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('doubts'); },
+        news: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('news'); },
+        b2bp: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('b2b_partner'); },
+        company: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('company'); },
+        feedback: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('feedback'); },
+        apps: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('apps'); },
+        jobs: function () { window.openLeftHubDrawer && window.openLeftHubDrawer(); window.openLeftHubTool && window.openLeftHubTool('jobs'); }
+      };
+      if (map[act]) runDrawerFn(map[act]);
+    };
+  }
+  window.v2OpenUnifiedDrawer = function () { _udTab = 'personal'; renderUnifiedDrawer(); document.getElementById('v2UnifiedDrawer')?.classList.remove('hidden'); };
+
+  // Clean override for legacy Cashier Mode -> professional Cyan POS workspace with reliable Exit!
+  window.toggleCashierMode = function () {
+    if (_v2RoleState.active && _v2RoleState.member && _v2RoleState.member.is_cashier_mode) {
+      exitRoleWorkspace(false);
+      toast('Owner Mode Restored');
+      return;
+    }
+    var u = getUser();
+    if (!u) return;
+    localStorage.setItem('vbk_cashier_mode_on', '1');
+    openRoleWorkspace({
+      id: 'OWNER-CASHIER', owner_uid: uid(), name: (u.name || 'Cashier') + ' (Cashier Mode)',
+      vteam_id: u.uniqueId || 'CASHIER', role: 'cashier', is_cashier_mode: true, owner_preview: true,
+      logged_in_at: new Date().toISOString()
+    }, 'billing');
+  };
+
   function boot() {
     ensureTopSections();
     hookNav();
@@ -61679,17 +61939,42 @@ window.vbkCreateLiveMic = function (o) {
     setNavActive('btnSimpleMode');
     window.v2ConsolidateDuplicateProducts();
     checkMultiBranchAccess();
+    // Reset login button automatically whenever authScreen becomes visible!
+    var authEl = document.getElementById('authScreen');
+    if (authEl && !authEl._v2Obs && typeof MutationObserver !== 'undefined') {
+      authEl._v2Obs = new MutationObserver(function () {
+        if (!authEl.classList.contains('hidden')) window.v2ResetLoginBtn();
+      });
+      authEl._v2Obs.observe(authEl, { attributes: true, attributeFilter: ['class'] });
+    }
+    // Single-tap instant response on Top Sales Today chips (works for Owner AND Sub-IDs!)
+    if (!document._v2TopClickBound) {
+      document._v2TopClickBound = true;
+      document.addEventListener('click', function (ev) {
+        var navBtn = ev.target && ev.target.closest ? ev.target.closest('#btnSimpleMode, #btnAdvanceMode, #btnCustomerBookMode, #btnVTeamMode') : null;
+        if (navBtn && !_v2RoleState.active) {
+          setNavActive(navBtn.id);
+          if (navBtn.id === 'btnSimpleMode' || navBtn.id === 'btnAdvanceMode') {
+            document.getElementById('v2CustomerBookSec')?.classList.add('hidden');
+            document.getElementById('v2VTeamSec')?.classList.add('hidden');
+          }
+        }
+        var tsBtn = ev.target && ev.target.closest ? ev.target.closest('#billingTopSalesTodayBar button') : null;
+        if (tsBtn && !/pin/i.test(tsBtn.textContent || '')) {
+          tsBtn.classList.remove('v2-top-pop'); void tsBtn.offsetWidth; tsBtn.classList.add('v2-top-pop');
+          toast('✓ Added to Cart!');
+        }
+        var b = ev.target && ev.target.closest ? ev.target.closest('#advModeTab_history, #advModeTab_stocks, #advModeTab_scan') : null;
+        if (!b) return;
+        if (b.id === 'advModeTab_history') setTimeout(renderHistoryPanel, 40);
+        if (b.id === 'advModeTab_stocks') setTimeout(function () { window.v2ConsolidateDuplicateProducts(); renderStocksToolbar(); }, 40);
+        if (b.id === 'advModeTab_scan') setTimeout(ensureScanBatchBar, 40);
+      }, true);
+    }
     var savedSess = getTeamSession();
     if (savedSess && savedSess.role && savedSess.vteam_id && !_v2RoleState.active) {
       openRoleWorkspace(savedSess);
     }
-    document.addEventListener('click', function (ev) {
-      var b = ev.target && ev.target.closest ? ev.target.closest('#advModeTab_history, #advModeTab_stocks, #advModeTab_scan') : null;
-      if (!b) return;
-      if (b.id === 'advModeTab_history') setTimeout(renderHistoryPanel, 40);
-      if (b.id === 'advModeTab_stocks') setTimeout(function () { window.v2ConsolidateDuplicateProducts(); renderStocksToolbar(); }, 40);
-      if (b.id === 'advModeTab_scan') setTimeout(ensureScanBatchBar, 40);
-    }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
