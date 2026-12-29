@@ -41552,6 +41552,19 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         if (v83Mic.iosVadController) return;
                         const isElectronApp = typeof window.isVbkElectronApp === 'function' && window.isVbkElectronApp();
                         const canUseBrowserSr = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) && !isElectronApp;
+                        /* Windows Chrome/Edge: 'network' error thirumba thirumba vandhaa Audio AI mic-ku maarum */
+                        if (speechError === 'network' && !androidMode && !v83Mic._triedWebSpeechAfter404 && /Windows/i.test(navigator.userAgent)) {
+                            const t = Date.now();
+                            v83Mic.winNetErrs = (v83Mic.winNetErrs || []).filter(x => t - x < 15000).concat(t);
+                            if (v83Mic.winNetErrs.length >= 3) {
+                                v83Mic.winNetErrs = [];
+                                v83Mic.forceRecorder = true;
+                                clearTimeout(v83Mic.restart);
+                                v83MicStatus('ℹ️ Switching to Audio Recorder AI mode…');
+                                v83StartRecorderFallback();
+                                return;
+                            }
+                        }
                         if (speechError === 'service-not-allowed' || (!androidMode && !canUseBrowserSr && (speechError === 'network' || speechError === 'audio-capture' || speechError === 'language-not-supported'))) {
                             v83Mic.srServiceFailures = (v83Mic.srServiceFailures || 0) + 1;
                             // NEVER permanently abandon fast native SpeechRecognition once it has already worked or on Android!
