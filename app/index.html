@@ -65520,6 +65520,431 @@ window.__v91Test={wrap:wrap,stats:stats,flushSave:flushSave,flushRender:flushRen
 })();
 </script>
 
+<!-- V92 ONLY: Smart Bulk GST ella + Import/Export Excel manual entry ella options. Vera thodala. -->
+<style>
+#vbkBulkGridCard table{min-width:1460px!important}
+#vbkBulkGridCard .v92-bulk-inp{width:76px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#f0fdf4;text-align:center;font-weight:800;font-size:12px;color:#065f46;outline:none}
+#vbkBulkGridCard .v92-bulk-txt{width:104px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;font-size:12px;color:#0f172a;outline:none}
+#vbkBulkGridCard .v92-bulk-date{width:132px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;font-size:12px;color:#0f172a;outline:none}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__v92BulkExcel)return; window.__v92BulkExcel=true;
+var HEADERS=['name','barcode','category','brand','grade','unit','qty','buyPrice','sellPrice','normalRate','dealerRate','wholesaleRate','agentRate','gstPct','ratePerKg','serialNo','expiry','image'];
+var WIDTHS={name:24,barcode:18,category:24,brand:16,grade:14,unit:10,qty:11,buyPrice:12,sellPrice:12,normalRate:13,dealerRate:13,wholesaleRate:15,agentRate:13,gstPct:10,ratePerKg:12,serialNo:18,expiry:14,image:34};
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/[₹,]|rs\.?|\s+/gi,''));return isFinite(n)&&n>=0?n:0}
+function str(v){return String(v==null?'':v).trim()}
+function normKey(k){return String(k||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function pick(r,names){for(var k in r){if(names.indexOf(normKey(k))>=0)return{found:true,value:r[k]}}return{found:false,value:''}}
+function blank(v){return v==null||String(v).trim()===''}
+function detect(name){try{return typeof window.vbkDetectCategoryGst==='function'?window.vbkDetectCategoryGst(name):null}catch(_){return null}}
+function gstForCategory(cat){try{return window.__v87Test&&window.__v87Test.gstForCategory?window.__v87Test.gstForCategory(cat):null}catch(_){return null}}
+function autoGst(name,category,price){
+ var det=detect(name),g=null;
+ if(category&&!/^(other|general)$/i.test(category))g=gstForCategory(category);
+ if(g==null&&det)g=det.gst;
+ if(g==null)g=gstForCategory(category);
+ if(g==null)g=18;
+ if(/clothing|footwear/i.test(category||'')&&num(price)>2500)g=18;
+ return Math.max(0,Math.min(100,num(g)));
+}
+function fmtExpiry(v){
+ if(v==null||v==='')return '';
+ if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ if(typeof v==='number'&&v>20000&&v<80000){var d=new Date(Math.round((v-25569)*86400000));return isNaN(d)?'':d.toISOString().slice(0,10)}
+ var s=str(v),m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+ if(m)return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
+ m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+ if(m)return m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');
+ var d2=new Date(s);return isNaN(d2)?s:d2.toISOString().slice(0,10);
+}
+function normUnit(v,fallback){
+ var u=str(v||fallback||'pcs').toLowerCase();
+ var map={piece:'pcs',pieces:'pcs',pc:'pcs',pkt:'pcs',packet:'pcs',pack:'pcs',nos:'pcs',no:'pcs',quantity:'pcs',kilogram:'kg',kilograms:'kg',kgs:'kg',gram:'g',grams:'g',gm:'g',gms:'g',litre:'l',litres:'l',liter:'l',liters:'l',ltr:'l',millilitre:'ml',milliliter:'ml'};
+ return map[u]||u||'pcs';
+}
+function normalizeRow(r,p){
+ r=r||{};p=p||null;
+ var name=str(pick(r,['name','productname','product','item','itemname','title']).value);
+ if(!name)return null;
+ var barcodeP=pick(r,['barcode','ean','upc','barcodeNumber'.toLowerCase(),'barcodeno']);
+ var serialP=pick(r,['serialno','serial','serialnumber','sku','skuno','itemcode']);
+ var catP=pick(r,['category','cat','group','productcategory']);
+ var brandP=pick(r,['brand','company','manufacturer']);
+ var gradeP=pick(r,['grade','quality','variant','sizegrade']);
+ var unitP=pick(r,['unit','uom','measure','packunit']);
+ var qtyP=pick(r,['qty','quantity','stock','stockqty','count','openingstock','stockinkg','stockinquantity']);
+ var buyP=pick(r,['buyprice','buy','buyrate','buyingprice','purchaseprice','purchase','cost','costprice']);
+ var sellP=pick(r,['sellprice','sell','sellingprice','mrp','price','rate','retailprice']);
+ var normalP=pick(r,['normalrate','normalprice','normal','retailrate','retail']);
+ var dealerP=pick(r,['dealerrate','dealerprice','dealer','dlrrate','dlr']);
+ var wsP=pick(r,['wholesalerate','wholesaleprice','wholesale','wsrate','wsprice','ws']);
+ var agentP=pick(r,['agentrate','agentprice','agent','agtrate','agt']);
+ var gstP=pick(r,['gstpct','gst','gstpercent','gstpercentage','tax','taxpct','taxpercent']);
+ var kgP=pick(r,['rateperkg','1kgrate','oneKgrate'.toLowerCase(),'kgrate','baserateperkg','looserate']);
+ var expP=pick(r,['expiry','expirydate','exp','expdate','bestbefore']);
+ var imgP=pick(r,['image','photo','imageurl','photourl','picture','img']);
+ var det=detect(name);
+ var catRaw=str(catP.value);
+ var categoryAuto=false;
+ var category=catRaw;
+ if(!category||/^(other|general)$/i.test(category)){
+   if(det&&det.category&&det.category!=='Other'){category=det.category;categoryAuto=true}
+   else category=category||(p&&p.category)||'Other';
+ }
+ var buy=!blank(buyP.value)?num(buyP.value):(p?num(p.buy):0);
+ var normal=!blank(normalP.value)?num(normalP.value):(!blank(sellP.value)?num(sellP.value):(p?num(p.normalRate||p.sell):0));
+ var sell=!blank(sellP.value)?num(sellP.value):(normal>0?normal:(p?num(p.sell||p.normalRate):0));
+ if(normal<=0)normal=sell;
+ var unit=normUnit(!blank(unitP.value)?unitP.value:(p?p.unit:'pcs'),'pcs');
+ var gstAuto=false,gst;
+ if(!blank(gstP.value))gst=Math.max(0,Math.min(100,num(gstP.value)));
+ else if(p&&p.gstPct!=null&&p.gstPct!=='')gst=num(p.gstPct);
+ else{gst=autoGst(name,category,sell||normal);gstAuto=true}
+ var ratePerKg=!blank(kgP.value)?num(kgP.value):(p?num(p.ratePerKg):(unit==='kg'?(sell||normal):0));
+ var image=str(imgP.value)||(p?str(p.image||p.image_url):'');
+ return{
+  name:name,
+  barcode:str(barcodeP.value)||(p?str(p.barcode):''),
+  category:category,
+  brand:str(brandP.value)||(p?str(p.brand):''),
+  grade:str(gradeP.value)||(p?str(p.grade):''),
+  unit:unit,
+  stock:!blank(qtyP.value)?num(qtyP.value):(p?num(p.stock):0),
+  buy:buy,sell:sell,normalRate:normal,
+  dealerRate:!blank(dealerP.value)?num(dealerP.value):(p?num(p.dealerRate):0),
+  wholesaleRate:!blank(wsP.value)?num(wsP.value):(p?num(p.wholesaleRate):0),
+  agentRate:!blank(agentP.value)?num(agentP.value):(p?num(p.agentRate):0),
+  gstPct:gst,gst_pct:gst,gstPercent:gst,
+  ratePerKg:ratePerKg,
+  serialNo:str(serialP.value)||(p?str(p.serialNo||p.serial):''),
+  expiry:!blank(expP.value)?fmtExpiry(expP.value):(p?fmtExpiry(p.expiry||p.expiry_date):''),
+  image:image,
+  _categoryAuto:categoryAuto,_gstAuto:gstAuto
+ };
+}
+function exportImage(p){
+ var img=str(p&&(p.image||p.image_url||p.photo));
+ if(/^data:/i.test(img)&&img.length>30000)return '';
+ return img;
+}
+function buildExportRows(products){
+ return (products||[]).map(function(p){
+  var gst=p.gstPct!=null&&p.gstPct!==''?num(p.gstPct):autoGst(p.name,p.category,p.sell||p.normalRate);
+  return{name:p.name||'',barcode:p.barcode||'',category:p.category||'',brand:p.brand||'',grade:p.grade||'',unit:p.unit||'pcs',qty:num(p.stock),buyPrice:num(p.buy),sellPrice:num(p.sell||p.normalRate),normalRate:num(p.normalRate||p.sell),dealerRate:p.dealerRate==null?'':num(p.dealerRate),wholesaleRate:p.wholesaleRate==null?'':num(p.wholesaleRate),agentRate:p.agentRate==null?'':num(p.agentRate),gstPct:gst,ratePerKg:p.ratePerKg==null?'':num(p.ratePerKg),serialNo:p.serialNo||p.serial||'',expiry:fmtExpiry(p.expiry||p.expiry_date),image:exportImage(p)};
+ });
+}
+function templateRows(){
+ return[
+  {name:'Tomato',barcode:'8901234567890',category:'Fruits & Vegetables',brand:'',grade:'A',unit:'kg',qty:50,buyPrice:20,sellPrice:30,normalRate:30,dealerRate:24,wholesaleRate:26,agentRate:28,gstPct:0,ratePerKg:30,serialNo:'',expiry:'',image:''},
+  {name:'Milk 500ml',barcode:'8901234567891',category:'Dairy & Eggs',brand:'Local',grade:'',unit:'pcs',qty:40,buyPrice:24,sellPrice:30,normalRate:30,dealerRate:27,wholesaleRate:28,agentRate:29,gstPct:5,ratePerKg:'',serialNo:'',expiry:'2026-12-31',image:''},
+  {name:'',barcode:'',category:'',brand:'',grade:'',unit:'pcs',qty:'',buyPrice:'',sellPrice:'',normalRate:'',dealerRate:'',wholesaleRate:'',agentRate:'',gstPct:'',ratePerKg:'',serialNo:'',expiry:'',image:''}
+ ];
+}
+function instructionRows(){
+ return[
+  ['Column','Use'],
+  ['name','Product name (required)'],
+  ['barcode / serialNo','Optional. Existing product match-ku use aagum'],
+  ['category','Blank / Other-na product name vachu automatic select aagum'],
+  ['brand / grade','Optional, namma store-ku etha mari podalam'],
+  ['unit','pcs, kg, g, l, ml'],
+  ['qty','Stock quantity'],
+  ['buyPrice / sellPrice','Buy rate / Sell price'],
+  ['normalRate / dealerRate / wholesaleRate / agentRate','Rate methods; blank-na existing value keep aagum'],
+  ['gstPct','Blank-na category/product name vachu India GST automatic varum. 0 podalam'],
+  ['ratePerKg','Loose / weight billing 1kg base rate'],
+  ['expiry','YYYY-MM-DD'],
+  ['image','Photo URL podalam. Periya photo file Excel cell-la varadhu'],
+  ['Missing column','Column illanalum import work aagum; andha option blank/auto/existing value-la irukkum']
+ ];
+}
+function download(name,content,type){
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type||'text/csv;charset=utf-8'}));
+ a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function toCsv(rs){
+ function q(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+ return '\ufeff'+HEADERS.join(',')+'\n'+rs.map(function(r){return HEADERS.map(function(h){return q(r[h])}).join(',')}).join('\n');
+}
+function loadSheetJS(cb){
+ if(window.XLSX)return cb(true);
+ var s=document.createElement('script');
+ s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+ s.onload=function(){cb(true)};s.onerror=function(){cb(false)};
+ document.head.appendChild(s);
+}
+function writeWorkbook(rows,filename){
+ loadSheetJS(function(ok){
+  if(!(ok&&window.XLSX)){download(filename.replace(/\.xlsx$/i,'.csv'),toCsv(rows));return}
+  var ws=XLSX.utils.json_to_sheet(rows,{header:HEADERS});
+  ws['!cols']=HEADERS.map(function(h){return{wch:WIDTHS[h]||16}});
+  ws['!autofilter']={ref:'A1:'+XLSX.utils.encode_col(HEADERS.length-1)+Math.max(1,rows.length+1)};
+  ws['!panes']=[{state:'frozen',ySplit:1,topLeftCell:'A2',activePane:'bottomLeft'}];
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Stocks');
+  var ins=XLSX.utils.aoa_to_sheet(instructionRows());
+  ins['!cols']=[{wch:42},{wch:92}];
+  XLSX.utils.book_append_sheet(wb,ins,'Instructions');
+  XLSX.writeFile(wb,filename);
+ });
+}
+window.vbkStockTemplate=function(){writeWorkbook(templateRows(),'VSmart-Stock-Template.xlsx')};
+window.vbkStockExport=function(){
+ var rows=buildExportRows(window.currentUser&&currentUser.products||[]);
+ if(!rows.length)return alert('No stocks to export');
+ writeWorkbook(rows,'VSmart-Stocks.xlsx');
+};
+function parseCsv(text){
+ var lines=String(text||'').replace(/^\ufeff/,'').replace(/\r/g,'').split('\n').filter(function(l){return l.trim()});
+ if(!lines.length)return[];
+ function split(l){var out=[],cur='',q=false;for(var i=0;i<l.length;i++){var c=l[i];if(q){if(c=='"'){if(l[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}
+ var head=split(lines[0]).map(function(h){return h.trim()});
+ return lines.slice(1).map(function(l){var v=split(l),o={};head.forEach(function(h,i){o[h]=v[i]});return o});
+}
+function findExisting(products,data){
+ var barcode=str(data.barcode),serial=str(data.serialNo),name=str(data.name).toLowerCase();
+ if(barcode){var byBarcode=products.find(function(p){return str(p.barcode)===barcode});if(byBarcode)return byBarcode}
+ if(serial){var bySerial=products.find(function(p){return str(p.serialNo||p.serial)===serial});if(bySerial)return bySerial}
+ var same=products.filter(function(p){return str(p.name).toLowerCase()===name});
+ if(same.length<=1)return same[0]||null;
+ return same.find(function(p){return normUnit(p.unit)===normUnit(data.unit)})||same[0];
+}
+function importRows(rs){
+ if(!window.currentUser)return alert('Login first');
+ currentUser.products=currentUser.products||[];
+ var planned=[],skipped=0,warn=[],gstAuto=0,catAuto=0;
+ (rs||[]).forEach(function(r){
+  var probe=normalizeRow(r,null);
+  if(!probe){skipped++;return}
+  var existing=findExisting(currentUser.products.concat(planned.filter(function(x){return !x.existing}).map(function(x){return x.data})),probe);
+  var data=normalizeRow(r,existing);
+  if(data._gstAuto)gstAuto++;
+  if(data._categoryAuto)catAuto++;
+  [['Normal',data.normalRate],['Dealer',data.dealerRate],['Wholesale',data.wholesaleRate],['Agent',data.agentRate]].forEach(function(x){
+   if(data.buy>0&&x[1]>0&&x[1]<data.buy)warn.push(data.name+' '+x[0]+' ₹'+x[1]+' < Buy ₹'+data.buy);
+  });
+  planned.push({existing:existing,data:data});
+ });
+ if(!planned.length)return alert('No valid products found in this sheet.');
+ if(warn.length&&!confirm('⚠️ '+warn.length+' rate(s) below buy price:\n'+warn.slice(0,8).join('\n')+'\n\nImport anyway?'))return;
+ var added=0,updated=0;
+ planned.forEach(function(x){
+  var data=Object.assign({},x.data);delete data._categoryAuto;delete data._gstAuto;
+  if(x.existing&&currentUser.products.indexOf(x.existing)>=0){Object.assign(x.existing,data);updated++}
+  else{
+   var dup=findExisting(currentUser.products,data);
+   if(dup){Object.assign(dup,data);updated++}
+   else{
+    data.id=Date.now()+Math.floor(Math.random()*100000);
+    if(!data.image&&typeof window.generateProductAutoImage==='function'){try{data.image=window.generateProductAutoImage(data.name)||''}catch(_){}}
+    currentUser.products.push(data);added++;
+   }
+  }
+ });
+ if(typeof window.saveUser==='function')saveUser();
+ if(typeof window.renderAll==='function')renderAll();
+ if(window.vbkSupabaseSync&&vbkSupabaseSync.flushUserSync)vbkSupabaseSync.flushUserSync();
+ window.dispatchEvent(new CustomEvent('vbk:products-updated'));
+ alert('✅ Stock import done!\n• Added: '+added+' | Updated: '+updated+(skipped?' | Skipped: '+skipped:'')+'\n• Category auto: '+catAuto+' | GST auto: '+gstAuto);
+}
+window.vbkStockImport=function(input){
+ var f=input.files&&input.files[0];input.value='';if(!f)return;
+ if(/\.csv$/i.test(f.name)){f.text().then(function(t){importRows(parseCsv(t))}).catch(function(e){alert('Import failed: '+e.message)});return}
+ loadSheetJS(function(ok){
+  if(!ok)return alert('Excel reader load failed. CSV file use pannunga.');
+  f.arrayBuffer().then(function(buf){
+   var wb=XLSX.read(buf,{type:'array',cellDates:true});
+   var ws=wb.Sheets[wb.SheetNames[0]];
+   importRows(XLSX.utils.sheet_to_json(ws,{defval:'',raw:true}));
+  }).catch(function(e){alert('Import failed: '+e.message)});
+ });
+};
+function updatePanels(){
+ document.querySelectorAll('.vbk-stock-io p').forEach(function(p){
+  var t='Excel sheet-la stocks import/export pannalam. Manual entry ella options-um irukku: Name, Barcode, Category, Brand, Grade, Unit, Qty, Buy, Sell, Normal / Dealer / Wholesale / Agent Rate, GST%, 1Kg Rate, Serial No, Expiry, Photo. Column illanalum import work aagum; Category/GST blank-na automatic varum.';
+  if(p.textContent!==t)p.textContent=t;
+ });
+}
+/* ---- Smart Bulk: GST + Expiry + Brand + Grade (manual missing options) ---- */
+function bulkState(){try{return typeof bulkStockRowsState!=='undefined'&&Array.isArray(bulkStockRowsState)?bulkStockRowsState:[]}catch(_){return[]}}
+function bulkCategories(current){
+ var names=[];
+ try{
+  if(window.__v87Test&&Array.isArray(window.__v87Test.catalog))names=window.__v87Test.catalog.map(function(c){return c[0]});
+  if(window.__v87Test&&window.__v87Test.customCats)window.__v87Test.customCats().forEach(function(c){if(c&&c.name&&names.indexOf(c.name)<0)names.unshift(c.name)});
+ }catch(_){}
+ if(!names.length)names=['Other','Fruits & Vegetables','Grains & Pulses','Dairy & Eggs','Grocery & Staples','Snacks & Namkeen','Personal Care','Cleaning & Household','Medicines','Clothing (Dress)'];
+ if(current&&names.indexOf(current)<0)names.unshift(current);
+ return names;
+}
+function ensureRowFields(r){
+ if(!r)return;
+ if(r.gstPct==null)r.gstPct='';
+ if(r.expiry==null)r.expiry='';
+ if(r.brand==null)r.brand='';
+ if(r.grade==null)r.grade='';
+}
+function autoBulkRow(r,forceCategory){
+ if(!r||!str(r.name))return;
+ ensureRowFields(r);
+ var det=detect(r.name);
+ if(det&&(forceCategory||!r._catManual)&&(!r.category||/^(other|general)$/i.test(r.category)||forceCategory)){
+  if(det.category&&det.category!=='Other')r.category=det.category;
+ }
+ if(!r._gstManual&&(r.gstPct===''||r.gstPct==null||forceCategory)){
+  r.gstPct=autoGst(r.name,r.category,r.sell);
+ }
+}
+var enhancing=false;
+function enhanceBulk(){
+ if(enhancing)return;
+ var card=document.getElementById('vbkBulkGridCard');
+ if(!card)return;
+ enhancing=true;
+ try{
+  var headRow=card.querySelector('thead tr');
+  if(headRow&&!headRow.querySelector('.v92-bulk-head')){
+   var ths=Array.prototype.slice.call(headRow.children);
+   var photoTh=ths.find(function(th){return /photo/i.test(th.textContent||'')});
+   ['GST %','Expiry','Brand','Grade'].forEach(function(label){
+    var th=document.createElement('th');
+    th.className='p-2 v92-bulk-head'+(label==='GST %'?' text-emerald-700':'');
+    th.textContent=label;
+    headRow.insertBefore(th,photoTh||null);
+   });
+  }
+  var state=bulkState();
+  card.querySelectorAll('#vbkBulkStockGridBody > tr').forEach(function(tr,idx){
+   var r=state[idx];if(!r)return;ensureRowFields(r);
+   /* Category: ella A-Z categories + GST note */
+   var catSel=tr.children[9]&&tr.children[9].querySelector('select');
+   if(catSel&&!catSel.dataset.v92Cats){
+    var cur=r.category||catSel.value||'Other';
+    catSel.innerHTML='';
+    bulkCategories(cur).forEach(function(c){
+     var o=document.createElement('option');o.value=c;
+     var g=gstForCategory(c);o.textContent=c+(g==null?'':' — GST '+g+'%');
+     catSel.appendChild(o);
+    });
+    catSel.value=cur;catSel.dataset.v92Cats='1';
+    catSel.addEventListener('change',function(){
+     r.category=catSel.value;r._catManual=true;
+     if(!r._gstManual){r.gstPct=autoGst(r.name,r.category,r.sell);var gi=tr.querySelector('.v92-gst');if(gi)gi.value=r.gstPct}
+    });
+   }
+   if(tr.querySelector('.v92-bulk-cell'))return;
+   var photoTd=tr.children[tr.children.length-2];
+   function addCell(input){
+    var td=document.createElement('td');td.className='px-1.5 py-1.5 v92-bulk-cell';td.appendChild(input);
+    tr.insertBefore(td,photoTd||null);return input;
+   }
+   var gst=document.createElement('input');
+   gst.type='number';gst.step='any';gst.min='0';gst.max='100';gst.placeholder='GST %';
+   gst.className='v92-bulk-inp v92-gst';gst.value=r.gstPct==null?'':r.gstPct;
+   gst.addEventListener('input',function(){r.gstPct=gst.value;r._gstManual=true});
+   addCell(gst);
+   var exp=document.createElement('input');
+   exp.type='date';exp.className='v92-bulk-date';exp.value=fmtExpiry(r.expiry);
+   exp.addEventListener('change',function(){r.expiry=exp.value});
+   addCell(exp);
+   var brand=document.createElement('input');
+   brand.type='text';brand.placeholder='Brand';brand.className='v92-bulk-txt';brand.value=r.brand||'';
+   brand.addEventListener('input',function(){r.brand=brand.value});
+   addCell(brand);
+   var grade=document.createElement('input');
+   grade.type='text';grade.placeholder='Grade';grade.className='v92-bulk-txt';grade.value=r.grade||'';
+   grade.addEventListener('input',function(){r.grade=grade.value});
+   addCell(grade);
+  });
+ }finally{enhancing=false}
+}
+function syncBulkDom(){
+ var card=document.getElementById('vbkBulkGridCard'),state=bulkState();
+ if(!card)return;
+ card.querySelectorAll('#vbkBulkStockGridBody > tr').forEach(function(tr,idx){
+  var r=state[idx];if(!r)return;
+  var catSel=tr.children[9]&&tr.children[9].querySelector('select');
+  if(catSel&&r.category)catSel.value=r.category;
+  var gst=tr.querySelector('.v92-gst');
+  if(gst&&document.activeElement!==gst)gst.value=r.gstPct==null?'':r.gstPct;
+ });
+}
+function wireBulk(){
+ var card=document.getElementById('vbkBulkGridCard');
+ if(!card||card.dataset.v92Wired)return;
+ card.dataset.v92Wired='1';
+ card.addEventListener('change',function(ev){
+  var tr=ev.target&&ev.target.closest?ev.target.closest('tr'):null;
+  if(!tr)return;
+  var rows=Array.prototype.slice.call(card.querySelectorAll('#vbkBulkStockGridBody > tr'));
+  var idx=rows.indexOf(tr),r=bulkState()[idx];
+  if(!r)return;
+  var isName=ev.target===tr.children[1].querySelector('input');
+  if(isName){
+   setTimeout(function(){
+    r.name=str(ev.target.value);
+    var match=window.currentUser&&Array.isArray(currentUser.products)?
+      currentUser.products.find(function(p){return str(p.name).toLowerCase()===str(r.name).toLowerCase()}):null;
+    if(match){
+     if(r.gstPct===''&&match.gstPct!=null)r.gstPct=match.gstPct;
+     if(!r.expiry&&match.expiry)r.expiry=fmtExpiry(match.expiry);
+     if(!r.brand&&match.brand)r.brand=match.brand;
+     if(!r.grade&&match.grade)r.grade=match.grade;
+     if(match.category&&(!r.category||/^(other|general)$/i.test(r.category)))r.category=match.category;
+    }
+    autoBulkRow(r,false);
+    enhanceBulk();syncBulkDom();
+   },0);
+  }
+ });
+ var body=document.getElementById('vbkBulkStockGridBody');
+ if(body)new MutationObserver(function(){enhanceBulk()}).observe(body,{childList:true});
+ enhanceBulk();
+}
+function wrapBulkCommit(){
+ if(typeof window.commitBulkStockGrid!=='function'||window.commitBulkStockGrid._v92)return false;
+ var orig=window.commitBulkStockGrid;
+ var wrapped=function(){
+  var snapshot=bulkState().filter(function(r){return r&&str(r.name)&&num(r.qty)>0}).map(function(r){
+   ensureRowFields(r);autoBulkRow(r,false);
+   return{name:str(r.name),barcode:str(r.barcode),category:str(r.category),gstPct:r.gstPct===''||r.gstPct==null?autoGst(r.name,r.category,r.sell):num(r.gstPct),expiry:fmtExpiry(r.expiry),brand:str(r.brand),grade:str(r.grade)};
+  });
+  var result=orig.apply(this,arguments);
+  if(snapshot.length&&window.currentUser&&Array.isArray(currentUser.products)){
+   var changed=false;
+   snapshot.forEach(function(x){
+    var p=findExisting(currentUser.products,x);
+    if(!p)return;
+    p.gstPct=x.gstPct;p.gst_pct=x.gstPct;p.gstPercent=x.gstPct;
+    if(x.category&&!/^(other|general)$/i.test(x.category))p.category=x.category;
+    if(x.expiry)p.expiry=x.expiry;
+    if(x.brand)p.brand=x.brand;
+    if(x.grade)p.grade=x.grade;
+    changed=true;
+   });
+   if(changed){
+    if(typeof window.saveUser==='function')saveUser();
+    window.dispatchEvent(new CustomEvent('vbk:products-updated'));
+    if(typeof window.renderAll==='function')renderAll();
+   }
+  }
+  setTimeout(function(){enhanceBulk();syncBulkDom()},0);
+  return result;
+ };
+ wrapped._v92=true;
+ window.commitBulkStockGrid=wrapped;
+ return true;
+}
+function tick(){updatePanels();wireBulk();enhanceBulk();wrapBulkCommit()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+var tries=0,iv=setInterval(function(){tick();if(++tries>40)clearInterval(iv)},500);
+window.__v92Test={headers:HEADERS,normalizeRow:normalizeRow,buildExportRows:buildExportRows,templateRows:templateRows,instructionRows:instructionRows,parseCsv:parseCsv,autoGst:autoGst,fmtExpiry:fmtExpiry,enhanceBulk:enhanceBulk,importRows:importRows};
+})();
+</script>
+
 </body>
 
 </html>
