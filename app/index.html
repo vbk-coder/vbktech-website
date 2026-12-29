@@ -63273,6 +63273,36 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){pul
 })();
 </script>
 
+<!-- V77 ONLY: palagai board left alignment + Quick Guide/Backup/Help remove -->
+<style id="v77-css">
+/* Board flush to left edge of its section, full width, no left gap */
+html body #simSec_billing>#vbkBoards,html body #vbkBoards{grid-column:1/-1!important;justify-self:stretch!important;width:100%!important;max-width:none!important;margin:12px 0!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
+html body #vbkBoards>.vb-sign{width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+html body #proStockList.v76-palagai{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+/* Quick Guide, Daily Backup, Help buttons removed */
+#v6BtnGuide,#v6BtnBackup,#vbkHelpBtn{display:none!important}
+/* No empty gap left behind when only the hidden expiry chip remains */
+#v6QuickBar:not(:has(#v6ExpiryChip:not(.hidden))){display:none!important;margin:0!important;padding:0!important}
+</style>
+<script id="v77-js">
+(function(){
+'use strict';
+function removeBtns(){
+  ['v6BtnGuide','v6BtnBackup','vbkHelpBtn'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.remove();
+  });
+}
+removeBtns();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeBtns);
+try{
+  var mo=new MutationObserver(function(){removeBtns()});
+  mo.observe(document.documentElement,{childList:true,subtree:true});
+}catch(e){}
+setInterval(removeBtns,900);
+window.__v77Test={removeBtns:removeBtns};
+})();
+</script>
 </body>
 
 </html>
