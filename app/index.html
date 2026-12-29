@@ -66279,6 +66279,241 @@ window.__v95Test={buildStage:buildStage,feed:feed,wrap:wrap};
 })();
 </script>
 
+
+<!-- V96 ONLY: Customer name optional + related number suggestions + Customer Book delete + coins/customer add Paid Confirm apram mattum. Vera thodala. -->
+<style id="v96CustomerLogicStyle">
+#v96CustSuggest{display:grid;gap:6px;margin:-4px 0 10px}
+#v96CustSuggest .v96-sug{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 11px;border-radius:12px;border:1px solid rgba(245,208,118,.35);background:rgba(245,208,118,.08);color:#f8fafc;cursor:pointer;font-size:12px}
+#v96CustSuggest .v96-sug:active{transform:scale(.99)}
+#v96CustSuggest .v96-sug small{color:#94a3b8;font-weight:700}
+#v96CustSuggest .v96-sug b{color:#fde68a}
+.v96-del-btn{margin-top:8px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(251,113,133,.55);background:rgba(225,29,72,.16);color:#fda4af;font-weight:900;font-size:11.5px;cursor:pointer}
+.v96-del-btn:active{transform:scale(.98)}
+#v96PendingCust{margin-bottom:10px;border-color:rgba(245,208,118,.55)!important}
+</style>
+<script id="v96CustomerLogic">
+(function(){
+'use strict';
+if(window.__v96CustomerLogic)return;window.__v96CustomerLogic=true;
+var K_CUSTOMERS='vbk_v2_customers_v1';
+var K_LOYALTY='vbk_v2_loyalty_rules_v1';
+var pendingCustomer=null;
+var payWatch=null;
+function digits(v){return String(v==null?'':v).replace(/\D/g,'')}
+function num(v,d){var n=Number(v);return Number.isFinite(n)?n:(d||0)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function readJson(k,fb){try{var v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch(_){return fb}}
+function writeJson(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
+function getCustomers(){var a=readJson(K_CUSTOMERS,[]);return Array.isArray(a)?a:[]}
+function saveCustomers(a){writeJson(K_CUSTOMERS,a)}
+function displayName(c){return (c&&String(c.name||'').trim())||'Customer'}
+function relatedNumbers(customers,typed){
+ var q=digits(typed);if(!q)return[];
+ return (customers||[]).filter(function(c){var p=digits(c&&c.phone);return p&&p.indexOf(q)!==-1})
+  .sort(function(a,b){
+   var pa=digits(a.phone),pb=digits(b.phone);
+   var sa=pa.indexOf(q)===0?0:1,sb=pb.indexOf(q)===0?0:1;
+   return sa-sb||pa.localeCompare(pb);
+  }).slice(0,8);
+}
+function earnedCoins(total,rules){
+ var sp=Math.max(1,num(rules&&rules.spend_per_coin,10));
+ return Math.floor(Math.max(0,num(total,0))/sp);
+}
+/* Pure commit: Paid Confirm success aanapram mattum call aagum.
+   Pending customer-a Customer Book-la add/merge panni, earned coins attach pannum. */
+function commitPending(customers,pending,bill,rules){
+ if(!pending||!bill)return{customers:customers||[],customer:null,earned:0,added:false};
+ var arr=Array.isArray(customers)?customers.slice():[];
+ var phone=digits(pending.phone);
+ var cust=arr.find(function(c){return digits(c.phone)===phone})||null;
+ var added=false;
+ if(!cust){
+  cust={id:pending.id||('CUST-'+Date.now()),name:String(pending.name||'').trim(),phone:pending.phone,city:String(pending.city||'').trim(),coins_balance:0,total_orders:0,total_spent:0,history:[]};
+  arr.unshift(cust);added=true;
+ }else if(!String(cust.name||'').trim()&&String(pending.name||'').trim()){
+  cust.name=String(pending.name).trim();
+ }
+ var earned=earnedCoins(bill.total,rules);
+ cust.coins_balance=Math.max(0,Math.floor(num(cust.coins_balance,0)+earned));
+ cust.total_orders=num(cust.total_orders,0)+1;
+ cust.total_spent=num(cust.total_spent,0)+num(bill.total,0);
+ if(!Array.isArray(cust.history))cust.history=[];
+ cust.history.unshift({bill_id:bill.id,total:num(bill.total,0),mode:bill.mode||bill.payment_mode||'Cash',earned:earned,redeemed:0,date:bill.time||''});
+ bill.customer_id=cust.id;
+ bill.customer_name=cust.name||'';
+ bill.coins_earned=earned;
+ return{customers:arr,customer:cust,earned:earned,added:added};
+}
+function getUser(){try{return window.currentUser||(typeof currentUser!=='undefined'?currentUser:null)}catch(_){return window.currentUser||null}}
+function toast(msg){
+ try{
+  var t=document.createElement('div');t.textContent=msg;
+  t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100001;background:#0f172a;color:#fde68a;border:1px solid rgba(245,208,118,.55);padding:10px 14px;border-radius:13px;font-size:12px;font-weight:800;box-shadow:0 14px 34px rgba(0,0,0,.5);max-width:92vw;text-align:center';
+  document.body.appendChild(t);setTimeout(function(){t.remove()},2800);
+ }catch(_){}
+}
+function billModalOpen(){
+ var m=document.getElementById('v2GoToBillModal');
+ return !!(m&&!m.classList.contains('hidden'));
+}
+function discardPending(){pendingCustomer=null;var chip=document.getElementById('v96PendingCust');if(chip)chip.remove()}
+function injectPendingChip(){
+ if(!pendingCustomer||!billModalOpen())return;
+ var m=document.getElementById('v2GoToBillModal');
+ var sh=m&&m.querySelector('.v2-modal-sheet');if(!sh)return;
+ if(sh.querySelector('#v96PendingCust'))return;
+ var chip=document.createElement('div');
+ chip.id='v96PendingCust';chip.className='v2-card';
+ chip.innerHTML='<div class="v2-row" style="font-size:12px"><b>👤 '+esc(displayName(pendingCustomer))+' ('+esc(pendingCustomer.phone)+')</b><span class="v2-badge v2-badge-amber">Coins: 0</span></div>'+
+  '<div style="font-size:10.5px;color:#fde68a;margin-top:4px">Will be added to Customer Book after Paid Confirm. Cancel/close panna add aagadhu.</div>'+
+  '<button type="button" class="v2-btn" id="v96PendingRemove" style="width:100%;margin-top:7px">Remove Customer</button>';
+ var custBtn=sh.querySelector('[data-gtb-act="cust"]');
+ var anchor=custBtn&&custBtn.parentNode;
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(chip,anchor.nextSibling);
+ else sh.appendChild(chip);
+ var rm=chip.querySelector('#v96PendingRemove');
+ if(rm)rm.onclick=function(){discardPending();toast('Customer removed. Coins/customer add aagala.')};
+}
+function enhanceLookup(){
+ var m=document.getElementById('v2CustLookupModal');
+ if(!m||m.classList.contains('hidden'))return;
+ var sh=m.querySelector('.v2-modal-sheet');if(!sh)return;
+ var phInp=sh.querySelector('#v2CustPhInp');
+ /* Name optional */
+ var nameInp=sh.querySelector('#v2NcName');
+ if(nameInp){nameInp.removeAttribute('required');nameInp.placeholder='Customer Name (optional)'}
+ var submitBtn=sh.querySelector('#v2NewCustForm button[type="submit"]');
+ if(submitBtn){var _bt=billModalOpen()?'Attach to Bill':'Add Customer';if(submitBtn.textContent!==_bt)submitBtn.textContent=_bt}
+ /* Blank name display */
+ sh.querySelectorAll('.v2-card b').forEach(function(b){if(!b.textContent.trim())b.textContent='Customer'});
+ if(!phInp)return;
+ phInp.setAttribute('inputmode','tel');phInp.setAttribute('autocomplete','off');
+ var typed=phInp.value||'';
+ var rel=relatedNumbers(getCustomers(),typed);
+ var sig=typed+'|'+rel.map(function(c){return c.phone+':'+num(c.coins_balance,0)}).join(',');
+ var old=sh.querySelector('#v96CustSuggest');
+ if(old&&old.getAttribute('data-v96-sig')===sig)return;
+ if(old)old.remove();
+ /* Exact full number already hit card-la varum; suggestions typing time-la related numbers. */
+ if(!rel.length)return;
+ var box=document.createElement('div');box.id='v96CustSuggest';box.setAttribute('data-v96-sig',sig);
+ box.innerHTML=rel.map(function(c){
+  return '<button type="button" class="v96-sug" data-v96-phone="'+esc(c.phone)+'"><span><b>'+esc(displayName(c))+'</b><br><small>'+esc(c.phone)+'</small></span><span>🪙 '+num(c.coins_balance,0)+' coins</span></button>';
+ }).join('');
+ phInp.parentNode.insertBefore(box,phInp.nextSibling);
+ box.querySelectorAll('[data-v96-phone]').forEach(function(btn){
+  btn.onclick=function(){
+   var inp=sh.querySelector('#v2CustPhInp');if(!inp)return;
+   inp.value=btn.getAttribute('data-v96-phone')||'';
+   inp.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+ });
+}
+function enhanceCustomerBook(){
+ var sec=document.getElementById('v2CustomerBookSec');
+ if(!sec||sec.classList.contains('hidden'))return;
+ var custs=getCustomers();
+ var cards=sec.querySelectorAll('.v2-grid > .v2-card');
+ cards.forEach(function(card,i){
+  var c=custs[i];if(!c)return;
+  var nameEl=card.querySelector('b');
+  if(nameEl&&!nameEl.textContent.trim())nameEl.textContent='Customer';
+  if(card.querySelector('.v96-del-btn'))return;
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='v96-del-btn';btn.textContent='🗑 Delete Customer';
+  btn.onclick=function(){
+   if(!confirm('Delete '+displayName(c)+' ('+c.phone+') from Customer Book?'))return;
+   saveCustomers(getCustomers().filter(function(x){return String(x.id)!==String(c.id)&&digits(x.phone)!==digits(c.phone)}));
+   if(pendingCustomer&&digits(pendingCustomer.phone)===digits(c.phone))discardPending();
+   toast('Customer deleted.');
+   if(typeof window.v2RenderCustomerBook==='function')window.v2RenderCustomerBook();
+   setTimeout(enhanceCustomerBook,60);
+  };
+  card.appendChild(btn);
+ });
+}
+function enhance(){enhanceLookup();enhanceCustomerBook();injectPendingChip()}
+/* New customer form: bill context-la save pannaadhu, pending mattum.
+   Direct Customer Book-la explicit Add-na odane save. Name optional rendu-la-yum. */
+document.addEventListener('submit',function(ev){
+ var form=ev.target;
+ if(!form||form.id!=='v2NewCustForm')return;
+ ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+ var sh=form.closest('.v2-modal-sheet')||document;
+ var phInp=sh.querySelector('#v2CustPhInp');
+ var phone=String(phInp&&phInp.value||'').trim();
+ if(digits(phone).length<6){toast('Enter phone number.');return}
+ var nameEl=sh.querySelector('#v2NcName');
+ var cityEl=sh.querySelector('#v2NcCity');
+ var rec={id:'CUST-'+Date.now(),name:String(nameEl&&nameEl.value||'').trim(),phone:phone,city:String(cityEl&&cityEl.value||'').trim(),coins_balance:0,total_orders:0,total_spent:0,history:[]};
+ var m=document.getElementById('v2CustLookupModal');
+ if(billModalOpen()){
+  pendingCustomer=rec;
+  if(m)m.classList.add('hidden');
+  injectPendingChip();
+  toast('Customer attached. Paid Confirm apram Customer Book-la add aagum.');
+ }else{
+  var arr=getCustomers();
+  if(!arr.some(function(c){return digits(c.phone)===digits(phone)})){arr.unshift(rec);saveCustomers(arr)}
+  if(m)m.classList.add('hidden');
+  toast('Customer added!');
+  if(typeof window.v2RenderCustomerBook==='function')window.v2RenderCustomerBook();
+  setTimeout(enhanceCustomerBook,60);
+ }
+},true);
+/* Go to Bill close/cancel: pending customer add aagadhu, coins deduct aagadhu.
+   Existing customer coins-um original flow-la Paid Confirm-la mattum deduct aagum. */
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ var m=document.getElementById('v2GoToBillModal');
+ if(m&&billModalOpen()&&(t===m||t.closest('#v2GoToBillModal [data-m-close]'))){
+  if(pendingCustomer){discardPending();toast('Bill closed. Customer/coins add aagala.')}
+ }
+},true);
+/* Paid Confirm watch: bill success (new sale) aanapram mattum pending commit.
+   Stock popup Cancel / bill fail / close-na commit aagadhu. */
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ var btn=t.closest('#v2GoToBillModal [data-gtb-act="pay"]');
+ if(!btn||!pendingCustomer)return;
+ var u=getUser();
+ var beforeIds={};
+ ((u&&u.sales)||[]).forEach(function(s){beforeIds[String(s.id)]=1});
+ var pending=pendingCustomer;
+ if(payWatch)clearInterval(payWatch);
+ var tries=0;
+ payWatch=setInterval(function(){
+  tries++;
+  var uu=getUser();
+  var sale=((uu&&uu.sales)||[]).find(function(s){return !beforeIds[String(s.id)]});
+  if(sale){
+   clearInterval(payWatch);payWatch=null;
+   if(pendingCustomer===pending){
+    var rules=readJson(K_LOYALTY,{spend_per_coin:10,coins_for_rupee:150,rupee_value:50});
+    var out=commitPending(getCustomers(),pending,sale,rules);
+    saveCustomers(out.customers);
+    pendingCustomer=null;
+    try{if(typeof window.saveUser==='function')window.saveUser();else if(typeof window.saveUserSafe==='function')window.saveUserSafe()}catch(_){}
+    toast('Customer Book-la add aachu · +'+out.earned+' coins');
+    if(typeof window.v2RenderCustomerBook==='function')try{window.v2RenderCustomerBook()}catch(_){}
+   }
+   return;
+  }
+  if(tries>40){clearInterval(payWatch);payWatch=null}
+ },100);
+},true);
+var observer=null;
+try{
+ observer=new MutationObserver(function(){enhance()});
+ observer.observe(document.body,{childList:true,subtree:true});
+}catch(_){}
+enhance();
+var tries=0,iv=setInterval(function(){enhance();if(++tries>30)clearInterval(iv)},500);
+window.__v96Test={relatedNumbers:relatedNumbers,commitPending:commitPending,earnedCoins:earnedCoins,getPending:function(){return pendingCustomer},setPending:function(p){pendingCustomer=p},discardPending:discardPending,enhance:enhance};
+})();
+</script>
+
 </body>
 
 </html>
