@@ -4308,5 +4308,22 @@ document.querySelectorAll('main section,main [data-view],.st-scene,.lineup,.marq
 }catch(e){}
 })();
 </script>
+
+<style id="vbkTouchPremium20261230">
+/* Phone touch: premium smooth ripple + gentle spring press, transform/opacity only */
+@media(max-width:900px){
+  a,button,[role="button"],summary,.card,.g-card,.scene-card,.dl-card,.tab-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .vbk-touch-target{transition:transform .3s cubic-bezier(.22,1.25,.36,1)!important}
+  .vbk-pressing,a:active,button:active,[role="button"]:active,summary:active{transform:scale(.97)!important;filter:none!important;transition-duration:.09s!important}
+  .card:active,.g-card:active,.scene-card:active,.dl-card:active{transform:scale(.985)!important}
+  nav a:active,nav button:active,.tab-btn:active{transform:scale(.94)!important;filter:none!important}
+  .vbk-tapped{box-shadow:0 0 0 1.5px rgba(46,229,157,.55),0 10px 26px -14px rgba(46,229,157,.6)!important;transition:transform .3s cubic-bezier(.22,1.25,.36,1),box-shadow .45s ease!important}
+  .vbk-touch-ripple{background:radial-gradient(circle,rgba(255,255,255,.75) 0%,rgba(110,231,183,.5) 38%,rgba(253,230,138,.18) 66%,transparent 76%);animation:vbkTouchBloomP .68s cubic-bezier(.22,1,.36,1) forwards}
+  .vbk-touch-ring{border-width:1.5px;border-color:rgba(253,230,138,.85);box-shadow:0 0 12px rgba(46,229,157,.45);animation:vbkTouchRingP .62s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes vbkTouchBloomP{0%{transform:translate3d(0,0,0) scale(.3);opacity:.95}45%{opacity:.55}100%{transform:translate3d(0,0,0) scale(5.2);opacity:0}}
+  @keyframes vbkTouchRingP{0%{transform:translate3d(0,0,0) scale(.35);opacity:1}65%{opacity:.45}100%{transform:translate3d(0,0,0) scale(3.9);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.vbk-touch-ripple,.vbk-touch-ring{display:none!important}.vbk-pressing,a:active,button:active{transform:none!important}}
+</style>
 </body>
 </html>
