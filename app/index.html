@@ -66702,6 +66702,113 @@ setInterval(tick,900);
 })();
 </script>
 
+<!-- V100 ONLY: VTeam name theriyura mari, realistic chain tab box suthi, animation nalla. Vera thodala. -->
+<style id="v100-vteam-name-chain">
+/* Name plate sits above the chains so "VTeam" always reads clear,
+   while the chains wrap around the whole tab box like a real padlock chain. */
+#btnVTeamMode.v86-vteam-locked,#btnVTeamMode.v86-unlocking{overflow:visible!important;color:#ffffff!important}
+#btnVTeamMode .v100-label{position:relative;z-index:12;display:inline-block;padding:2px 10px;border-radius:999px;background:linear-gradient(145deg,rgba(2,6,23,.92),rgba(15,23,42,.88));border:1px solid rgba(245,208,118,.75);color:#ffffff!important;font-size:12.5px;font-weight:1000;letter-spacing:.4px;text-shadow:0 1px 2px #000,0 0 8px rgba(245,208,118,.55);box-shadow:0 3px 8px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.25);pointer-events:none;white-space:nowrap}
+#btnVTeamMode.v86-vteam-locked .v86-lock-wrap,#btnVTeamMode.v86-unlocking .v86-lock-wrap{overflow:visible!important;inset:-7px -9px!important;z-index:8!important}
+/* Top and bottom runs of the wrap-around chain, slight sag like real chain. */
+#btnVTeamMode.v86-vteam-locked .v86-chain-a{top:0!important;animation:v100ChainTop 2.8s ease-in-out infinite!important}
+#btnVTeamMode.v86-vteam-locked .v86-chain-b{top:auto!important;bottom:0!important;animation:v100ChainBottom 2.8s ease-in-out infinite!important}
+@keyframes v100ChainTop{0%,100%{transform:translateY(-3px) rotate(-1.6deg) rotateX(10deg)}50%{transform:translateY(-1px) rotate(-.6deg) rotateX(16deg)}}
+@keyframes v100ChainBottom{0%,100%{transform:translateY(3px) rotate(1.6deg) rotateX(-10deg)}50%{transform:translateY(1px) rotate(.6deg) rotateX(-16deg)}}
+/* Side runs connect top and bottom so the chain truly wraps the box. */
+#btnVTeamMode .v100-chain-side{position:absolute;top:2px;bottom:2px;width:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.9))}
+#btnVTeamMode .v100-chain-left{left:-3px;animation:v100ChainLeft 2.8s ease-in-out infinite}
+#btnVTeamMode .v100-chain-right{right:-3px;animation:v100ChainRight 2.8s ease-in-out infinite}
+#btnVTeamMode .v100-chain-side .v86-link{margin:-4px 0!important}
+#btnVTeamMode .v100-chain-side .v86-link:nth-child(odd){width:13px!important;height:21px!important;transform:rotate(6deg)!important}
+#btnVTeamMode .v100-chain-side .v86-link:nth-child(even){width:19px!important;height:12px!important;transform:rotate(-6deg)!important}
+@keyframes v100ChainLeft{0%,100%{transform:translateX(0) rotateY(12deg)}50%{transform:translateX(1.5px) rotateY(-8deg)}}
+@keyframes v100ChainRight{0%,100%{transform:translateX(0) rotateY(-12deg)}50%{transform:translateX(-1.5px) rotateY(8deg)}}
+/* Padlock hangs at the right corner, off the name. */
+#btnVTeamMode.v86-vteam-locked .v86-padlock{left:auto!important;right:-6px!important;top:50%!important;width:27px!important;height:23px!important;animation:v100LockHang 2.8s ease-in-out infinite!important;z-index:11!important}
+#btnVTeamMode.v86-vteam-locked .v86-shackle{left:5px!important;top:-13px!important;width:17px!important;height:17px!important;border-width:4.5px!important}
+#btnVTeamMode.v86-vteam-locked .v86-keyhole{top:6px!important;width:7px!important;height:7px!important}
+@keyframes v100LockHang{0%,100%{transform:translateY(-42%) rotate(-7deg) rotateY(-16deg)}50%{transform:translateY(-52%) rotate(6deg) rotateY(16deg)}}
+/* LOCKED badge tucks under the padlock corner, clear of the name. */
+#btnVTeamMode.v86-vteam-locked::after{left:auto!important;right:-4px!important;bottom:-9px!important;transform:none!important;z-index:13!important}
+#btnVTeamMode.v86-unlocking .v86-chain-a{animation:v100ChainBreakTop .85s cubic-bezier(.2,.7,.3,1) forwards!important}
+#btnVTeamMode.v86-unlocking .v86-chain-b{animation:v100ChainBreakBottom .85s cubic-bezier(.2,.7,.3,1) forwards!important}
+#btnVTeamMode.v86-unlocking .v100-chain-left{animation:v100ChainBreakLeft .85s cubic-bezier(.2,.7,.3,1) forwards!important}
+#btnVTeamMode.v86-unlocking .v100-chain-right{animation:v100ChainBreakRight .85s cubic-bezier(.2,.7,.3,1) forwards!important}
+#btnVTeamMode.v86-unlocking .v86-padlock{animation:v100LockDrop .85s ease-in forwards!important}
+@keyframes v100ChainBreakTop{35%{opacity:1}to{transform:translate(-30%,-26px) rotate(-24deg) rotateY(75deg);opacity:0}}
+@keyframes v100ChainBreakBottom{35%{opacity:1}to{transform:translate(30%,26px) rotate(24deg) rotateY(-75deg);opacity:0}}
+@keyframes v100ChainBreakLeft{35%{opacity:1}to{transform:translate(-26px,14px) rotate(-30deg);opacity:0}}
+@keyframes v100ChainBreakRight{35%{opacity:1}to{transform:translate(26px,14px) rotate(30deg);opacity:0}}
+@keyframes v100LockDrop{40%{transform:translateY(-68%) rotate(10deg) scale(1.15);opacity:1}to{transform:translateY(26px) rotate(38deg) scale(.7);opacity:0}}
+@media (max-width:480px){
+#btnVTeamMode .v100-label{font-size:11.5px;padding:2px 8px}
+#btnVTeamMode.v86-vteam-locked .v86-padlock{width:24px!important;height:20px!important;right:-5px!important}
+#btnVTeamMode .v100-chain-side{width:15px}
+#btnVTeamMode .v100-chain-side .v86-link:nth-child(odd){width:11px!important;height:17px!important}
+#btnVTeamMode .v100-chain-side .v86-link:nth-child(even){width:15px!important;height:10px!important}
+}
+@media (prefers-reduced-motion:reduce){#btnVTeamMode.v86-vteam-locked .v86-chain,#btnVTeamMode .v100-chain-side,#btnVTeamMode.v86-vteam-locked .v86-padlock{animation-duration:6s!important}}
+</style>
+<script id="v100-vteam-name-chain-js">
+(function(){
+'use strict';
+var applying=false;
+function label(btn){
+ if(btn.querySelector('.v100-label'))return;
+ for(var i=0;i<btn.childNodes.length;i++){
+  var n=btn.childNodes[i];
+  if(n.nodeType===3&&/VTeam/.test(n.nodeValue)){
+   var s=document.createElement('span');s.className='v100-label';
+   s.textContent=n.nodeValue.trim();
+   btn.replaceChild(s,n);return;
+  }
+ }
+}
+function sides(btn){
+ var wrap=btn.querySelector('.v86-lock-wrap');if(!wrap)return 0;
+ var total=0;
+ ['v100-chain-left','v100-chain-right'].forEach(function(cls){
+  var side=wrap.querySelector('.'+cls);
+  if(!side){
+   side=document.createElement('span');
+   side.className='v100-chain-side '+cls;
+   side.setAttribute('aria-hidden','true');
+   wrap.appendChild(side);
+  }
+  var links=side.querySelectorAll('.v86-link');
+  total+=links.length;
+  if(links.length>=4)return;
+  applying=true;
+  try{
+   for(var i=links.length;i<4;i++){
+    var link=document.createElement('i');link.className='v86-link';
+    side.appendChild(link);total++;
+   }
+  }finally{applying=false}
+ });
+ return total;
+}
+function apply(){
+ var btn=document.getElementById('btnVTeamMode');if(!btn)return 0;
+ label(btn);
+ return sides(btn);
+}
+function watch(){
+ var btn=document.getElementById('btnVTeamMode');
+ if(!btn||btn.getAttribute('data-v100-chain')==='1')return;
+ btn.setAttribute('data-v100-chain','1');
+ if(window.MutationObserver){
+  new MutationObserver(function(){if(!applying)apply()})
+   .observe(btn,{childList:true,subtree:true});
+ }
+}
+window.__v100Test={apply:apply,sideLinks:4};
+function tick(){watch();apply()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,900);
+})();
+</script>
+
 </body>
 
 </html>
