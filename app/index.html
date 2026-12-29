@@ -64737,6 +64737,206 @@ window.__v86Test={isAllowed:isAllowed,parseAccess:parseAccess,applyLock:applyLoc
 })();
 </script>
 
+<!-- V87 India GST category system: A-Z shop categories, name -> category+GST auto, all update paths, Add Category -->
+<style>
+.v87-addcat{margin-top:6px;padding:7px 10px;border-radius:10px;border:1.5px dashed rgba(52,211,153,.7);background:rgba(6,78,59,.85);color:#a7f3d0;font-size:11px;font-weight:900;cursor:pointer}
+.v87-gst-note{font-size:10px;font-weight:800;color:#34d399;margin-top:4px}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__v87GstCat)return;
+/* India GST slabs (GST 2.0): 0 exempt, 5 merit/essentials, 18 standard, 40 de-merit, 3 jewellery.
+   Category default GST; product name keywords auto-select category + GST. Editable per product. */
+var CATALOG=[
+['Fruits & Vegetables',0,'apple,banana,mango,orange,grapes,papaya,pineapple,watermelon,lemon,tomato,onion,potato,carrot,beans,cabbage,cauliflower,brinjal,lady finger,okra,chilli,ginger,garlic,curry leaves,coriander,mint,spinach,vegetable,fruit,pazh,kaikari,vazhai,thakkali,vengayam,urulai'],
+['Grains & Pulses',0,'rice,ponni rice,basmati,wheat,atta,maida,rava,sooji,dal,paruppu,toor,moong,chana,urad,rajma,soya chunks,millet,ragi,jowar,bajra,oats,quinoa,arisi,godhumai'],
+['Dairy & Eggs',5,'milk,curd,yogurt,paneer,cheese,butter,ghee,cream,lassi,buttermilk,egg,eggs,paal,thayir,nei,mutai'],
+['Bakery & Bread',5,'bread,bun,cake,pastry,biscuit,cookie,rusk,puff,roti,parotta,chapati,pizza base'],
+['Snacks & Namkeen',5,'chips,namkeen,mixture,sev,bhujia,popcorn,peanuts,groundnut,cashew,almond,badam,walnut,raisin,dates,dry fruits,kurkure,lays'],
+['Sweets & Chocolate',5,'sweet,laddu,jalebi,mysore pak,chocolate,candy,toffee,ice cream,icecream,kulfi,falooda'],
+['Beverages',5,'tea,coffee,juice,horlicks,boost,complan,bournvita,malt,drink,sharbat,syrup,energy drink'],
+['Soft Drinks',40,'coke,coca cola,pepsi,sprite,fanta,mirinda,7up,7 up,soda,carbonated,cola'],
+['Grocery & Staples',5,'sugar,jaggery,salt,oil,gingelly,sunflower oil,groundnut oil,coconut oil,vanaspati,tamarind,vinegar,baking soda,yeast,vermicelli,noodles,pasta,macaroni,poha,aval,sabudana,javvarisi'],
+['Spices & Masala',5,'turmeric,manjal,chilli powder,pepper,milagu,cumin,jeera,mustard,kadugu,fenugreek,vendhayam,cardamom,elakkai,clove,cinnamon,masala,garam masala,sambar powder,rasam powder,asafoetida,perungayam,ajwain,omam,fennel,sombu,coriander powder'],
+['Meat & Poultry',0,'chicken,mutton,goat,beef,pork,duck,turkey,kozhi,aadu,meat'],
+['Seafood',5,'fish,prawn,shrimp,crab,squid,meen,eral,nandu,karuvadu,dry fish'],
+['Frozen Foods',5,'frozen,french fries,nuggets,sausage,salami,kebab,paratha frozen'],
+['Ready Meals & Restaurant',5,'chicken biryani,mutton biryani,biryani,fried rice,meals,sambar rice,curd rice,lemon rice,idli,dosa,vada,pongal,upma,poori,meal,food parcel,tiffin'],
+['Personal Care',5,'soap,shampoo,toothpaste,toothbrush,face wash,hair oil,body lotion,talcum,powder,deodorant,perfume,razor,shaving, sanitary pad,diaper,tissue,hand wash,sanitizer'],
+['Cosmetics & Beauty',18,'lipstick,foundation,makeup,kajal,eyeliner,nail polish,hair colour,hair color,bleach,facial,cream beauty,serum'],
+['Cleaning & Household',18,'detergent,washing powder,dishwash,phenyl,floor cleaner,toilet cleaner,bleach liquid,mosquito,hit,good knight,matchbox,candle,agarbatti,incense,camphor,karpooram,broom,mop,dustbin,garbage bag'],
+['Kitchen & Home',18,'cooker,kadai,tava,pan,plate,tumbler,glass,spoon,knife,cutting board,container,bottle,flask,bucket,mug,stool,chair,table,bed,mattress,pillow,blanket,curtain,towel,bedsheet'],
+['Medicines',5,'tablet,capsule,syrup medicine,paracetamol,dolo,crocin,antibiotic,ointment,bandage,cotton medical,glucose,ors,vitamin,medicine,marundhu'],
+['Medical & Surgical',5,'syringe,glove mask,mask,thermometer,bp monitor,glucometer,nebulizer,wheelchair,walker,hearing aid,spectacle,contact lens'],
+['Ayurveda & Herbal',5,'ayurveda,herbal,siddha,homeopathy,chyawanprash,ashwagandha,triphala'],
+['Clothing (Dress)',5,'shirt,pant,tshirt,t-shirt,saree,sari,chudidar,salwar,kurti,kurta,jeans,shorts,innerwear,vest,underwear,bra,petticoat,nightie,frock,dress,uniform,lungi,dhoti,towel dress,leggings,top dress'],
+['Footwear',5,'shoe,shoes,sandal,slipper,chappal,boot,sneaker,seruppu'],
+['Bags & Luggage',18,'bag,handbag,backpack,suitcase,trolley,wallet,purse,briefcase'],
+['Jewellery & Gold',3,'gold,silver,jewellery,jewelry,necklace,chain gold,bangle,ring gold,earring,anklet,thangam,velli'],
+['Watches & Accessories',18,'watch,sunglasses,belt,cap,hat,umbrella,gloves fashion,scarf'],
+['Electronics',18,'tv,television,fridge,refrigerator,washing machine,ac,air conditioner,fan,cooler,mixer,grinder,microwave,oven,induction,geyser,iron box,water purifier,ro purifier'],
+['Mobile & Computers',18,'mobile,phone,smartphone,laptop,computer,tablet,charger,cable,earphone,headphone,speaker,keyboard,mouse,monitor,printer,pendrive,hard disk,memory card,sim'],
+['Electrical & Lighting',18,'bulb,led,tube light,wire,switch,socket,mcb,extension board,battery,inverter,ups,solar'],
+['Hardware & Tools',18,'hammer,screwdriver,drill,nail,screw,bolt,nut,lock,hinge,tape measure,paint brush,tool'],
+['Paint & Building',18,'paint,primer,putty,cement,sand,brick,tiles,plywood,laminate,adhesive,fevicol,waterproof'],
+['Plumbing & Sanitary',18,'pipe,tap,faucet,shower,toilet,commode,wash basin,sink,valve,flush'],
+['Stationery & Books',5,'notebook,pen,pencil,eraser,sharpener,scale ruler,book,register,file folder,paper,a4,chart,marker,sketch,colour pencil,crayon,glue stick'],
+['Toys & Games',5,'toy,toys,doll,car toy,balloon,puzzle,board game,cricket bat,football,tennis,shuttle,badminton'],
+['Sports & Fitness',18,'dumbbell,treadmill,yoga mat,cycle,bicycle,helmet,gloves gym,protein powder,whey'],
+['Baby Products',5,'baby food,cerelac,baby soap,baby oil,feeding bottle,diaper baby,pram,stroller'],
+['Pet Supplies',5,'pet food,dog food,cat food,pedigree,whiskas,fish food,bird seed'],
+['Agriculture & Garden',5,'seed,seeds,fertilizer,urea,manure,pesticide,insecticide,plant,pot garden,garden hose,sprayer'],
+['Auto & Vehicle',18,'tyre,tire,engine oil,motor oil,car shampoo,helmet bike,bike parts,car parts,brake,clutch,spark plug'],
+['Tobacco & Pan Masala',40,'cigarette,beedi,tobacco,pan masala,gutka,hookah'],
+['Flowers & Pooja',0,'flower,rose,jasmine,malli,marigold,garland,pooja,vilakku,deepam,turmeric pooja,kumkum,vibhuti'],
+['Other',18,'']
+];
+var LS='vbk_custom_categories_v87';
+function norm(s){return ' '+String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()+' '}
+function customCats(){try{var a=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}}
+function allCats(){return customCats().map(function(c){return[c.name,Number(c.gst)||0,(c.keywords||c.name.toLowerCase())]}).concat(CATALOG)}
+function gstForCategory(cat){var c=allCats().find(function(x){return x[0].toLowerCase()===String(cat||'').toLowerCase()});return c?c[1]:null}
+function detect(name){
+ var n=norm(name);if(n.trim().length<2)return null;
+ var best=null,bestScore=0;
+ allCats().forEach(function(c){
+  String(c[2]||'').split(',').forEach(function(kw){
+   kw=kw.trim();if(!kw)return;
+   var k=norm(kw);
+   if(n.indexOf(k)>=0||n.indexOf(' '+kw.toLowerCase())>=0){
+    var score=kw.length+(k.trim().indexOf(' ')>=0?10:0);
+    if(score>bestScore){bestScore=score;best={category:c[0],gst:c[1],keyword:kw}}
+   }
+  });
+ });
+ return best;
+}
+function user(){try{return window.currentUser||null}catch(_){return null}}
+function normalizeProduct(p){
+ if(!p||!p.name)return false;
+ var changed=false;
+ var det=detect(p.name);
+ var catMissing=!p.category||/^(other|general|grocery)$/i.test(String(p.category).trim());
+ if(det&&catMissing&&det.category!=='Other'){p.category=det.category;changed=true}
+ var gstMissing=(p.gstPct==null&&p.gst_pct==null&&p.gstPercent==null&&p.gst==null)||p.gstPct==='';
+ if(gstMissing){
+  var g=null;
+  if(det)g=det.gst; else g=gstForCategory(p.category);
+  if(g==null)g=18;
+  /* Clothing/footwear above Rs.2500 -> 18% */
+  if(/clothing|footwear/i.test(p.category||'')&&Number(p.sell||p.normalRate||0)>2500)g=18;
+  p.gstPct=g;p.gst_pct=g;p.gstPercent=g;changed=true;
+ }
+ return changed;
+}
+function normalizeProducts(){
+ var u=user();if(!u||!Array.isArray(u.products))return 0;
+ var n=0;u.products.forEach(function(p){if(normalizeProduct(p))n++});
+ return n;
+}
+function populateSelect(sel){
+ if(!sel||sel.dataset.v87Done)return;
+ var cur=sel.value;
+ var first=sel.querySelector('option[value=""],option[value="All"],option[value="all"]');
+ sel.innerHTML='';
+ if(first)sel.appendChild(first);
+ allCats().forEach(function(c){
+  var o=document.createElement('option');o.value=c[0];o.textContent=c[0]+' — GST '+c[1]+'%';o.dataset.gst=c[1];sel.appendChild(o);
+ });
+ if(cur){sel.value=cur;if(sel.value!==cur){var o2=document.createElement('option');o2.value=cur;o2.textContent=cur;sel.appendChild(o2);sel.value=cur}}
+ sel.dataset.v87Done='1';
+}
+function gstInputFor(sel){
+ var map={newProdCategory:'newProdGstPct',editStkCat:'editStkGstPct',looseCategorySel:'looseGstPct'};
+ var id=map[sel.id];if(!id)return null;
+ var el=document.getElementById(id);
+ if(!el){
+  el=document.createElement('input');el.id=id;el.type='number';el.step='any';el.min='0';el.max='100';
+  el.placeholder='GST % (auto)';el.className=sel.className;el.style.marginTop='6px';
+  sel.parentNode.insertBefore(el,sel.nextSibling);
+ }
+ return el;
+}
+function setFormGst(sel,gst){
+ var el=gstInputFor(sel);if(el&&gst!=null)el.value=gst;
+ var note=sel.parentNode&&sel.parentNode.querySelector('.v87-gst-note[data-for="'+sel.id+'"]');
+ if(!note&&sel.parentNode){note=document.createElement('div');note.className='v87-gst-note';note.dataset.for=sel.id;sel.parentNode.appendChild(note)}
+ if(note)note.textContent=gst!=null?('GST '+gst+'% auto (India slab) — change panna mudiyum'):'';
+}
+function addCategory(sel){
+ var name=(prompt('New Category name:')||'').trim();if(!name)return null;
+ var det=detect(name);
+ var gstStr=prompt('GST % for "'+name+'" (0 / 5 / 18 / 40):',String(det?det.gst:5));
+ if(gstStr==null)return null;
+ var gst=Math.max(0,Math.min(100,Number(gstStr)||0));
+ var list=customCats().filter(function(c){return c.name.toLowerCase()!==name.toLowerCase()});
+ list.push({name:name,gst:gst,keywords:name.toLowerCase()});
+ try{localStorage.setItem(LS,JSON.stringify(list))}catch(_){}
+ var u=user();if(u)u.customCategories=list;
+ document.querySelectorAll('select').forEach(function(s){delete s.dataset.v87Done});
+ ensureForms();
+ if(sel){sel.value=name;sel.dataset.v87Manual='1';setFormGst(sel,gst)}
+ /* Indha category products-ku GST update */
+ var u2=user();
+ if(u2&&Array.isArray(u2.products)){u2.products.forEach(function(p){
+   if(String(p.category||'').toLowerCase()===name.toLowerCase()||norm(p.name).indexOf(norm(name))>=0){
+     p.category=name;p.gstPct=gst;p.gst_pct=gst;p.gstPercent=gst;
+   }});
+   if(typeof window.saveUser==='function')try{window.saveUser()}catch(_){}
+ }
+ if(typeof window.showVbkToast==='function')window.showVbkToast('Category "'+name+'" added — GST '+gst+'%','success');
+ return {name:name,gst:gst};
+}
+function wireForm(nameId,selId){
+ var nameEl=document.getElementById(nameId),sel=document.getElementById(selId);
+ if(!sel)return;
+ populateSelect(sel);gstInputFor(sel);
+ if(!sel.dataset.v87Wired){
+  sel.dataset.v87Wired='1';
+  sel.addEventListener('change',function(){sel.dataset.v87Manual='1';setFormGst(sel,gstForCategory(sel.value))});
+  if(selId==='newProdCategory'||selId==='editStkCat'){
+   var b=document.createElement('button');b.type='button';b.className='v87-addcat';b.textContent='+ Add Category';
+   b.onclick=function(){addCategory(sel)};
+   sel.parentNode.insertBefore(b,sel.nextSibling);
+  }
+ }
+ if(nameEl&&!nameEl.dataset.v87Wired){
+  nameEl.dataset.v87Wired='1';
+  nameEl.addEventListener('input',function(){
+   if(!nameEl.value.trim()){delete sel.dataset.v87Manual;return}
+   if(sel.dataset.v87Manual)return;
+   var det=detect(nameEl.value);
+   if(det){sel.value=det.category;setFormGst(sel,det.gst)}
+  });
+ }
+}
+function ensureForms(){
+ wireForm('newProdName','newProdCategory');
+ wireForm('editStkName','editStkCat');
+ wireForm('looseCustomName','looseCategorySel');
+ ['offProdCat'].forEach(function(id){var s=document.getElementById(id);if(s)populateSelect(s)});
+}
+function wrapSave(){
+ if(typeof window.saveUser==='function'&&!window.saveUser._v87){
+  var orig=window.saveUser;
+  window.saveUser=function(){try{normalizeProducts()}catch(_){}return orig.apply(this,arguments)};
+  window.saveUser._v87=true;
+ }
+}
+function tick(){ensureForms();wrapSave();normalizeProducts()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+var qt=null;
+new MutationObserver(function(){clearTimeout(qt);qt=setTimeout(ensureForms,250)}).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener('storage',function(){setTimeout(tick,100)});
+window.addEventListener('vbk:products-updated',function(){setTimeout(tick,50)});
+setInterval(tick,2000);
+window.vbkDetectCategoryGst=detect;
+window.vbkAddCategory=function(){return addCategory(document.getElementById('newProdCategory'))};
+window.__v87Test={detect:detect,catalog:CATALOG,gstForCategory:gstForCategory,normalizeProduct:normalizeProduct,normalizeProducts:normalizeProducts,addCategory:addCategory,customCats:customCats};
+})();
+</script>
+
 </body>
 
 </html>
