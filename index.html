@@ -4373,7 +4373,9 @@ document.querySelectorAll('main section,main [data-view],.st-scene,.lineup,.marq
 <style id="vbkTouchPremium20261230">
 /* Phone touch: premium smooth ripple + gentle spring press, transform/opacity only */
 @media(max-width:900px){
+  .touch-glow{display:none!important}
   a,button,[role="button"],summary,.btn,.tab-btn,.card,.g-card,.scene-card,.dl-card{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  button,.btn,.tab-btn,[role="button"]{-webkit-user-select:none;user-select:none}
   a,button,[role="button"],summary,.btn,.tab-btn{transition:transform .3s cubic-bezier(.22,1.25,.36,1),box-shadow .45s ease!important}
   .card,.g-card,.scene-card,.dl-card{transition:transform .32s cubic-bezier(.22,1.18,.36,1),box-shadow .45s ease!important}
   .vbk-touch-target{transition:transform .3s cubic-bezier(.22,1.25,.36,1),box-shadow .45s ease!important}
@@ -4381,8 +4383,8 @@ document.querySelectorAll('main section,main [data-view],.st-scene,.lineup,.marq
   .card:active,.g-card:active,.scene-card:active,.dl-card:active{transform:scale(.986)!important}
   nav a:active,nav button:active,.tab-btn:active{transform:scale(.95)!important;filter:none!important}
   .vbk-tapped{box-shadow:0 0 0 1.5px rgba(46,229,157,.5),0 12px 28px -16px rgba(46,229,157,.55)!important}
-  .vbk-touch-ripple{background:radial-gradient(circle,rgba(255,255,255,.72) 0%,rgba(110,231,183,.46) 38%,rgba(253,230,138,.16) 66%,transparent 76%);animation:vbkTouchBloomP .72s cubic-bezier(.22,1,.36,1) forwards}
-  .vbk-touch-ring{border-width:1.5px;border-color:rgba(253,230,138,.82);box-shadow:0 0 12px rgba(46,229,157,.42);animation:vbkTouchRingP .66s cubic-bezier(.22,1,.36,1) forwards}
+  .vbk-touch-ripple{background:radial-gradient(circle,rgba(255,255,255,.62) 0%,rgba(110,231,183,.38) 38%,rgba(253,230,138,.16) 66%,transparent 76%);animation:vbkTouchBloomP .72s cubic-bezier(.22,1,.36,1) forwards}
+  .vbk-touch-ring{border-width:1.25px;border-color:rgba(253,230,138,.82);box-shadow:0 0 12px rgba(46,229,157,.42);animation:vbkTouchRingP .66s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes vbkTouchBloomP{0%{transform:translate3d(0,0,0) scale(.3);opacity:.9}45%{opacity:.5}100%{transform:translate3d(0,0,0) scale(5.6);opacity:0}}
   @keyframes vbkTouchRingP{0%{transform:translate3d(0,0,0) scale(.35);opacity:.95}65%{opacity:.42}100%{transform:translate3d(0,0,0) scale(4.2);opacity:0}}
 }
