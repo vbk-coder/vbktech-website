@@ -65945,6 +65945,138 @@ window.__v92Test={headers:HEADERS,normalizeRow:normalizeRow,buildExportRows:buil
 })();
 </script>
 
+<!-- V93 ONLY: Stocks&Billing Edit button normal Stocks edit mari open work. Vera thodala. -->
+<style id="v93-fs-edit-open">
+#fsStocksGridList button.v93-fs-edit-btn{position:relative!important;z-index:3!important;pointer-events:auto!important;cursor:pointer!important;min-height:34px!important}
+#vbkEditStockModal.v93-open{display:flex!important;position:fixed!important;inset:0!important;z-index:99999!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important}
+#vbkEditStockModal.v93-open>div{pointer-events:auto!important}
+</style>
+<script id="v93-fs-edit-open-js">
+(function(){
+'use strict';
+if(window.__v93FsEdit)return;window.__v93FsEdit=true;
+function str(v){return v==null?'':String(v)}
+function product(pid){
+ var u=window.currentUser;
+ return u&&Array.isArray(u.products)?u.products.find(function(p){return String(p.id)===String(pid)}):null;
+}
+function setVal(id,v){var e=document.getElementById(id);if(e)e.value=v==null?'':v;return e}
+function ensureOption(sel,value){
+ if(!sel||!value)return;
+ var found=Array.prototype.some.call(sel.options,function(o){return o.value===value});
+ if(!found){var o=document.createElement('option');o.value=value;o.textContent=value;sel.appendChild(o)}
+ sel.value=value;
+}
+/* Normal Stocks edit modal-oda ella field-um product-la irundhu fill pannum.
+   Pazhaya open chain edhachum error-la ninnu modal hidden-laye irundhalum,
+   indha fallback normal edit mariye open pannidum. */
+function fillNormalEdit(p){
+ if(!p)return false;
+ setVal('editStkId',String(p.id));
+ setVal('editStkName',p.name||'');
+ var cat=p.category||'General';
+ try{if(typeof window.inferStockCategoryV59==='function')cat=window.inferStockCategoryV59(p)||cat}catch(_){}
+ ensureOption(document.getElementById('editStkCat'),cat);
+ var unit=p.unit||'pcs';
+ try{if(typeof window.getProductUnit==='function')unit=window.getProductUnit(p)||unit}catch(_){}
+ ensureOption(document.getElementById('editStkUnit'),unit);
+ setVal('editStkBuy',p.buy==null?0:p.buy);
+ setVal('editStkSell',p.sell==null?(p.price||0):p.sell);
+ setVal('editStkRatePerKg',Number(p.ratePerKg||0)>0?p.ratePerKg:(unit==='kg'?(p.sell||0):''));
+ setVal('editStkQty',p.stock==null?0:p.stock);
+ setVal('editStkSerial',str(p.serialNo).replace(/\|\|BC:[\s\S]*$/,'').trim());
+ setVal('editStkBarcode',str(p.barcode).trim());
+ return true;
+}
+function forceShow(pid){
+ var m=document.getElementById('vbkEditStockModal');
+ if(!m)return false;
+ var detail=document.getElementById('v94StockDetail');if(detail)detail.remove();
+ /* Fullscreen Stocks&Billing modal-oda stacking/ancestor prachanai varama
+    edit modal-a body kadaisiku kondu varum — normal Stocks-la open aagura
+    athe modal, athe fields, athe Save. */
+ if(m.parentElement!==document.body)document.body.appendChild(m);
+ var idEl=document.getElementById('editStkId');
+ if(!idEl||String(idEl.value)!==String(pid))fillNormalEdit(product(pid));
+ m.classList.remove('hidden');
+ m.classList.add('v93-open');
+ m.style.setProperty('display','flex','important');
+ m.style.setProperty('z-index','99999','important');
+ m.style.setProperty('pointer-events','auto','important');
+ var name=document.getElementById('editStkName');
+ if(name)setTimeout(function(){try{name.focus({preventScroll:true})}catch(_){try{name.focus()}catch(__){}}},60);
+ return true;
+}
+function openFsEdit(pid){
+ if(pid==null||pid==='')return false;
+ /* Mudhala pazhaya normal open chain (rates/photo/GST ellaam fill aagum),
+    apram forceShow — chain error aanalum modal open aagum. */
+ try{if(typeof window.openEditStockModal==='function')window.openEditStockModal(pid)}catch(_){}
+ return forceShow(pid);
+}
+function pidFromButton(btn){
+ var oc=btn.getAttribute('onclick')||'';
+ var m=oc.match(/openEditStockModal\(\s*'([^']*)'/)||oc.match(/openEditStockModal\(\s*"?([0-9]+(?:\.[0-9]+)?)/);
+ if(m)return m[1];
+ if(btn.dataset&&btn.dataset.v93EditId)return btn.dataset.v93EditId;
+ var card=btn.closest('#fsStocksGridList > *');
+ var add=card?card.querySelector('button[id^="fsAddBtn_"]'):null;
+ return add?add.id.replace('fsAddBtn_',''):null;
+}
+function tagEditButtons(){
+ var grid=document.getElementById('fsStocksGridList');if(!grid)return;
+ grid.querySelectorAll('button').forEach(function(btn){
+  var oc=btn.getAttribute('onclick')||'';
+  if(oc.indexOf('openEditStockModal')!==0&&!/edit/i.test(btn.textContent||''))return;
+  if(btn.id&&btn.id.indexOf('fsAddBtn_')===0)return;
+  btn.classList.add('v93-fs-edit-btn');
+  var pid=pidFromButton(btn);
+  if(pid)btn.dataset.v93EditId=pid;
+ });
+}
+/* Window capture: card-detail / pazhaya capture listener Edit click-a
+   block panna munnadiye pudichu, normal edit modal-a open pannum.
+   +Bill matrum matha ella button-um thodadhu. */
+window.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ var btn=t.closest('#fsStocksGridList button');
+ if(!btn)return;
+ var oc=btn.getAttribute('onclick')||'';
+ var isEdit=oc.indexOf('openEditStockModal')===0||btn.classList.contains('v93-fs-edit-btn')||
+   (/edit/i.test(btn.textContent||'')&&!(btn.id&&btn.id.indexOf('fsAddBtn_')===0));
+ if(!isEdit)return;
+ var pid=pidFromButton(btn);
+ if(pid==null||pid==='')return;
+ ev.preventDefault();ev.stopPropagation();
+ if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+ openFsEdit(pid);
+},true);
+/* Close/Save apram v93-open class-um inline display-um clear aaganum,
+   illana modal marubadiyum theriyum. */
+function wrapClose(){
+ if(typeof window.closeEditStockModal!=='function'||window.closeEditStockModal._v93)return;
+ var orig=window.closeEditStockModal;
+ var wrapped=function(){
+  var r=orig.apply(this,arguments);
+  var m=document.getElementById('vbkEditStockModal');
+  if(m){m.classList.remove('v93-open');m.classList.add('hidden');m.style.removeProperty('display')}
+  return r;
+ };
+ wrapped._v93=true;window.closeEditStockModal=wrapped;
+}
+function wrapRender(){
+ if(typeof window.renderFsAllStocksGrid!=='function'||window.renderFsAllStocksGrid._v93)return;
+ var orig=window.renderFsAllStocksGrid;
+ var wrapped=function(){var r=orig.apply(this,arguments);tagEditButtons();return r};
+ wrapped._v93=true;window.renderFsAllStocksGrid=wrapped;
+}
+function tick(){wrapClose();wrapRender();tagEditButtons()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+var tries=0,iv=setInterval(function(){tick();if(++tries>30)clearInterval(iv)},500);
+window.__v93Test={openFsEdit:openFsEdit,forceShow:forceShow,fillNormalEdit:fillNormalEdit,pidFromButton:pidFromButton,tagEditButtons:tagEditButtons};
+})();
+</script>
+
 </body>
 
 </html>
