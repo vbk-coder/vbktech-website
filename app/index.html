@@ -63303,6 +63303,76 @@ setInterval(removeBtns,900);
 window.__v77Test={removeBtns:removeBtns};
 })();
 </script>
+
+<!-- V78 ONLY: motha nalla odina car animation restore + login Help/name overlap alignment. Vera thodala. -->
+<style id="v78-css">
+/* Login: Help + brand name ore row, overlap illa, ella device-layum correct alignment */
+html body #authScreen{padding-top:max(28px,env(safe-area-inset-top))!important}
+html body #authScreen .vbk-login-hero{width:min(460px,100%)!important;margin:0 auto!important}
+html body #authScreen .vbk-login-hero-row{display:flex!important;position:static!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:0 2px!important}
+html body #authScreen .vbk-login-brand{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;text-align:left!important;flex:1 1 auto!important;min-width:0!important}
+html body #authScreen .vbk-login-logo-wrap{width:56px!important;height:56px!important;flex:0 0 56px!important;margin:0!important}
+html body #authScreen .vbk-login-brand>div:last-child{min-width:0!important;flex:1 1 auto!important}
+html body #authScreen #authBrandHeader{font-size:clamp(1.35rem,5vw,1.8rem)!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #authScreen .vbk-login-brand>div:last-child>div:last-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;letter-spacing:.18em!important}
+html body #authScreen .vbk-login-help{position:static!important;flex:0 0 auto!important;margin-left:auto!important;z-index:auto!important}
+html body #authScreen .vbk-login-help button{min-height:40px!important;padding:8px 14px!important;white-space:nowrap!important}
+@media(max-width:420px){
+html body #authScreen .vbk-login-hero-row{gap:8px!important}
+html body #authScreen .vbk-login-brand{gap:9px!important}
+html body #authScreen .vbk-login-logo-wrap{width:48px!important;height:48px!important;flex-basis:48px!important}
+html body #authScreen #authBrandHeader{font-size:1.22rem!important}
+html body #authScreen .vbk-login-help button{padding:7px 10px!important}
+}
+/* Car: motha nalla odina animation athe restore — move, wheels, rope, trailer, road */
+html body #vbkCarNoticeLane .v4-tow-track{will-change:transform!important;transform-style:preserve-3d!important;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))!important}
+html body #vbkCarNoticeLane .v5-car-wrap{animation:v78CarBob .5s ease-in-out infinite alternate!important;animation-play-state:running!important;transform-style:preserve-3d!important}
+@keyframes v78CarBob{from{transform:translateY(0) rotateY(-6deg) rotateZ(-.6deg)}to{transform:translateY(-2.5px) rotateY(6deg) rotateZ(.6deg)}}
+html body #vbkCarNoticeLane .v4-car-wheel,html body #vbkCarNoticeLane .v4-wheel-dot{transform-box:fill-box!important;transform-origin:center!important;animation:v78WheelSpin .4s linear infinite!important;animation-play-state:running!important}
+@keyframes v78WheelSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+html body #vbkCarNoticeLane .v4-rope-link{animation:v78RopeSway .6s ease-in-out infinite alternate!important;animation-play-state:running!important;transform-origin:right center!important}
+@keyframes v78RopeSway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+html body #vbkCarNoticeLane .v4-trailer-board{animation:v78TrailerSway .6s ease-in-out infinite alternate!important;animation-play-state:running!important;transform-origin:right center!important}
+@keyframes v78TrailerSway{from{transform:translateY(-1px) rotateZ(-1.2deg)}to{transform:translateY(-3.5px) rotateZ(1.2deg)}}
+html body #vbkCarNoticeLane .v4-road-dashes{animation:v78RoadMove .55s linear infinite!important;animation-play-state:running!important}
+@keyframes v78RoadMove{from{background-position-x:0}to{background-position-x:-34px}}
+html body #vbkCarNoticeLane:hover *,html body #vbkCarNoticeLane:active *{animation-play-state:running!important}
+/* Pazhaya low-stock car bar-um athe mari odanum, hover-la nikka kudathu */
+html body #v2LowStockCarBar .v2-car-track{animation:v2CarL2R 11s linear infinite!important;animation-play-state:running!important}
+html body #v2LowStockCarBar:hover .v2-car-track,html body #v2LowStockCarBar:active .v2-car-track{animation-play-state:running!important}
+html body #v2LowStockCarBar .v2-car-rig{animation:v78CarBob .42s ease-in-out infinite alternate!important;animation-play-state:running!important}
+html body #v2LowStockCarBar .v2-wheel-spin{animation:v78WheelSpin .48s linear infinite!important;animation-play-state:running!important}
+html body #v2LowStockCarBar::after{animation:v2RoadScroll .6s linear infinite!important;animation-play-state:running!important}
+/* Old car lane bob/wheel/road-um running (run JS-driven, transform fight illa) */
+html body .vbk-car-bob{animation:v78CarBob .32s ease-in-out infinite alternate!important;animation-play-state:running!important}
+html body .vbk-car-wheel{animation:v78WheelSpin .36s linear infinite!important;animation-play-state:running!important}
+html body .vbk-car-road{animation:v78RoadMove .4s linear infinite!important;animation-play-state:running!important}
+@media (prefers-reduced-motion:reduce){
+html body #v2LowStockCarBar .v2-car-track{animation:v2CarL2R 11s linear infinite!important;animation-play-state:running!important}
+html body #vbkCarNoticeLane .v5-car-wrap,html body #vbkCarNoticeLane .v4-car-wheel,html body #vbkCarNoticeLane .v4-rope-link,html body #vbkCarNoticeLane .v4-trailer-board{animation-play-state:running!important}
+}
+</style>
+<script id="v78-js">
+(function(){
+'use strict';
+/* Motha car odina level athe restore: animation level 3 fixed, car park aagama odum */
+function restoreCar(){
+  try{localStorage.setItem('vbkAnimLevelV7','3');}catch(e){}
+  try{
+    var r=document.documentElement;
+    r.setAttribute('data-v7-anim','3');
+    r.setAttribute('data-v8-lvl','3');
+    r.setAttribute('data-fx-all','1');
+    r.setAttribute('data-vbk-motion','cinema');
+  }catch(e){}
+  try{if(typeof window.vbkSetAnimLevelV7==='function')window.vbkSetAnimLevelV7(3,true);}catch(e){}
+}
+restoreCar();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreCar);
+setTimeout(restoreCar,500);
+setTimeout(restoreCar,1500);
+})();
+</script>
 </body>
 
 </html>
