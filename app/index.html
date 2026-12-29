@@ -65258,6 +65258,163 @@ window.__v88Test={billGst:billGst,billGstHtml:billGstHtml,monthlyReport:monthlyR
 }
 </style>
 
+
+<!-- V90: Stocks&Billing plus/minus + stable cart total + edit options + Go to Bill Paid 3D print bill watermark only -->
+<style id="v90Css">
+#vbkEditStockModal{z-index:99995!important;pointer-events:auto!important}
+#vbkEditStockModal>div{pointer-events:auto!important}
+#v2DigitalBillModal{perspective:1200px}
+#v2DigitalBillModal .v90-printer{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateZ(40px);width:min(460px,92vw);height:34px;border-radius:14px 14px 8px 8px;background:linear-gradient(180deg,#334155,#0f172a 62%,#020617);border:1.5px solid rgba(245,208,118,.65);box-shadow:0 18px 34px -14px rgba(0,0,0,.9),inset 0 2px 0 rgba(255,255,255,.28);z-index:3;pointer-events:none}
+#v2DigitalBillModal .v90-printer:before{content:"";position:absolute;left:18px;right:18px;bottom:7px;height:7px;border-radius:99px;background:#020617;box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.25)}
+#v2DigitalBillModal .v90-printer:after{content:"● PRINTING";position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.22em;color:#6ee7b7;text-shadow:0 0 10px rgba(52,211,153,.9);animation:v90PrintBlink .45s ease-in-out 4 alternate}
+@keyframes v90PrintBlink{from{opacity:.45}to{opacity:1}}
+#v2DigitalBillModal .v2-receipt-sheet.v90-printing{transform-origin:center top;transform-style:preserve-3d;will-change:transform,clip-path;animation:v90PrintOut 1.25s cubic-bezier(.22,.8,.28,1) both!important}
+@keyframes v90PrintOut{
+0%{opacity:0;clip-path:inset(0 0 96% 0 round 20px);transform:perspective(1200px) rotateX(16deg) translate3d(0,-72px,-70px) scale(.94)}
+18%{opacity:1}
+55%{clip-path:inset(0 0 38% 0 round 20px);transform:perspective(1200px) rotateX(7deg) translate3d(0,-18px,-24px) scale(.985)}
+82%{clip-path:inset(0 0 0 0 round 20px);transform:perspective(1200px) rotateX(-2deg) translate3d(0,5px,14px) scale(1.008)}
+100%{opacity:1;clip-path:inset(0 0 0 0 round 20px);transform:perspective(1200px) rotateX(0deg) translate3d(0,0,0) scale(1)}
+}
+#v2DigitalBillModal .v2-wm-layer{opacity:.15!important;font-size:26px!important}
+#v2DigitalBillModal .v90-center-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;overflow:hidden}
+#v2DigitalBillModal .v90-center-wm span{transform:rotate(-28deg);font-size:clamp(30px,9vw,54px);font-weight:1000;letter-spacing:.06em;text-transform:uppercase;color:rgba(15,23,42,.10);white-space:nowrap;text-align:center}
+@media (prefers-reduced-motion:reduce){#v2DigitalBillModal .v2-receipt-sheet.v90-printing{animation:none!important}}
+</style>
+<script id="v90Js">
+(function(){
+'use strict';
+if(window.__v90StocksBill)return;window.__v90StocksBill=true;
+function num(v,d){var n=Number(v);return Number.isFinite(n)?n:(d||0)}
+function user(){try{return window.currentUser||null}catch(_){return null}}
+function lineSub(it){return it&&it.customSubtotal!=null?num(it.customSubtotal):Math.round(num(it&&it.qty,1)*num(it&&it.price))}
+function totalOf(cart,extra){return (Array.isArray(cart)?cart:[]).reduce(function(s,it){return s+lineSub(it)},0)+num(extra)}
+function qtyOf(cart){return (Array.isArray(cart)?cart:[]).reduce(function(s,it){return s+num(it&&it.qty,1)},0)}
+/* Vera vera product/photo same name irundhalum productId vachu mattum merge.
+   Name vachu merge panna dhaan add panna minus/total maarura prachanai vandhuchu. */
+function mergeAdd(cart,p,price){
+ if(!Array.isArray(cart)||!p)return null;
+ var ex=cart.find(function(c){return c&&!c.isOverridePrice&&c.customSubtotal==null&&String(c.productId)===String(p.id)});
+ if(ex){ex.qty=Number((num(ex.qty,1)+1).toFixed(3));ex.price=num(price,num(ex.price));ex.name=p.name;return ex}
+ var it={productId:p.id,name:p.name,qty:1,price:num(price,num(p.sell)),buy:num(p.buy),_baseProductName:p.name};
+ cart.push(it);return it;
+}
+function priceOf(p){
+ try{
+  var tier=localStorage.getItem('vbk_v2_rate_tier')||localStorage.getItem('vbkRateType')||window.vbkRateType||'normal';
+  if(typeof window.vbkRateOf==='function'){var r=num(window.vbkRateOf(p,tier),NaN);if(Number.isFinite(r))return r}
+ }catch(_){}
+ return num(p&&(p.sell!=null?p.sell:p.price));
+}
+var saveTimer=null;
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{if(typeof window.saveUser==='function')window.saveUser()}catch(_){}},180)}
+function stableTotals(){
+ var u=user();if(!u)return 0;
+ var total=totalOf(u.cart,u.extraCharge),txt='₹'+total,qty=String(Number(qtyOf(u.cart).toFixed(2)));
+ ['fsCartTotalDisplay','cartTotalDisplay','vbkFsCartGrandTotal','fsAiCartTotal'].forEach(function(id){var e=document.getElementById(id);if(e&&e.textContent!==txt)e.textContent=txt});
+ ['fsCartBadge','hdrCartBadge','fsPbCartCountV73'].forEach(function(id){var e=document.getElementById(id);if(e&&e.textContent!==qty)e.textContent=qty});
+ return total;
+}
+function refreshFsCart(){try{if(typeof window.renderFsBillCart==='function')window.renderFsBillCart()}catch(_){}stableTotals()}
+function fsAdd(pid){
+ var u=user();if(!u||!Array.isArray(u.products))return null;
+ var p=u.products.find(function(x){return String(x.id)===String(pid)});if(!p)return null;
+ u.cart=Array.isArray(u.cart)?u.cart:[];
+ var it=mergeAdd(u.cart,p,priceOf(p));
+ stableTotals();refreshFsCart();saveSoon();
+ var btn=document.getElementById('fsAddBtn_'+pid);
+ if(btn){if(!btn.dataset.v90Orig)btn.dataset.v90Orig=btn.innerHTML;btn.innerHTML='✓ Added';btn.classList.add('v8-added-flash');clearTimeout(btn._v90T);btn._v90T=setTimeout(function(){btn.innerHTML=btn.dataset.v90Orig||'+ Bill';btn.classList.remove('v8-added-flash')},420)}
+ try{if(typeof window.playQuickAddBeep==='function')window.playQuickAddBeep()}catch(_){}
+ return it;
+}
+fsAdd._v8Fast=true;fsAdd._v90=true;
+window.fsAddProductToCart=fsAdd;
+window.v90FsAdd=fsAdd;
+
+function wrapQty(name){
+ if(typeof window[name]!=='function'||window[name]._v90)return;
+ var orig=window[name];
+ var wrapped=function(){var r=orig.apply(this,arguments);stableTotals();var m=document.getElementById('vbkAllStocksFsModal');if(m&&!m.classList.contains('hidden'))refreshFsCart();saveSoon();return r};
+ wrapped._v90=true;window[name]=wrapped;
+}
+function wrapRenderFs(){
+ if(typeof window.renderFsBillCart!=='function'||window.renderFsBillCart._v90)return;
+ var orig=window.renderFsBillCart;
+ var wrapped=function(){var r=orig.apply(this,arguments);stableTotals();return r};
+ wrapped._v90=true;window.renderFsBillCart=wrapped;
+}
+function openEdit(pid){
+ var detail=document.getElementById('v94StockDetail');if(detail)detail.remove();
+ if(typeof window.__v90OrigOpenEdit==='function')window.__v90OrigOpenEdit(pid);
+ var m=document.getElementById('vbkEditStockModal');
+ if(m){m.classList.remove('hidden');m.style.zIndex='99995';m.style.pointerEvents='auto'}
+ var sel=document.getElementById('editStkCat');
+ if(sel&&!sel.value){var u=user();var p=u&&Array.isArray(u.products)?u.products.find(function(x){return String(x.id)===String(pid)}):null;var cat=(p&&p.category)||'General';var opt=document.createElement('option');opt.value=cat;opt.textContent=cat;sel.appendChild(opt);sel.value=cat}
+ var name=document.getElementById('editStkName');if(name)setTimeout(function(){try{name.focus()}catch(_){}},60);
+}
+function wrapEdit(){
+ if(typeof window.openEditStockModal==='function'&&!window.openEditStockModal._v90){
+  window.__v90OrigOpenEdit=window.openEditStockModal;
+  var wrapped=function(pid){return openEdit(pid)};wrapped._v90=true;window.openEditStockModal=wrapped;
+ }
+}
+function wrapBill(){
+ if(typeof window.v2OpenDigitalBill!=='function'||window.v2OpenDigitalBill._v90)return;
+ var orig=window.v2OpenDigitalBill;
+ var wrapped=function(){
+  var r=orig.apply(this,arguments);
+  var m=document.getElementById('v2DigitalBillModal');if(!m)return r;
+  var sheet=m.querySelector('.v2-receipt-sheet');if(!sheet)return r;
+  if(!m.querySelector('.v90-printer')){var pr=document.createElement('div');pr.className='v90-printer';pr.setAttribute('aria-hidden','true');m.insertBefore(pr,sheet)}
+  if(!sheet.querySelector('.v90-center-wm')){
+   var shop='VSmart Store';var wm=sheet.querySelector('.v2-wm-layer span');if(wm&&wm.textContent.trim())shop=wm.textContent.trim();
+   var c=document.createElement('div');c.className='v90-center-wm';c.setAttribute('aria-hidden','true');
+   var s=document.createElement('span');s.textContent=shop;c.appendChild(s);sheet.appendChild(c);
+  }
+  sheet.classList.remove('v90-printing');void sheet.offsetWidth;sheet.classList.add('v90-printing');
+  return r;
+ };
+ wrapped._v90=true;window.v2OpenDigitalBill=wrapped;
+}
+/* Capture phase: +Bill / Edit press card-detail modal mela varama, ore thadava mattum work aagum.
+   Fs cart +/- live row index vachu, pazhaya index minus prachanai varadhu. */
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ var add=t.closest('#fsStocksGridList button[id^="fsAddBtn_"]');
+ if(add){ev.preventDefault();ev.stopPropagation();fsAdd(add.id.replace('fsAddBtn_',''));return}
+ var edit=t.closest('#fsStocksGridList button[onclick^="openEditStockModal"]');
+ if(edit){ev.preventDefault();ev.stopPropagation();var m=(edit.getAttribute('onclick')||'').match(/openEditStockModal\(\s*'([^']*)'/);if(m)openEdit(m[1]);return}
+ var rowBtn=t.closest('#fsCartItemsList button');
+ if(rowBtn){
+  var oc=rowBtn.getAttribute('onclick')||'';
+  var qm=oc.match(/updateCartQty\(\s*(\d+)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/);
+  if(qm){
+   ev.preventDefault();ev.stopPropagation();
+   var row=rowBtn.closest('#fsCartItemsList > *');var host=document.getElementById('fsCartItemsList');
+   var idx=row&&host?Array.prototype.indexOf.call(host.children,row):Number(qm[1]);
+   if(idx<0)idx=Number(qm[1]);
+   if(typeof window.updateCartQty==='function')window.updateCartQty(idx,Number(qm[2]));
+   refreshFsCart();return;
+  }
+  if(rowBtn.classList.contains('vs-full-edit-btn')||rowBtn.classList.contains('v94-rate-edit')){
+   ev.preventDefault();ev.stopPropagation();
+   var r2=rowBtn.closest('#fsCartItemsList > *');var h2=document.getElementById('fsCartItemsList');
+   var i2=r2&&h2?Array.prototype.indexOf.call(h2.children,r2):-1;
+   if(i2>=0&&typeof window.openEditCartItemModal==='function')window.openEditCartItemModal(i2);
+   return;
+  }
+ }
+},true);
+function tick(){wrapQty('updateCartQty');wrapQty('setCartItemExactQty');wrapRenderFs();wrapEdit();wrapBill();
+ if(window.fsAddProductToCart!==fsAdd){window.fsAddProductToCart=fsAdd}
+ var m=document.getElementById('vbkAllStocksFsModal');if(m&&!m.classList.contains('hidden'))stableTotals();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,900);
+window.__v90Test={mergeAdd:mergeAdd,totalOf:totalOf,qtyOf:qtyOf,lineSub:lineSub,fsAdd:fsAdd,stableTotals:stableTotals};
+})();
+</script>
+
 </body>
 
 </html>
