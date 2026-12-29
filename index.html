@@ -1043,6 +1043,22 @@ html.vbk-hidden *,html.vbk-hidden *::before,html.vbk-hidden *::after{animation-p
   .js .reveal{filter:none!important;transform:none!important}
 }
 </style>
+<style id="vbk-trial-style">
+.vbk-trial{position:relative;margin:6px auto 22px;padding:22px;border-radius:22px;text-align:center;background:linear-gradient(135deg,rgba(6,78,59,.92),rgba(8,47,73,.92));border:1px solid rgba(250,204,21,.45);box-shadow:0 18px 45px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}
+.vbk-trial:before{content:"";position:absolute;inset:-60% -20%;background:radial-gradient(circle at 25% 20%,rgba(52,211,153,.35),transparent 42%),radial-gradient(circle at 80% 15%,rgba(250,204,21,.28),transparent 40%);pointer-events:none}
+.vbk-trial>*{position:relative}
+.vbk-trial h2{margin:0 0 8px;font-size:clamp(24px,4vw,38px);line-height:1.1;color:#fff}
+.vbk-trial p{margin:0 auto 16px;max-width:640px;color:#d1fae5}
+.vbk-trial-btn{appearance:none;border:0;cursor:pointer;border-radius:999px;padding:15px 30px;font:inherit;font-weight:900;font-size:17px;color:#111827;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 10px 28px rgba(245,158,11,.4);transition:transform .18s ease,box-shadow .18s ease;touch-action:manipulation}
+.vbk-trial-btn:active{transform:scale(.97)}
+.vbk-trial-options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.vbk-trial-options[hidden]{display:none!important}
+.vbk-trial-options a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:900;border-radius:999px;padding:14px 24px;transition:transform .18s ease;touch-action:manipulation}
+.vbk-trial-options a:active{transform:scale(.97)}
+.vbk-trial-wa{background:#22c55e;color:#052e16;box-shadow:0 10px 26px rgba(34,197,94,.35)}
+.vbk-trial-gmail{background:#fff;color:#991b1b;box-shadow:0 10px 26px rgba(255,255,255,.18)}
+@media(max-width:640px){.vbk-trial{padding:20px 14px;border-radius:18px}.vbk-trial-options a{flex:1 1 100%;justify-content:center}.vbk-trial-btn{width:100%}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="vbkCore" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".45" stop-color="#0b3d28"/><stop offset=".78" stop-color="#07231a"/><stop offset="1" stop-color="#2a2110"/></linearGradient><linearGradient id="vbkRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14f1a6"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#ffc940"/></linearGradient><linearGradient id="vbkLetterV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#14f1a6"/></linearGradient><linearGradient id="vbkLetterB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset="1" stop-color="#d9a93f"/></linearGradient><linearGradient id="vbkLetterK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff3"/><stop offset="1" stop-color="#34d399"/></linearGradient><linearGradient id="vbkScan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc940" stop-opacity="0"/><stop offset=".5" stop-color="#ffc940"/><stop offset="1" stop-color="#ffc940" stop-opacity="0"/></linearGradient><linearGradient id="vbkShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="vbkClip"><rect x="21" y="21" width="78" height="78" rx="23"/></clipPath></defs></svg><div class="bg" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 1200 800" preserveAspectRatio="none" fill="none"><defs><linearGradient id="rb"><stop stop-color="#14f1a6"/><stop offset=".5" stop-color="#3fd697"/><stop offset="1" stop-color="#6de0b0"/></linearGradient></defs><g stroke="url(#rb)"><path d="M-60 620 C 260 80, 760 20, 1260 440" stroke-width="2" opacity="0.9" style="animation-delay:-0s"/><path d="M-60 646 C 260 124, 760 72, 1260 470" stroke-width="26" opacity="0.13" style="animation-delay:-2s"/><path d="M-60 672 C 260 168, 760 124, 1260 500" stroke-width="6" opacity="0.4" style="animation-delay:-4s"/><path d="M-60 698 C 260 212, 760 176, 1260 530" stroke-width="1.5" opacity="0.8" style="animation-delay:-6s"/><path d="M-60 724 C 260 256, 760 228, 1260 560" stroke-width="48" opacity="0.08" style="animation-delay:-8s"/><path d="M-60 750 C 260 300, 760 280, 1260 590" stroke-width="3" opacity="0.6" style="animation-delay:-10s"/></g></svg></div><header class="nav" id="nav">
@@ -1826,6 +1842,21 @@ html.vbk-hidden *,html.vbk-hidden *::before,html.vbk-hidden *::after{animation-p
 
 </main><div id="download" aria-hidden="true" style="position:relative;top:-70px;height:0;overflow:hidden"></div><div id="downloadView" data-view="download" aria-label="Download VSmart Store">
   <div class="wrap">
+<!-- VBK_FREE_TRIAL_START -->
+<section class="vbk-trial" aria-label="Request Free Trial">
+  <h2>Request Free Trial</h2>
+  <p>Try VSmart Store in your shop. Press the button and choose WhatsApp or Gmail — send your name, shop name and number.</p>
+  <button class="vbk-trial-btn" id="vbkTrialBtn" type="button" aria-expanded="false" aria-controls="vbkTrialOptions">Request Free Trial</button>
+  <div class="vbk-trial-options" id="vbkTrialOptions" hidden>
+    <a class="vbk-trial-wa" href="https://wa.me/917338440143?text=Hello%20VBK%2C%0A%0AI%20want%20to%20request%20a%20free%20trial%20of%20VSmart%20Store.%0A%0AMy%20name%3A%0AShop%20name%3A%0AMy%20phone%20%2F%20WhatsApp%20number%3A%0ALocation%3A" target="_blank" rel="noopener">WhatsApp · 7338440143</a>
+    <a class="vbk-trial-gmail" href="mailto:vbktechautomations@gmail.com?subject=VSmart%20Store%20Free%20Trial%20Request&amp;body=Hello%20VBK%2C%0A%0AI%20want%20to%20request%20a%20free%20trial%20of%20VSmart%20Store.%0A%0AMy%20name%3A%0AShop%20name%3A%0AMy%20phone%20%2F%20WhatsApp%20number%3A%0ALocation%3A">Gmail · vbktechautomations@gmail.com</a>
+  </div>
+</section>
+<script>
+(function(){var b=document.getElementById('vbkTrialBtn'),o=document.getElementById('vbkTrialOptions');if(!b||!o)return;b.addEventListener('click',function(){var open=o.hidden;o.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');});})();
+</script>
+<!-- VBK_FREE_TRIAL_END -->
+
     <!-- VBK_DL_ARROW_START -->
 <div id="vbkDlBeacon" aria-hidden="true">
   <div class="dlb-ring">
