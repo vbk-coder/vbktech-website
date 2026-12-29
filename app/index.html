@@ -14916,10 +14916,15 @@
         else setTimeout(renderBulkStockGrid, 150);
 
         function renderBillingHistory() {
-            const q = (document.getElementById('billHistorySearch').value || '').toLowerCase();
-            const sales = (currentUser.sales || []).filter(s => !q || s.id.toLowerCase().includes(q) || s.mode.toLowerCase().includes(q) || s.items.some(it => it.name.toLowerCase().includes(q)));
-            document.getElementById('historyTotalCount').textContent = `${sales.length} Bills`;
-            document.getElementById('billingHistoryList').innerHTML = sales.length ? sales.map(s => `<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">${s.id} • <span class="text-slate-500 font-normal">${s.time}</span></span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">₹${s.total} (${s.mode})</span></div><div class="text-slate-700">${s.items.map(i => `${i.name} ×${i.qty} (₹${i.customSubtotal || Math.round(i.qty * i.price)})`).join(', ')}</div>${s.billPhoto ? `<details class="mt-2"><summary class="cursor-pointer text-indigo-700 font-bold">🖼️ Bill Photo</summary><img src="${s.billPhoto}" class="mt-2 max-h-48 rounded-xl border" alt="Bill photo" /></details>` : ''}</div>`).join('') : `<div class="py-8 text-center text-xs text-slate-400">No billing history yet.</div>`;
+            const q = ((document.getElementById('billHistorySearch') && document.getElementById('billHistorySearch').value) || '').toLowerCase();
+            // Main Bills view shows ONLY Owner / Main ID bills (zero VTeam cashier clutter!)
+            const allSales = (currentUser.sales || []).filter(s => s && !(s.vteam_member_id || s.created_by_vteam) && s.bill_status !== 'cancelled' && s.bill_status !== 'returned');
+            const sales = allSales.filter(s => !q || String(s.id || '').toLowerCase().includes(q) || String(s.mode || s.payment_mode || '').toLowerCase().includes(q) || (s.items || []).some(it => String(it.name || '').toLowerCase().includes(q)));
+            const cntEl = document.getElementById('historyTotalCount');
+            if (cntEl) cntEl.textContent = `${sales.length} Bills`;
+            const listEl = document.getElementById('billingHistoryList');
+            if (!listEl) return;
+            listEl.innerHTML = sales.length ? sales.map(s => `<div onclick="window.vbkOpenDigitalBill && window.vbkOpenDigitalBill('${String(s.id || '').replace(/'/g, "\\'")}')" class="vbk-hist-bill-card p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs cursor-pointer transition-all hover:border-indigo-400 hover:shadow-md active:scale-[0.99]"><div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">${String(s.id || '')} • <span class="text-slate-500 font-normal">${s.time || ''}</span></span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">₹${Math.round(Number(s.total || 0)).toLocaleString('en-IN')} (${s.mode || s.payment_mode || 'Cash'})</span></div><div class="text-slate-700">${(s.items || []).map(i => `${i.name || 'Item'} ×${i.qty || 1} (₹${i.customSubtotal || Math.round((i.qty || 1) * (i.price != null ? i.price : (i.sell || 0)))})`).join(', ')}</div><div class="flex items-center justify-between text-[10px] font-bold text-indigo-600"><span>Tap to view Digital Bill ↗</span></div>${s.billPhoto ? `<details class="mt-2" onclick="event.stopPropagation()"><summary class="cursor-pointer text-indigo-700 font-bold">🖼️ Bill Photo</summary><img src="${s.billPhoto}" class="mt-2 max-h-48 rounded-xl border" alt="Bill photo" /></details>` : ''}</div>`).join('') : `<div class="py-8 text-center text-xs text-slate-400">No main bills yet.</div>`;
         }
 
         function openIdentitySessionModal() {
@@ -42579,7 +42584,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             // Bill history cards open a full bill view with exact timestamp and all line details.
             window.v94ViewBill = function (id) { const s = currentUser?.sales?.find(x => String(x.id) === String(id)); if (!s) return; let m = document.getElementById('v94BillView'); if (!m) { m = document.createElement('div'); m.id = 'v94BillView'; m.className = 'fixed inset-0 z-[220] bg-slate-950/90 p-3 flex items-center justify-center'; document.body.appendChild(m); } m.innerHTML = `<div class="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white text-slate-900 p-5 shadow-2xl"><div class="flex justify-between items-start"><div><div class="text-[10px] uppercase tracking-widest text-emerald-700 font-black">Completed Bill</div><h2 class="text-xl font-black">${s.id}</h2><p class="text-xs text-slate-500">${new Date(s.ts || Date.now()).toLocaleString()}</p></div><button onclick="document.getElementById('v94BillView').remove()" class="rounded-xl bg-slate-100 px-3 py-2">✕</button></div><div class="mt-4 border-y border-dashed py-3 space-y-2">${(s.items || []).map(i => `<div class="flex justify-between gap-3 text-xs"><span>${i.name} × ${i.qty}</span><b>₹${i.customSubtotal !== undefined ? i.customSubtotal : Math.round(i.qty * i.price)}</b></div>`).join('')}</div><div class="mt-3 space-y-1 text-xs"><div class="flex justify-between"><span>Payment Mode</span><b>${s.mode}</b></div><div class="flex justify-between"><span>Extra / Discount adjustment</span><b>₹${s.extra || 0}</b></div><div class="flex justify-between text-base font-black"><span>Total</span><span>₹${s.total}</span></div></div>${s.billPhoto ? `<div class="mt-4"><div class="font-black text-xs mb-2">Attached Bill Photo</div><img src="${s.billPhoto}" class="max-h-64 rounded-xl border mx-auto"/></div>` : ''}<button onclick="document.getElementById('v94BillView').remove()" class="w-full mt-4 rounded-xl bg-slate-950 text-white py-3 text-xs font-black">Close Bill</button></div>`; };
             const _v94History = window.renderBillingHistory;
-            if (typeof _v94History === 'function') window.renderBillingHistory = function () { _v94History.apply(this, arguments); const host = document.getElementById('billingHistoryList'); if (!host || !currentUser) return; const q = (document.getElementById('billHistorySearch')?.value || '').toLowerCase(); const sales = (currentUser.sales || []).filter(s => !q || String(s.id).toLowerCase().includes(q) || String(s.mode).toLowerCase().includes(q) || (s.items || []).some(i => String(i.name).toLowerCase().includes(q))); host.innerHTML = sales.map(s => `<button type="button" onclick="v94ViewBill('${String(s.id).replace(/'/g, '')}')" class="w-full text-left p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1"><div class="flex justify-between gap-2"><b class="text-xs">${s.id}</b><b class="text-xs text-emerald-700">₹${s.total}</b></div><div class="text-[10px] text-slate-500">${new Date(s.ts || Date.now()).toLocaleString()} • ${s.mode}</div><div class="text-[10px] text-slate-600 truncate">${(s.items || []).map(i => i.name + ' ×' + i.qty).join(', ')}</div><div class="text-[10px] text-indigo-600 font-bold">Tap to view complete bill ↗ ${s.billPhoto ? '• Photo attached' : ''}</div></button>`).join('') || '<div class="py-8 text-center text-xs text-slate-400">No billing history yet.</div>'; };
+            if (typeof _v94History === 'function') window.renderBillingHistory = function () { _v94History.apply(this, arguments); const host = document.getElementById('billingHistoryList'); if (!host || !currentUser) return; const q = (document.getElementById('billHistorySearch')?.value || '').toLowerCase(); const sales = (currentUser.sales || []).filter(s => s && !(s.vteam_member_id || s.created_by_vteam) && s.bill_status !== 'cancelled' && s.bill_status !== 'returned' && (!q || String(s.id).toLowerCase().includes(q) || String(s.mode || s.payment_mode || '').toLowerCase().includes(q) || (s.items || []).some(i => String(i.name || '').toLowerCase().includes(q)))); const cnt = document.getElementById('historyTotalCount'); if (cnt) cnt.textContent = `${sales.length} Bills`; host.innerHTML = sales.map(s => `<button type="button" onclick="(window.vbkOpenDigitalBill||window.v94ViewBill)('${String(s.id).replace(/'/g, '')}')" class="vbk-hist-bill-card w-full text-left p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1 hover:border-indigo-400 transition-all"><div class="flex justify-between gap-2"><b class="text-xs">${s.id}</b><b class="text-xs text-emerald-700">₹${s.total}</b></div><div class="text-[10px] text-slate-500">${s.time || new Date(s.ts || Date.now()).toLocaleString()} • ${s.mode || s.payment_mode || 'Cash'}</div><div class="text-[10px] text-slate-600 truncate">${(s.items || []).map(i => i.name + ' ×' + i.qty).join(', ')}</div><div class="text-[10px] text-indigo-600 font-bold">Tap to view complete bill ↗ ${s.billPhoto ? '• Photo attached' : ''}</div></button>`).join('') || '<div class="py-8 text-center text-xs text-slate-400">No main bills yet.</div>'; };
 
             // Store serial number on the product created via the existing stock entry form.
             const _v94AddProduct = window.addNewProduct;
@@ -61768,80 +61773,141 @@ window.vbkCreateLiveMic = function (o) {
   function renderBatchHistoryPanel() {
     var panel = document.getElementById('vbkBatchHistoryPanel');
     if (!panel) return;
-    var filtered = v13.batches.filter(function (b) {
-      if (v13.filterMethod !== 'all' && b.method !== v13.filterMethod) return false;
+    // Flat Recent Stock Additions (NO forced auto batch-wise accordion!) + Custom "Make Batch" button!
+    var viewMode = v13.subTab || 'recent';
+    var flat = [];
+    // 1. Collect from v13.batches (flattened!)
+    v13.batches.forEach(function (b) {
+      var items = Array.isArray(b.items_json) ? b.items_json : [];
+      items.forEach(function (it) {
+        flat.push({
+          name: it.name || 'Item',
+          beforeQty: num(it.beforeQty, 0),
+          afterQty: num(it.afterQty, 0),
+          delta: num(it.delta, 0),
+          buy: num(it.buy, 0),
+          normal: num(it.normal, 0),
+          method: b.method || 'manual',
+          actor: b.updated_by_name || 'Owner',
+          role: b.updated_by_role || 'owner',
+          created_at: b.created_at || ''
+        });
+      });
+    });
+    // 2. Also include VTeam stock logs (so updater additions show immediately!)
+    try {
+      var oKey = getStoreOwnerKey();
+      var rawKeys = Object.keys(localStorage).filter(function (k) { return k === 'vbk_vteam_stock_logs_v1:' + oKey || k.indexOf('vbk_vteam_stock_logs_v1:') === 0; });
+      rawKeys.forEach(function (k) {
+        var arr = JSON.parse(localStorage.getItem(k) || '[]') || [];
+        arr.forEach(function (l) {
+          if (!l || !l.product_name) return;
+          flat.push({
+            name: l.product_name,
+            beforeQty: l.old_stock != null ? num(l.old_stock, 0) : Math.max(0, num(l.new_stock, 0) - num(l.delta_qty, 0)),
+            afterQty: num(l.new_stock, 0),
+            delta: num(l.delta_qty, 0),
+            buy: 0, normal: 0,
+            method: l.method || 'manual',
+            actor: l.actor_name || 'Updater',
+            role: l.actor_type === 'vteam' ? 'stock_updater' : 'owner',
+            created_at: l.created_at || ''
+          });
+        });
+      });
+    } catch (_) {}
+    // Deduplicate & sort newest first
+    var seenFlat = {};
+    var dedupFlat = [];
+    flat.forEach(function (r) {
+      var key = (r.name + '|' + r.delta + '|' + r.afterQty + '|' + String(r.created_at).slice(0, 16)).toLowerCase();
+      if (seenFlat[key]) return;
+      seenFlat[key] = true;
+      dedupFlat.push(r);
+    });
+    dedupFlat.sort(function (a, b) { return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0); });
+
+    var filtered = dedupFlat.filter(function (r) {
+      if (v13.filterMethod !== 'all' && r.method !== v13.filterMethod) return false;
       if (!v13.filterQuery) return true;
-      var hay = (b.batch_code + ' ' + b.updated_by_name + ' ' + b.method + ' ' + JSON.stringify(b.items_json || [])).toLowerCase();
-      return hay.includes(v13.filterQuery);
+      return (r.name + ' ' + r.actor + ' ' + r.method).toLowerCase().includes(v13.filterQuery);
     });
 
-    var cardsHtml = filtered.length
-      ? filtered.map(function (b, idx) {
-          var id = String(b.id || b.batch_code || idx);
-          var isExp = Boolean(v13.expanded[id] != null ? v13.expanded[id] : idx === 0);
-          var mm = methodMeta(b.method);
-          var dt = b.created_at ? new Date(b.created_at).toLocaleString([], { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-          var items = Array.isArray(b.items_json) ? b.items_json : [];
-          var roleBadge = b.updated_by_role === 'cashier_manager'
-            ? '<span class="vbk-bh-badge" style="background:rgba(245,208,118,.18);color:#fde68a">🧑‍💼 Manager</span>'
-            : '<span class="vbk-bh-badge" style="background:rgba(52,211,153,.18);color:#6ee7b7">👑 Owner</span>';
-          var d = num(b.total_qty_delta, 0);
-          var rows = items.map(function (it) {
-            var delta = num(it.delta, 0);
-            return '<tr' + (it.belowBuy ? ' style="background:rgba(244,63,94,.08)"' : '') + '>' +
-              '<td><b>' + esc(it.name) + '</b>' + (it.belowBuy ? ' <span style="color:#fda4af;font-size:10px">⚠ Low</span>' : '') + '</td>' +
-              '<td>' + num(it.beforeQty, 0) + ' → <b>' + num(it.afterQty, 0) + '</b></td>' +
-              '<td style="color:' + (delta >= 0 ? '#34d399' : '#fb7185') + ';font-weight:900">' + (delta >= 0 ? '+' : '') + delta + '</td>' +
-              '<td>₹' + num(it.buy, 0) + '</td>' +
-              '<td>₹' + num(it.normal, 0) + '</td>' +
-              '<td>' + (it.dealer ? '₹' + it.dealer : '—') + '</td>' +
-              '<td>' + (it.agent ? '₹' + it.agent : '—') + '</td>' +
-              '<td>' + (it.wholesale ? '₹' + it.wholesale : '—') + '</td>' +
-              '<td>' + (it.vic ? '₹' + it.vic : '—') + '</td>' +
-            '</tr>';
-          }).join('');
+    // Read user-created custom batches
+    var customKey = 'vbk_custom_batches_v1:' + getStoreOwnerKey();
+    var customBatches = [];
+    try { customBatches = JSON.parse(localStorage.getItem(customKey) || '[]') || []; } catch (_) {}
 
-          return '<div class="vbk-bh-card' + (isExp ? ' expanded' : '') + '">' +
-            '<div class="vbk-bh-head" onclick="window.vbkToggleBatchExpand(\'' + esc(id) + '\')">' +
-              '<div style="display:flex;flex-direction:column;gap:3px">' +
+    window.vbkSetStockHistMode = function (m) { v13.subTab = m; renderBatchHistoryPanel(); };
+    window.vbkDeleteCustomBatch = function (bid) {
+      var arr = []; try { arr = JSON.parse(localStorage.getItem(customKey) || '[]') || []; } catch (_) {}
+      arr = arr.filter(function (x) { return String(x.id) !== String(bid); });
+      try { localStorage.setItem(customKey, JSON.stringify(arr)); } catch (_) {}
+      renderBatchHistoryPanel();
+    };
+
+    var contentHtml = '';
+    if (viewMode === 'custom') {
+      contentHtml = customBatches.length
+        ? customBatches.map(function (cb) {
+            var dt = cb.created_at ? new Date(cb.created_at).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+            var chips = (cb.items || []).map(function (it) {
+              return '<span class="vbk-bh-badge" style="background:rgba(16,185,129,.16);color:#6ee7b7">' + esc(it.name) + ' (' + num(it.stock, 0) + ')</span>';
+            }).join(' ');
+            return '<div class="vbk-bh-card" style="padding:12px">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
+                '<div><b style="font-size:13.5px;color:#fde68a">📦 ' + esc(cb.name) + '</b> <span style="font-size:10.5px;color:#94a3b8">· ' + (cb.items || []).length + ' product(s) · ' + esc(dt) + '</span></div>' +
+                '<button type="button" class="vbk-s12-btn vbk-s12-btn-dark" style="padding:4px 8px;font-size:10px;color:#fda4af" onclick="window.vbkDeleteCustomBatch(\'' + esc(cb.id) + '\')">🗑 Remove</button>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px">' + chips + '</div>' +
+            '</div>';
+          }).join('')
+        : '<div style="text-align:center;color:#94a3b8;padding:20px;font-size:12px">No custom batches yet. Click <b>➕ Make Batch</b> to group products!</div>';
+    } else {
+      contentHtml = filtered.length
+        ? filtered.slice(0, 120).map(function (r) {
+            var mm = methodMeta(r.method);
+            var dt = r.created_at ? new Date(r.created_at).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+            var d = num(r.delta, 0);
+            var roleLbl = r.role === 'stock_updater' ? 'Updater' : (r.role === 'cashier_manager' ? 'Manager' : 'Owner');
+            return '<div class="vbk-bh-card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<div style="display:flex;flex-direction:column;gap:2px">' +
                 '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-                  '<b style="font-size:12.5px;color:#f8fafc;font-family:monospace">' + esc(b.batch_code) + '</b>' +
+                  '<b style="font-size:13px;color:#f8fafc">' + esc(r.name) + '</b>' +
                   '<span class="vbk-bh-badge" style="background:' + mm.bg + ';color:' + mm.fg + '">' + esc(mm.label) + '</span>' +
-                  roleBadge +
                 '</div>' +
-                '<div style="font-size:11px;color:#94a3b8">🕒 ' + esc(dt) + ' · Updated by <b style="color:#e2e8f0">' + esc(b.updated_by_name || 'Owner') + '</b></div>' +
+                '<div style="font-size:11px;color:#94a3b8">By <b style="color:#e2e8f0">' + esc(r.actor) + '</b> (' + roleLbl + ') · ' + num(r.beforeQty, 0) + ' → <b style="color:#fff">' + num(r.afterQty, 0) + '</b>' + (r.normal ? ' · Sell ₹' + num(r.normal, 0) : '') + (dt ? ' · ' + esc(dt) : '') + '</div>' +
               '</div>' +
-              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-                '<span class="vbk-bh-badge" style="background:rgba(255,255,255,.08);color:#e2e8f0">' + num(b.total_items, items.length) + ' item(s)</span>' +
-                '<span class="vbk-bh-badge" style="background:rgba(16,185,129,.16);color:#6ee7b7">' + (d >= 0 ? '+' : '') + d + ' qty</span>' +
-                (num(b.below_buy_count, 0) > 0 ? '<span class="vbk-bh-badge" style="background:rgba(244,63,94,.2);color:#fda4af">⚠ ' + b.below_buy_count + ' below buy</span>' : '') +
-                '<span style="color:#f5d076;font-size:12px">' + (isExp ? '▲' : '▼') + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="vbk-bh-body">' +
-              '<table class="vbk-bh-table"><thead><tr><th>Item</th><th>Qty Change</th><th>Delta</th><th>Buy</th><th>Normal</th><th>Dealer</th><th>Agent</th><th>WS</th><th>VIC</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-            '</div>' +
-          '</div>';
-        }).join('')
-      : '<div style="text-align:center;color:#94a3b8;padding:24px;font-size:12px">No stock update batches yet. Add or update stock via Manual, Voice, Bulk, Excel, or Scan to see batch-wise history here!</div>';
+              '<span class="vbk-bh-badge" style="background:' + (d >= 0 ? 'rgba(16,185,129,.2)' : 'rgba(244,63,94,.2)') + ';color:' + (d >= 0 ? '#6ee7b7' : '#fda4af') + ';font-size:12px">' + (d >= 0 ? '+' : '') + d + '</span>' +
+            '</div>';
+          }).join('')
+        : '<div style="text-align:center;color:#94a3b8;padding:24px;font-size:12px">No recent stock additions yet.</div>';
+    }
 
     panel.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
-        '<div><h3 style="margin:0;font-size:16px;font-weight:900;color:#f5d076">🕒 Recent Stock History (Batch-Wise)</h3>' +
-        '<p style="margin:2px 0 0;font-size:11px;color:#94a3b8">Every stock update by Main Owner or Linked Cashier Managers grouped by exact time &amp; batch.</p></div>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-          '<input id="vbkBH_search" class="vbk-s12-input" style="width:180px;padding:6px 10px;font-size:11.5px" placeholder="Search item / staff..." value="' + esc(v13.filterQuery) + '" oninput="window.vbkFilterBatches()" />' +
-          '<select id="vbkBH_method" class="vbk-s12-input" style="width:130px;padding:6px 8px;font-size:11.5px" onchange="window.vbkFilterBatches()">' +
-            '<option value="all"' + (v13.filterMethod==='all'?' selected':'') + '>All Methods</option>' +
-            '<option value="manual"' + (v13.filterMethod==='manual'?' selected':'') + '>Manual</option>' +
-            '<option value="voice"' + (v13.filterMethod==='voice'?' selected':'') + '>Voice AI</option>' +
-            '<option value="bulk"' + (v13.filterMethod==='bulk'?' selected':'') + '>Bulk Grid</option>' +
-            '<option value="excel"' + (v13.filterMethod==='excel'?' selected':'') + '>Excel/CSV</option>' +
-            '<option value="scan"' + (v13.filterMethod==='scan'?' selected':'') + '>Invoice Scan</option>' +
-          '</select>' +
+        '<div><h3 style="margin:0;font-size:16px;font-weight:900;color:#f5d076">🕒 Recent Stock History</h3>' +
+        '<p style="margin:2px 0 0;font-size:11px;color:#94a3b8">Latest stock additions first. Use <b>Make Batch</b> to group selected products.</p></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+          '<button type="button" class="vbk-s12-btn ' + (viewMode === 'recent' ? 'vbk-s12-btn-gold' : 'vbk-s12-btn-dark') + '" style="padding:6px 10px;font-size:11px" onclick="window.vbkSetStockHistMode(\'recent\')">Recent Additions (' + dedupFlat.length + ')</button>' +
+          '<button type="button" class="vbk-s12-btn ' + (viewMode === 'custom' ? 'vbk-s12-btn-gold' : 'vbk-s12-btn-dark') + '" style="padding:6px 10px;font-size:11px" onclick="window.vbkSetStockHistMode(\'custom\')">Saved Batches (' + customBatches.length + ')</button>' +
+          '<button type="button" class="vbk-s12-btn" style="padding:6px 12px;font-size:11px;background:linear-gradient(135deg,#059669,#10b981);color:#fff" onclick="window.vbkOpenMakeBatchModal && window.vbkOpenMakeBatchModal()">➕ Make Batch</button>' +
         '</div>' +
       '</div>' +
-      '<div style="display:grid;gap:8px">' + cardsHtml + '</div>';
+      (viewMode === 'recent'
+        ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' +
+            '<input id="vbkBH_search" class="vbk-s12-input" style="width:180px;padding:6px 10px;font-size:11.5px" placeholder="Search item / staff..." value="' + esc(v13.filterQuery) + '" oninput="window.vbkFilterBatches()" />' +
+            '<select id="vbkBH_method" class="vbk-s12-input" style="width:130px;padding:6px 8px;font-size:11.5px" onchange="window.vbkFilterBatches()">' +
+              '<option value="all"' + (v13.filterMethod==='all'?' selected':'') + '>All Methods</option>' +
+              '<option value="manual"' + (v13.filterMethod==='manual'?' selected':'') + '>Manual</option>' +
+              '<option value="voice"' + (v13.filterMethod==='voice'?' selected':'') + '>Voice AI</option>' +
+              '<option value="bulk"' + (v13.filterMethod==='bulk'?' selected':'') + '>Bulk Grid</option>' +
+              '<option value="excel"' + (v13.filterMethod==='excel'?' selected':'') + '>Excel/CSV</option>' +
+              '<option value="scan"' + (v13.filterMethod==='scan'?' selected':'') + '>Invoice Scan</option>' +
+            '</select>' +
+          '</div>'
+        : '') +
+      '<div style="display:grid;gap:7px">' + contentHtml + '</div>';
   }
 
   // =========================================================================
@@ -63788,13 +63854,22 @@ window.vbkCreateLiveMic = function (o) {
     var when = vtState.analysisLiveUpdatedAt
       ? new Date(vtState.analysisLiveUpdatedAt).toLocaleTimeString('en-IN', { hour12: false })
       : 'updating…';
-    return '● LIVE · Sub-role data 1s auto-refresh · Updated ' + when;
+    return '● LIVE · Sub-role data synced (10s) · Updated ' + when;
   }
   function updateAnalysisLiveStatus() {
     var el = document.getElementById('vtAnalysisLiveStatus');
     if (el) el.textContent = analysisLiveStatusText();
   }
   function renderAnalysisIfChanged(force) {
+    var body = document.getElementById('vtOwnerTabBody');
+    if (!force && body && body.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA|BUTTON/.test((document.activeElement.tagName || ''))) {
+      updateAnalysisLiveStatus();
+      return false;
+    }
+    if (!force && window.__vbkVTeamInteracting) {
+      updateAnalysisLiveStatus();
+      return false;
+    }
     var sig = analysisSignature();
     if (force || sig !== vtState.analysisLiveSig) {
       renderAnalysisTab();
@@ -63835,7 +63910,7 @@ window.vbkCreateLiveMic = function (o) {
       });
     }
     if (vtState.analysisLiveTimer) return;
-    vtState.analysisLiveTimer = setInterval(function () { tickAnalysisLive(false); }, 1000);
+    vtState.analysisLiveTimer = setInterval(function () { tickAnalysisLive(false); }, 10000);
     tickAnalysisLive(false);
   }
   function stopAnalysisLive() {
@@ -64026,6 +64101,7 @@ window.vbkCreateLiveMic = function (o) {
     if (typeof window.setAppMode === 'function' && !window.setAppMode._vbkVtWrapped) {
       var orig = window.setAppMode;
       window.setAppMode = function (mode) {
+        if (mode === 'simple' || mode === 'advance') window.__vbkStayInVTeam = false;
         var cs = document.getElementById('customersTopSec');
         var vs = document.getElementById('vteamOwnerSec');
         if (cs) cs.classList.add('hidden');
@@ -64053,6 +64129,8 @@ window.vbkCreateLiveMic = function (o) {
     if (home) home.classList.add('hidden');
     if (cs) cs.classList.add('hidden');
     if (vs) vs.classList.add('hidden');
+    if (tab === 'vteam') window.__vbkStayInVTeam = true;
+    else window.__vbkStayInVTeam = false;
     if (tab !== 'vteam') stopAnalysisLive();
 
     if (tab === 'customers') {
@@ -64722,7 +64800,7 @@ window.vbkCreateLiveMic = function (o) {
     Array.from(body.querySelectorAll('.vt-table-wrap')).forEach(function (el, idx) {
       if (keepTableScroll[idx]) el.scrollLeft = keepTableScroll[idx];
     });
-    if (keepScrollY && Math.abs((window.scrollY || 0) - keepScrollY) > 1) {
+    if (keepScrollY && Math.abs((window.scrollY || 0) - keepScrollY) > 40) {
       window.scrollTo(window.scrollX || 0, keepScrollY);
     }
   }
@@ -66221,6 +66299,8 @@ html body #gtbItemsBox .gtb-item-row{display:flex!important;visibility:visible!i
      only if a wrapper left every view hidden. */
   function forceBilling(){
     if(forcing||!appReady())return false;
+    var vsCheck=el('vteamOwnerSec');
+    if(vsCheck&&(!vsCheck.classList.contains('hidden')||window.__vbkStayInVTeam))return false;
     forcing=true;
     try{
       var home=el('royalHomeDashboard');
@@ -77355,7 +77435,6 @@ window.vbkVtUpsert=function(sb,p,args){
     animation: none !important;
     opacity: 1 !important;
   }
-  /* Hardware-accelerate scrolling lists to prevent paint flicker on Android/iOS */
   html body #advSec_stocks,
   html body #advSec_history,
   html body #vbkMainBillCartCard #cartItemsList {
@@ -77363,20 +77442,55 @@ window.vbkVtUpsert=function(sb,p,args){
     transform: translateZ(0);
     backface-visibility: hidden;
   }
-  /* Clean V2 History / Analysis / Stocks / Closings / Returns panels */
+  /* Preserve subtle, premium card animation on History bills */
+  @keyframes vbkHistCardIn { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
+  .vbk-hist-bill-card { animation: vbkHistCardIn .22s ease-out both; }
+  /* Clean Animated Digital Bill Receipt Popup */
+  @keyframes vbkBillPop { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .v2-modal-bg {
+    position: fixed; inset: 0; z-index: 99990; background: rgba(2,6,23,.76);
+    backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .v2-modal-bg.hidden { display: none !important; }
+  .v2-bill-sheet {
+    width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
+    border-radius: 22px; background: #fff; color: #0f172a; padding: 18px;
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,.65); animation: vbkBillPop .26s cubic-bezier(.16,1,.3,1) both;
+  }
+  .v2-batch-sheet {
+    width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+    border-radius: 22px; background: #0f172a; color: #f8fafc; padding: 18px;
+    border: 1px solid rgba(245,208,118,.35); box-shadow: 0 30px 60px -15px rgba(0,0,0,.75);
+    animation: vbkBillPop .24s cubic-bezier(.16,1,.3,1) both;
+  }
+  /* Clean V2 History / Analysis / Stocks styling */
+  .vh2-top-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+    border-radius: 16px; background: rgba(15,23,42,.92); border: 1px solid rgba(148,163,184,.25);
+    margin-bottom: 10px;
+  }
+  .vh2-top-btn {
+    padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 900;
+    border: 0; background: transparent; color: #cbd5e1; cursor: pointer; transition: all .18s ease;
+  }
+  .vh2-top-btn.active {
+    background: linear-gradient(135deg,#6366f1,#0ea5e9); color: #fff;
+    box-shadow: 0 6px 16px -6px rgba(99,102,241,.7);
+  }
   .vh2-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .vh2-tab {
-    padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    padding: 7px 12px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
     background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.22); cursor: pointer;
   }
-  .vh2-tab.active { background: linear-gradient(135deg,#6366f1,#0ea5e9); color: #fff; border-color: rgba(165,180,252,0.5); }
+  .vh2-tab.active { background: linear-gradient(135deg,#059669,#10b981); color: #fff; border-color: rgba(110,231,183,0.45); }
   .vh2-card {
     padding: 11px 12px; border-radius: 12px; background: rgba(2,6,23,0.62);
     border: 1px solid rgba(148,163,184,0.16); color: #e2e8f0;
   }
+  button.vh2-card:hover { border-color: rgba(129,140,248,0.6); transform: translateY(-1px); }
   .v2-box {
     margin-bottom: 12px; padding: 12px; border-radius: 16px;
-    background: rgba(13,19,38,0.92); border: 1px solid rgba(129,140,248,0.28);
+    background: rgba(13,19,38,0.94); border: 1px solid rgba(129,140,248,0.28);
     color: #f8fafc; overflow-x: hidden; box-sizing: border-box;
   }
   .v2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
@@ -77402,6 +77516,9 @@ window.vbkVtUpsert=function(sb,p,args){
   .v2-bar-track { height: 6px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; margin-top: 4px; }
   .v2-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg,#6366f1,#10b981); }
   .v2-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .v2-prod-pick { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:rgba(2,6,23,.55); border:1px solid rgba(148,163,184,.18); cursor:pointer; font-size:12px; }
+  .v2-prod-pick:hover { border-color:rgba(16,185,129,.55); }
+  @media print { .v2-no-print { display:none !important; } }
 </style>
 <script id="vbkVTeamV2Ops">
 (function () {
@@ -77412,6 +77529,8 @@ window.vbkVtUpsert=function(sb,p,args){
   var CLOSINGS_KEY  = 'vbk_vteam_daily_closings_v1';
   var SESSION_KEY   = 'vbk_vteam_session_v1';
   var LOGS_BASE_KEY = 'vbk_vteam_stock_logs_v1';
+  var MEM_BASE_KEY  = 'vbk_vteam_members_v1';
+  var CUST_BATCH_KEY = 'vbk_custom_batches_v1';
   var HIST_PAGE_SZ  = 25;
 
   function esc(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -77438,11 +77557,40 @@ window.vbkVtUpsert=function(sb,p,args){
     return (u && (u.ownerName || u.shopName)) || 'Owner';
   }
   function stockLogKey() { return LOGS_BASE_KEY + ':' + ownerUid(); }
+  function readAllPrefixed(prefix) {
+    var out = [], seen = {};
+    var oKey = ownerUid();
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k !== prefix + ':' + oKey && k !== prefix && k.indexOf(prefix + ':') !== 0) return;
+        // Prefer matching owner bucket or default; skip clearly unrelated shop buckets
+        if (k.indexOf(prefix + ':') === 0) {
+          var suffix = k.slice(prefix.length + 1);
+          if (oKey !== 'default' && suffix !== oKey && suffix !== 'default') return;
+        }
+        var arr = JSON.parse(localStorage.getItem(k) || '[]') || [];
+        arr.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          var id = String(item.id || item.vteam_id || (item.product_name + '|' + item.created_at + '|' + item.delta_qty));
+          if (seen[id]) return;
+          seen[id] = true;
+          out.push(item);
+        });
+      });
+    } catch (_) {}
+    return out;
+  }
   function readStockLogs() {
-    try { return JSON.parse(localStorage.getItem(stockLogKey()) || '[]') || []; } catch (_) { return []; }
+    var logs = readAllPrefixed(LOGS_BASE_KEY);
+    logs.sort(function (a, b) { return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0); });
+    return logs;
+  }
+  function readVTeamMembers() {
+    return readAllPrefixed(MEM_BASE_KEY);
   }
   function pushStockLog(entry) {
-    var logs = readStockLogs();
+    var logs = [];
+    try { logs = JSON.parse(localStorage.getItem(stockLogKey()) || '[]') || []; } catch (_) {}
     logs.unshift(entry);
     try { localStorage.setItem(stockLogKey(), JSON.stringify(logs.slice(0, 400))); } catch (_) {}
     return entry;
@@ -77451,7 +77599,7 @@ window.vbkVtUpsert=function(sb,p,args){
     if (!iso) return '-';
     try {
       var d = new Date(iso);
-      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' +
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' +
              d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
     } catch (_) { return String(iso).slice(0, 16); }
   }
@@ -77475,6 +77623,261 @@ window.vbkVtUpsert=function(sb,p,args){
   function isUuid(v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '')); }
   function isServerBillId(v) { var s = String(v || '').trim(); return /^\d+$/.test(s) || isUuid(s); }
 
+  function getAllSales() {
+    var u = getUser();
+    return (u && Array.isArray(u.sales)) ? u.sales : [];
+  }
+  function getAllProducts() {
+    var u = getUser();
+    return (u && Array.isArray(u.products)) ? u.products : [];
+  }
+  function isCashierBill(s) { return Boolean(s && (s.vteam_member_id || s.created_by_vteam)); }
+
+  // =========================================================================
+  // A) LIVE UPDATER -> MAIN CART & INVENTORY SYNC (ALL DETAILS PRESERVED!)
+  // =========================================================================
+  window.vbkSyncUpdaterStocksToMain = function (rerender) {
+    var u = getUser();
+    if (!u) return 0;
+    if (!Array.isArray(u.products)) u.products = [];
+    var changed = 0;
+    var oKey = ownerUid();
+
+    // 1. Pull latest full product records from vbk_v53_shared_db_v1 matching this shop
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf('vbk_v53_shared_db_v1:') !== 0) return;
+        var suffix = k.slice('vbk_v53_shared_db_v1:'.length);
+        var shared = JSON.parse(localStorage.getItem(k) || 'null');
+        if (!shared || !Array.isArray(shared.products)) return;
+        var aliases = Array.isArray(shared._aliases) ? shared._aliases.map(String) : [];
+        if (oKey !== 'default' && suffix !== oKey && aliases.indexOf(oKey) < 0) return;
+        shared.products.forEach(function (sp) {
+          if (!sp || !sp.name) return;
+          var idx = u.products.findIndex(function (p) {
+            return (sp.id != null && String(p.id) === String(sp.id)) ||
+                   String(p.name || '').trim().toLowerCase() === String(sp.name || '').trim().toLowerCase();
+          });
+          if (idx < 0) {
+            u.products.unshift(Object.assign({}, sp));
+            changed++;
+          } else {
+            var cur = u.products[idx];
+            var curTs = num(cur._v53_updated_at || cur.updatedAt, 0);
+            var spTs = num(sp._v53_updated_at || sp.updatedAt, 0);
+            if (spTs > curTs || num(cur.stock, 0) !== num(sp.stock, 0)) {
+              var keepImg = cur.image || sp.image;
+              u.products[idx] = Object.assign({}, cur, sp);
+              if (keepImg && !u.products[idx].image) u.products[idx].image = keepImg;
+              changed++;
+            }
+          }
+        });
+      });
+    } catch (_) {}
+
+    // 2. Apply latest stock log absolute new_stock so Main Cart always reflects Stock Updater!
+    var logs = readStockLogs();
+    var latestByName = {};
+    logs.forEach(function (l) {
+      if (!l || !l.product_name || l.new_stock == null) return;
+      var k = String(l.product_name).trim().toLowerCase();
+      if (!latestByName[k]) latestByName[k] = l;
+    });
+    Object.keys(latestByName).forEach(function (k) {
+      var l = latestByName[k];
+      var p = u.products.find(function (x) {
+        return (l.product_id && String(x.id) === String(l.product_id)) ||
+               String(x.name || '').trim().toLowerCase() === k;
+      });
+      if (p) {
+        var lTs = Date.parse(l.created_at) || 0;
+        var pTs = num(p._v53_updated_at || p.updatedAt, 0);
+        if (lTs > pTs && num(p.stock, 0) !== num(l.new_stock, 0)) {
+          p.stock = num(l.new_stock, 0);
+          p._v53_updated_at = lTs;
+          changed++;
+        }
+      }
+    });
+
+    if (changed > 0 && rerender !== false) {
+      ['renderSimpleProducts', 'renderProStocks', 'renderSimpleAllStocks', 'populateLooseDropdown'].forEach(function (fn) {
+        try { if (typeof window[fn] === 'function') window[fn](); } catch (_) {}
+      });
+    }
+    return changed;
+  };
+
+  // =========================================================================
+  // B) ANIMATED DIGITAL BILL RECEIPT MODAL (FOR MAIN + CASHIER BILLS!)
+  // =========================================================================
+  var activeBillModalSale = null;
+  function ensureDigBillModal() {
+    var m = document.getElementById('vbkDigBillModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'vbkDigBillModal';
+    m.className = 'v2-modal-bg hidden';
+    m.addEventListener('click', function (ev) {
+      if (ev.target === m || ev.target.closest('[data-db-close]')) { m.classList.add('hidden'); return; }
+      if (ev.target.closest('[data-db-print]')) { window.print(); return; }
+      if (ev.target.closest('[data-db-wa]') && activeBillModalSale) {
+        window.open('https://wa.me/?text=' + encodeURIComponent(billTextOf(activeBillModalSale)), '_blank');
+        return;
+      }
+      if (ev.target.closest('[data-db-share]') && activeBillModalSale) {
+        var txt = billTextOf(activeBillModalSale);
+        if (navigator.share) navigator.share({ title: 'Digital Bill', text: txt }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toastMsg('Bill copied!'); });
+        return;
+      }
+      if (ev.target.closest('[data-db-return]') && activeBillModalSale) {
+        var sid = String(activeBillModalSale.id || '');
+        m.classList.add('hidden');
+        vhState.top = 'vteam';
+        vhState.sub = 'returns';
+        vhState.prefillSaleId = sid;
+        renderHistoryV2Panel();
+      }
+    });
+    document.body.appendChild(m);
+    return m;
+  }
+  function billTextOf(s) {
+    var shop = (getUser() && getUser().shopName) || 'VSmart Store';
+    var lines = [shop + ' — Digital Bill', 'Bill ID: ' + (s.id || ''), 'Date: ' + (s.time || fmtTime(s.created_at || s.ts))];
+    if (s.vteam_member_name) lines.push('Cashier: ' + s.vteam_member_name);
+    lines.push('------------------------');
+    (s.items || []).forEach(function (it) {
+      var q = num(it.qty, 1);
+      var p = num(it.price != null ? it.price : it.sell, 0);
+      lines.push((it.name || 'Item') + '  ' + q + ' x ₹' + p + ' = ₹' + Math.round(it.customSubtotal != null ? it.customSubtotal : q * p));
+    });
+    lines.push('------------------------');
+    lines.push('TOTAL: ' + money(s.total) + ' (' + (s.payment_mode || s.mode || 'Cash') + ' PAID)');
+    return lines.join('\n');
+  }
+  window.vbkOpenDigitalBill = function (saleId) {
+    var s = getAllSales().find(function (x) { return String(x.id) === String(saleId); });
+    if (!s) return;
+    activeBillModalSale = s;
+    var m = ensureDigBillModal();
+    var shop = (getUser() && getUser().shopName) || 'VSmart Store';
+    var dt = s.time || fmtTime(s.created_at || s.ts);
+    var mode = s.payment_mode || s.mode || 'Cash';
+    var rows = (s.items || []).map(function (it) {
+      var q = num(it.qty, 1);
+      var p = num(it.price != null ? it.price : it.sell, 0);
+      var amt = it.customSubtotal != null ? num(it.customSubtotal, 0) : Math.round(q * p);
+      return '<tr style="border-bottom:1px dashed #cbd5e1">' +
+        '<td style="padding:7px 2px;font-weight:700">' + esc(it.name || 'Item') + '</td>' +
+        '<td style="padding:7px 2px;text-align:center;color:#475569">' + q + ' × ₹' + p + '</td>' +
+        '<td style="padding:7px 2px;text-align:right;font-weight:800">' + money(amt) + '</td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="3" style="padding:10px;text-align:center;color:#64748b">No item details</td></tr>';
+    m.innerHTML =
+      '<div class="v2-bill-sheet">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:10px">' +
+          '<div>' +
+            '<div style="font-size:17px;font-weight:900;letter-spacing:-.02em">' + esc(shop) + '</div>' +
+            '<div style="font-size:11px;color:#475569">Bill ID: <b>' + esc(s.id) + '</b></div>' +
+            '<div style="font-size:11px;color:#475569">Date: ' + esc(dt) + '</div>' +
+            (s.vteam_member_name ? '<div style="font-size:11px;color:#4f46e5;font-weight:800;margin-top:2px">Cashier: ' + esc(s.vteam_member_name) + '</div>' : '<div style="font-size:10.5px;color:#059669;font-weight:800;margin-top:2px">Main Owner Bill</div>') +
+          '</div>' +
+          '<button type="button" data-db-close="1" class="v2-no-print" style="background:#f1f5f9;border:0;border-radius:10px;padding:6px 10px;font-weight:900;cursor:pointer">✕</button>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px">' +
+          '<thead><tr style="border-bottom:1px solid #0f172a;font-size:10.5px;text-transform:uppercase;color:#475569"><th style="text-align:left;padding:4px 2px">Item</th><th style="padding:4px 2px">Qty × Rate</th><th style="text-align:right;padding:4px 2px">Amount</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #6ee7b7;margin-bottom:12px">' +
+          '<div><div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase">Total (' + esc(mode) + ')</div><div style="font-size:20px;font-weight:900;color:#064e3b">' + money(s.total) + '</div></div>' +
+          '<span style="padding:4px 10px;border-radius:999px;background:#059669;color:#fff;font-size:11px;font-weight:900">✓ PAID</span>' +
+        '</div>' +
+        (s.billPhoto ? '<img src="' + esc(s.billPhoto) + '" style="width:100%;max-height:180px;object-fit:contain;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px" alt="Bill photo" />' : '') +
+        '<div class="v2-no-print" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' +
+          '<button type="button" data-db-print="1" style="padding:8px 4px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:11px;font-weight:800;cursor:pointer">🖨 Print</button>' +
+          '<button type="button" data-db-wa="1" style="padding:8px 4px;border-radius:10px;border:0;background:#059669;color:#fff;font-size:11px;font-weight:800;cursor:pointer">💬 WA</button>' +
+          '<button type="button" data-db-share="1" style="padding:8px 4px;border-radius:10px;border:0;background:#4f46e5;color:#fff;font-size:11px;font-weight:800;cursor:pointer">📤 Share</button>' +
+          '<button type="button" data-db-return="1" style="padding:8px 4px;border-radius:10px;border:0;background:#d97706;color:#fff;font-size:11px;font-weight:800;cursor:pointer">↩ Return</button>' +
+        '</div>' +
+      '</div>';
+    m.classList.remove('hidden');
+  };
+
+  // =========================================================================
+  // C) CUSTOM "MAKE BATCH / SET BATCH" MODAL (SELECT PRODUCTS -> SET BATCH!)
+  // =========================================================================
+  window.vbkOpenMakeBatchModal = function () {
+    var m = document.getElementById('vbkMakeBatchModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'vbkMakeBatchModal';
+      m.className = 'v2-modal-bg hidden';
+      m.addEventListener('click', function (ev) {
+        if (ev.target === m || ev.target.closest('[data-mb-close]')) m.classList.add('hidden');
+      });
+      m.addEventListener('input', function (ev) {
+        if (ev.target && ev.target.id === 'vbkMbSearch') renderMakeBatchList(ev.target.value);
+      });
+      m.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var name = ((document.getElementById('vbkMbName') && document.getElementById('vbkMbName').value) || '').trim();
+        if (!name) { alert('Enter a Batch Name'); return; }
+        var checked = Array.from(m.querySelectorAll('input[data-mb-pid]:checked')).map(function (el) {
+          return el.getAttribute('data-mb-pid');
+        });
+        if (!checked.length) { alert('Select at least 1 product'); return; }
+        var prods = getAllProducts();
+        var picked = checked.map(function (pid) {
+          var p = prods.find(function (x) { return String(x.id) === String(pid); });
+          return p ? { id: String(p.id), name: p.name || 'Item', stock: num(p.stock, 0), sell: num(p.normal_price != null ? p.normal_price : p.sell, 0) } : null;
+        }).filter(Boolean);
+        var key = CUST_BATCH_KEY + ':' + ownerUid();
+        var arr = []; try { arr = JSON.parse(localStorage.getItem(key) || '[]') || []; } catch (_) {}
+        arr.unshift({ id: 'CB-' + Date.now(), name: name, items: picked, created_at: new Date().toISOString() });
+        try { localStorage.setItem(key, JSON.stringify(arr.slice(0, 100))); } catch (_) {}
+        m.classList.add('hidden');
+        toastMsg('Batch "' + name + '" saved (' + picked.length + ' products)');
+        if (typeof window.vbkSetStockHistMode === 'function') window.vbkSetStockHistMode('custom');
+      });
+      document.body.appendChild(m);
+    }
+    m.innerHTML =
+      '<form class="v2-batch-sheet">' +
+        '<div class="v2-row" style="margin-bottom:10px"><b style="font-size:15px;color:#fde68a">➕ Make Batch — Set Batch</b><button type="button" data-mb-close="1" class="v2-btn v2-btn-sm">✕</button></div>' +
+        '<div style="display:grid;gap:8px;margin-bottom:10px">' +
+          '<input id="vbkMbName" class="v2-input" placeholder="Batch name (e.g. Morning Arrival / Supplier X)" required />' +
+          '<input id="vbkMbSearch" class="v2-input" placeholder="Search products to add..." />' +
+        '</div>' +
+        '<div id="vbkMbProdList" style="display:grid;gap:6px;max-height:280px;overflow-y:auto;margin-bottom:12px"></div>' +
+        '<div class="v2-row">' +
+          '<button type="button" data-mb-close="1" class="v2-btn">Cancel</button>' +
+          '<button type="submit" class="v2-btn v2-btn-ok">✓ Set Batch</button>' +
+        '</div>' +
+      '</form>';
+    renderMakeBatchList('');
+    m.classList.remove('hidden');
+  };
+  function renderMakeBatchList(q) {
+    var box = document.getElementById('vbkMbProdList');
+    if (!box) return;
+    var query = String(q || '').toLowerCase();
+    var prods = getAllProducts().filter(function (p) {
+      return !query || String(p.name || '').toLowerCase().includes(query) || String(p.category || '').toLowerCase().includes(query);
+    });
+    box.innerHTML = prods.slice(0, 120).map(function (p) {
+      return '<label class="v2-prod-pick">' +
+        '<input type="checkbox" data-mb-pid="' + esc(p.id) + '" style="width:16px;height:16px;accent-color:#10b981" />' +
+        '<span style="flex:1"><b>' + esc(p.name || 'Item') + '</b><div style="font-size:10.5px;color:#94a3b8">Stock: ' + num(p.stock, 0) + ' ' + esc(p.unit || 'pcs') + ' · Sell ' + money(p.normal_price != null ? p.normal_price : p.sell) + '</div></span>' +
+      '</label>';
+    }).join('') || '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px">No products found.</div>';
+  }
+
+  // =========================================================================
+  // D) OFFLINE BILL QUEUE (UNIQUE ID, SYNCS ONCE, ZERO DUPLICATES!)
+  // =========================================================================
   function getQueue() { try { return JSON.parse(localStorage.getItem(OFFLINE_Q_KEY) || '[]') || []; } catch (_) { return []; } }
   function saveQueue(q) { try { localStorage.setItem(OFFLINE_Q_KEY, JSON.stringify(q)); } catch (_) {} }
 
@@ -77486,7 +77889,6 @@ window.vbkVtUpsert=function(sb,p,args){
     saveQueue(q);
     return true;
   };
-
   window.vbkFlushOfflineBills = async function () {
     var sb = window.supabaseClient;
     if (!navigator.onLine || !sb) return { flushed: 0, remaining: getQueue().length };
@@ -77519,6 +77921,9 @@ window.vbkVtUpsert=function(sb,p,args){
     });
   });
 
+  // =========================================================================
+  // E) ADMIN KILL-SWITCH
+  // =========================================================================
   window.vbkForceKillSwitchKick = function (reason) {
     try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
     document.body.classList.remove('vbk-vteam-active');
@@ -77527,7 +77932,6 @@ window.vbkVtUpsert=function(sb,p,args){
     document.getElementById('authScreen')?.classList.remove('hidden');
     alert(reason || 'VTeam access has been disabled by your administrator.');
   };
-
   var _ksBusy = false;
   window.vbkCheckKillSwitchNow = async function () {
     if (_ksBusy || !navigator.onLine) return { checked: false };
@@ -77536,71 +77940,40 @@ window.vbkVtUpsert=function(sb,p,args){
     if (!s || !s.cloud || !s.token || !sb || typeof sb.rpc !== 'function') return { checked: false };
     _ksBusy = true;
     try {
-      var r = await sb.rpc('vteam_get_history_page', {
-        p_scope: 'cashier',
-        p_member_id: null,
-        p_offset: 0,
-        p_limit: 1,
-        p_session_token: s.token
-      });
+      var r = await sb.rpc('vteam_get_history_page', { p_scope: 'cashier', p_member_id: null, p_offset: 0, p_limit: 1, p_session_token: s.token });
       var msg = (r && r.error && r.error.message) || '';
       if ((r && r.data && r.data.code === 'UNAUTHORIZED') || /disabled|unauthorized|revoked/i.test(msg)) {
         window.vbkForceKillSwitchKick('VTeam access was disabled by your administrator.');
         return { checked: true, kicked: true };
       }
       return { checked: true, kicked: false };
-    } catch (_) {
-      return { checked: false };
-    } finally {
-      _ksBusy = false;
-    }
+    } catch (_) { return { checked: false }; }
+    finally { _ksBusy = false; }
   };
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') window.vbkCheckKillSwitchNow();
+    if (document.visibilityState === 'visible') {
+      window.vbkCheckKillSwitchNow();
+      window.vbkSyncUpdaterStocksToMain();
+    }
   });
 
-  function ensureAdvanceVisible(tab) {
-    if (document.body.classList.contains('vbk-v29-simple-active')) return;
-    var adv = document.getElementById('advanceView');
-    if (!adv) return;
-    adv.classList.remove('hidden');
-    adv.style.display = 'block';
-    adv.style.opacity = '1';
-    var target = tab || window.advanceTab || 'stocks';
-    var el = document.getElementById('advSec_' + target);
-    if (!el || el.classList.contains('hidden')) {
-      var anyOpen = ['analysis','scan','stocks','history','b2b'].some(function (k) {
-        var s = document.getElementById('advSec_' + k);
-        return s && !s.classList.contains('hidden');
-      });
-      if (!anyOpen) {
-        var fallback = document.getElementById('advSec_stocks');
-        if (fallback) { fallback.classList.remove('hidden'); fallback.style.display = 'block'; }
-      }
-    }
-  }
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('#btnAdvanceMode, [id^="advModeTab_"]') : null;
-    if (btn) setTimeout(function () { ensureAdvanceVisible(); renderAllV2Panels(); }, 35);
-  }, true);
-
-  var vhState = { scope: 'main', cashier: null, page: 0, prefillSaleId: '' };
-
-  function getAllSales() {
-    var u = getUser();
-    return (u && Array.isArray(u.sales)) ? u.sales : [];
-  }
-  function getAllProducts() {
-    var u = getUser();
-    return (u && Array.isArray(u.products)) ? u.products : [];
-  }
-  function isCashierBill(s) { return Boolean(s && (s.vteam_member_id || s.created_by_vteam)); }
+  // =========================================================================
+  // F) CLEAN 2-TAB HISTORY: MAIN BILLS | VTEAM BILLS (CASHIERS + UPDATERS)
+  // =========================================================================
+  var vhState = { top: 'main', sub: 'cashiers', cashier: null, updater: null, page: 0, prefillSaleId: '' };
 
   function getCashierBuckets(allActive) {
     var byCashier = {};
+    // 1. Seed ALL created VTeam cashiers & managers (even with 0 bills!)
+    readVTeamMembers().forEach(function (m) {
+      if (!m || (m.role !== 'cashier' && m.role !== 'cashier_manager')) return;
+      var k = String(m.id || m.vteam_id);
+      byCashier[k] = { key: k, vid: m.vteam_id || '', role: m.role, name: m.name || k, count: 0, total: 0, cash: 0, upi: 0, card: 0, online: 0, bills: [] };
+    });
+    // 2. Group bills accurately
     allActive.filter(isCashierBill).forEach(function (s) {
       var key = String(s.vteam_member_id || s.vteam_member_name || 'Unknown');
-      if (!byCashier[key]) byCashier[key] = { key: key, name: s.vteam_member_name || key, count: 0, total: 0, cash: 0, upi: 0, card: 0, online: 0, bills: [] };
+      if (!byCashier[key]) byCashier[key] = { key: key, vid: s.vteam_id || '', role: s.vteam_role || 'cashier', name: s.vteam_member_name || key, count: 0, total: 0, cash: 0, upi: 0, card: 0, online: 0, bills: [] };
       var amt = num(s.total, 0);
       var m = String(s.payment_mode || s.mode || 'Cash').toLowerCase();
       byCashier[key].count++;
@@ -77613,6 +77986,36 @@ window.vbkVtUpsert=function(sb,p,args){
     return byCashier;
   }
 
+  function getUpdaterBuckets() {
+    var byUpd = {};
+    readVTeamMembers().forEach(function (m) {
+      if (!m || m.role !== 'stock_updater') return;
+      var k = String(m.id || m.vteam_id);
+      byUpd[k] = { key: k, vid: m.vteam_id || '', name: m.name || k, updates: 0, qtyAdded: 0, lastAt: '', logs: [] };
+    });
+    readStockLogs().forEach(function (l) {
+      if (!l) return;
+      var isTeam = l.actor_type === 'vteam' || Boolean(l.actor_member_id);
+      if (!isTeam) return;
+      var k = String(l.actor_member_id || l.actor_name || 'Updater');
+      if (!byUpd[k]) byUpd[k] = { key: k, vid: l.actor_vteam_id || '', name: l.actor_name || k, updates: 0, qtyAdded: 0, lastAt: '', logs: [] };
+      byUpd[k].updates++;
+      if (num(l.delta_qty, 0) > 0) byUpd[k].qtyAdded += num(l.delta_qty, 0);
+      if (!byUpd[k].lastAt || (Date.parse(l.created_at) || 0) > (Date.parse(byUpd[k].lastAt) || 0)) byUpd[k].lastAt = l.created_at || '';
+      byUpd[k].logs.push(l);
+    });
+    return byUpd;
+  }
+
+  function toggleLegacyOwnerCard(showMain) {
+    var host = document.getElementById('advSec_history');
+    if (!host) return;
+    Array.from(host.children).forEach(function (ch) {
+      if (ch.id === 'vbkHistV2Box') return;
+      ch.style.display = showMain ? '' : 'none';
+    });
+  }
+
   function renderHistoryV2Panel() {
     var host = document.getElementById('advSec_history');
     if (!host) return;
@@ -77620,45 +78023,47 @@ window.vbkVtUpsert=function(sb,p,args){
     if (!box) {
       box = document.createElement('div');
       box.id = 'vbkHistV2Box';
-      box.className = 'v2-box';
+      box.style.marginBottom = '10px';
       box.addEventListener('click', function (ev) {
-        var t = ev.target && ev.target.closest ? ev.target.closest('[data-vh2-scope],[data-vh2-cashier],[data-vh2-page],[data-vh2-sync],[data-vh2-ret-bill],[data-vh2-approve],[data-vh2-reject]') : null;
+        var t = ev.target && ev.target.closest ? ev.target.closest('[data-vh2-top],[data-vh2-sub],[data-vh2-cashier],[data-vh2-updater],[data-vh2-page],[data-vh2-bill],[data-vh2-sync],[data-vh2-ret-bill],[data-vh2-approve],[data-vh2-reject]') : null;
         if (!t) return;
-        if (t.hasAttribute('data-vh2-scope')) {
-          window.vh2SetScope(t.getAttribute('data-vh2-scope'));
+        if (t.hasAttribute('data-vh2-top')) {
+          vhState.top = t.getAttribute('data-vh2-top');
+          vhState.cashier = null; vhState.updater = null; vhState.page = 0;
+          renderHistoryV2Panel();
+        } else if (t.hasAttribute('data-vh2-sub')) {
+          vhState.sub = t.getAttribute('data-vh2-sub');
+          vhState.cashier = null; vhState.updater = null; vhState.page = 0;
+          renderHistoryV2Panel();
         } else if (t.hasAttribute('data-vh2-cashier')) {
-          window.vh2PickCashier(t.getAttribute('data-vh2-cashier') || null);
+          vhState.cashier = t.getAttribute('data-vh2-cashier') || null; vhState.page = 0;
+          renderHistoryV2Panel();
+        } else if (t.hasAttribute('data-vh2-updater')) {
+          vhState.updater = t.getAttribute('data-vh2-updater') || null; vhState.page = 0;
+          renderHistoryV2Panel();
         } else if (t.hasAttribute('data-vh2-page')) {
-          window.vh2Page(parseInt(t.getAttribute('data-vh2-page'), 10) || 0);
+          vhState.page = Math.max(0, vhState.page + (parseInt(t.getAttribute('data-vh2-page'), 10) || 0));
+          renderHistoryV2Panel();
+        } else if (t.hasAttribute('data-vh2-bill')) {
+          window.vbkOpenDigitalBill(t.getAttribute('data-vh2-bill'));
         } else if (t.hasAttribute('data-vh2-sync')) {
-          t.disabled = true;
-          t.textContent = 'Syncing...';
-          window.vbkFlushOfflineBills().then(function (res) {
-            toastMsg('Synced: ' + res.flushed + ' · Remaining: ' + res.remaining);
-            renderHistoryV2Panel();
-          });
+          t.disabled = true; t.textContent = 'Syncing...';
+          window.vbkFlushOfflineBills().then(function (res) { toastMsg('Synced: ' + res.flushed); renderHistoryV2Panel(); });
         } else if (t.hasAttribute('data-vh2-ret-bill')) {
           vhState.prefillSaleId = t.getAttribute('data-vh2-ret-bill') || '';
-          vhState.scope = 'returns';
+          vhState.top = 'vteam'; vhState.sub = 'returns';
           renderHistoryV2Panel();
         } else if (t.hasAttribute('data-vh2-approve')) {
           var resA = window.vbkApproveReturn(t.getAttribute('data-vh2-approve'), currentActorName(), true);
-          if (resA.ok) {
-            toastMsg('Return approved — stock restored');
-            renderAllV2Panels();
-          }
+          if (resA.ok) { toastMsg('Return approved — stock restored'); renderAllV2Panels(); }
         } else if (t.hasAttribute('data-vh2-reject')) {
           var resR = window.vbkApproveReturn(t.getAttribute('data-vh2-reject'), currentActorName(), false);
-          if (resR.ok) {
-            toastMsg('Return rejected');
-            renderHistoryV2Panel();
-          }
+          if (resR.ok) { toastMsg('Return rejected'); renderHistoryV2Panel(); }
         }
       });
       box.addEventListener('submit', function (ev) {
         var form = ev.target;
-        if (!form || !form.getAttribute) return;
-        var kind = form.getAttribute('data-vh2-form');
+        var kind = form && form.getAttribute ? form.getAttribute('data-vh2-form') : '';
         if (kind === 'closing') {
           ev.preventDefault();
           var sel = form.querySelector('[name="member_key"]');
@@ -77673,10 +78078,10 @@ window.vbkVtUpsert=function(sb,p,args){
           ev.preventDefault();
           var sid = (form.querySelector('[name="sale_id"]')?.value || '').trim();
           var reason = (form.querySelector('[name="reason"]')?.value || '').trim();
-          if (!sid) { alert('Select or enter a Bill ID'); return; }
+          if (!sid) { alert('Select a Bill ID'); return; }
           window.vbkRequestReturn(sid, currentActorName(), reason || 'Customer return');
           vhState.prefillSaleId = '';
-          toastMsg('Return request submitted for approval');
+          toastMsg('Return request submitted');
           renderHistoryV2Panel();
         }
       });
@@ -77686,26 +78091,102 @@ window.vbkVtUpsert=function(sb,p,args){
     var all = getAllSales().filter(function (s) { return s.bill_status !== 'cancelled' && s.bill_status !== 'returned'; });
     var mainBills = all.filter(function (s) { return !isCashierBill(s); });
     var teamBills = all.filter(isCashierBill);
-    var byCashier = getCashierBuckets(all);
     var qLen = getQueue().length;
+
+    var topBar =
+      '<div class="vh2-top-switch">' +
+        '<button type="button" class="vh2-top-btn ' + (vhState.top === 'main' ? 'active' : '') + '" data-vh2-top="main">🏪 Main Bills (' + mainBills.length + ')</button>' +
+        '<button type="button" class="vh2-top-btn ' + (vhState.top === 'vteam' ? 'active' : '') + '" data-vh2-top="vteam">👥 VTeam Bills (' + teamBills.length + ')</button>' +
+      '</div>' +
+      (qLen > 0 ? '<div style="margin-bottom:8px;text-align:right"><button type="button" class="v2-btn v2-btn-warn" data-vh2-sync="1">⟳ Sync Offline (' + qLen + ')</button></div>' : '');
+
+    if (vhState.top === 'main') {
+      box.innerHTML = topBar;
+      toggleLegacyOwnerCard(true);
+      try { if (typeof window.renderBillingHistory === 'function') window.renderBillingHistory(); } catch (_) {}
+      return;
+    }
+
+    // VTEAM BILLS VIEW (hides legacy owner card so ZERO clutter!)
+    toggleLegacyOwnerCard(false);
+    var byCashier = getCashierBuckets(all);
+    var byUpdater = getUpdaterBuckets();
     var returnsArr = readReturns();
     var pendingRet = returnsArr.filter(function (x) { return x.status === 'pending'; }).length;
     var closingsArr = readClosings();
 
-    var tabsHtml =
-      '<div class="vh2-tabs" style="align-items:center">' +
-        '<button type="button" class="vh2-tab ' + (vhState.scope === 'main' ? 'active' : '') + '" data-vh2-scope="main">🏪 Main Bills (' + mainBills.length + ')</button>' +
-        '<button type="button" class="vh2-tab ' + (vhState.scope === 'cashier' ? 'active' : '') + '" data-vh2-scope="cashier">🧾 Cashier Bills (' + teamBills.length + ')</button>' +
-        '<button type="button" class="vh2-tab ' + (vhState.scope === 'closings' ? 'active' : '') + '" data-vh2-scope="closings">💵 Closings (' + closingsArr.length + ')</button>' +
-        '<button type="button" class="vh2-tab ' + (vhState.scope === 'returns' ? 'active' : '') + '" data-vh2-scope="returns">↩ Returns' + (pendingRet ? ' (' + pendingRet + ')' : '') + '</button>' +
-        (vhState.scope === 'cashier' && vhState.cashier ? '<button type="button" class="vh2-tab" data-vh2-cashier="">← All Cashiers</button>' : '') +
-        (qLen > 0 ? '<button type="button" class="v2-btn v2-btn-warn" style="margin-left:auto" data-vh2-sync="1">⟳ Sync Offline (' + qLen + ')</button>' : '') +
+    var subTabs =
+      '<div class="vh2-tabs">' +
+        '<button type="button" class="vh2-tab ' + (vhState.sub === 'cashiers' ? 'active' : '') + '" data-vh2-sub="cashiers">🧾 Cashier Bills (' + Object.keys(byCashier).length + ')</button>' +
+        '<button type="button" class="vh2-tab ' + (vhState.sub === 'updaters' ? 'active' : '') + '" data-vh2-sub="updaters">📦 Stock Updates (' + Object.keys(byUpdater).length + ')</button>' +
+        '<button type="button" class="vh2-tab ' + (vhState.sub === 'closings' ? 'active' : '') + '" data-vh2-sub="closings">💵 Closings (' + closingsArr.length + ')</button>' +
+        '<button type="button" class="vh2-tab ' + (vhState.sub === 'returns' ? 'active' : '') + '" data-vh2-sub="returns">↩ Returns' + (pendingRet ? ' (' + pendingRet + ')' : '') + '</button>' +
       '</div>';
 
-    if (vhState.scope === 'closings') {
+    var body = '';
+    if (vhState.sub === 'cashiers') {
+      if (!vhState.cashier) {
+        var cCards = Object.values(byCashier).map(function (c) {
+          return '<button type="button" class="vh2-card" style="text-align:left;cursor:pointer;transition:transform .15s ease,border-color .15s ease" data-vh2-cashier="' + esc(c.key) + '">' +
+            '<div class="v2-row"><b style="font-size:13.5px;color:#fff">🧾 ' + esc(c.name) + '</b><span class="v2-badge-green">' + c.count + ' Bills</span></div>' +
+            (c.vid ? '<div style="font-size:10.5px;color:#fde68a;font-family:monospace;margin-top:2px">ID: ' + esc(c.vid) + ' · ' + esc(c.role === 'cashier_manager' ? 'Manager' : 'Cashier') + '</div>' : '') +
+            '<div style="font-size:14px;font-weight:900;color:#6ee7b7;margin-top:6px">' + money(c.total) + '</div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;margin-top:2px">Cash ' + money(c.cash) + ' · Online ' + money(c.online) + '</div>' +
+          '</button>';
+        }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:12px;text-align:center">No cashiers created yet. Create them in VTeam → Create Team.</div>';
+        body = '<div class="v2-grid">' + cCards + '</div>';
+      } else {
+        var picked = byCashier[vhState.cashier] || { name: vhState.cashier, count: 0, total: 0, cash: 0, online: 0, bills: [] };
+        var start = vhState.page * HIST_PAGE_SZ;
+        var pageRows = picked.bills.slice(start, start + HIST_PAGE_SZ);
+        var totalPages = Math.max(1, Math.ceil(picked.bills.length / HIST_PAGE_SZ));
+        var rowsHtml = pageRows.map(function (s) {
+          return '<button type="button" class="vh2-card v2-row vbk-hist-bill-card" style="width:100%;text-align:left;cursor:pointer" data-vh2-bill="' + esc(s.id) + '">' +
+            '<div><b style="color:#fff">Bill ' + esc(String(s.id || '').slice(0, 16)) + '</b><div style="font-size:10.5px;color:#94a3b8">' + esc(s.time || fmtTime(s.created_at || s.ts)) + ' · ' + esc(s.payment_mode || s.mode || 'Cash') + '</div></div>' +
+            '<div style="text-align:right"><b style="color:#6ee7b7;font-size:13.5px">' + money(s.total) + '</b><div style="font-size:9.5px;color:#a5b4fc">View Bill ↗</div></div>' +
+          '</button>';
+        }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:12px;text-align:center">No bills from this cashier yet.</div>';
+        body =
+          '<div class="v2-row" style="margin-bottom:8px"><button type="button" class="v2-btn" data-vh2-cashier="">← All Cashiers</button><b style="font-size:13.5px">' + esc(picked.name) + '</b></div>' +
+          '<div class="v2-grid" style="margin-bottom:10px">' +
+            '<div class="vh2-card"><div style="font-size:10px;color:#94a3b8">BILLS</div><b>' + picked.count + '</b></div>' +
+            '<div class="vh2-card"><div style="font-size:10px;color:#94a3b8">TOTAL</div><b style="color:#6ee7b7">' + money(picked.total) + '</b></div>' +
+            '<div class="vh2-card"><div style="font-size:10px;color:#94a3b8">CASH</div><b>' + money(picked.cash) + '</b></div>' +
+            '<div class="vh2-card"><div style="font-size:10px;color:#94a3b8">ONLINE</div><b style="color:#fde68a">' + money(picked.online) + '</b></div>' +
+          '</div>' +
+          '<div style="display:grid;gap:6px;margin-bottom:8px">' + rowsHtml + '</div>' +
+          (totalPages > 1 ? '<div class="v2-row" style="font-size:11.5px"><button type="button" class="vh2-tab" data-vh2-page="-1" ' + (vhState.page === 0 ? 'disabled' : '') + '>← Prev</button><span>Page ' + (vhState.page + 1) + ' / ' + totalPages + '</span><button type="button" class="vh2-tab" data-vh2-page="1" ' + (vhState.page >= totalPages - 1 ? 'disabled' : '') + '>Next →</button></div>' : '');
+      }
+    } else if (vhState.sub === 'updaters') {
+      if (!vhState.updater) {
+        var uCards = Object.values(byUpdater).map(function (u) {
+          return '<button type="button" class="vh2-card" style="text-align:left;cursor:pointer" data-vh2-updater="' + esc(u.key) + '">' +
+            '<div class="v2-row"><b style="font-size:13.5px;color:#fff">📦 ' + esc(u.name) + '</b><span class="v2-badge-amber">' + u.updates + ' updates</span></div>' +
+            (u.vid ? '<div style="font-size:10.5px;color:#fde68a;font-family:monospace;margin-top:2px">ID: ' + esc(u.vid) + ' · Stock Updater</div>' : '') +
+            '<div style="font-size:13px;font-weight:800;color:#6ee7b7;margin-top:6px">+' + u.qtyAdded + ' qty added</div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;margin-top:2px">Last: ' + esc(u.lastAt ? fmtTime(u.lastAt) : 'No updates yet') + '</div>' +
+          '</button>';
+        }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:12px;text-align:center">No stock updaters created yet.</div>';
+        body = '<div class="v2-grid">' + uCards + '</div>';
+      } else {
+        var pu = byUpdater[vhState.updater] || { name: vhState.updater, updates: 0, qtyAdded: 0, logs: [] };
+        var lRows = pu.logs.slice(0, 80).map(function (l) {
+          var d = num(l.delta_qty, 0);
+          var oldS = l.old_stock != null ? num(l.old_stock, 0) : Math.max(0, num(l.new_stock, 0) - d);
+          return '<div class="vh2-card v2-row" style="font-size:11.5px">' +
+            '<div><b style="color:#fff">' + esc(l.product_name || 'Item') + '</b> <span style="color:#94a3b8">(' + esc(l.method || 'manual') + ')</span>' +
+            '<div style="font-size:10.5px;color:#94a3b8">' + oldS + ' → <b style="color:#fff">' + num(l.new_stock, 0) + '</b> · ' + esc(fmtTime(l.created_at)) + '</div></div>' +
+            '<span class="' + (d >= 0 ? 'v2-badge-green' : 'v2-badge-red') + '">' + (d >= 0 ? '+' : '') + d + '</span>' +
+          '</div>';
+        }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:12px;text-align:center">No stock additions logged for this updater yet.</div>';
+        body =
+          '<div class="v2-row" style="margin-bottom:8px"><button type="button" class="v2-btn" data-vh2-updater="">← All Updaters</button><b style="font-size:13.5px">' + esc(pu.name) + ' (+' + pu.qtyAdded + ' qty)</b></div>' +
+          '<div style="display:grid;gap:6px">' + lRows + '</div>';
+      }
+    } else if (vhState.sub === 'closings') {
       var opts = Object.values(byCashier).map(function (c) {
         return '<option value="' + esc(c.key) + '" data-name="' + esc(c.name) + '">' + esc(c.name) + ' · Cash ' + money(c.cash) + ' / Online ' + money(c.online) + '</option>';
-      }).join('') || '<option value="owner" data-name="No cashier bills">No cashier bills yet</option>';
+      }).join('') || '<option value="owner" data-name="No cashier">No cashier yet</option>';
       var clsRows = closingsArr.map(function (c) {
         var vCls = c.variance === 0 ? 'v2-badge-green' : (c.variance < 0 ? 'v2-badge-red' : 'v2-badge-amber');
         return '<div class="vh2-card v2-row" style="font-size:11.5px">' +
@@ -77714,21 +78195,8 @@ window.vbkVtUpsert=function(sb,p,args){
           '<span class="' + vCls + '">' + (c.variance > 0 ? '+' : '') + money(c.variance) + '</span>' +
         '</div>';
       }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:6px">No daily closings recorded yet.</div>';
-      box.innerHTML = tabsHtml +
-        '<form data-vh2-form="closing" class="vh2-card" style="margin-bottom:10px">' +
-          '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Daily Cash / UPI Closing</div>' +
-          '<div class="v2-grid">' +
-            '<select name="member_key" class="v2-input">' + opts + '</select>' +
-            '<input name="counted_cash" type="number" min="0" step="1" class="v2-input" placeholder="Counted Cash (₹)" required>' +
-            '<input name="notes" type="text" class="v2-input" placeholder="Notes (optional)">' +
-            '<button type="submit" class="v2-btn v2-btn-ok">✓ Close Day</button>' +
-          '</div>' +
-        '</form>' +
-        '<div style="display:grid;gap:6px">' + clsRows + '</div>';
-      return;
-    }
-
-    if (vhState.scope === 'returns') {
+      body = '<form data-vh2-form="closing" class="vh2-card" style="margin-bottom:10px"><div style="font-size:12px;font-weight:800;margin-bottom:8px">Daily Cash / UPI Closing</div><div class="v2-grid"><select name="member_key" class="v2-input">' + opts + '</select><input name="counted_cash" type="number" min="0" step="1" class="v2-input" placeholder="Counted Cash (₹)" required><input name="notes" type="text" class="v2-input" placeholder="Notes (optional)"><button type="submit" class="v2-btn v2-btn-ok">✓ Close Day</button></div></form><div style="display:grid;gap:6px">' + clsRows + '</div>';
+    } else if (vhState.sub === 'returns') {
       var billOpts = all.slice(0, 60).map(function (s) {
         return '<option value="' + esc(s.id) + '" ' + (String(s.id) === String(vhState.prefillSaleId) ? 'selected' : '') + '>' + esc(String(s.id).slice(0, 16)) + ' · ' + money(s.total) + (s.vteam_member_name ? ' (' + esc(s.vteam_member_name) + ')' : '') + '</option>';
       }).join('');
@@ -77738,84 +78206,30 @@ window.vbkVtUpsert=function(sb,p,args){
         var acts = (r.status === 'pending' && allowApprove)
           ? '<div style="display:flex;gap:5px"><button type="button" class="v2-btn v2-btn-ok v2-btn-sm" data-vh2-approve="' + esc(r.id) + '">Approve & Restore</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vh2-reject="' + esc(r.id) + '">Reject</button></div>'
           : '<span class="' + bCls + '">' + esc(r.status.toUpperCase()) + '</span>';
-        return '<div class="vh2-card v2-row" style="font-size:11.5px">' +
-          '<div><b>Bill ' + esc(String(r.sale_id).slice(0, 16)) + '</b> <span style="color:#94a3b8">· by ' + esc(r.requester_name) + '</span>' +
-          '<div style="font-size:10.5px;color:#cbd5e1">' + esc(r.reason) + ' · ' + esc(fmtTime(r.created_at)) + (r.decided_by ? ' · Decided by ' + esc(r.decided_by) : '') + '</div></div>' +
-          acts +
-        '</div>';
+        return '<div class="vh2-card v2-row" style="font-size:11.5px"><div><b>Bill ' + esc(String(r.sale_id).slice(0, 16)) + '</b> <span style="color:#94a3b8">· by ' + esc(r.requester_name) + '</span><div style="font-size:10.5px;color:#cbd5e1">' + esc(r.reason) + ' · ' + esc(fmtTime(r.created_at)) + (r.decided_by ? ' · Decided by ' + esc(r.decided_by) : '') + '</div></div>' + acts + '</div>';
       }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:6px">No bill cancel/return requests yet.</div>';
-      box.innerHTML = tabsHtml +
-        '<form data-vh2-form="return" class="vh2-card" style="margin-bottom:10px">' +
-          '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Request Bill Cancel / Return' + (allowApprove ? ' (Manager Approval Restores Stock)' : ' (Requires Manager Approval)') + '</div>' +
-          '<div class="v2-grid">' +
-            '<select name="sale_id" class="v2-input">' + (billOpts || '<option value="">No active bills</option>') + '</select>' +
-            '<input name="reason" type="text" class="v2-input" placeholder="Reason (damaged, wrong bill...)" required>' +
-            '<button type="submit" class="v2-btn v2-btn-warn">↩ Request Return</button>' +
-          '</div>' +
-        '</form>' +
-        '<div style="display:grid;gap:6px">' + retRows + '</div>';
-      return;
+      body = '<form data-vh2-form="return" class="vh2-card" style="margin-bottom:10px"><div style="font-size:12px;font-weight:800;margin-bottom:8px">Request Bill Cancel / Return' + (allowApprove ? ' (Manager Approval Restores Stock)' : ' (Requires Manager Approval)') + '</div><div class="v2-grid"><select name="sale_id" class="v2-input">' + (billOpts || '<option value="">No active bills</option>') + '</select><input name="reason" type="text" class="v2-input" placeholder="Reason" required><button type="submit" class="v2-btn v2-btn-warn">↩ Request Return</button></div></form><div style="display:grid;gap:6px">' + retRows + '</div>';
     }
 
-    var list = vhState.scope === 'main' ? mainBills : (vhState.cashier && byCashier[vhState.cashier] ? byCashier[vhState.cashier].bills : teamBills);
-    var totalSales = list.reduce(function (a, s) { return a + num(s.total, 0); }, 0);
-    var totalCash = list.filter(function (s) { return String(s.payment_mode || s.mode || 'Cash').toLowerCase() === 'cash'; }).reduce(function (a, s) { return a + num(s.total, 0); }, 0);
-    var totalOnline = totalSales - totalCash;
-
-    var start = vhState.page * HIST_PAGE_SZ;
-    var pageRows = list.slice(start, start + HIST_PAGE_SZ);
-    var totalPages = Math.max(1, Math.ceil(list.length / HIST_PAGE_SZ));
-
-    var cashierCards = vhState.scope === 'cashier' && !vhState.cashier
-      ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px">' +
-          (Object.values(byCashier).map(function (c) {
-            return '<button type="button" class="vh2-card" style="text-align:left;cursor:pointer" data-vh2-cashier="' + esc(c.key) + '">' +
-              '<b style="font-size:13px">' + esc(c.name) + '</b>' +
-              '<div style="font-size:11px;color:#94a3b8;margin-top:2px">' + c.count + ' bills · ' + money(c.total) + '</div>' +
-              '<div style="font-size:10.5px;color:#6ee7b7">Cash ' + money(c.cash) + ' · Online ' + money(c.online) + '</div>' +
-            '</button>';
-          }).join('') || '<div style="font-size:12px;color:#94a3b8">No cashier bills recorded yet.</div>') +
-        '</div>'
-      : '';
-
-    var rowsHtml = pageRows.map(function (s) {
-      return '<div class="vh2-card v2-row" style="font-size:12px">' +
-        '<div><b>' + esc(String(s.id || '').slice(0, 14)) + '</b> ' + (s.vteam_member_name ? '<span style="color:#fde68a;font-size:10.5px">(' + esc(s.vteam_member_name) + ')</span>' : '') +
-        '<div style="font-size:10.5px;color:#94a3b8">' + esc(s.payment_mode || s.mode || 'Cash') + '</div></div>' +
-        '<div style="display:flex;align-items:center;gap:8px">' +
-          '<b style="color:#6ee7b7">' + money(s.total) + '</b>' +
-          '<button type="button" class="v2-btn v2-btn-sm" data-vh2-ret-bill="' + esc(s.id) + '" title="Request Return">↩</button>' +
-        '</div>' +
-      '</div>';
-    }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:8px">No bills in this view.</div>';
-
-    box.innerHTML =
-      tabsHtml +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:11.5px;margin-bottom:10px">' +
-        '<span class="vh2-card">Bills: <b>' + list.length + '</b></span>' +
-        '<span class="vh2-card">Total: <b style="color:#6ee7b7">' + money(totalSales) + '</b></span>' +
-        '<span class="vh2-card">Cash: <b>' + money(totalCash) + '</b></span>' +
-        '<span class="vh2-card">Online: <b style="color:#fde68a">' + money(totalOnline) + '</b></span>' +
-      '</div>' +
-      cashierCards +
-      '<div style="display:grid;gap:6px;margin-bottom:8px">' + rowsHtml + '</div>' +
-      (totalPages > 1 ? '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">' +
-        '<button type="button" class="vh2-tab" data-vh2-page="-1" ' + (vhState.page === 0 ? 'disabled' : '') + '>← Prev</button>' +
-        '<span>Page ' + (vhState.page + 1) + ' / ' + totalPages + '</span>' +
-        '<button type="button" class="vh2-tab" data-vh2-page="1" ' + (vhState.page >= totalPages - 1 ? 'disabled' : '') + '>Next →</button>' +
-      '</div>' : '');
+    box.innerHTML = topBar + '<div class="v2-box">' + subTabs + body + '</div>';
   }
-  window.vh2SetScope = function (sc) { vhState.scope = sc; vhState.cashier = null; vhState.page = 0; renderHistoryV2Panel(); };
-  window.vh2PickCashier = function (k) { vhState.cashier = k; vhState.page = 0; renderHistoryV2Panel(); };
-  window.vh2Page = function (d) { vhState.page = Math.max(0, vhState.page + d); renderHistoryV2Panel(); };
+  window.vh2SetScope = function (sc) {
+    if (sc === 'main') { vhState.top = 'main'; }
+    else if (sc === 'cashier' || sc === 'cashiers') { vhState.top = 'vteam'; vhState.sub = 'cashiers'; }
+    else if (sc === 'updaters' || sc === 'closings' || sc === 'returns') { vhState.top = 'vteam'; vhState.sub = sc; }
+    vhState.cashier = null; vhState.updater = null; vhState.page = 0;
+    renderHistoryV2Panel();
+  };
 
+  // =========================================================================
+  // G) OWNER ANALYSIS (100% CONNECTED TO VTEAM BILLS + UPDATERS + STOCKS!)
+  // =========================================================================
   function getLowStockProducts(prods) {
     return (prods || getAllProducts()).filter(function (p) {
       var thr = num(p.lowStock != null ? p.lowStock : p.minStock, 5);
       return num(p.stock, 0) <= thr;
     }).sort(function (a, b) { return num(a.stock, 0) - num(b.stock, 0); });
   }
-
   function renderAnalysisV2Panel() {
     var host = document.getElementById('advSec_analysis');
     if (!host) return;
@@ -77824,11 +78238,23 @@ window.vbkVtUpsert=function(sb,p,args){
       box = document.createElement('div');
       box.id = 'vbkAnalysisV2Box';
       box.className = 'v2-box';
+      box.addEventListener('click', function (ev) {
+        var t = ev.target && ev.target.closest ? ev.target.closest('[data-va2-cashier],[data-va2-updater]') : null;
+        if (!t) return;
+        if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('history');
+        if (t.hasAttribute('data-va2-cashier')) {
+          vhState.top = 'vteam'; vhState.sub = 'cashiers'; vhState.cashier = t.getAttribute('data-va2-cashier'); vhState.page = 0;
+        } else if (t.hasAttribute('data-va2-updater')) {
+          vhState.top = 'vteam'; vhState.sub = 'updaters'; vhState.updater = t.getAttribute('data-va2-updater'); vhState.page = 0;
+        }
+        renderHistoryV2Panel();
+      });
       host.insertBefore(box, host.firstChild);
     }
     var rep = window.vbkGetReconciledReport();
     var all = getAllSales().filter(function (s) { return s.bill_status !== 'cancelled' && s.bill_status !== 'returned'; });
     var buckets = getCashierBuckets(all);
+    var updBuckets = getUpdaterBuckets();
     var prods = getAllProducts();
     var lowList = getLowStockProducts(prods);
     var outCount = lowList.filter(function (p) { return num(p.stock, 0) <= 0; }).length;
@@ -77839,18 +78265,19 @@ window.vbkVtUpsert=function(sb,p,args){
     var maxCat = catEntries.length ? Math.max(1, catEntries[0][1]) : 1;
     var catHtml = catEntries.map(function (kv) {
       var pct = Math.max(4, Math.round((kv[1] / maxCat) * 100));
-      return '<div style="margin-bottom:6px"><div class="v2-row" style="font-size:11px"><span>' + esc(kv[0]) + '</span><b>' + money(kv[1]) + '</b></div>' +
-        '<div class="v2-bar-track"><div class="v2-bar-fill" style="width:' + pct + '%"></div></div></div>';
+      return '<div style="margin-bottom:6px"><div class="v2-row" style="font-size:11px"><span>' + esc(kv[0]) + '</span><b>' + money(kv[1]) + '</b></div><div class="v2-bar-track"><div class="v2-bar-fill" style="width:' + pct + '%"></div></div></div>';
     }).join('') || '<div style="font-size:11.5px;color:#94a3b8">No category sales yet.</div>';
 
     var cRows = Object.values(buckets).sort(function (a, b) { return b.total - a.total; }).map(function (c) {
-      return '<div class="vh2-card v2-row" style="font-size:11.5px"><b>' + esc(c.name) + '</b>' +
-        '<span style="color:#94a3b8">' + c.count + ' bills · Cash ' + money(c.cash) + ' · Online ' + money(c.online) + '</span>' +
-        '<b style="color:#6ee7b7">' + money(c.total) + '</b></div>';
-    }).join('') || '<div style="font-size:11.5px;color:#94a3b8">No cashier sales yet.</div>';
+      return '<button type="button" class="vh2-card v2-row" style="width:100%;text-align:left;cursor:pointer;font-size:11.5px" data-va2-cashier="' + esc(c.key) + '"><b>' + esc(c.name) + '</b><span style="color:#94a3b8">' + c.count + ' bills · Cash ' + money(c.cash) + ' · Online ' + money(c.online) + '</span><b style="color:#6ee7b7">' + money(c.total) + '</b></button>';
+    }).join('') || '<div style="font-size:11.5px;color:#94a3b8">No cashier activity yet.</div>';
+
+    var uRows = Object.values(updBuckets).sort(function (a, b) { return b.updates - a.updates; }).map(function (u) {
+      return '<button type="button" class="vh2-card v2-row" style="width:100%;text-align:left;cursor:pointer;font-size:11.5px" data-va2-updater="' + esc(u.key) + '"><b>' + esc(u.name) + '</b><span style="color:#94a3b8">' + u.updates + ' updates · ' + (u.lastAt ? esc(fmtTime(u.lastAt)) : '—') + '</span><b style="color:#fde68a">+' + u.qtyAdded + ' qty</b></button>';
+    }).join('') || '<div style="font-size:11.5px;color:#94a3b8">No stock updater activity yet.</div>';
 
     box.innerHTML =
-      '<div class="v2-row" style="margin-bottom:8px"><b style="font-size:13px">📊 Reconciled Report (Matches History 100%)</b><span class="v2-badge-green">' + rep.billCount + ' Active Bills</span></div>' +
+      '<div class="v2-row" style="margin-bottom:8px"><b style="font-size:13px">📊 Live Connected Report (Main + VTeam)</b><span class="v2-badge-green">' + rep.billCount + ' Active Bills</span></div>' +
       '<div class="v2-grid" style="margin-bottom:10px">' +
         '<div class="vh2-card"><div style="font-size:10.5px;color:#94a3b8">Owner / Main Bills</div><b style="font-size:15px">' + money(rep.mainTotal) + '</b></div>' +
         '<div class="vh2-card"><div style="font-size:10.5px;color:#94a3b8">Cashier Team Bills</div><b style="font-size:15px;color:#fde68a">' + money(rep.teamTotal) + '</b></div>' +
@@ -77858,11 +78285,15 @@ window.vbkVtUpsert=function(sb,p,args){
         '<div class="vh2-card"><div style="font-size:10.5px;color:#94a3b8">Stock Value (' + prods.length + ' SKUs)</div><b style="font-size:15px">' + money(stockSellVal) + '</b><div style="font-size:10px;color:#fda4af">' + lowList.length + ' Low · ' + outCount + ' Out · ' + totalUnits + ' units</div></div>' +
       '</div>' +
       '<div class="v2-grid">' +
-        '<div class="vh2-card"><b style="font-size:11.5px;display:block;margin-bottom:6px">Cashier-wise</b><div style="display:grid;gap:5px">' + cRows + '</div></div>' +
+        '<div class="vh2-card"><b style="font-size:11.5px;display:block;margin-bottom:6px">🧾 Cashier-wise (Tap to view bills)</b><div style="display:grid;gap:5px">' + cRows + '</div></div>' +
+        '<div class="vh2-card"><b style="font-size:11.5px;display:block;margin-bottom:6px">📦 Stock Updater-wise (Tap to view updates)</b><div style="display:grid;gap:5px">' + uRows + '</div></div>' +
         '<div class="vh2-card"><b style="font-size:11.5px;display:block;margin-bottom:6px">Category-wise</b>' + catHtml + '</div>' +
       '</div>';
   }
 
+  // =========================================================================
+  // H) STOCKS: LOW STOCK ALERT + STOCK CHANGE LOG
+  // =========================================================================
   var vsState = { tab: 'none' };
   function renderStocksV2Panel() {
     var host = document.getElementById('advSec_stocks');
@@ -77884,7 +78315,6 @@ window.vbkVtUpsert=function(sb,p,args){
     var lowList = getLowStockProducts(getAllProducts());
     var logs = readStockLogs();
     var outCount = lowList.filter(function (p) { return num(p.stock, 0) <= 0; }).length;
-
     var body = '';
     if (vsState.tab === 'low') {
       body = '<div style="display:grid;gap:6px;margin-top:8px">' +
@@ -77899,15 +78329,10 @@ window.vbkVtUpsert=function(sb,p,args){
         (logs.slice(0, 60).map(function (l) {
           var d = num(l.delta_qty, 0);
           var dCls = d >= 0 ? 'v2-badge-green' : 'v2-badge-red';
-          return '<div class="vh2-card v2-row" style="font-size:11.5px">' +
-            '<div><b>' + esc(l.product_name || 'Item') + '</b> <span style="color:#94a3b8">· by ' + esc(l.actor_name || 'Owner') + ' (' + esc(l.method || 'manual') + ')</span>' +
-            '<div style="font-size:10.5px;color:#94a3b8">' + esc(fmtTime(l.created_at)) + ' · New stock: ' + num(l.new_stock, 0) + '</div></div>' +
-            '<span class="' + dCls + '">' + (d >= 0 ? '+' : '') + d + '</span>' +
-          '</div>';
+          return '<div class="vh2-card v2-row" style="font-size:11.5px"><div><b>' + esc(l.product_name || 'Item') + '</b> <span style="color:#94a3b8">· by ' + esc(l.actor_name || 'Owner') + ' (' + esc(l.method || 'manual') + ')</span><div style="font-size:10.5px;color:#94a3b8">' + esc(fmtTime(l.created_at)) + ' · New stock: ' + num(l.new_stock, 0) + '</div></div><span class="' + dCls + '">' + (d >= 0 ? '+' : '') + d + '</span></div>';
         }).join('') || '<div style="font-size:12px;color:#94a3b8;padding:4px">No stock changes logged yet.</div>') +
       '</div>';
     }
-
     box.innerHTML =
       '<div class="vh2-tabs" style="margin-bottom:0">' +
         '<button type="button" class="vh2-tab ' + (vsState.tab === 'low' ? 'active' : '') + '" data-vs2-tab="low">⚠ Low Stock Alert (' + lowList.length + (outCount ? ' · ' + outCount + ' Out' : '') + ')</button>' +
@@ -77915,6 +78340,9 @@ window.vbkVtUpsert=function(sb,p,args){
       '</div>' + body;
   }
 
+  // =========================================================================
+  // I) CLOSINGS, RETURNS & RECONCILED REPORT APIS
+  // =========================================================================
   window.vbkRecordDailyClosing = function (memberId, memberName, countedCash, notes) {
     var bills = getAllSales().filter(function (s) {
       return isCashierBill(s) && String(s.vteam_member_id) === String(memberId) && s.bill_status !== 'cancelled' && s.bill_status !== 'returned';
@@ -77932,38 +78360,23 @@ window.vbkVtUpsert=function(sb,p,args){
       counted_cash: num(countedCash, 0), variance: num(countedCash, 0) - eCash,
       notes: notes || '', closed_at: new Date().toISOString()
     };
-    var arr = readClosings();
-    arr.unshift(rec);
-    saveClosings(arr);
-    var s = getSession();
-    var sb = window.supabaseClient;
+    var arr = readClosings(); arr.unshift(rec); saveClosings(arr);
+    var s = getSession(), sb = window.supabaseClient;
     if (navigator.onLine && s && s.cloud && s.token && sb && typeof sb.rpc === 'function') {
-      sb.rpc('vteam_close_daily_cash', {
-        p_session_token: s.token,
-        p_counted_cash: num(countedCash, 0),
-        p_notes: notes || null
-      }).catch(function () {});
+      sb.rpc('vteam_close_daily_cash', { p_session_token: s.token, p_counted_cash: num(countedCash, 0), p_notes: notes || null }).catch(function () {});
     }
     return rec;
   };
-
   window.vbkRequestReturn = function (saleId, requesterName, reason) {
     var arr = readReturns();
     var req = { id: 'ret-' + Date.now(), sale_id: String(saleId), requester_name: requesterName || 'Cashier', reason: reason || 'Return', status: 'pending', created_at: new Date().toISOString() };
-    arr.unshift(req);
-    saveReturns(arr);
-    var s = getSession();
-    var sb = window.supabaseClient;
+    arr.unshift(req); saveReturns(arr);
+    var s = getSession(), sb = window.supabaseClient;
     if (navigator.onLine && s && s.cloud && s.token && sb && typeof sb.rpc === 'function' && isServerBillId(saleId)) {
-      sb.rpc('vteam_request_bill_return', {
-        p_session_token: s.token,
-        p_sale_id: String(saleId),
-        p_reason: reason || 'Return'
-      }).catch(function () {});
+      sb.rpc('vteam_request_bill_return', { p_session_token: s.token, p_sale_id: String(saleId), p_reason: reason || 'Return' }).catch(function () {});
     }
     return req;
   };
-
   window.vbkApproveReturn = function (returnId, approverName, approve) {
     var arr = readReturns();
     var req = arr.find(function (x) { return x.id === returnId; });
@@ -77985,31 +78398,21 @@ window.vbkVtUpsert=function(sb,p,args){
             pushStockLog({
               id: 'log-ret-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
               actor_type: getSession() ? 'vteam' : 'owner',
-              actor_name: req.decided_by,
-              method: 'return_restore',
-              product_id: String(p.id || ''),
-              product_name: p.name || it.name || 'Item',
-              delta_qty: q,
-              new_stock: p.stock,
-              created_at: new Date().toISOString()
+              actor_name: req.decided_by, method: 'return_restore',
+              product_id: String(p.id || ''), product_name: p.name || it.name || 'Item',
+              delta_qty: q, new_stock: p.stock, created_at: new Date().toISOString()
             });
           }
         });
         if (typeof window.saveUser === 'function') { try { window.saveUser(); } catch (_) {} }
       }
     }
-    var s = getSession();
-    var sb = window.supabaseClient;
+    var s = getSession(), sb = window.supabaseClient;
     if (navigator.onLine && sb && typeof sb.rpc === 'function' && isUuid(returnId)) {
-      sb.rpc('vteam_decide_bill_return', {
-        p_return_id: returnId,
-        p_approve: !!approve,
-        p_session_token: (s && s.token) ? s.token : null
-      }).catch(function () {});
+      sb.rpc('vteam_decide_bill_return', { p_return_id: returnId, p_approve: !!approve, p_session_token: (s && s.token) ? s.token : null }).catch(function () {});
     }
     return { ok: true, status: req.status };
   };
-
   window.vbkGetReconciledReport = function () {
     var all = getAllSales().filter(function (s) { return s.bill_status !== 'cancelled' && s.bill_status !== 'returned'; });
     var mainTotal = 0, teamTotal = 0, byCat = {}, byCashier = {};
@@ -78028,7 +78431,30 @@ window.vbkVtUpsert=function(sb,p,args){
     return { mainTotal: mainTotal, teamTotal: teamTotal, grandTotal: mainTotal + teamTotal, billCount: all.length, byCategory: byCat, byCashier: byCashier };
   };
 
+  function ensureAdvanceVisible(tab) {
+    if (document.body.classList.contains('vbk-v29-simple-active')) return;
+    if (document.body.classList.contains('vbk-v29-top-active') || window.__vbkStayInVTeam) return;
+    var adv = document.getElementById('advanceView');
+    if (!adv) return;
+    adv.classList.remove('hidden');
+    adv.style.display = 'block';
+    adv.style.opacity = '1';
+    var target = tab || window.advanceTab || 'stocks';
+    var el = document.getElementById('advSec_' + target);
+    if (!el || el.classList.contains('hidden')) {
+      var anyOpen = ['analysis','scan','stocks','history','b2b'].some(function (k) {
+        var s = document.getElementById('advSec_' + k);
+        return s && !s.classList.contains('hidden');
+      });
+      if (!anyOpen) {
+        var fallback = document.getElementById('advSec_stocks');
+        if (fallback) { fallback.classList.remove('hidden'); fallback.style.display = 'block'; }
+      }
+    }
+  }
+
   function renderAllV2Panels() {
+    window.vbkSyncUpdaterStocksToMain(false);
     renderHistoryV2Panel();
     renderAnalysisV2Panel();
     renderStocksV2Panel();
@@ -78036,15 +78462,33 @@ window.vbkVtUpsert=function(sb,p,args){
   window.vbkRenderV2Panels = renderAllV2Panels;
 
   function bootV2() {
-    document.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('#advModeTab_history, #advModeTab_analysis, #advModeTab_stocks') : null;
-      if (!b) return;
-      if (b.id === 'advModeTab_history') setTimeout(renderHistoryV2Panel, 45);
-      else if (b.id === 'advModeTab_analysis') setTimeout(renderAnalysisV2Panel, 45);
-      else if (b.id === 'advModeTab_stocks') setTimeout(renderStocksV2Panel, 45);
+    // Pause live VTeam Analysis re-render briefly whenever user interacts inside #vteamOwnerSec
+    document.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#vteamOwnerSec')) {
+        window.__vbkVTeamInteracting = true;
+        clearTimeout(window.__vbkVTeamIntT);
+        window.__vbkVTeamIntT = setTimeout(function () { window.__vbkVTeamInteracting = false; }, 1200);
+      }
     }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#btnAdvanceMode, #btnSimpleMode, #advModeTab_history, #advModeTab_analysis, #advModeTab_stocks') : null;
+      if (!b) return;
+      if (b.id === 'btnAdvanceMode') setTimeout(function () { ensureAdvanceVisible(); renderAllV2Panels(); }, 40);
+      else if (b.id === 'btnSimpleMode') setTimeout(function () { window.vbkSyncUpdaterStocksToMain(true); }, 40);
+      else if (b.id === 'advModeTab_history') setTimeout(renderHistoryV2Panel, 45);
+      else if (b.id === 'advModeTab_analysis') setTimeout(renderAnalysisV2Panel, 45);
+      else if (b.id === 'advModeTab_stocks') setTimeout(function () { window.vbkSyncUpdaterStocksToMain(true); renderStocksV2Panel(); }, 45);
+    }, true);
+    window.addEventListener('storage', function (e) {
+      if (!e || !e.key) return;
+      if (/^vbk_vteam_|^vbk_v53_shared_db_v1|^vbk_users/.test(e.key)) {
+        window.vbkSyncUpdaterStocksToMain(true);
+        renderAnalysisV2Panel();
+        if (vhState.top === 'vteam') renderHistoryV2Panel();
+      }
+    });
     if (navigator.onLine) {
-      setTimeout(function () { window.vbkFlushOfflineBills(); window.vbkCheckKillSwitchNow(); }, 1800);
+      setTimeout(function () { window.vbkFlushOfflineBills(); window.vbkCheckKillSwitchNow(); window.vbkSyncUpdaterStocksToMain(true); }, 1800);
     }
     setInterval(function () { window.vbkCheckKillSwitchNow(); }, 60000);
   }
