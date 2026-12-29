@@ -64311,6 +64311,98 @@ window.__v84Test={canonical:canonical,dedupeProducts:dedupeProducts,fullPayload:
 })();
 </script>
 
+
+<!-- V85 ONLY: Add to Stock hang smooth; VIC rate mode main/voice/stocks bill cart ella remove; ella sub ID main logo vai. Vera thodala. -->
+<style id="v85-addstock-vic-logo">
+option[value="vic"],button[data-rate="vic"],[data-v85-vic-hide]{display:none!important}
+#v2RoleHeader .v2-rh-icon{overflow:hidden!important;padding:0!important;background:#fff!important}
+#v2RoleHeader .v85-sub-logo{width:100%;height:100%;object-fit:contain;display:block;border-radius:10px}
+button.v85-adding{opacity:.75!important;pointer-events:none!important}
+</style>
+<script id="v85-addstock-vic-logo-js">
+(function(){
+'use strict';
+var stats={renderSuppressed:0,saveSuppressed:0,flushSuppressed:0,finalRender:0,finalSave:0,vicRemoved:0,logoSet:0};
+function mainLogoSrc(){
+ var h=document.getElementById('vsmartHdrLogoSvg');
+ if(h&&h.src)return h.src;
+ var l=document.querySelector('#authScreen .vbk-login-logo-wrap img');
+ return l&&l.src?l.src:'';
+}
+function ensureSubLogo(root){
+ var src=mainLogoSrc(); if(!src)return 0;
+ var icons=(root&&root.querySelectorAll?root:document).querySelectorAll('#v2RoleHeader .v2-rh-icon');
+ var n=0;
+ icons.forEach(function(icon){
+  var img=icon.querySelector('img.v85-sub-logo');
+  if(!img){icon.textContent='';img=document.createElement('img');img.className='v85-sub-logo';img.alt='VSmart Store';icon.appendChild(img);n++;stats.logoSet++;}
+  if(img.src!==src)img.src=src;
+ });
+ return n;
+}
+function removeVic(root){
+ var scope=root&&root.querySelectorAll?root:document;
+ var removed=0;
+ scope.querySelectorAll('option[value="vic"],button[data-rate="vic"]').forEach(function(el){
+  var sel=el.tagName==='OPTION'?el.parentElement:null;
+  var was=sel&&sel.value==='vic';
+  el.remove();removed++;stats.vicRemoved++;
+  if(was){sel.value='normal';sel.dispatchEvent(new Event('change',{bubbles:true}));}
+ });
+ try{
+  if(localStorage.getItem('vbk_v2_rate_tier')==='vic')localStorage.setItem('vbk_v2_rate_tier','normal');
+  if(localStorage.getItem('vbkRateType')==='vic')localStorage.setItem('vbkRateType','normal');
+ }catch(_){ }
+ if(window.vbkRateType==='vic')window.vbkRateType='normal';
+ return removed;
+}
+function clean(root){removeVic(root);ensureSubLogo(root);}
+var queued=false;
+function queueClean(){
+ if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;clean(document);});
+}
+function wrapAdd(){
+ if(typeof window.addNewProduct!=='function'||window.addNewProduct._v85)return;
+ var orig=window.addNewProduct;
+ window.addNewProduct=function(){
+  var btn=document.querySelector('button[onclick="addNewProduct()"]');
+  var oldText=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.classList.add('v85-adding');btn.textContent='Adding...';}
+  var oldRender=window.renderAll,oldSave=window.saveUser;
+  var sync=window.vbkSupabaseSync,oldFlush=sync&&sync.flushUserSync;
+  var needSave=false,needRender=false,needFlush=false;
+  if(typeof oldRender==='function')window.renderAll=function(){needRender=true;stats.renderSuppressed++;};
+  if(typeof oldSave==='function')window.saveUser=function(){needSave=true;stats.saveSuppressed++;};
+  if(sync&&typeof oldFlush==='function')sync.flushUserSync=function(){needFlush=true;stats.flushSuppressed++;};
+  var result;
+  try{result=orig.apply(this,arguments);}
+  finally{
+   if(typeof oldRender==='function')window.renderAll=oldRender;
+   if(typeof oldSave==='function')window.saveUser=oldSave;
+   if(sync&&typeof oldFlush==='function')sync.flushUserSync=oldFlush;
+  }
+  requestAnimationFrame(function(){
+   if(needSave&&typeof oldSave==='function'){oldSave();stats.finalSave++;}
+   if(needRender&&typeof oldRender==='function'){oldRender();stats.finalRender++;}
+   if(btn){btn.disabled=false;btn.classList.remove('v85-adding');btn.textContent=oldText||'Add to Stocks';}
+   if(needFlush&&sync&&typeof oldFlush==='function'){
+    var run=function(){try{oldFlush.call(sync);}catch(_){}};
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1200});else setTimeout(run,350);
+   }
+   queueClean();
+  });
+  return result;
+ };
+ window.addNewProduct._v85=true;
+}
+function init(){clean(document);wrapAdd();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+new MutationObserver(queueClean).observe(document.documentElement,{childList:true,subtree:true});
+window.__v85Test={removeVic:removeVic,ensureSubLogo:ensureSubLogo,mainLogoSrc:mainLogoSrc,stats:stats,wrapAdd:wrapAdd};
+})();
+</script>
+
 </body>
 
 </html>
