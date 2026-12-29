@@ -5457,7 +5457,7 @@
                     <span id="hdrTrialBadge" data-no-i18n
                         class="hidden px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-300/45 text-amber-200 font-mono text-[10px] font-black whitespace-nowrap">⏱️
                         Trial</span>
-                    <button type="button" id="v2SoftUpdateBtn" onclick="window.v2CheckOrRunUpdate && window.v2CheckOrRunUpdate()" title="Software Update" class="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-300/45 text-amber-100 font-black text-[10.5px] flex items-center gap-1 shadow-sm transition shrink-0 relative"><span>🔄</span><span class="hidden sm:inline">Update</span><span id="v2UpdDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#10b981;border:2px solid #0b1120;box-shadow:0 0 10px #10b981"></span></button>
+                    <button type="button" id="v2SoftUpdateBtn" onclick="window.v2CheckOrRunUpdate && window.v2CheckOrRunUpdate()" title="Software Update" class="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-300/45 text-amber-100 font-black text-[10.5px] flex items-center gap-1 shadow-sm transition shrink-0 relative"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m18 0-3-3m3 3-3 3"/></svg><span class="hidden sm:inline">Update</span><span id="v2UpdDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#10b981;border:2px solid #0b1120;box-shadow:0 0 10px #10b981"></span></button>
                     <button type="button" id="hdrCheckAiBtn" onclick="openCheckAiModal()" title="Check AI Assistant" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-indigo-500/25 to-emerald-500/25 hover:from-indigo-500/40 hover:to-emerald-500/40 border border-indigo-300/45 text-indigo-100 font-black text-[11px] flex items-center gap-1 shadow-sm transition shrink-0"><span>✨</span><span>Check AI</span></button>
                     <button type="button" id="hdrCartBtn" onclick="jumpToLiveBillCartHdr()" title="Open Live Bill Cart"
                         class="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-black text-[11px] flex items-center gap-1 shadow-sm transition shrink-0">
@@ -50476,7 +50476,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 }
                 host.innerHTML = selected.map(({ p, sold, pinned }) => {
                     const safeId = String(p.id).replace(/'/g, "\\'");
-                    return `<button type="button" onclick="addToCart('${safeId}', 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="v2-board-tile shrink-0 text-left"><span class="v2-bt-top"><span>${pinned ? '📌' : '🔥'}</span><span class="v2-bt-name">${esc(p.name)}</span></span><span class="v2-bt-bot"><span class="v2-bt-price">₹${Number(p.sell || 0)}</span>${sold ? `<span class="v2-bt-sold">${sold} sold</span>` : ''}<span class="v2-bt-add">+ ADD</span></span></button>`;
+                    return `<button type="button" onclick="window.v2QuickBoardAdd('${safeId}', this)" class="v2-board-tile shrink-0 text-left"><span class="v2-bt-top"><span>${pinned ? '📌' : '🔥'}</span><span class="v2-bt-name">${esc(p.name)}</span></span><span class="v2-bt-bot"><span class="v2-bt-price">₹${Number(p.sell || 0)}</span>${sold ? `<span class="v2-bt-sold">${sold} sold</span>` : ''}<span class="v2-bt-add">+ ADD</span></span></button>`;
                 }).join('');
             };
 
@@ -59865,18 +59865,21 @@ window.vbkCreateLiveMic = function (o) {
   body:not(.v2-role-mode) #v2RolePanel {
     display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important;
   }
-  /* BIG Luxury Store Name (NO Retail Shop badge!) */
+  /* Hide manual Sync button -> 100% automatic background sync! */
+  #offlineSyncActionBtn { display: none !important; }
+  /* BIG Luxury Store Name with clean breathing space below VSmart (NO Retail Shop badge!) */
   html body #hdrSubInfo { display: none !important; }
   html body #hdrShopName,
   html body .v2-big-shop-name {
     font-family: 'Plus Jakarta Sans','Outfit','Inter',sans-serif !important;
-    font-size: clamp(0.95rem, 2.9vw, 1.48rem) !important;
-    font-weight: 900 !important; letter-spacing: -0.02em !important; line-height: 1.1 !important;
+    font-size: clamp(1rem, 3vw, 1.54rem) !important;
+    font-weight: 900 !important; letter-spacing: 0.01em !important; line-height: 1.15 !important;
+    margin-top: 4px !important; padding-left: 3px !important;
     background: linear-gradient(180deg, #ffffff 0%, #fff4cc 52%, #f5d076 100%) !important;
     -webkit-background-clip: text !important; background-clip: text !important;
     color: transparent !important; -webkit-text-fill-color: transparent !important;
-    max-width: min(56vw, 340px) !important; display: inline-block !important;
-    filter: drop-shadow(0 2px 8px rgba(245,208,118,.28)) !important;
+    max-width: min(58vw, 360px) !important; display: inline-block !important;
+    filter: drop-shadow(0 2px 10px rgba(245,208,118,.35)) !important;
   }
   /* Update button pulse when new version found */
   #v2SoftUpdateBtn.has-update {
@@ -59929,34 +59932,75 @@ window.vbkCreateLiveMic = function (o) {
     text-shadow: 0 4px 12px rgba(0,0,0,.9); animation: v2FlyPlus .65s cubic-bezier(.16,1,.3,1) forwards;
   }
   @keyframes v2FlyPlus { 0%{opacity:1;transform:translate(-50%,0) scale(1)} 100%{opacity:0;transform:translate(-50%,-44px) scale(1.3)} }
-  /* Compact Animated Low Stock Moving Car Road Bar */
+  /* Animated Low Stock Moving Truck (LEFT -> RIGHT movie animation + spinning wheels + headlight + smoke!) */
   #v2LowStockCarBar {
-    position: relative; width: 100%; height: 54px; overflow: hidden; border-radius: 16px;
-    background: linear-gradient(180deg, rgba(15,23,42,.95) 0%, rgba(15,23,42,.95) 66%, #1e293b 67%, #0f172a 100%);
-    border: 1.5px solid rgba(251,146,60,.52); margin-bottom: 10px; cursor: pointer;
-    box-shadow: 0 12px 26px -14px rgba(0,0,0,.85);
+    position: relative; width: 100%; height: 64px; overflow: hidden; border-radius: 16px;
+    background: linear-gradient(180deg, #0b1120 0%, #131c31 62%, #1e293b 64%, #0f172a 100%);
+    border: 1.5px solid rgba(251,146,60,.62); margin-bottom: 10px; cursor: pointer;
+    box-shadow: 0 14px 28px -14px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,244,204,.16);
   }
   #v2LowStockCarBar::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px;
-    background: repeating-linear-gradient(90deg, rgba(253,224,71,.7) 0 18px, transparent 18px 34px);
-    pointer-events: none;
+    content: ''; position: absolute; left: 0; right: 0; bottom: 9px; height: 2.5px;
+    background: repeating-linear-gradient(90deg, rgba(253,224,71,.8) 0 18px, transparent 18px 34px);
+    animation: v2RoadScroll .6s linear infinite; pointer-events: none;
   }
+  @keyframes v2RoadScroll { from { background-position-x: 0; } to { background-position-x: -34px; } }
   .v2-car-track {
-    position: absolute; top: 50%; left: 0; transform: translateY(-56%);
-    display: flex; align-items: center; gap: 10px; white-space: nowrap;
-    padding: 4px 14px; will-change: transform;
-    animation: v2CarDrive 16s linear infinite;
+    position: absolute; top: 50%; left: -460px; transform: translateY(-56%);
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 4px 10px; will-change: left;
+    animation: v2CarL2R 11s linear infinite;
   }
   #v2LowStockCarBar:hover .v2-car-track,
   #v2LowStockCarBar:active .v2-car-track { animation-play-state: paused !important; }
-  @keyframes v2CarDrive { 0% { transform: translate(100vw, -56%); } 100% { transform: translate(-110%, -56%); } }
+  @keyframes v2CarL2R {
+    0% { left: -460px; }
+    100% { left: calc(100% + 20px); }
+  }
+  .v2-car-rig { display: inline-flex; align-items: center; gap: 0; animation: v2CarBounce .42s ease-in-out infinite alternate; }
+  @keyframes v2CarBounce { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+  .v2-wheel-spin { transform-box: fill-box; transform-origin: center; animation: v2Spin .48s linear infinite; }
+  .v2-puff {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(226,232,240,.55); margin-right: 3px;
+    animation: v2Puff .9s ease-out infinite;
+  }
+  .v2-puff:nth-child(2) { animation-delay: .3s; width: 5px; height: 5px; }
+  @keyframes v2Puff { 0% { opacity: .8; transform: translate(0, 0) scale(.8); } 100% { opacity: 0; transform: translate(-18px, -12px) scale(1.8); } }
   .v2-car-banner {
-    display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 10px;
-    background: linear-gradient(135deg, rgba(225,29,72,.92), rgba(245,158,11,.92));
-    color: #fff; font-size: 11px; font-weight: 900; box-shadow: 0 6px 14px -6px rgba(244,63,94,.7);
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 10px;
+    background: linear-gradient(135deg, #be123c, #f59e0b);
+    border: 1px solid rgba(255,244,204,.5);
+    color: #fff; font-size: 11.5px; font-weight: 900; box-shadow: 0 6px 16px -6px rgba(244,63,94,.8);
   }
   .v2-car-banner.ok { background: linear-gradient(135deg, #059669, #0d9488); }
-  @media (prefers-reduced-motion: reduce) { .v2-car-track { animation: none !important; transform: translate(8px, -56%) !important; } }
+  /* 3D Animated Watermarked Digital Receipt */
+  .v2-receipt-3d {
+    position: relative !important; overflow: hidden !important;
+    transform-origin: center top;
+    animation: v2Receipt3DIn .45s cubic-bezier(.16,1,.3,1) both !important;
+    box-shadow: 0 32px 64px -18px rgba(0,0,0,.92), 0 0 0 2px rgba(245,208,118,.45) !important;
+  }
+  @keyframes v2Receipt3DIn {
+    0% { opacity: 0; transform: perspective(1100px) rotateX(18deg) translateY(28px) scale(.92); }
+    100% { opacity: 1; transform: perspective(1100px) rotateX(0deg) translateY(0) scale(1); }
+  }
+  .v2-wm-layer {
+    position: absolute; inset: -30%; pointer-events: none; z-index: 0;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 38px 20px; align-content: center;
+    transform: rotate(-24deg); opacity: .075;
+    font-size: 20px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: .08em; text-align: center;
+  }
+  .v2-paid-seal {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, #059669, #10b981); color: #fff; font-size: 11.5px; font-weight: 900;
+    border: 2px solid #d1fae5; animation: v2StampPop .42s cubic-bezier(.22,1.5,.36,1) .12s both;
+  }
+  @keyframes v2StampPop { 0% { opacity: 0; transform: scale(1.9) rotate(-18deg); } 100% { opacity: 1; transform: scale(1) rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .v2-car-track, .v2-car-rig, .v2-wheel-spin, .v2-puff, #v2LowStockCarBar::after, .v2-receipt-3d, .v2-paid-seal { animation: none !important; }
+    .v2-car-track { left: 10px !important; }
+  }
   /* Clean Personal Avatar inside LEFT drawer */
   .v2-pers-avatar {
     width: 64px; height: 64px; border-radius: 20px; object-fit: cover;
@@ -60921,22 +60965,37 @@ window.vbkCreateLiveMic = function (o) {
   function confirmGoToBillPaid() {
     if (gtbState.busy) return;
     var items = cartItems();
-    if (!items.length) { toast('Cart is empty', true); return; }
+    var mEl = document.getElementById('v2GoToBillModal');
+    var showGtbErr = function (msg) {
+      if (mEl) {
+        var eb = mEl.querySelector('#v2GtbErr');
+        if (!eb) {
+          eb = document.createElement('div'); eb.id = 'v2GtbErr';
+          eb.style.cssText = 'margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(225,29,72,.2);border:1px solid rgba(251,113,133,.5);color:#fda4af;font-size:11.5px;font-weight:800;text-align:center;';
+          var sh = mEl.querySelector('.v2-modal-sheet');
+          if (sh) sh.insertBefore(eb, sh.firstChild);
+        }
+        eb.textContent = msg;
+      }
+      toast(msg, true);
+    };
+    if (!items.length) { showGtbErr('Cart is empty — add items first!'); return; }
     var u = getUser();
-    // Hard stock limit guard
+    if (!u) { showGtbErr('Store session not loaded — please re-login'); return; }
+    // Hard stock limit guard (only block when requested exceeds tracked positive stock)
     for (var i = 0; i < items.length; i++) {
       var ci = items[i];
       var p = (u.products || []).find(function (x) { return String(x.id) === String(ci.productId || ci.id); });
       var req = num(ci.qty != null ? ci.qty : 1, 1);
       if (p && req > num(p.stock, 0)) {
-        alert('Insufficient stock for "' + (p.name || 'Item') + '"! Available: ' + num(p.stock, 0) + ', Requested: ' + req);
+        showGtbErr('Insufficient stock for "' + (p.name || 'Item') + '"! Available: ' + num(p.stock, 0) + ', Requested: ' + req);
         return;
       }
     }
     gtbState.busy = true;
-    setTimeout(function () { gtbState.busy = false; }, 1000);
+    setTimeout(function () { gtbState.busy = false; }, 600);
 
-    ensureSeqResetOnce();
+    try { ensureSeqResetOnce(); } catch (_) {}
     var sub = cartSubtotal();
     var custs = getCustomers();
     var cust = gtbState.customerId ? custs.find(function (c) { return String(c.id) === String(gtbState.customerId); }) : null;
@@ -60968,16 +61027,26 @@ window.vbkCreateLiveMic = function (o) {
       created_by_vteam: Boolean(teamSess)
     };
 
-    // Deduct stock atomically
+    // Deduct stock atomically & log sale deduction for Stock Updater / Manager visibility!
     items.forEach(function (ci) {
       var p = (u.products || []).find(function (x) { return String(x.id) === String(ci.productId || ci.id); });
-      if (p) p.stock = Math.max(0, Number((num(p.stock, 0) - num(ci.qty != null ? ci.qty : 1, 1)).toFixed(3)));
+      var qSold = num(ci.qty != null ? ci.qty : 1, 1);
+      if (p) {
+        p.stock = Math.max(0, Number((num(p.stock, 0) - qSold).toFixed(3)));
+        try {
+          addStockLog({
+            product_name: p.name, delta_qty: -qSold, unit: p.unit || 'pcs', price: num(ci.price || p.sell, 0),
+            type: 'Sale (' + bill.id + ')', actor_name: teamSess ? teamSess.name : 'Owner',
+            actor_vteam_id: teamSess ? teamSess.vteam_id : 'OWNER', actor_role: teamSess ? teamSess.role : 'owner',
+            created_at: new Date().toISOString()
+          });
+        } catch (_) {}
+      }
     });
     if (!Array.isArray(u.sales)) u.sales = [];
     u.sales.unshift(bill);
     u.cart = [];
 
-    // Update customer book points automatically (strictly non-manual!)
     if (cust) {
       cust.coins_balance = Math.max(0, Math.floor(num(cust.coins_balance, 0) - redeem + earned));
       cust.total_orders = num(cust.total_orders, 0) + 1;
@@ -60988,17 +61057,21 @@ window.vbkCreateLiveMic = function (o) {
     }
 
     saveUserSafe();
-    // Auto-close legacy duplicate #receiptModal
     document.getElementById('receiptModal')?.classList.add('hidden');
+    document.getElementById('v2GoToBillModal')?.classList.add('hidden');
     try { if (typeof window.renderCart === 'function') window.renderCart(); } catch (_) {}
+    try { if (typeof window.updateAllTopCartCounters === 'function') window.updateAllTopCartCounters(true); } catch (_) {}
     try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
     try { if (typeof window.renderSimpleAllStocks === 'function') window.renderSimpleAllStocks(); } catch (_) {}
     try { if (typeof window.renderBillingHistory === 'function') window.renderBillingHistory(); } catch (_) {}
+    try { if (typeof window.v2RenderLowStockCar === 'function') window.v2RenderLowStockCar(); } catch (_) {}
 
     gtbState.lastSale = bill; gtbState.paid = true;
-    renderGoToBillModal();
-    renderHistoryPanel();
-    if (_v2RoleState.active && typeof renderRolePanelContent === 'function') renderRolePanelContent();
+    try { renderHistoryPanel(); } catch (_) {}
+    if (_v2RoleState.active && typeof renderRolePanelContent === 'function') { try { renderRolePanelContent(); } catch (_) {} }
+    toast('✓ ' + bill.id + ' Paid (' + money(grand) + ')!');
+    // Automatically open the 3D Animated Digital Receipt WITH Store Watermark!
+    window.v2OpenDigitalBill(bill.id);
   }
 
   // =========================================================================
@@ -61023,23 +61096,32 @@ window.vbkCreateLiveMic = function (o) {
     if (!s) return;
     var m = ensureModal('v2DigitalBillModal', 'v2-receipt-sheet');
     var sh = m.querySelector('.v2-receipt-sheet');
+    sh.classList.add('v2-receipt-3d');
     var shop = s.shop_name || resolveShopName(u);
+    var wmItems = '';
+    for (var wi = 0; wi < 8; wi++) wmItems += '<span>' + esc(shop) + '</span>';
     var rows = (s.items || []).map(function (it) {
       var q = num(it.qty, 1), p = num(it.price != null ? it.price : it.sell, 0);
       return '<tr style="border-bottom:1px dashed #cbd5e1"><td style="padding:7px 2px;font-weight:700">' + esc(it.name || 'Item') + '</td><td style="text-align:center;color:#475569">' + q + ' × ₹' + p + '</td><td style="text-align:right;font-weight:800">' + money(it.customSubtotal != null ? it.customSubtotal : q * p) + '</td></tr>';
     }).join('');
     sh.innerHTML =
-      '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px">' +
-        '<div><div style="font-size:17px;font-weight:900">' + esc(shop) + '</div><div style="font-size:11px;color:#475569"><b>' + esc(s.id) + '</b> · ' + esc(s.time || fmtTime(s.ts)) + '</div>' +
-        (s.vteam_member_name ? '<div style="font-size:11px;color:#4f46e5;font-weight:800">Cashier: ' + esc(s.vteam_member_name) + '</div>' : '<div style="font-size:10.5px;color:#059669;font-weight:800">Main Owner Bill</div>') + '</div>' +
-        '<button type="button" data-m-close="1" class="v2-no-print" style="background:#f1f5f9;border:0;border-radius:10px;padding:6px 10px;font-weight:900;cursor:pointer">✕</button>' +
-      '</div>' +
-      '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px"><thead><tr style="border-bottom:1px solid #0f172a;font-size:10px;color:#475569;text-transform:uppercase"><th style="text-align:left;padding:4px 2px">Item</th><th>Qty × Rate</th><th style="text-align:right;padding:4px 2px">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:10px 12px;margin-bottom:10px"><div><div style="font-size:10px;font-weight:800;color:#047857">TOTAL (' + esc(s.payment_mode || s.mode || 'Cash') + ')</div><div style="font-size:21px;font-weight:900;color:#064e3b">' + money(s.total) + '</div></div><span style="background:#059669;color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900">✓ PAID</span></div>' +
-      '<div class="v2-no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" onclick="window.print()" style="padding:9px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer">🖨 Print</button><button type="button" data-db-wa="1" style="padding:9px;border-radius:10px;border:0;background:#059669;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer">💬 WhatsApp</button></div>';
+      '<div class="v2-wm-layer" aria-hidden="true">' + wmItems + '</div>' +
+      '<div style="position:relative;z-index:2">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px">' +
+          '<div><div style="font-size:19px;font-weight:900;letter-spacing:-0.01em;color:#0f172a">' + esc(shop) + '</div><div style="font-size:11px;color:#475569"><b>' + esc(s.id) + '</b> · ' + esc(s.time || fmtTime(s.ts)) + (s.rate_tier ? ' · ' + esc(String(s.rate_tier).toUpperCase()) : '') + '</div>' +
+          (s.vteam_member_name ? '<div style="font-size:11px;color:#4f46e5;font-weight:800">Staff: ' + esc(s.vteam_member_name) + '</div>' : '<div style="font-size:10.5px;color:#059669;font-weight:800">Main Owner Bill</div>') + '</div>' +
+          '<button type="button" data-m-close="1" class="v2-no-print" style="background:#e2e8f0;color:#0f172a;border:0;border-radius:10px;padding:6px 10px;font-weight:900;cursor:pointer">✕</button>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px"><thead><tr style="border-bottom:1px solid #0f172a;font-size:10px;color:#475569;text-transform:uppercase"><th style="text-align:left;padding:4px 2px">Item</th><th>Qty × Rate</th><th style="text-align:right;padding:4px 2px">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        (num(s.coin_discount, 0) > 0 ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#059669;font-weight:800;margin-bottom:6px"><span>Loyalty Discount (' + num(s.coins_redeemed, 0) + ' coins)</span><span>-' + money(s.coin_discount) + '</span></div>' : '') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;background:#ecfdf5;border:1.5px solid #34d399;border-radius:14px;padding:11px 12px;margin-bottom:10px"><div><div style="font-size:10px;font-weight:800;color:#047857">TOTAL (' + esc(s.payment_mode || s.mode || 'Cash') + ')</div><div style="font-size:23px;font-weight:900;color:#064e3b">' + money(s.total) + '</div></div><span class="v2-paid-seal">✓ PAID</span></div>' +
+        '<div style="text-align:center;font-size:10px;font-weight:700;color:#64748b;margin-bottom:8px">Thank you for shopping at ' + esc(shop) + '!</div>' +
+        '<div class="v2-no-print" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><button type="button" onclick="window.print()" style="padding:9px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer">🖨 Print</button><button type="button" data-db-wa="1" style="padding:9px;border-radius:10px;border:0;background:#059669;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer">💬 WhatsApp</button><button type="button" data-db-share="1" style="padding:9px;border-radius:10px;border:0;background:#4f46e5;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer">📤 Share</button></div>' +
+      '</div>';
     m.onclick = function (ev) {
       if (ev.target === m || ev.target.closest('[data-m-close]')) m.classList.add('hidden');
       else if (ev.target.closest('[data-db-wa]')) window.open('https://wa.me/?text=' + encodeURIComponent(billTextOf(s)), '_blank');
+      else if (ev.target.closest('[data-db-share]')) { var tx = billTextOf(s); if (navigator.share) navigator.share({ title: shop + ' — ' + s.id, text: tx }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(tx).then(function () { toast('Copied bill!'); }); }
     };
     m.classList.remove('hidden');
   };
@@ -62724,7 +62806,7 @@ window.vbkCreateLiveMic = function (o) {
   // =========================================================================
   // 15. SOFTWARE UPDATE (NO PLAY STORE / NO UNINSTALL) + LOW STOCK CAR + GLOBAL SYNC
   // =========================================================================
-  window.VSMART_APP_VERSION = '2026.12.29.7';
+  window.VSMART_APP_VERSION = '2026.12.29.8';
   window._v2RemoteUpdate = { checked: false, hasUpdate: false, version: window.VSMART_APP_VERSION, notes: '' };
 
   function cmpVer(a, b) {
@@ -62811,15 +62893,62 @@ window.vbkCreateLiveMic = function (o) {
     var summary = isOk
       ? 'All stocks healthy! (' + prods.length + ' items)'
       : (lows.length + ' Low Stock: ' + lows.slice(0, 6).map(function (p) { return p.name + ' (' + num(p.stock, 0) + ')'; }).join(' · '));
-    var carSvg = '<svg width="46" height="24" viewBox="0 0 64 32" fill="none" aria-hidden="true">' +
-      '<rect x="6" y="10" width="38" height="14" rx="4" fill="#f59e0b"/>' +
-      '<path d="M44 13 L54 13 L59 19 L59 24 L44 24 Z" fill="#fde68a"/>' +
-      '<circle cx="17" cy="25" r="5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>' +
-      '<circle cx="49" cy="25" r="5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>' +
+    var carSvg = '<svg width="58" height="32" viewBox="0 0 74 38" fill="none" aria-hidden="true">' +
+      '<polygon points="65,18 74,11 74,29 65,24" fill="rgba(254,240,138,.45)"/>' +
+      '<rect x="6" y="10" width="38" height="18" rx="4" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>' +
+      '<path d="M44 13 L56 13 L64 21 L64 28 L44 28 Z" fill="#fde68a"/>' +
+      '<path d="M48 16 L54 16 L59 21 L48 21 Z" fill="#0f172a" opacity=".75"/>' +
+      '<circle class="v2-wheel-spin" cx="19" cy="29" r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>' +
+      '<line class="v2-wheel-spin" x1="19" y1="24" x2="19" y2="34" stroke="#94a3b8" stroke-width="1.4"/>' +
+      '<circle class="v2-wheel-spin" cx="53" cy="29" r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>' +
+      '<line class="v2-wheel-spin" x1="53" y1="24" x2="53" y2="34" stroke="#94a3b8" stroke-width="1.4"/>' +
     '</svg>';
-    bar.innerHTML = '<div class="v2-car-track">' + carSvg + '<span class="v2-car-banner ' + (isOk ? 'ok' : '') + '">' + (isOk ? '✅ ' : '⚠️ ') + esc(summary) + '</span></div>';
+    bar.innerHTML = '<div class="v2-car-track"><span class="v2-car-banner ' + (isOk ? 'ok' : '') + '">' + (isOk ? '✅ ' : '⚠️ ') + esc(summary) + '</span><span><span class="v2-puff"></span><span class="v2-puff"></span></span><span class="v2-car-rig">' + carSvg + '</span></div>';
   }
   window.v2RenderLowStockCar = renderLowStockCarBar;
+
+  // ZERO-LAG Top Sales 1-Tap Quick Add (skips double renderAll/blocking confirm!)
+  var _quickSaveTimer = null;
+  window.v2QuickBoardAdd = function (pid, btnEl) {
+    var u = getUser();
+    if (!u || !Array.isArray(u.products)) return;
+    var p = u.products.find(function (x) { return String(x.id) === String(pid); });
+    if (!p) return;
+    if (!Array.isArray(u.cart)) u.cart = [];
+    var price = rateOfProduct(p, getActiveRate());
+    var ex = u.cart.find(function (c) { return String(c.productId || c.id) === String(p.id) && !c.isOverridePrice && !c.customSubtotal; });
+    if (ex) { ex.qty = Number((num(ex.qty, 1) + 1).toFixed(3)); ex.price = price; ex.sell = price; }
+    else { u.cart.push({ productId: p.id, id: p.id, name: p.name, qty: 1, price: price, sell: price, buy: num(p.buy, 0), _baseProductName: p.name }); }
+    try { if (typeof window.playQuickAddBeep === 'function') window.playQuickAddBeep(); } catch (_) {}
+    try { if (typeof window.renderCart === 'function') window.renderCart(); } catch (_) {}
+    try { if (typeof window.updateAllTopCartCounters === 'function') window.updateAllTopCartCounters(true); } catch (_) {}
+    try { injectCartGoToBillBar(); } catch (_) {}
+    if (btnEl) {
+      btnEl.classList.remove('v2-top-pop');
+      btnEl.classList.add('v2-top-pop');
+      var rc = btnEl.getBoundingClientRect();
+      var fp = document.createElement('span'); fp.className = 'v2-fly-plus'; fp.textContent = '+1 ' + p.name;
+      fp.style.left = (rc.left + rc.width / 2) + 'px'; fp.style.top = (rc.top + 4) + 'px';
+      document.body.appendChild(fp); setTimeout(function () { fp.remove(); }, 680);
+    }
+    toast('✓ ' + p.name + ' added!');
+    clearTimeout(_quickSaveTimer);
+    _quickSaveTimer = setTimeout(function () { saveUserSafe(); }, 180);
+  };
+
+  // Automatic Background Sync (replaces manual blue Sync button!)
+  function runAutoBackgroundSync() {
+    if (!navigator.onLine) return;
+    try { if (typeof window.syncOfflineBillsToHistory === 'function') window.syncOfflineBillsToHistory(); } catch (_) {}
+    try {
+      if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.scheduleUserSync === 'function') {
+        window.vbkSupabaseSync.scheduleUserSync();
+      }
+    } catch (_) {}
+  }
+  window.addEventListener('online', runAutoBackgroundSync);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) runAutoBackgroundSync(); });
+  setInterval(runAutoBackgroundSync, 25000);
 
   // Global saveUser wrapper -> ALWAYS persist to localStorage.vbk_users_db_v9 + _v2Meta + Supabase!
   function hookGlobalSaveSync() {
@@ -62883,14 +63012,9 @@ window.vbkCreateLiveMic = function (o) {
           }
         }
         var tsBtn = ev.target && ev.target.closest ? ev.target.closest('#billingTopSalesTodayBar button') : null;
-        if (tsBtn && !/pin/i.test(tsBtn.textContent || '')) {
-          tsBtn.classList.remove('v2-top-pop'); void tsBtn.offsetWidth; tsBtn.classList.add('v2-top-pop');
-          try {
-            var rc = tsBtn.getBoundingClientRect();
-            var fp = document.createElement('span'); fp.className = 'v2-fly-plus'; fp.textContent = '+1 Added!';
-            fp.style.left = (rc.left + rc.width / 2) + 'px'; fp.style.top = (rc.top + 4) + 'px';
-            document.body.appendChild(fp); setTimeout(function () { fp.remove(); }, 700);
-          } catch (_) {}
+        if (tsBtn && !tsBtn.classList.contains('v2-board-tile') && !/pin/i.test(tsBtn.textContent || '')) {
+          tsBtn.classList.add('v2-top-pop');
+          setTimeout(function () { tsBtn.classList.remove('v2-top-pop'); }, 400);
           toast('✓ Added to Cart!');
         }
         var b = ev.target && ev.target.closest ? ev.target.closest('#advModeTab_history, #advModeTab_stocks, #advModeTab_scan') : null;
