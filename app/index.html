@@ -67368,6 +67368,410 @@ setInterval(tick,600);
 window.__v106Test={products:products,filtered:filtered,openPicker:openPicker,ensureAddButton:ensureAddButton,rowHtml:rowHtml};
 })();
 </script>
+<!-- V107: WhatsApp bill document PDF (only) -->
+<script>
+(function(){
+'use strict';
+if(window.__v107WhatsAppBillDocument)return;window.__v107WhatsAppBillDocument=true;
+function num(v){var n=Number(v);return isFinite(n)?n:0}
+function r2(v){return Math.round(num(v)*100)/100}
+function money(v){return '₹'+r2(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function user(){try{return window.currentUser||(typeof currentUser!=='undefined'?currentUser:null)}catch(_){return window.currentUser||null}}
+function shopName(u,sale){return String((sale&&(sale.shop_name||sale.shopName))||(u&&u.brandPrefs&&u.brandPrefs.storeDisplayName)||(u&&u.shopName)||'VSmart Store')}
+function itemAmount(it){if(it&&it.customSubtotal!=null)return num(it.customSubtotal);return Math.round(num(it&&it.qty!=null?it.qty:1)*num(it&&(it.price!=null?it.price:it.sell)))}
+function pctOf(o){if(!o)return null;var v=o.gstPct!=null?o.gstPct:(o.gst_pct!=null?o.gst_pct:o.gstPercent);if(v==null||v==='')return null;var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):null}
+function itemPct(it,sale,u){
+ var p=pctOf(it);if(p!=null)return p;
+ if(u&&Array.isArray(u.products)){
+  var prod=null;
+  if(it&&(it.productId!=null||it.id!=null))prod=u.products.find(function(x){return String(x.id)===String(it.productId!=null?it.productId:it.id)});
+  if(!prod&&it&&it.name)prod=u.products.find(function(x){return String(x.name||'').toLowerCase()===String(it.name).toLowerCase()});
+  p=pctOf(prod);if(p!=null)return p;
+ }
+ p=pctOf(sale);if(p!=null)return p;
+ if(u){var up=u.gstPercent!=null?u.gstPercent:u.gstPct;if(up!=null&&up!=='')return Math.max(0,Math.min(100,num(up)))}
+ return 0;
+}
+function gstBreakup(sale,u){
+ var items=(sale&&sale.items)||[],raw=items.map(function(it){return{amt:itemAmount(it),pct:itemPct(it,sale,u)}});
+ var sum=raw.reduce(function(a,x){return a+x.amt},0),total=num(sale&&sale.total);
+ var scale=(sum>0&&total>0&&Math.abs(sum-total)>0.01)?total/sum:1,by={};
+ raw.forEach(function(x){
+  var amt=r2(x.amt*scale),taxable=x.pct>0?r2(amt/(1+x.pct/100)):amt,gst=r2(amt-taxable),cgst=r2(gst/2),sgst=r2(gst-cgst),k=String(x.pct);
+  if(!by[k])by[k]={pct:x.pct,amount:0,taxable:0,gst:0,cgst:0,sgst:0};
+  var g=by[k];g.amount=r2(g.amount+amt);g.taxable=r2(g.taxable+taxable);g.gst=r2(g.gst+gst);g.cgst=r2(g.cgst+cgst);g.sgst=r2(g.sgst+sgst);
+ });
+ var slabs=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return a.pct-b.pct});
+ var out={slabs:slabs,taxable:0,gst:0,cgst:0,sgst:0};
+ slabs.forEach(function(g){out.taxable=r2(out.taxable+g.taxable);out.gst=r2(out.gst+g.gst);out.cgst=r2(out.cgst+g.cgst);out.sgst=r2(out.sgst+g.sgst)});
+ return out;
+}
+function normalizeBill(sale,u){
+ u=u||user();sale=sale||{};
+ var items=(Array.isArray(sale.items)?sale.items:[]).map(function(it){
+  var qty=num(it&&it.qty!=null?it.qty:1),price=num(it&&(it.price!=null?it.price:it.sell));
+  return{name:String((it&&it.name)||'Item'),qty:qty,unit:String((it&&it.unit)||''),price:price,amount:itemAmount(it)};
+ });
+ var itemTotal=items.reduce(function(a,it){return a+it.amount},0);
+ return{
+  shop:shopName(u,sale),id:String(sale.id||'Bill'),time:String(sale.time||(sale.ts?new Date(num(sale.ts)).toLocaleString('en-IN'):'')),items:items,
+  subtotal:sale.subtotal!=null?num(sale.subtotal):itemTotal,extra:num(sale.extra),discount:num(sale.coin_discount!=null?sale.coin_discount:sale.discount),
+  coinsRedeemed:num(sale.coins_redeemed),total:sale.total!=null?num(sale.total):itemTotal,
+  mode:String(sale.payment_mode||sale.mode||'Cash'),paid:sale.paid!==false&&String(sale.status||'PAID').toUpperCase()!=='PENDING',
+  customer:String(sale.customer_name||sale.customerName||''),customerPhone:String(sale.customer_phone||sale.customerPhone||''),
+  staff:String(sale.vteam_member_name||sale.staffName||''),rate:String(sale.rate_tier||''),gstin:String((u&&u.gstin)||sale.gstin||''),
+  upi:String(sale.upiId||(u&&u.shopUpiId)||''),gst:gstBreakup(sale,u)
+ };
+}
+function billFileName(sale){
+ var id=String((sale&&sale.id)||'Bill').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'Bill';
+ return 'Bill-'+id+'.pdf';
+}
+function wrapText(ctx,text,maxWidth){
+ var words=String(text||'').split(/\s+/).filter(Boolean),lines=[],line='';
+ if(!words.length)return[''];
+ words.forEach(function(w){
+  var test=line?line+' '+w:w;
+  if(ctx.measureText(test).width<=maxWidth||!line)line=test;
+  else{lines.push(line);line=w}
+ });
+ if(line)lines.push(line);
+ return lines;
+}
+function drawBillCanvas(bill){
+ var W=1050,pad=64,contentW=W-pad*2;
+ var measure=document.createElement('canvas').getContext('2d');
+ measure.font='700 29px Arial, sans-serif';
+ var rows=bill.items.map(function(it){return{it:it,lines:wrapText(measure,it.name,430)}});
+ var metaLines=2+(bill.customer?1:0)+(bill.staff?1:0)+(bill.gstin?1:0);
+ var gstRows=bill.gst.gst>0?2+bill.gst.slabs.filter(function(g){return g.pct>0}).length:0;
+ var totalRows=1+(bill.discount>0?1:0)+(bill.extra>0?1:0)+gstRows;
+ var H=250+metaLines*38+70+rows.reduce(function(a,r){return a+Math.max(52,r.lines.length*36+16)},0)+44+totalRows*42+150+92;
+ H=Math.max(980,Math.ceil(H));
+ var canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ var x=canvas.getContext('2d');
+ x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+ /* Store-name watermark, bill full-a */
+ x.save();x.translate(W/2,H/2);x.rotate(-0.48);x.textAlign='center';x.fillStyle='rgba(6,78,59,0.075)';
+ x.font='900 82px Arial, sans-serif';
+ for(var wy=-H;wy<H;wy+=250)x.fillText(bill.shop.toUpperCase(),0,wy);
+ x.restore();
+ /* Header */
+ x.fillStyle='#064e3b';x.fillRect(0,0,W,190);
+ x.fillStyle='#e5be5c';x.fillRect(0,190,W,8);
+ x.textAlign='center';x.fillStyle='#ffffff';x.font='900 54px Arial, sans-serif';
+ var shopLines=wrapText(x,bill.shop,contentW);
+ x.fillText(shopLines[0]||bill.shop,W/2,78);
+ x.fillStyle='#fde68a';x.font='800 27px Arial, sans-serif';
+ x.fillText(bill.gst.gst>0||bill.gstin?'TAX INVOICE':'BILL / RECEIPT',W/2,128);
+ x.fillStyle='rgba(255,255,255,.82)';x.font='700 23px Arial, sans-serif';
+ x.fillText('Powered by VSmart Store',W/2,164);
+ var y=250;
+ x.textAlign='left';x.fillStyle='#0f172a';x.font='900 31px Arial, sans-serif';
+ x.fillText('Bill No: '+bill.id,pad,y);
+ x.textAlign='right';x.font='700 27px Arial, sans-serif';x.fillStyle='#475569';
+ x.fillText(bill.time||'',W-pad,y);y+=42;
+ x.textAlign='left';x.font='700 26px Arial, sans-serif';x.fillStyle='#334155';
+ x.fillText('Payment: '+bill.mode+(bill.rate?'  ·  Rate: '+String(bill.rate).toUpperCase():''),pad,y);y+=38;
+ if(bill.customer){x.fillText('Customer: '+bill.customer+(bill.customerPhone?'  ·  '+bill.customerPhone:''),pad,y);y+=38}
+ if(bill.staff){x.fillText('Staff: '+bill.staff,pad,y);y+=38}
+ if(bill.gstin){x.fillText('GSTIN: '+bill.gstin,pad,y);y+=38}
+ y+=18;
+ /* Table head */
+ x.fillStyle='#0f172a';x.fillRect(pad,y,contentW,58);
+ x.fillStyle='#ffffff';x.font='900 24px Arial, sans-serif';x.textAlign='left';x.fillText('ITEM',pad+18,y+38);
+ x.textAlign='center';x.fillText('QTY × RATE',pad+610,y+38);
+ x.textAlign='right';x.fillText('AMOUNT',W-pad-18,y+38);y+=58;
+ rows.forEach(function(r,idx){
+  var rh=Math.max(52,r.lines.length*36+16);
+  if(idx%2===0){x.fillStyle='rgba(241,245,249,.88)';x.fillRect(pad,y,contentW,rh)}
+  x.strokeStyle='#cbd5e1';x.setLineDash([6,6]);x.beginPath();x.moveTo(pad,y+rh);x.lineTo(W-pad,y+rh);x.stroke();x.setLineDash([]);
+  x.fillStyle='#0f172a';x.font='700 29px Arial, sans-serif';x.textAlign='left';
+  r.lines.forEach(function(line,li){x.fillText(line,pad+18,y+38+li*36)});
+  x.textAlign='center';x.fillStyle='#475569';x.font='700 26px Arial, sans-serif';
+  x.fillText(r.it.qty+(r.it.unit?' '+r.it.unit:'')+' × '+money(r.it.price),pad+610,y+38);
+  x.textAlign='right';x.fillStyle='#0f172a';x.font='900 29px Arial, sans-serif';
+  x.fillText(money(r.it.amount),W-pad-18,y+38);
+  y+=rh;
+ });
+ y+=28;
+ function totalLine(label,value,bold,color){
+  x.textAlign='left';x.font=(bold?'900':'700')+' 28px Arial, sans-serif';x.fillStyle=color||'#334155';x.fillText(label,pad+360,y);
+  x.textAlign='right';x.fillText(value,W-pad,y);y+=42;
+ }
+ totalLine('Subtotal',money(bill.subtotal));
+ if(bill.extra>0)totalLine('Extra Charge',money(bill.extra));
+ if(bill.discount>0)totalLine('Loyalty Discount'+(bill.coinsRedeemed?' ('+bill.coinsRedeemed+' coins)':''),'-'+money(bill.discount),false,'#059669');
+ if(bill.gst.gst>0){
+  totalLine('Taxable Value',money(bill.gst.taxable));
+  bill.gst.slabs.filter(function(g){return g.pct>0}).forEach(function(g){
+   totalLine('CGST '+(g.pct/2)+'% + SGST '+(g.pct/2)+'%',money(g.cgst)+' + '+money(g.sgst));
+  });
+  totalLine('Total GST (incl.)',money(bill.gst.gst));
+ }
+ y+=8;
+ x.fillStyle='#ecfdf5';x.strokeStyle='#34d399';x.lineWidth=3;
+ x.beginPath();x.roundRect(pad,y,contentW,104,18);x.fill();x.stroke();
+ x.textAlign='left';x.fillStyle='#047857';x.font='900 24px Arial, sans-serif';
+ x.fillText('GRAND TOTAL ('+bill.mode.toUpperCase()+')',pad+24,y+38);
+ x.fillStyle='#064e3b';x.font='900 48px Arial, sans-serif';x.fillText(money(bill.total),pad+24,y+88);
+ if(bill.paid){
+  x.save();x.translate(W-pad-145,y+52);x.rotate(-0.16);
+  x.strokeStyle='#059669';x.lineWidth=5;x.beginPath();x.roundRect(-105,-34,210,68,14);x.stroke();
+  x.fillStyle='#059669';x.textAlign='center';x.font='900 36px Arial, sans-serif';x.fillText('✓ PAID',0,13);x.restore();
+ }
+ y+=150;
+ x.textAlign='center';x.fillStyle='#475569';x.font='700 26px Arial, sans-serif';
+ x.fillText('Thank you for shopping at '+bill.shop+'!',W/2,y);y+=40;
+ if(bill.upi){x.font='700 24px Arial, sans-serif';x.fillText('UPI: '+bill.upi,W/2,y);y+=38}
+ x.fillStyle='#94a3b8';x.font='700 22px Arial, sans-serif';
+ x.fillText('This is a computer-generated bill document.',W/2,H-42);
+ return canvas;
+}
+function canvasToJpeg(canvas){
+ return new Promise(function(resolve,reject){
+  if(canvas.toBlob)canvas.toBlob(function(b){b?resolve(b):reject(new Error('Bill image create failed'))},'image/jpeg',0.92);
+  else{
+   try{
+    var data=canvas.toDataURL('image/jpeg',0.92).split(',')[1],bin=atob(data),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    resolve(new Blob([bytes],{type:'image/jpeg'}));
+   }catch(e){reject(e)}
+  }
+ });
+}
+function asciiBytes(s){var b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b}
+function wrapJpegPdf(jpegBytes,width,height){
+ var pageW=420,pageH=Math.round(pageW*height/width);
+ var content='q\n'+pageW+' 0 0 '+pageH+' 0 0 cm\n/Im0 Do\nQ\n';
+ var objects=[
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW+' '+pageH+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
+  null,
+  '<< /Length '+content.length+' >>\nstream\n'+content+'endstream'
+ ];
+ var chunks=[],offsets=[],pos=0;
+ function push(part){var b=typeof part==='string'?asciiBytes(part):part;chunks.push(b);pos+=b.length}
+ push('%PDF-1.4\n');
+ objects.forEach(function(obj,i){
+  offsets[i]=pos;push((i+1)+' 0 obj\n');
+  if(i===3){
+   push('<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpegBytes.length+' >>\nstream\n');
+   push(jpegBytes);push('\nendstream');
+  }else push(obj);
+  push('\nendobj\n');
+ });
+ var xref=pos;
+ push('xref\n0 6\n0000000000 65535 f \n');
+ offsets.forEach(function(off){push(String(off).padStart(10,'0')+' 00000 n \n')});
+ push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ var total=chunks.reduce(function(a,c){return a+c.length},0),out=new Uint8Array(total),at=0;
+ chunks.forEach(function(c){out.set(c,at);at+=c.length});
+ return out;
+}
+async function makeBillPdfFile(sale,u){
+ var bill=normalizeBill(sale,u),canvas=drawBillCanvas(bill),jpeg=await canvasToJpeg(canvas);
+ var bytes=new Uint8Array(await jpeg.arrayBuffer());
+ var pdf=wrapJpegPdf(bytes,canvas.width,canvas.height);
+ return new File([pdf],billFileName(bill),{type:'application/pdf'});
+}
+function canShareFiles(){
+ try{
+  if(!navigator.share||!navigator.canShare)return false;
+  return navigator.canShare({files:[new File(['%PDF-'],'bill.pdf',{type:'application/pdf'})]});
+ }catch(_){return false}
+}
+function downloadFile(file){
+ var url=URL.createObjectURL(file),a=document.createElement('a');
+ a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+function waUrl(phone,text){
+ var digits=String(phone||'').replace(/\D/g,'');
+ if(digits.length===10)digits='91'+digits;
+ return 'https://wa.me/'+(digits.length>=11?digits:'')+'?text='+encodeURIComponent(text);
+}
+async function shareBillDocument(sale,phone,preWin){
+ var bill=normalizeBill(sale),file=await makeBillPdfFile(sale);
+ var text='🧾 '+bill.shop+' — Bill '+bill.id+'\nGrand Total: '+money(bill.total)+'\nBill document PDF attached.';
+ if(canShareFiles()){
+  try{
+   await navigator.share({files:[file],title:bill.shop+' — '+bill.id,text:text});
+   if(preWin&&!preWin.closed)preWin.close();
+   return'shared';
+  }catch(e){
+   if(e&&e.name==='AbortError'){if(preWin&&!preWin.closed)preWin.close();return'cancelled'}
+  }
+ }
+ downloadFile(file);
+ var msg='🧾 '+bill.shop+' — Bill '+bill.id+'\nGrand Total: '+money(bill.total)+'\nBill PDF document downloaded. Please attach the PDF document in WhatsApp.';
+ var url=waUrl(phone,msg);
+ if(preWin&&!preWin.closed)preWin.location.href=url;else window.open(url,'_blank','noopener');
+ try{if(typeof window.toast==='function')window.toast('Bill PDF downloaded — WhatsApp-la document attach pannunga')}catch(_){}
+ return'downloaded';
+}
+function lastSale(){
+ var u=user();if(!u)return null;
+ var activeId=window._vbkActiveReceiptSaleId;
+ return (activeId&&Array.isArray(u.sales)&&u.sales.find(function(s){return s&&String(s.id)===String(activeId)}))
+  ||window.lastGeneratedSaleObj
+  ||(typeof lastGeneratedSaleObj!=='undefined'?lastGeneratedSaleObj:null)
+  ||(Array.isArray(u.sales)?u.sales[0]:null);
+}
+window.sendLastBillToWhatsApp=function(){
+ var sale=lastSale();
+ if(!sale)return alert('No recent bill found.');
+ var rawPhone=prompt('Enter Customer WhatsApp Number (10 digits, or leave blank to pick in WhatsApp):','');
+ if(rawPhone===null)return;
+ var preWin=canShareFiles()?null:window.open('about:blank','_blank');
+ shareBillDocument(sale,rawPhone,preWin).catch(function(e){
+  if(preWin&&!preWin.closed)preWin.close();
+  alert('Bill document create panna mudiyala. '+(e&&e.message?e.message:''));
+ });
+};
+window.shareCurrentCartViaWhatsApp=function(){
+ var u=user()||{},cart=Array.isArray(u.cart)?u.cart:[];
+ if(!cart.length)return alert('Cart is empty — add items first!');
+ var phoneEl=document.getElementById('vsPayWaPhone'),upiEl=document.getElementById('vsPayUpiId');
+ var total=0;
+ try{total=typeof getCartTotal==='function'?num(getCartTotal()):0}catch(_){}
+ if(!total)total=cart.reduce(function(a,it){return a+itemAmount(it)},0)+num(u.extraCharge);
+ var sale={
+  id:'Current-Bill',shop_name:shopName(u),time:new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+  items:JSON.parse(JSON.stringify(cart)),subtotal:cart.reduce(function(a,it){return a+itemAmount(it)},0),extra:num(u.extraCharge),
+  total:total,mode:'Payment Pending',status:'PENDING',paid:false,upiId:String((upiEl&&upiEl.value)||u.shopUpiId||'').trim()
+ };
+ var preWin=canShareFiles()?null:window.open('about:blank','_blank');
+ shareBillDocument(sale,phoneEl?phoneEl.value:'',preWin).catch(function(e){
+  if(preWin&&!preWin.closed)preWin.close();
+  alert('Bill document create panna mudiyala. '+(e&&e.message?e.message:''));
+ });
+};
+/* Digital bill popup WhatsApp-um text illa, PDF document dhaan */
+var digitalBillId=null;
+function wrapDigitalBill(){
+ if(typeof window.v2OpenDigitalBill!=='function'||window.v2OpenDigitalBill._v107)return;
+ var orig=window.v2OpenDigitalBill;
+ window.v2OpenDigitalBill=function(billId){digitalBillId=billId;return orig.apply(this,arguments)};
+ window.v2OpenDigitalBill._v107=true;
+}
+wrapDigitalBill();setTimeout(wrapDigitalBill,500);setInterval(wrapDigitalBill,2000);
+window.addEventListener('click',function(ev){
+ var btn=ev.target&&ev.target.closest?ev.target.closest('[data-db-wa]'):null;
+ if(!btn)return;
+ ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ var u=user(),sale=u&&Array.isArray(u.sales)?u.sales.find(function(s){return String(s.id)===String(digitalBillId)}):null;
+ if(!sale)sale=lastSale();
+ if(!sale)return alert('No recent bill found.');
+ var preWin=canShareFiles()?null:window.open('about:blank','_blank');
+ shareBillDocument(sale,'',preWin).catch(function(e){
+  if(preWin&&!preWin.closed)preWin.close();
+  alert('Bill document create panna mudiyala. '+(e&&e.message?e.message:''));
+ });
+},true);
+window.__v107Test={normalizeBill:normalizeBill,gstBreakup:gstBreakup,billFileName:billFileName,wrapJpegPdf:wrapJpegPdf,makeBillPdfFile:makeBillPdfFile,shareBillDocument:shareBillDocument,waUrl:waUrl};
+})();
+</script>
+
+<!-- V107: iPhone mic live silent-stuck fallback (only) -->
+<script>
+(function(){
+'use strict';
+if(window.__v107IphoneMicFix)return;window.__v107IphoneMicFix=true;
+if(!/iPhone|iPad|iPod/i.test(navigator.userAgent||''))return;
+if(typeof window.vbkCreateLiveMic!=='function'||typeof window.vbkCreateIosContinuousMic!=='function')return;
+var origLive=window.vbkCreateLiveMic;
+var origRecorder=window.vbkCreateIosContinuousMic;
+window.vbkCreateLiveMic=function(opts){
+ opts=opts||{};
+ var live=null,recorder=null,active=null,running=false,paused=false,watchdog=null;
+ var startedAt=0,lastInterimAt=0,lastTranscriptAt=0,fallbackDone=false,starting=false;
+ function clearWatchdog(){if(watchdog){clearInterval(watchdog);watchdog=null}}
+ function wrappedOpts(){
+  var o={},k;
+  for(k in opts)o[k]=opts[k];
+  o.onInterim=function(t){lastInterimAt=Date.now();if(opts.onInterim)opts.onInterim(t)};
+  o.onTranscript=function(t){lastTranscriptAt=Date.now();if(opts.onTranscript)opts.onTranscript(t)};
+  o.onRichResult=function(txt,items,reply){lastTranscriptAt=Date.now();if(opts.onRichResult)opts.onRichResult(txt,items,reply)};
+  o.onError=function(msg){
+   if(active===live&&!fallbackDone){fallback('error: '+msg);return}
+   if(opts.onError)opts.onError(msg);
+  };
+  return o;
+ }
+ async function fallback(reason){
+  if(fallbackDone||!running||paused)return false;
+  fallbackDone=true;clearWatchdog();
+  window._vbkLiveFailed=true;
+  setTimeout(function(){window._vbkLiveFailed=false},20000);
+  try{if(live)live.stop()}catch(_){}
+  /* iPhone mic track release aaga chinna gap, apram motha work aana recorder engine */
+  await new Promise(function(r){setTimeout(r,350)});
+  if(!running||paused)return false;
+  try{
+   if(opts.onStatus)opts.onStatus('🎙️ iPhone Mic ON — speak now');
+   recorder=origRecorder(wrappedOpts());active=recorder;
+   var ok=await recorder.start();
+   if(ok===false)throw new Error('iPhone recorder start failed');
+   return true;
+  }catch(e){
+   if(opts.onError)opts.onError('⚠️ iPhone Mic: '+(e&&e.message?e.message:reason||'start failed'));
+   return false;
+  }
+ }
+ function checkWatchdog(){
+  if(!running||paused||fallbackDone||active!==live)return;
+  var now=Date.now(),age=now-startedAt;
+  if(lastTranscriptAt)return;
+  /* Live socket connect aagi silent-a stuck / voice gate speech-a discard panna,
+     10 sec-la old recorder-ku automatic switch. Interim vandhutu irundha 15 sec vara wait. */
+  if(age>10000&&!(lastInterimAt&&now-lastInterimAt<3000&&age<15000))fallback('live mic silent');
+ }
+ return{
+  start:async function(){
+   if(starting)return false;
+   starting=true;running=true;paused=false;fallbackDone=false;
+   startedAt=Date.now();lastInterimAt=0;lastTranscriptAt=0;
+   try{
+    live=origLive(wrappedOpts());active=live;
+    var ok=await live.start();
+    if(!running)return false;
+    if(ok===false)return await fallback('live start failed');
+    clearWatchdog();watchdog=setInterval(checkWatchdog,1000);
+    return true;
+   }catch(e){
+    return await fallback(e&&e.message?e.message:'live start error');
+   }finally{starting=false}
+  },
+  stop:function(){
+   running=false;paused=false;clearWatchdog();
+   try{if(live)live.stop()}catch(_){}
+   try{if(recorder)recorder.stop()}catch(_){}
+   live=recorder=active=null;
+  },
+  pause:function(){
+   paused=true;clearWatchdog();
+   try{if(active&&active.pause)active.pause()}catch(_){}
+  },
+  resume:function(){
+   paused=false;startedAt=Date.now();lastInterimAt=0;
+   try{if(active&&active.resume)active.resume()}catch(_){}
+   if(active===live&&!fallbackDone){clearWatchdog();watchdog=setInterval(checkWatchdog,1000)}
+  },
+  isRunning:function(){return running},
+  isLive:true,
+  setLang:function(l){
+   opts.langHint=l;
+   try{if(active&&active.setLang)active.setLang(l)}catch(_){}
+  },
+  _v107State:function(){return{fallbackDone:fallbackDone,activeIsRecorder:active===recorder,running:running}}
+ };
+};
+window.__v107MicTest={wrapped:true};
+})();
+</script>
+
 </body>
 
 </html>
