@@ -77335,6 +77335,397 @@ window.vbkVtUpsert=function(sb,p,args){
   @media (hover:hover){html body button:hover{filter:brightness(1.08)}}
 }
 </style>
+
+<!-- V67 ONLY: VTeam Analysis blink fix + existing Team/Cashier ID delete + selected-language VTeam text. Vera mathala. -->
+<style id="vbk-v67-vteam-css">
+  html body #vteamOwnerSec,html body #vteamOwnerSec *,html body #vteamWorkspaceShell,html body #vteamWorkspaceShell *,
+  html body #v63CashierBillsPanel,html body #v63CashierBillsPanel *,html body #v63UpdaterPanel,html body #v63UpdaterPanel *{
+    animation:none!important;
+  }
+  html body #vtOwnerTabBody.v63-fade{animation:none!important;opacity:1!important;transform:none!important}
+  #vtOwnerTabBody .v67-list{display:grid;gap:14px}
+  #vtOwnerTabBody .v67-row{display:flex;align-items:stretch;gap:8px}
+  #vtOwnerTabBody .v67-open{flex:1;min-width:0;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(148,163,184,.28);background:rgba(2,6,23,.55);color:#e2e8f0;cursor:pointer}
+  #vtOwnerTabBody .v67-delete{min-height:44px;padding:10px 13px;border-radius:13px;border:1px solid rgba(248,113,113,.55);background:rgba(127,29,29,.72);color:#fff;font-weight:900;cursor:pointer;white-space:nowrap}
+  #vtOwnerTabBody .v67-meta{font-size:11.5px;color:#94a3b8;margin-top:3px;line-height:1.5;overflow-wrap:anywhere}
+  #vtOwnerTabBody .v67-count{font-size:12px;font-weight:900;color:#6ee7b7;white-space:nowrap;text-align:right}
+  #vtOwnerTabBody .v67-head-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  #vtOwnerTabBody .v67-back{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.65);color:#fff;font-weight:900;cursor:pointer}
+</style>
+<script id="vbk-v67-vteam-js">
+(function(){
+'use strict';
+if(window.__vbkV67VTeam)return;window.__vbkV67VTeam=true;
+var TOMB_KEY='vbk_v67_deleted_vteam_ids_v1';
+var selectedKey='',lastSig='',rendering=false,translating=false;
+var DICT={
+'en-IN':{teamWork:'Team Work',pressMember:'Select a member to view only their work.',live:'LIVE · Updates immediately when an operation is done',cashiers:'Cashiers',stockUpdaters:'Stock Updaters',managers:'Cashier Managers',cashier:'Cashier',stockUpdater:'Stock Updater',manager:'Cashier Manager',teamMember:'Team Member',bills:'bills',stockUpdates:'stock updates',shifts:'shifts',delete:'Delete',deleteConfirm:'Delete this Team ID permanently?',deleted:'Team ID deleted',deleteCloudFail:'Team ID deleted on this device. Cloud delete could not be confirmed.',noMembers:'No team members yet. Create a member in Create Team.',teamList:'Team List',totalBilling:'Total Billing',totalBills:'Total Bills',todayBilling:'Today Billing',todayBills:'Today Bills',cash:'Cash',online:'Online',paymentMethods:'Payment Methods',theirBills:'Their Bills',theirShifts:'Their Shifts',theirStockWork:'Their Stock Work',noBill:'This member has not made any bill yet.',noStock:'This stock updater has not updated stock yet.',noShift:'No shift history.',noPayment:'No payment details.',todayUpdates:'Today Updates',totalUpdates:'Total Updates',qtyAdded:'Qty Added',products:'Products',newStock:'New Stock',from:'From',bill:'Bill',normalDetails:'Normal Details',cashierBills:'Cashier Bills',stockUpdatesTitle:'Stock Updates',shift:'Shift',id:'ID'},
+'ta-IN':{teamWork:'குழு வேலை',pressMember:'அவர்களின் வேலையை மட்டும் பார்க்க ஒரு உறுப்பினரைத் தேர்ந்தெடுக்கவும்.',live:'நேரலை · செயல்பாடு முடிந்தவுடன் உடனே புதுப்பிக்கும்',cashiers:'காசாளர்கள்',stockUpdaters:'இருப்பு புதுப்பிப்பவர்கள்',managers:'காசாளர் மேலாளர்கள்',cashier:'காசாளர்',stockUpdater:'இருப்பு புதுப்பிப்பவர்',manager:'காசாளர் மேலாளர்',teamMember:'குழு உறுப்பினர்',bills:'பில்கள்',stockUpdates:'இருப்பு புதுப்பிப்புகள்',shifts:'பணி நேரங்கள்',delete:'நீக்கு',deleteConfirm:'இந்த குழு ஐடியை நிரந்தரமாக நீக்கவா?',deleted:'குழு ஐடி நீக்கப்பட்டது',deleteCloudFail:'இந்த சாதனத்தில் குழு ஐடி நீக்கப்பட்டது. கிளவுட் நீக்கம் உறுதி செய்ய முடியவில்லை.',noMembers:'இன்னும் குழு உறுப்பினர்கள் இல்லை. Create Team-இல் உறுப்பினரை உருவாக்கவும்.',teamList:'குழு பட்டியல்',totalBilling:'மொத்த பில்லிங்',totalBills:'மொத்த பில்கள்',todayBilling:'இன்றைய பில்லிங்',todayBills:'இன்றைய பில்கள்',cash:'ரொக்கம்',online:'ஆன்லைன்',paymentMethods:'கட்டண முறைகள்',theirBills:'அவர்களின் பில்கள்',theirShifts:'அவர்களின் பணி நேரங்கள்',theirStockWork:'அவர்களின் இருப்பு வேலை',noBill:'இந்த உறுப்பினர் இன்னும் பில் போடவில்லை.',noStock:'இந்த இருப்பு புதுப்பிப்பவர் இன்னும் இருப்பை புதுப்பிக்கவில்லை.',noShift:'பணி நேர வரலாறு இல்லை.',noPayment:'கட்டண விவரங்கள் இல்லை.',todayUpdates:'இன்றைய புதுப்பிப்புகள்',totalUpdates:'மொத்த புதுப்பிப்புகள்',qtyAdded:'சேர்த்த அளவு',products:'பொருட்கள்',newStock:'புதிய இருப்பு',from:'இருந்து',bill:'பில்',normalDetails:'சாதாரண விவரங்கள்',cashierBills:'காசாளர் பில்கள்',stockUpdatesTitle:'இருப்பு புதுப்பிப்புகள்',shift:'பணி நேரம்',id:'ஐடி'},
+'hi-IN':{teamWork:'टीम कार्य',pressMember:'केवल उनका कार्य देखने के लिए सदस्य चुनें।',live:'लाइव · कार्य होते ही तुरंत अपडेट होगा',cashiers:'कैशियर',stockUpdaters:'स्टॉक अपडेट करने वाले',managers:'कैशियर मैनेजर',cashier:'कैशियर',stockUpdater:'स्टॉक अपडेट करने वाला',manager:'कैशियर मैनेजर',teamMember:'टीम सदस्य',bills:'बिल',stockUpdates:'स्टॉक अपडेट',shifts:'शिफ्ट',delete:'हटाएँ',deleteConfirm:'क्या इस टीम आईडी को स्थायी रूप से हटाएँ?',deleted:'टीम आईडी हटाई गई',deleteCloudFail:'इस डिवाइस पर टीम आईडी हटाई गई। क्लाउड हटाना सत्यापित नहीं हो सका।',noMembers:'अभी कोई टीम सदस्य नहीं है। Create Team में सदस्य बनाएँ।',teamList:'टीम सूची',totalBilling:'कुल बिलिंग',totalBills:'कुल बिल',todayBilling:'आज की बिलिंग',todayBills:'आज के बिल',cash:'नकद',online:'ऑनलाइन',paymentMethods:'भुगतान विधियाँ',theirBills:'उनके बिल',theirShifts:'उनकी शिफ्ट',theirStockWork:'उनका स्टॉक कार्य',noBill:'इस सदस्य ने अभी कोई बिल नहीं बनाया है।',noStock:'इस स्टॉक अपडेट करने वाले ने अभी स्टॉक अपडेट नहीं किया है।',noShift:'कोई शिफ्ट इतिहास नहीं।',noPayment:'कोई भुगतान विवरण नहीं।',todayUpdates:'आज के अपडेट',totalUpdates:'कुल अपडेट',qtyAdded:'जोड़ी गई मात्रा',products:'उत्पाद',newStock:'नया स्टॉक',from:'से',bill:'बिल',normalDetails:'सामान्य विवरण',cashierBills:'कैशियर बिल',stockUpdatesTitle:'स्टॉक अपडेट',shift:'शिफ्ट',id:'आईडी'},
+'kn-IN':{teamWork:'ತಂಡದ ಕೆಲಸ',pressMember:'ಅವರ ಕೆಲಸವನ್ನು ಮಾತ್ರ ನೋಡಲು ಸದಸ್ಯರನ್ನು ಆಯ್ಕೆಮಾಡಿ.',live:'ಲೈವ್ · ಕಾರ್ಯವಾದ ತಕ್ಷಣ ನವೀಕರಿಸುತ್ತದೆ',cashiers:'ಕ್ಯಾಷಿಯರ್‌ಗಳು',stockUpdaters:'ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರು',managers:'ಕ್ಯಾಷಿಯರ್ ಮ್ಯಾನೇಜರ್‌ಗಳು',cashier:'ಕ್ಯಾಷಿಯರ್',stockUpdater:'ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರು',manager:'ಕ್ಯಾಷಿಯರ್ ಮ್ಯಾನೇಜರ್',teamMember:'ತಂಡದ ಸದಸ್ಯ',bills:'ಬಿಲ್‌ಗಳು',stockUpdates:'ಸ್ಟಾಕ್ ನವೀಕರಣಗಳು',shifts:'ಶಿಫ್ಟ್‌ಗಳು',delete:'ಅಳಿಸಿ',deleteConfirm:'ಈ ತಂಡದ ಐಡಿಯನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೇ?',deleted:'ತಂಡದ ಐಡಿ ಅಳಿಸಲಾಗಿದೆ',deleteCloudFail:'ಈ ಸಾಧನದಲ್ಲಿ ತಂಡದ ಐಡಿ ಅಳಿಸಲಾಗಿದೆ. ಕ್ಲೌಡ್ ಅಳಿಸುವಿಕೆ ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ.',noMembers:'ಇನ್ನೂ ತಂಡದ ಸದಸ್ಯರಿಲ್ಲ. Create Team ನಲ್ಲಿ ಸದಸ್ಯರನ್ನು ರಚಿಸಿ.',teamList:'ತಂಡದ ಪಟ್ಟಿ',totalBilling:'ಒಟ್ಟು ಬಿಲ್ಲಿಂಗ್',totalBills:'ಒಟ್ಟು ಬಿಲ್‌ಗಳು',todayBilling:'ಇಂದಿನ ಬಿಲ್ಲಿಂಗ್',todayBills:'ಇಂದಿನ ಬಿಲ್‌ಗಳು',cash:'ನಗದು',online:'ಆನ್‌ಲೈನ್',paymentMethods:'ಪಾವತಿ ವಿಧಾನಗಳು',theirBills:'ಅವರ ಬಿಲ್‌ಗಳು',theirShifts:'ಅವರ ಶಿಫ್ಟ್‌ಗಳು',theirStockWork:'ಅವರ ಸ್ಟಾಕ್ ಕೆಲಸ',noBill:'ಈ ಸದಸ್ಯರು ಇನ್ನೂ ಬಿಲ್ ಮಾಡಿಲ್ಲ.',noStock:'ಈ ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರು ಇನ್ನೂ ಸ್ಟಾಕ್ ನವೀಕರಿಸಿಲ್ಲ.',noShift:'ಶಿಫ್ಟ್ ಇತಿಹಾಸವಿಲ್ಲ.',noPayment:'ಪಾವತಿ ವಿವರಗಳಿಲ್ಲ.',todayUpdates:'ಇಂದಿನ ನವೀಕರಣಗಳು',totalUpdates:'ಒಟ್ಟು ನವೀಕರಣಗಳು',qtyAdded:'ಸೇರಿಸಿದ ಪ್ರಮಾಣ',products:'ಉತ್ಪನ್ನಗಳು',newStock:'ಹೊಸ ಸ್ಟಾಕ್',from:'ಇಂದ',bill:'ಬಿಲ್',normalDetails:'ಸಾಮಾನ್ಯ ವಿವರಗಳು',cashierBills:'ಕ್ಯಾಷಿಯರ್ ಬಿಲ್‌ಗಳು',stockUpdatesTitle:'ಸ್ಟಾಕ್ ನವೀಕರಣಗಳು',shift:'ಶಿಫ್ಟ್',id:'ಐಡಿ'}
+};
+function arr(v){return Array.isArray(v)?v:[];}
+function str(v){return v==null?'':String(v);}
+function norm(v){return str(v).trim().toLowerCase();}
+function num(v){var n=Number(v);return isFinite(n)?n:0;}
+function esc(v){return str(v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(v){return '₹'+Math.round(num(v)).toLocaleString('en-IN');}
+function getLang(){
+  var v='';
+  try{v=(window.currentUser&&window.currentUser.lang)||'';}catch(e){}
+  if(!v){try{var s=document.getElementById('profLangSelect');v=s&&s.value||'';}catch(e){}}
+  if(!v){try{v=localStorage.getItem('vbk_language')||'';}catch(e){}}
+  v=str(v||'en-IN');
+  return DICT[v]?v:'en-IN';
+}
+function t(k){var d=DICT[getLang()]||DICT['en-IN'];return d[k]||DICT['en-IN'][k]||k;}
+function roleNorm(r){r=norm(r).replace(/[\s-]+/g,'_');if(r==='manager')return'cashier_manager';if(r==='updater')return'stock_updater';return r;}
+function roleLabel(r){r=roleNorm(r);return r==='stock_updater'?t('stockUpdater'):r==='cashier_manager'?t('manager'):t('cashier');}
+function readJson(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?f:v;}catch(e){return f;}}
+function writeJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function tombstones(){return arr(readJson(TOMB_KEY,[]));}
+function memberIds(m){var out=[];[m&&m.id,m&&m.vteam_id,m&&m.member_id].concat(arr(m&&m._ids)).forEach(function(v){if(v!=null&&str(v).trim()!==''&&out.indexOf(norm(v))<0)out.push(norm(v));});return out;}
+function memberKey(m){return [norm(m&&m.owner_id),norm(m&&m.vteam_id)||str(m&&m.id),roleNorm(m&&m.role)].join('|');}
+function isDeleted(m){
+  var ids=memberIds(m),vid=norm(m&&m.vteam_id),role=roleNorm(m&&m.role);
+  return tombstones().some(function(x){
+    if(!x)return false;
+    if(x.key&&x.key===memberKey(m))return true;
+    if(x.vid&&vid&&norm(x.vid)===vid&&(!x.role||roleNorm(x.role)===role))return true;
+    return arr(x.ids).some(function(id){return ids.indexOf(norm(id))>=0;});
+  });
+}
+function api(){return window.vbkV61VTeam3D||{};}
+function collectMembers(){
+  var raw=[];
+  try{if(typeof api().collectMembers==='function')raw=arr(api().collectMembers());}catch(e){}
+  var seen={},out=[];
+  raw.forEach(function(m){
+    if(!m||isDeleted(m))return;
+    var k=memberKey(m)+'|'+norm(m.name);
+    if(seen[k])return;seen[k]=1;
+    var c={};Object.keys(m).forEach(function(x){c[x]=m[x];});c.role=roleNorm(c.role);out.push(c);
+  });
+  return out;
+}
+function billsFor(m,ms){try{return arr(api().billsFor(m,ms));}catch(e){return[];}}
+function logsFor(m,ms){try{return arr(api().logsFor(m,ms));}catch(e){return[];}}
+function shiftsFor(m,ms){try{return arr(api().shiftsFor(m,ms));}catch(e){return[];}}
+function paySummary(bills){
+  try{if(typeof api().paymentSummary==='function')return api().paymentSummary(bills);}catch(e){}
+  return{cash:{amount:0,count:0},online:{amount:0,count:0},other:{amount:0,count:0},byMode:{}};
+}
+function timeMs(row){
+  var raw=row&&(row.created_at||row.sale_time||row.date||row.timestamp||row.time||row.started_at||'');
+  var n=Date.parse(raw);return isFinite(n)?n:num(row&&row.ts);
+}
+function isToday(row){var n=timeMs(row);if(!n)return false;var d=new Date(n),now=new Date();return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();}
+function fmtTime(row){var n=timeMs(row);return n?new Date(n).toLocaleString(getLang(),{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):esc(row&&(row.time||row.created_at)||'');}
+function itemsHtml(b){
+  return arr(b&&b.items).map(function(it){
+    return esc(it.name||it.product_name||'Item')+' × '+esc(it.qty!=null?it.qty:1)+(it.price!=null||it.sell!=null?' · '+money(it.price!=null?it.price:it.sell):'');
+  }).join('<br>')||esc(t('noPayment'));
+}
+function billsHtml(bills){
+  return bills.map(function(b){
+    var mode=b.payment_mode||b.mode||'Cash';
+    return '<div class="v61-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(t('bill'))+' '+esc(b.bill_no||b.billNo||b.id||'')+'</b><b style="color:#6ee7b7">'+money(b.total)+'</b></div><div class="v61-items">'+itemsHtml(b)+'</div><div class="v67-meta">💰 '+esc(mode)+((b.vteam_shift_code||b.shift_code)?' · '+esc(t('shift'))+' '+esc(b.vteam_shift_code||b.shift_code):'')+' · '+fmtTime(b)+'</div></div>';
+  }).join('')||'<div class="v61-empty">'+esc(t('noBill'))+'</div>';
+}
+function logsHtml(logs){
+  return logs.map(function(l){
+    var d=num(l.delta_qty);
+    return '<div class="v61-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(l.product_name||'Product')+'</b><b style="color:#6ee7b7">'+(d>0?'+':'')+esc(d)+'</b></div><div class="v67-meta">'+esc(l.method||l.action||t('stockUpdatesTitle'))+(l.new_stock!=null?' · '+esc(t('newStock'))+': '+esc(l.new_stock):'')+(l.source?' · '+esc(t('from'))+': '+esc(l.source):'')+' · '+fmtTime(l)+'</div></div>';
+  }).join('')||'<div class="v61-empty">'+esc(t('noStock'))+'</div>';
+}
+function shiftsHtml(shifts){
+  return shifts.map(function(s){
+    return '<div class="v61-card"><b>'+esc(t('shift'))+' '+esc(s.shift_code||'OPEN')+'</b> · '+esc(s.status||'')+'<div class="v67-meta">'+fmtTime(s)+(s.ended_at?' → '+esc(new Date(s.ended_at).toLocaleString(getLang(),{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'')+'</div></div>';
+  }).join('')||'<div class="v61-empty">'+esc(t('noShift'))+'</div>';
+}
+function kpi(label,value){return '<div class="v61-kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';}
+function listHtml(members){
+  members=members||collectMembers();
+  var cashiers=members.filter(function(m){return m.role==='cashier';});
+  var ups=members.filter(function(m){return m.role==='stock_updater';});
+  var allBills=[],allLogs=[];
+  cashiers.forEach(function(m){allBills=allBills.concat(billsFor(m,members));});
+  ups.forEach(function(m){allLogs=allLogs.concat(logsFor(m,members));});
+  var total=allBills.reduce(function(a,b){return a+num(b.total);},0);
+  var qty=allLogs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
+  var html='<div class="v67-list" data-v67-root="list"><div class="vt-subcard"><h3 style="margin:0 0 4px;font-size:15px;font-weight:900">👥 '+esc(t('teamWork'))+'</h3><div class="v67-meta">'+esc(t('pressMember'))+'</div><div class="v61-live">● '+esc(t('live'))+'</div><div class="v63-kpis">'+
+    kpi(t('cashiers'),cashiers.length)+kpi(t('cashierBills'),allBills.length)+kpi(t('totalBilling'),money(total))+kpi(t('stockUpdaters'),ups.length)+kpi(t('stockUpdatesTitle'),allLogs.length)+kpi(t('qtyAdded'),'+'+qty)+'</div></div>';
+  [['cashier',t('cashiers')],['stock_updater',t('stockUpdaters')],['cashier_manager',t('managers')]].forEach(function(g){
+    var list=members.filter(function(m){return m.role===g[0];});
+    if(!list.length)return;
+    html+='<div class="vt-subcard"><h3 style="margin:0 0 8px;font-size:14px;font-weight:900">'+esc(g[1])+'</h3><div style="display:grid;gap:8px">';
+    list.forEach(function(m){
+      var count;
+      if(m.role==='stock_updater')count=logsFor(m,members).length+' '+t('stockUpdates')+' ›';
+      else if(m.role==='cashier_manager')count=shiftsFor(m,members).length+' '+t('shifts')+' ›';
+      else{var bs=billsFor(m,members);count=bs.length+' '+t('bills')+' · '+money(bs.reduce(function(a,b){return a+num(b.total);},0))+' ›';}
+      var key=esc(encodeURIComponent(memberKey(m)));
+      html+='<div class="v67-row"><button type="button" class="v67-open" onclick="window.vbkV67OpenMember(\''+key+'\')"><span><b>'+esc(m.name||t('teamMember'))+'</b><div class="v67-meta">'+esc(t('id'))+': '+esc(m.vteam_id||m.id||'')+(m.assigned_shift_id?' · '+esc(t('shift'))+': '+esc(m.assigned_shift_id):'')+'</div></span><span class="v67-count">'+esc(count)+'</span></button>'+
+        '<button type="button" class="v67-delete" onclick="window.vbkV67DeleteMember(\''+key+'\')">🗑 '+esc(t('delete'))+'</button></div>';
+    });
+    html+='</div></div>';
+  });
+  if(!members.length)html+='<div class="vt-subcard v61-empty">'+esc(t('noMembers'))+'</div>';
+  return html+'</div>';
+}
+function detailHtml(m,members){
+  members=members||collectMembers();
+  var key=esc(encodeURIComponent(memberKey(m)));
+  var head='<div data-v67-root="detail"><div class="v67-head-actions"><button type="button" class="v67-back" onclick="window.vbkV67Back()">← '+esc(t('teamList'))+'</button><button type="button" class="v67-delete" onclick="window.vbkV67DeleteMember(\''+key+'\')">🗑 '+esc(t('delete'))+'</button></div>'+
+    '<div class="vt-subcard"><h3 style="margin:0;font-size:17px;font-weight:900">'+esc(m.name||t('teamMember'))+'</h3><div class="v67-meta">'+esc(roleLabel(m.role))+' · '+esc(t('id'))+': '+esc(m.vteam_id||m.id||'')+'</div><div class="v61-live">● '+esc(t('live'))+'</div>';
+  var shifts=shiftsFor(m,members);
+  var shiftSection='<h4 style="margin:14px 0 8px">⏱ '+esc(t('theirShifts'))+'</h4>'+shiftsHtml(shifts);
+  if(m.role==='cashier_manager'){
+    return head+'<div class="v61-kpis">'+kpi(t('shifts'),shifts.length)+'</div>'+shiftSection+'</div></div>';
+  }
+  if(m.role==='stock_updater'){
+    var logs=logsFor(m,members),today=logs.filter(isToday);
+    var added=logs.reduce(function(a,l){return a+Math.max(0,num(l.delta_qty));},0);
+    var products={};logs.forEach(function(l){if(l.product_name||l.product_id)products[str(l.product_id||l.product_name)]=1;});
+    return head+'<div class="v61-kpis">'+kpi(t('todayUpdates'),today.length)+kpi(t('totalUpdates'),logs.length)+kpi(t('qtyAdded'),added)+kpi(t('products'),Object.keys(products).length)+'</div>'+
+      '<h4 style="margin:14px 0 8px">📦 '+esc(t('theirStockWork'))+'</h4>'+logsHtml(logs)+shiftSection+'</div></div>';
+  }
+  var bills=billsFor(m,members),todayBills=bills.filter(isToday);
+  var total=bills.reduce(function(a,b){return a+num(b.total);},0);
+  var todayTotal=todayBills.reduce(function(a,b){return a+num(b.total);},0);
+  var pay=paySummary(bills);
+  var modes=Object.keys(pay.byMode||{}).map(function(k){
+    return '<div class="v61-card" style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span>'+esc(k)+' · '+esc(pay.byMode[k].count)+' '+esc(t('bills'))+'</span><b>'+money(pay.byMode[k].amount)+'</b></div>';
+  }).join('')||'<div class="v61-empty">'+esc(t('noPayment'))+'</div>';
+  return head+'<div class="v61-kpis">'+kpi(t('totalBilling'),money(total))+kpi(t('totalBills'),bills.length)+kpi(t('todayBilling'),money(todayTotal))+kpi(t('todayBills'),todayBills.length)+kpi(t('cash'),money(pay.cash&&pay.cash.amount))+kpi(t('online'),money(pay.online&&pay.online.amount))+'</div>'+
+    '<h4 style="margin:14px 0 8px">💰 '+esc(t('paymentMethods'))+'</h4>'+modes+
+    '<h4 style="margin:14px 0 8px">🧾 '+esc(t('theirBills'))+'</h4>'+billsHtml(bills)+shiftSection+'</div></div>';
+}
+function signature(members){
+  var parts=[getLang(),selectedKey];
+  members.forEach(function(m){
+    parts.push(memberKey(m)+':'+norm(m.name)+':'+str(m.assigned_shift_id));
+    billsFor(m,members).forEach(function(b){parts.push('b'+str(b.id||b.bill_no)+':'+num(b.total)+':'+str(b.payment_mode||b.mode));});
+    logsFor(m,members).forEach(function(l){parts.push('l'+str(l.id||l.product_name)+':'+num(l.delta_qty)+':'+num(l.new_stock));});
+    shiftsFor(m,members).forEach(function(s){parts.push('s'+str(s.id||s.shift_code)+':'+str(s.status)+':'+str(s.ended_at));});
+  });
+  return parts.join('|');
+}
+function analysisActive(){
+  try{
+    var bar=document.querySelector('#vteamOwnerSec .vt-tabs-bar');
+    if(!bar)return false;
+    var active=bar.querySelector('.vt-tab-btn.active');
+    if(!active)return false;
+    var oc=str(active.getAttribute&&active.getAttribute('onclick'));
+    return oc.indexOf("'analysis'")>=0||oc.indexOf('"analysis"')>=0||/Analysis|பகுப்பாய்வு|विश्लेषण|ವಿಶ್ಲೇಷಣೆ/.test(active.textContent||'');
+  }catch(e){return false;}
+}
+function render(force){
+  if(rendering)return false;
+  var body=document.getElementById&&document.getElementById('vtOwnerTabBody');
+  if(!body||!analysisActive())return false;
+  var members=collectMembers();
+  var selected=members.filter(function(m){return memberKey(m)===selectedKey;})[0];
+  if(selectedKey&&!selected){
+    selected=members.filter(function(m){return norm(m.vteam_id)===norm(selectedKey)||str(m.id)===selectedKey;})[0];
+    if(selected)selectedKey=memberKey(selected);else selectedKey='';
+  }
+  var sig=signature(members);
+  var hasV67=Boolean(body.querySelector&&body.querySelector('[data-v67-root]'));
+  if(!force&&hasV67&&sig===lastSig)return false;
+  rendering=true;
+  try{
+    var y=window.scrollY||window.pageYOffset||0;
+    body.classList.remove('vt-analysis-body');body.classList.remove('v63-fade');body.classList.add('v52-body');
+    body.innerHTML=selected?detailHtml(selected,members):listHtml(members);
+    body.setAttribute('data-v67','1');body.setAttribute('data-v61','1');body.setAttribute('data-v52','1');
+    lastSig=sig;
+    if(y&&Math.abs((window.scrollY||0)-y)>1&&window.scrollTo)window.scrollTo(window.scrollX||0,y);
+  }catch(e){}
+  rendering=false;
+  return true;
+}
+window.vbkV67OpenMember=function(encoded){try{selectedKey=decodeURIComponent(str(encoded));}catch(e){selectedKey=str(encoded);}lastSig='';render(true);};
+window.vbkV67Back=function(){selectedKey='';lastSig='';render(true);};
+window.vbkV61OpenMember=window.vbkV67OpenMember;
+window.vbkV61Back=window.vbkV67Back;
+window.vbkV52OpenMember=window.vbkV67OpenMember;
+window.vbkV52Back=window.vbkV67Back;
+window.vbkV50OpenMember=window.vbkV67OpenMember;
+window.vbkV50Back=window.vbkV67Back;
+
+function purgeLocal(m){
+  var ids=memberIds(m),vid=norm(m.vteam_id),role=roleNorm(m.role);
+  function match(x){
+    if(!x||typeof x!=='object')return false;
+    if(vid&&norm(x.vteam_id)===vid&&(!x.role||roleNorm(x.role)===role))return true;
+    return memberIds(x).some(function(id){return ids.indexOf(id)>=0;});
+  }
+  try{
+    var storageKeys=[];try{for(var si=0;si<localStorage.length;si++){var sk=localStorage.key(si);if(sk)storageKeys.push(sk);}}catch(e){}if(!storageKeys.length){try{storageKeys=Object.keys(localStorage);}catch(e){}}
+    storageKeys.forEach(function(k){
+      if(k===TOMB_KEY)return;
+      if(k.indexOf('vbk_vteam_members_v1')===0){
+        var list=arr(readJson(k,[])),kept=list.filter(function(x){return!match(x);});
+        if(kept.length!==list.length)writeJson(k,kept);
+      }else if(k.indexOf('vbk_v53_shared_db_v1:')===0){
+        var d=readJson(k,null);
+        if(d&&Array.isArray(d.members)){
+          var kept2=d.members.filter(function(x){return!match(x);});
+          if(kept2.length!==d.members.length){d.members=kept2;writeJson(k,d);}
+        }
+      }
+    });
+  }catch(e){}
+}
+async function deleteMemberByIdentity(identity){
+  var decoded=str(identity);try{decoded=decodeURIComponent(decoded);}catch(e){}
+  var members=collectMembers();
+  var m=members.filter(function(x){return memberKey(x)===decoded||str(x.id)===decoded||norm(x.vteam_id)===norm(decoded);})[0];
+  if(!m){
+    /* Create list-la irundhu id mattum vandhaalum tombstone + purge. */
+    m={id:decoded,vteam_id:decoded,role:'cashier',_ids:[decoded]};
+  }
+  if(typeof confirm==='function'&&!confirm(t('deleteConfirm')))return false;
+  var tomb=tombstones();
+  tomb.push({key:memberKey(m),ids:memberIds(m),vid:m.vteam_id||'',role:roleNorm(m.role),at:Date.now()});
+  writeJson(TOMB_KEY,tomb.slice(-200));
+  purgeLocal(m);
+  if(selectedKey===memberKey(m))selectedKey='';
+  lastSig='';
+  render(true);
+  try{
+    var list=document.getElementById('vtMembersList');
+    if(list)Array.prototype.forEach.call(list.children||[],function(row){
+      if(row&&m.vteam_id&&str(row.textContent).indexOf(str(m.vteam_id))>=0)row.remove();
+    });
+    var cnt=document.getElementById('vtMemberCount');
+    if(cnt)cnt.textContent=String(collectMembers().length);
+  }catch(e){}
+  var cloudOk=true,cloudTried=false;
+  try{
+    var sb=window.supabaseClient;
+    if(sb&&typeof sb.rpc==='function'){
+      var uuidIds=memberIds(m).filter(function(id){return/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);});
+      for(var i=0;i<uuidIds.length;i++){
+        cloudTried=true;
+        var r=await sb.rpc('vteam_owner_delete_member',{p_id:uuidIds[i]});
+        if(r&&r.error)cloudOk=false;
+      }
+    }
+  }catch(e){cloudOk=false;}
+  purgeLocal(m);lastSig='';render(true);
+  try{window.dispatchEvent(new Event('storage'));}catch(e){}
+  if(cloudTried&&!cloudOk&&typeof alert==='function')alert(t('deleteCloudFail'));
+  return true;
+}
+window.vbkV67DeleteMember=function(encoded){return deleteMemberByIdentity(encoded);};
+window.vtDeleteMember=function(id){return deleteMemberByIdentity(id);};
+
+/* Pazhaya Tanglish VTeam text -> selected language. English-na English only. */
+var PHRASES=[
+['Member-a press pannunga — avanga numbers + work mattum ulla theriyum.','Select a member to view their numbers and work.','அவர்களின் எண்களையும் வேலையையும் பார்க்க உறுப்பினரைத் தேர்ந்தெடுக்கவும்.','उनके नंबर और कार्य देखने के लिए सदस्य चुनें।','ಅವರ ಸಂಖ್ಯೆಗಳು ಮತ್ತು ಕೆಲಸವನ್ನು ನೋಡಲು ಸದಸ್ಯರನ್ನು ಆಯ್ಕೆಮಾಡಿ.'],
+['Member-a press pannunga — avanga work mattum ulla theriyum.','Select a member to view only their work.','அவர்களின் வேலையை மட்டும் பார்க்க உறுப்பினரைத் தேர்ந்தெடுக்கவும்.','केवल उनका कार्य देखने के लिए सदस्य चुनें।','ಅವರ ಕೆಲಸವನ್ನು ಮಾತ್ರ ನೋಡಲು ಸದಸ್ಯರನ್ನು ಆಯ್ಕೆಮಾಡಿ.'],
+['Member-a press pannunga — total billing, bills, price, payment methods ellam ulla theriyum.','Select a member to view total billing, bills, prices and payment methods.','மொத்த பில்லிங், பில்கள், விலைகள் மற்றும் கட்டண முறைகளைப் பார்க்க உறுப்பினரைத் தேர்ந்தெடுக்கவும்.','कुल बिलिंग, बिल, कीमतें और भुगतान विधियाँ देखने के लिए सदस्य चुनें।','ಒಟ್ಟು ಬಿಲ್ಲಿಂಗ್, ಬಿಲ್‌ಗಳು, ಬೆಲೆಗಳು ಮತ್ತು ಪಾವತಿ ವಿಧಾನಗಳನ್ನು ನೋಡಲು ಸದಸ್ಯರನ್ನು ಆಯ್ಕೆಮಾಡಿ.'],
+['Cashier-a press pannunga — avanga pota bills mattum ulla theriyum. Main Bills-la cashier bills varadhu.','Select a cashier to view only their bills. Cashier bills will not appear in Main Bills.','அவர்களின் பில்களை மட்டும் பார்க்க காசாளரைத் தேர்ந்தெடுக்கவும். காசாளர் பில்கள் Main Bills-இல் வராது.','केवल उनके बिल देखने के लिए कैशियर चुनें। कैशियर बिल Main Bills में नहीं आएंगे।','ಅವರ ಬಿಲ್‌ಗಳನ್ನು ಮಾತ್ರ ನೋಡಲು ಕ್ಯಾಷಿಯರ್ ಆಯ್ಕೆಮಾಡಿ. ಕ್ಯಾಷಿಯರ್ ಬಿಲ್‌ಗಳು Main Bills ನಲ್ಲಿ ಬರುವುದಿಲ್ಲ.'],
+['Updater-a press pannunga — avanga enna stock update pannanga-nu theriyum. Update panna stock Stocks-la automatic store aagum.','Select an updater to see what stock they updated. Updated stock is stored automatically in Stocks.','அவர்கள் என்ன இருப்பை புதுப்பித்தார்கள் என்று பார்க்க புதுப்பிப்பவரைத் தேர்ந்தெடுக்கவும். புதுப்பித்த இருப்பு Stocks-இல் தானாக சேமிக்கப்படும்.','उन्होंने कौन सा स्टॉक अपडेट किया, यह देखने के लिए अपडेट करने वाले को चुनें। अपडेट किया गया स्टॉक Stocks में अपने आप सेव होगा।','ಅವರು ಯಾವ ಸ್ಟಾಕ್ ನವೀಕರಿಸಿದರು ಎಂದು ನೋಡಲು ನವೀಕರಿಸುವವರನ್ನು ಆಯ್ಕೆಮಾಡಿ. ನವೀಕರಿಸಿದ ಸ್ಟಾಕ್ Stocks ನಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಯುತ್ತದೆ.'],
+['No team members yet. Create Team-la member create pannunga.','No team members yet. Create a member in Create Team.','இன்னும் குழு உறுப்பினர்கள் இல்லை. Create Team-இல் உறுப்பினரை உருவாக்கவும்.','अभी कोई टीम सदस्य नहीं है। Create Team में सदस्य बनाएँ।','ಇನ್ನೂ ತಂಡದ ಸದಸ್ಯರಿಲ್ಲ. Create Team ನಲ್ಲಿ ಸದಸ್ಯರನ್ನು ರಚಿಸಿ.'],
+['Cashier ID innum create pannala','No Cashier ID has been created yet','இன்னும் காசாளர் ஐடி உருவாக்கப்படவில்லை','अभी कोई कैशियर आईडी नहीं बनाई गई है','ಇನ್ನೂ ಕ್ಯಾಷಿಯರ್ ಐಡಿ ರಚಿಸಲಾಗಿಲ್ಲ'],
+['Stock Updater ID innum create pannala','No Stock Updater ID has been created yet','இன்னும் இருப்பு புதுப்பிப்பவர் ஐடி உருவாக்கப்படவில்லை','अभी कोई स्टॉक अपडेट आईडी नहीं बनाई गई है','ಇನ್ನೂ ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರ ಐಡಿ ರಚಿಸಲಾಗಿಲ್ಲ'],
+['Member list-la illaadha cashier bills','Cashier bills not in the member list','உறுப்பினர் பட்டியலில் இல்லாத காசாளர் பில்கள்','सदस्य सूची में नहीं होने वाले कैशियर बिल','ಸದಸ್ಯರ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲದ ಕ್ಯಾಷಿಯರ್ ಬಿಲ್‌ಗಳು'],
+['Member list-la illaadha stock updates','Stock updates not in the member list','உறுப்பினர் பட்டியலில் இல்லாத இருப்பு புதுப்பிப்புகள்','सदस्य सूची में नहीं होने वाले स्टॉक अपडेट','ಸದಸ್ಯರ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲದ ಸ್ಟಾಕ್ ನವೀಕರಣಗಳು'],
+['Main bills illa. Cashier bills Cashier Bills tab-la irukku.','No main bills. Cashier bills are in the Cashier Bills tab.','முக்கிய பில்கள் இல்லை. காசாளர் பில்கள் Cashier Bills தாவலில் உள்ளன.','कोई मुख्य बिल नहीं है। कैशियर बिल Cashier Bills टैब में हैं।','ಮುಖ್ಯ ಬಿಲ್‌ಗಳಿಲ್ಲ. ಕ್ಯಾಷಿಯರ್ ಬಿಲ್‌ಗಳು Cashier Bills ಟ್ಯಾಬ್‌ನಲ್ಲಿವೆ.'],
+['Indha member innum bill podala','This member has not made any bill yet','இந்த உறுப்பினர் இன்னும் பில் போடவில்லை','इस सदस्य ने अभी कोई बिल नहीं बनाया है','ಈ ಸದಸ್ಯರು ಇನ್ನೂ ಬಿಲ್ ಮಾಡಿಲ್ಲ'],
+['Indha cashier innum bill podala','This cashier has not made any bill yet','இந்த காசாளர் இன்னும் பில் போடவில்லை','इस कैशियर ने अभी कोई बिल नहीं बनाया है','ಈ ಕ್ಯಾಷಿಯರ್ ಇನ್ನೂ ಬಿಲ್ ಮಾಡಿಲ್ಲ'],
+['Indha stock updater innum stock update pannala','This stock updater has not updated stock yet','இந்த இருப்பு புதுப்பிப்பவர் இன்னும் இருப்பை புதுப்பிக்கவில்லை','इस स्टॉक अपडेट करने वाले ने अभी स्टॉक अपडेट नहीं किया है','ಈ ಸ್ಟಾಕ್ ನವೀಕರಿಸುವವರು ಇನ್ನೂ ಸ್ಟಾಕ್ ನವೀಕರಿಸಿಲ್ಲ'],
+['Indha updater innum stock update pannala','This updater has not updated stock yet','இந்த புதுப்பிப்பவர் இன்னும் இருப்பை புதுப்பிக்கவில்லை','इस अपडेट करने वाले ने अभी स्टॉक अपडेट नहीं किया है','ಈ ನವೀಕರಿಸುವವರು ಇನ್ನೂ ಸ್ಟಾಕ್ ನವೀಕರಿಸಿಲ್ಲ'],
+['Innaiku innum bill podala','No bills made today yet','இன்று இன்னும் பில் போடவில்லை','आज अभी कोई बिल नहीं बनाया गया है','ಇಂದು ಇನ್ನೂ ಬಿಲ್ ಮಾಡಿಲ್ಲ'],
+['Innaiku payment details illa','No payment details today','இன்று கட்டண விவரங்கள் இல்லை','आज कोई भुगतान विवरण नहीं है','ಇಂದು ಪಾವತಿ ವಿವರಗಳಿಲ್ಲ'],
+['Innaiku innum stock update pannala','No stock updates today yet','இன்று இன்னும் இருப்பு புதுப்பிக்கவில்லை','आज अभी कोई स्टॉक अपडेट नहीं है','ಇಂದು ಇನ್ನೂ ಸ್ಟಾಕ್ ನವೀಕರಣವಿಲ್ಲ'],
+['Shift mudinja keezha Close Shift press pannunga.','When the shift ends, press Close Shift below.','பணி நேரம் முடிந்ததும் கீழே Close Shift அழுத்தவும்.','शिफ्ट समाप्त होने पर नीचे Close Shift दबाएँ।','ಶಿಫ್ಟ್ ಮುಗಿದಾಗ ಕೆಳಗೆ Close Shift ಒತ್ತಿ.'],
+['Roles operation odane update aagum','Updates immediately when a role operation is done','பங்கு செயல்பாடு முடிந்தவுடன் உடனே புதுப்பிக்கும்','भूमिका कार्य होते ही तुरंत अपडेट होगा','ಪಾತ್ರದ ಕಾರ್ಯವಾದ ತಕ್ಷಣ ನವೀಕರಿಸುತ್ತದೆ'],
+['Operation odane update aagum','Updates immediately when an operation is done','செயல்பாடு முடிந்தவுடன் உடனே புதுப்பிக்கும்','कार्य होते ही तुरंत अपडेट होगा','ಕಾರ್ಯವಾದ ತಕ್ಷಣ ನವೀಕರಿಸುತ್ತದೆ'],
+['Bill potta odane update aagum','Updates immediately when a bill is made','பில் போட்டவுடன் உடனே புதுப்பிக்கும்','बिल बनते ही तुरंत अपडेट होगा','ಬಿಲ್ ಮಾಡಿದ ತಕ್ಷಣ ನವೀಕರಿಸುತ್ತದೆ'],
+['Payment vandha odane update aagum','Updates immediately when payment is received','கட்டணம் வந்தவுடன் உடனே புதுப்பிக்கும்','भुगतान मिलते ही तुरंत अपडेट होगा','ಪಾವತಿ ಬಂದ ತಕ್ಷಣ ನವೀಕರಿಸುತ್ತದೆ'],
+['Stock update panna odane update aagum','Updates immediately when stock is updated','இருப்பு புதுப்பித்தவுடன் உடனே புதுப்பிக்கும்','स्टॉक अपडेट होते ही तुरंत अपडेट होगा','ಸ್ಟಾಕ್ ನವೀಕರಿಸಿದ ತಕ್ಷಣ ನವೀಕರಿಸುತ್ತದೆ'],
+['Stock update panna odane theriyum','Shows immediately when stock is updated','இருப்பு புதுப்பித்தவுடன் உடனே தெரியும்','स्टॉक अपडेट होते ही तुरंत दिखेगा','ಸ್ಟಾಕ್ ನವೀಕರಿಸಿದ ತಕ್ಷಣ ಕಾಣುತ್ತದೆ'],
+['Avanga Stock Work','Their Stock Work','அவர்களின் இருப்பு வேலை','उनका स्टॉक कार्य','ಅವರ ಸ್ಟಾಕ್ ಕೆಲಸ'],
+['Avanga Bills','Their Bills','அவர்களின் பில்கள்','उनके बिल','ಅವರ ಬಿಲ್‌ಗಳು'],
+['Avanga Shifts','Their Shifts','அவர்களின் பணி நேரங்கள்','उनकी शिफ्ट','ಅವರ ಶಿಫ್ಟ್‌ಗಳು'],
+['Payment details illa','No payment details','கட்டண விவரங்கள் இல்லை','कोई भुगतान विवरण नहीं','ಪಾವತಿ ವಿವರಗಳಿಲ್ಲ'],
+['Shift history illa','No shift history','பணி நேர வரலாறு இல்லை','कोई शिफ्ट इतिहास नहीं','ಶಿಫ್ಟ್ ಇತಿಹಾಸವಿಲ್ಲ'],
+['Items details illa','No item details','பொருள் விவரங்கள் இல்லை','कोई आइटम विवरण नहीं','ವಸ್ತು ವಿವರಗಳಿಲ್ಲ'],
+['Stock / bill / payment operation panna odane inga theriyum.','Stock, bill and payment operations will appear here immediately.','இருப்பு, பில் மற்றும் கட்டண செயல்பாடுகள் இங்கே உடனே தெரியும்.','स्टॉक, बिल और भुगतान कार्य यहाँ तुरंत दिखेंगे।','ಸ್ಟಾಕ್, ಬಿಲ್ ಮತ್ತು ಪಾವತಿ ಕಾರ್ಯಗಳು ಇಲ್ಲಿ ತಕ್ಷಣ ಕಾಣುತ್ತವೆ.']
+];
+function translateText(text){
+  var lang=getLang(),idx={'en-IN':1,'ta-IN':2,'hi-IN':3,'kn-IN':4}[lang]||1,out=str(text);
+  PHRASES.forEach(function(p){if(out.indexOf(p[0])>=0)out=out.split(p[0]).join(p[idx]);});
+  return out;
+}
+function translateVTeamText(){
+  if(translating||!document.querySelectorAll)return;
+  translating=true;
+  try{
+    var roots=document.querySelectorAll('#vteamOwnerSec,#vteamWorkspaceShell,#v63CashierBillsPanel,#v63UpdaterPanel,#v63HistoryTabs');
+    Array.prototype.forEach.call(roots,function(root){
+      if(!root||!document.createTreeWalker)return;
+      var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),nodes=[],n;
+      while((n=walker.nextNode()))nodes.push(n);
+      nodes.forEach(function(node){
+        if(!node.nodeValue||!node.nodeValue.trim())return;
+        var parent=node.parentElement;
+        if(parent&&/^(SCRIPT|STYLE|INPUT|TEXTAREA|OPTION)$/.test(parent.tagName))return;
+        var next=translateText(node.nodeValue);
+        if(next!==node.nodeValue)node.nodeValue=next;
+      });
+    });
+  }catch(e){}
+  translating=false;
+}
+
+/* Blink root fix: Analysis-la pazhaya renderers (base/V50/V52/V61/V63) ore body-a
+   maathi maathi innerHTML replace pannudhu. Analysis active-na V67 marked render
+   mattum allow; matha render block. Data maarina mattum V67 oru thadava render. */
+try{
+  var desc=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  if(desc&&desc.set&&desc.get&&!desc.set._v67){
+    var origSet=desc.set,origGet=desc.get;
+    var wrappedSet=function(html){
+      if(this&&this.id==='vtOwnerTabBody'&&analysisActive()&&str(html).indexOf('data-v67-root')<0){
+        setTimeout(function(){render(false);},0);
+        return;
+      }
+      return origSet.call(this,html);
+    };
+    wrappedSet._v67=true;
+    Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:desc.enumerable,get:origGet,set:wrappedSet});
+  }
+}catch(e){}
+
+function tick(){try{render(false);}catch(e){}try{translateVTeamText();}catch(e){}}
+window.vbkV67={render:render,listHtml:listHtml,detailHtml:detailHtml,collectMembers:collectMembers,deleteMemberByIdentity:deleteMemberByIdentity,translateText:translateText,getLang:getLang,analysisActive:analysisActive,tick:tick};
+tick();
+if(document.addEventListener){
+  document.addEventListener('DOMContentLoaded',tick);
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.vt-tab-btn'):null;
+    if(b&&str(b.getAttribute('onclick')).indexOf('analysis')>=0){
+      lastSig='';setTimeout(function(){render(true);translateVTeamText();},0);
+      setTimeout(function(){render(false);translateVTeamText();},120);
+    }
+  },true);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)tick();});
+}
+if(window.addEventListener){
+  window.addEventListener('load',function(){setTimeout(tick,80);});
+  window.addEventListener('storage',function(e){if(!e||!e.key||/vbk_vteam_|vbk_v51_|vbk_v53_|vbk_users|vbk_language/.test(e.key)){lastSig='';tick();}});
+  window.addEventListener('online',tick);
+}
+setInterval(tick,700);
+})();
+</script>
+
 </body>
 
 </html>
