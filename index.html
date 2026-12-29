@@ -4282,5 +4282,31 @@ document.querySelectorAll('main :is(.chips>*,.dl-card,.g-card,.scene-card)').for
 <script id="vbkCarefulFixJs20261230">
 (function(){function v(){document.documentElement.classList.toggle("vbk-hidden",document.hidden);}document.addEventListener("visibilitychange",v);v();})();
 </script>
+
+<style id="vbkAnimOpt20261230">
+/* Premium animation kept; stuck removed: GPU transform/opacity, no blur, offscreen paused */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.js .reveal,[data-fx],.st-scene,.wd-pin h2{filter:none!important}
+.stage-halo{filter:none!important;opacity:.2!important}
+.vbk-css-planet{animation:vbkPlanetGlowO 9s ease-in-out infinite alternate!important;will-change:opacity!important}
+@keyframes vbkPlanetGlowO{0%{opacity:.82}100%{opacity:1}}
+@media(max-width:900px){.st-scene{animation:none!important;box-shadow:0 14px 34px -16px rgba(0,0,0,.75),0 0 0 1px rgba(46,229,157,.3)!important}}
+.mic,.big-mic.listening,.hotspot{animation:vbkPulseO 1.6s ease-in-out infinite alternate!important}
+@keyframes vbkPulseO{from{transform:scale(1);opacity:.92}to{transform:scale(1.06);opacity:1}}
+.marquee-track,.lineup .dv{backface-visibility:hidden}
+.vbk-off,.vbk-off *, .vbk-off *::before,.vbk-off *::after{animation-play-state:paused!important}
+html.vbk-anim-lite main h2,html.vbk-anim-lite .grad,html.vbk-anim-lite .stage-halo{animation:none!important}
+</style>
+<script id="vbkAnimOptJs20261230">
+(function(){
+try{
+var weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
+if(weak)document.documentElement.classList.add('vbk-anim-lite');
+if(!('IntersectionObserver' in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('vbk-off',!e.isIntersecting);});},{rootMargin:'140px 0px',threshold:0});
+document.querySelectorAll('main section,main [data-view],.st-scene,.lineup,.marquee,footer').forEach(function(el){io.observe(el);});
+}catch(e){}
+})();
+</script>
 </body>
 </html>
