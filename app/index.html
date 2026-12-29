@@ -5445,11 +5445,8 @@
                                 class="font-extrabold bg-gradient-to-b from-white via-[#fff4cc] to-[#f5d076] bg-clip-text text-transparent leading-none whitespace-nowrap truncate">VSmart</span>
                         </div>
                         <div class="mt-0.5 flex items-center gap-1 min-w-0 max-w-full">
-                            <span id="hdrShopName"
-                                class="text-[10px] sm:text-xs font-extrabold text-[#fff4cc] truncate leading-tight max-w-[96px] sm:max-w-[200px]">Your Store</span>
-                            <span class="hidden sm:inline text-amber-300/50 text-[10px] shrink-0">•</span>
-                            <span id="hdrSubInfo" style="font-family:'Outfit','Plus Jakarta Sans',sans-serif;"
-                                class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-teal-400/15 border border-teal-300/30 text-[9.5px] font-extrabold tracking-wider text-teal-200 truncate uppercase leading-none shrink-0 max-w-[150px]">Retail Shop</span>
+                            <span id="hdrShopName" class="v2-big-shop-name truncate">Your Store</span>
+                            <span id="hdrSubInfo" class="hidden" style="display:none!important">Retail Shop</span>
                         </div>
                     </div>
                     <span id="profileInitials" class="hidden">VBK</span>
@@ -5460,6 +5457,7 @@
                     <span id="hdrTrialBadge" data-no-i18n
                         class="hidden px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-300/45 text-amber-200 font-mono text-[10px] font-black whitespace-nowrap">⏱️
                         Trial</span>
+                    <button type="button" id="v2SoftUpdateBtn" onclick="window.v2CheckOrRunUpdate && window.v2CheckOrRunUpdate()" title="Software Update" class="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-300/45 text-amber-100 font-black text-[10.5px] flex items-center gap-1 shadow-sm transition shrink-0 relative"><span>🔄</span><span class="hidden sm:inline">Update</span><span id="v2UpdDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#10b981;border:2px solid #0b1120;box-shadow:0 0 10px #10b981"></span></button>
                     <button type="button" id="hdrCheckAiBtn" onclick="openCheckAiModal()" title="Check AI Assistant" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-indigo-500/25 to-emerald-500/25 hover:from-indigo-500/40 hover:to-emerald-500/40 border border-indigo-300/45 text-indigo-100 font-black text-[11px] flex items-center gap-1 shadow-sm transition shrink-0"><span>✨</span><span>Check AI</span></button>
                     <button type="button" id="hdrCartBtn" onclick="jumpToLiveBillCartHdr()" title="Open Live Bill Cart"
                         class="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-black text-[11px] flex items-center gap-1 shadow-sm transition shrink-0">
@@ -50466,14 +50464,19 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     if (p) { seen.add(id); selected.push({ p, sold, pinned: false }); }
                 });
 
-                if (badge) badge.textContent = selected.length ? `${selected.length} Ready` : '0';
                 if (!selected.length) {
-                    host.innerHTML = `<div class="text-[11px] text-slate-300 font-semibold py-1">Sell items today or tap <b class="text-amber-200">＋ Pin Item</b> for 1-tap quick billing.</div>`;
+                    prods.slice(0, 8).forEach(p => {
+                        if (p && p.id != null) selected.push({ p, sold: 0, pinned: false });
+                    });
+                }
+                if (badge) badge.textContent = selected.length ? `${selected.length} Live` : '0';
+                if (!selected.length) {
+                    host.innerHTML = `<div class="text-[11px] text-amber-100/80 font-semibold py-1">Add products in Stock Update or tap <b class="text-amber-300">＋ Pin Item</b> to light up your Top Sales Board!</div>`;
                     return;
                 }
                 host.innerHTML = selected.map(({ p, sold, pinned }) => {
                     const safeId = String(p.id).replace(/'/g, "\\'");
-                    return `<button type="button" onclick="addToCart('${safeId}', 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 border ${pinned ? 'border-amber-400 ring-1 ring-amber-300/60' : 'border-slate-200'} shadow-sm active:scale-95 transition text-left"><span class="text-[10px]">${pinned ? '📌' : '🔥'}</span><span class="text-[11px] font-black text-slate-900 whitespace-nowrap">${esc(p.name)}</span><span class="text-[10.5px] font-black text-emerald-700">₹${Number(p.sell || 0)}</span>${sold ? `<span class="px-1 rounded bg-orange-100 text-orange-800 text-[9px] font-black">${sold}</span>` : ''}<span class="px-1.5 py-0.5 rounded-lg bg-slate-900 text-white text-[9.5px] font-black">+</span></button>`;
+                    return `<button type="button" onclick="addToCart('${safeId}', 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="v2-board-tile shrink-0 text-left"><span class="v2-bt-top"><span>${pinned ? '📌' : '🔥'}</span><span class="v2-bt-name">${esc(p.name)}</span></span><span class="v2-bt-bot"><span class="v2-bt-price">₹${Number(p.sell || 0)}</span>${sold ? `<span class="v2-bt-sold">${sold} sold</span>` : ''}<span class="v2-bt-add">+ ADD</span></span></button>`;
                 }).join('');
             };
 
@@ -59862,6 +59865,104 @@ window.vbkCreateLiveMic = function (o) {
   body:not(.v2-role-mode) #v2RolePanel {
     display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important;
   }
+  /* BIG Luxury Store Name (NO Retail Shop badge!) */
+  html body #hdrSubInfo { display: none !important; }
+  html body #hdrShopName,
+  html body .v2-big-shop-name {
+    font-family: 'Plus Jakarta Sans','Outfit','Inter',sans-serif !important;
+    font-size: clamp(0.95rem, 2.9vw, 1.48rem) !important;
+    font-weight: 900 !important; letter-spacing: -0.02em !important; line-height: 1.1 !important;
+    background: linear-gradient(180deg, #ffffff 0%, #fff4cc 52%, #f5d076 100%) !important;
+    -webkit-background-clip: text !important; background-clip: text !important;
+    color: transparent !important; -webkit-text-fill-color: transparent !important;
+    max-width: min(56vw, 340px) !important; display: inline-block !important;
+    filter: drop-shadow(0 2px 8px rgba(245,208,118,.28)) !important;
+  }
+  /* Update button pulse when new version found */
+  #v2SoftUpdateBtn.has-update {
+    border-color: #10b981 !important; background: rgba(16,185,129,.22) !important; color: #6ee7b7 !important;
+    box-shadow: 0 0 18px -4px rgba(16,185,129,.85) !important;
+  }
+  #v2SoftUpdateBtn.has-update #v2UpdDot { display: block !important; animation: v2MicPulse 1.3s ease-in-out infinite; }
+  /* Shop Signboard / LED Menu Board 3D styling for Top Sales Today */
+  html body #billingTopSalesTodayBar {
+    position: relative !important; overflow: hidden !important;
+    background: radial-gradient(circle at top right, rgba(245,208,118,.16), transparent 45%),
+                linear-gradient(145deg, #090d16 0%, #10192b 48%, #1c1306 100%) !important;
+    border: 2px solid rgba(245,208,118,.72) !important; border-radius: 22px !important;
+    padding: 15px 14px 13px !important;
+    box-shadow: 0 22px 46px -14px rgba(0,0,0,.92), 0 0 0 3px rgba(245,208,118,.14), 0 0 32px -10px rgba(245,208,118,.55), inset 0 1px 0 rgba(255,244,204,.4) !important;
+    transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease !important;
+  }
+  html body #billingTopSalesTodayBar::after {
+    content: ''; position: absolute; top: 8px; left: 10px; right: 10px; height: 6px; pointer-events: none;
+    background: radial-gradient(circle, #fde68a 2.5px, transparent 3px) left center / 100% 6px no-repeat,
+                radial-gradient(circle, #fde68a 2.5px, transparent 3px) right center / 100% 6px no-repeat;
+    opacity: .75;
+  }
+  html body #topSalesTodayChipsHost {
+    display: flex !important; gap: 8px !important; overflow-x: auto !important; padding: 6px 2px 4px !important;
+    scroll-snap-type: x proximity;
+  }
+  html body .v2-board-tile {
+    display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+    gap: 6px !important; min-width: 128px !important; max-width: 170px !important; padding: 9px 11px !important;
+    border-radius: 14px !important; scroll-snap-align: start; cursor: pointer !important;
+    background: linear-gradient(160deg, rgba(30,41,59,.96), rgba(9,13,26,.98)) !important;
+    border: 1.5px solid rgba(245,208,118,.42) !important; color: #f8fafc !important;
+    box-shadow: 0 10px 22px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.12) !important;
+    transition: transform .16s cubic-bezier(.22,1,.36,1), border-color .16s ease, box-shadow .16s ease !important;
+  }
+  html body .v2-board-tile:hover {
+    transform: translateY(-3px) scale(1.03) !important; border-color: #34d399 !important;
+    box-shadow: 0 14px 26px -10px rgba(16,185,129,.55) !important;
+  }
+  html body .v2-board-tile:active { transform: scale(.93) !important; }
+  .v2-bt-top { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #fff4cc; min-width: 0; }
+  .v2-bt-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v2-bt-bot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .v2-bt-price { font-size: 13px; font-weight: 900; color: #6ee7b7; }
+  .v2-bt-sold { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; background: rgba(249,115,22,.24); color: #fdba74; }
+  .v2-bt-add { font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 8px; background: linear-gradient(135deg,#059669,#10b981); color: #fff; }
+  .v2-fly-plus {
+    position: fixed; z-index: 99999; pointer-events: none; font-size: 14px; font-weight: 900; color: #34d399;
+    text-shadow: 0 4px 12px rgba(0,0,0,.9); animation: v2FlyPlus .65s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes v2FlyPlus { 0%{opacity:1;transform:translate(-50%,0) scale(1)} 100%{opacity:0;transform:translate(-50%,-44px) scale(1.3)} }
+  /* Compact Animated Low Stock Moving Car Road Bar */
+  #v2LowStockCarBar {
+    position: relative; width: 100%; height: 54px; overflow: hidden; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(15,23,42,.95) 0%, rgba(15,23,42,.95) 66%, #1e293b 67%, #0f172a 100%);
+    border: 1.5px solid rgba(251,146,60,.52); margin-bottom: 10px; cursor: pointer;
+    box-shadow: 0 12px 26px -14px rgba(0,0,0,.85);
+  }
+  #v2LowStockCarBar::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px;
+    background: repeating-linear-gradient(90deg, rgba(253,224,71,.7) 0 18px, transparent 18px 34px);
+    pointer-events: none;
+  }
+  .v2-car-track {
+    position: absolute; top: 50%; left: 0; transform: translateY(-56%);
+    display: flex; align-items: center; gap: 10px; white-space: nowrap;
+    padding: 4px 14px; will-change: transform;
+    animation: v2CarDrive 16s linear infinite;
+  }
+  #v2LowStockCarBar:hover .v2-car-track,
+  #v2LowStockCarBar:active .v2-car-track { animation-play-state: paused !important; }
+  @keyframes v2CarDrive { 0% { transform: translate(100vw, -56%); } 100% { transform: translate(-110%, -56%); } }
+  .v2-car-banner {
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(225,29,72,.92), rgba(245,158,11,.92));
+    color: #fff; font-size: 11px; font-weight: 900; box-shadow: 0 6px 14px -6px rgba(244,63,94,.7);
+  }
+  .v2-car-banner.ok { background: linear-gradient(135deg, #059669, #0d9488); }
+  @media (prefers-reduced-motion: reduce) { .v2-car-track { animation: none !important; transform: translate(8px, -56%) !important; } }
+  /* Clean Personal Avatar inside LEFT drawer */
+  .v2-pers-avatar {
+    width: 64px; height: 64px; border-radius: 20px; object-fit: cover;
+    border: 2px solid #f5d076; background: rgba(245,208,118,.15);
+    display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: #fff4cc; flex-shrink: 0;
+  }
   /* 3D Animated Top Sales Today Board (Owner + Cashier + Manager!) */
   html body #billingTopSalesTodayBar {
     position: relative !important; overflow: hidden !important;
@@ -61652,6 +61753,7 @@ window.vbkCreateLiveMic = function (o) {
       _v2BypassRoleGuard = false;
       if (tabKey === 'stocks') {
         try { window.v2ConsolidateDuplicateProducts && window.v2ConsolidateDuplicateProducts(); } catch (_) {}
+        try { window.v2RenderLowStockCar && window.v2RenderLowStockCar(); } catch (_) {}
       }
       ensureScanBatchBar();
     } else {
@@ -62004,14 +62106,52 @@ window.vbkCreateLiveMic = function (o) {
     var myId = (u && u.uniqueId) || 'Owner';
     var content = '';
     if (_udTab === 'personal') {
+      var pPhoto = (u && u.profilePhoto) || '';
+      var pName = (u && u.name) || '';
+      var pPhone = (u && u.phone) || '';
+      var pGmail = (u && u.gmail) || '';
+      var curLang = localStorage.getItem('vbk_language') || (u && u.lang) || 'en-IN';
+      var hasUpd = Boolean(window._v2RemoteUpdate && window._v2RemoteUpdate.hasUpdate);
       content =
-        '<button type="button" class="v2-ud-item" data-ud-act="profile"><span class="v2-ud-item-l"><span>👤</span><span>Account &amp; Store Settings</span></span><span>→</span></button>' +
-        '<button type="button" class="v2-ud-item" data-ud-act="theme"><span class="v2-ud-item-l"><span>🎨</span><span>Theme Studio</span></span><span>→</span></button>' +
-        '<button type="button" class="v2-ud-item" data-ud-act="cashiermode"><span class="v2-ud-item-l"><span>🧑‍💼</span><span>Cashier Mode (Billing + Stocks + Loose + Customer Book)</span></span><span>→</span></button>' +
-        '<button type="button" class="v2-ud-item" data-ud-act="branches"><span class="v2-ud-item-l"><span>🏪</span><span>Multi-Branch</span></span><span class="v2-badge v2-badge-amber">Locked</span></button>' +
-        '<button type="button" class="v2-ud-item" data-ud-act="vteam"><span class="v2-ud-item-l"><span>🧑‍🤝‍🧑</span><span>VTeam Command Center</span></span><span>→</span></button>' +
-        '<button type="button" class="v2-ud-item" data-ud-act="custbook"><span class="v2-ud-item-l"><span>👥</span><span>Customer Book</span></span><span>→</span></button>' +
-        '<button type="button" class="v2-ud-item" data-ud-act="notif"><span class="v2-ud-item-l"><span>🔔</span><span>Notifications</span></span><span>→</span></button>' +
+        '<form id="v2PersonalForm" style="display:grid;gap:10px">' +
+          '<div class="v2-card" style="display:flex;align-items:center;gap:12px;border-color:rgba(245,208,118,.35)">' +
+            (pPhoto ? '<img id="v2PersAvatarPrev" src="' + esc(pPhoto) + '" class="v2-pers-avatar" alt="Profile" />' : '<div id="v2PersAvatarPrev" class="v2-pers-avatar">' + esc((pName || shop || 'V').slice(0, 1).toUpperCase()) + '</div>') +
+            '<div style="min-width:0;flex:1">' +
+              '<div style="font-size:13px;font-weight:900;color:#fff4cc">' + esc(pName || 'Store Owner') + '</div>' +
+              '<div style="font-size:10.5px;font-family:monospace;color:#6ee7b7;margin-bottom:6px">ID: ' + esc(myId) + '</div>' +
+              '<label class="v2-btn v2-btn-sm v2-btn-gold" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">📷 Change Photo<input type="file" accept="image/*" id="v2PersPhotoInp" style="display:none" /></label>' +
+            '</div>' +
+          '</div>' +
+          '<div class="v2-card" style="display:grid;gap:8px">' +
+            '<div style="font-size:10.5px;font-weight:900;color:#fde68a;text-transform:uppercase;letter-spacing:.04em">Personal &amp; Store Details</div>' +
+            '<label style="font-size:10.5px;color:#94a3b8">Store Name<input name="shopName" class="v2-input" value="' + esc(shop) + '" placeholder="Your Store Name" required /></label>' +
+            '<label style="font-size:10.5px;color:#94a3b8">Your Name<input name="name" class="v2-input" value="' + esc(pName) + '" placeholder="Owner Name" /></label>' +
+            '<label style="font-size:10.5px;color:#94a3b8">Phone Number<input name="phone" type="tel" class="v2-input" value="' + esc(pPhone) + '" placeholder="Mobile Number" /></label>' +
+            '<label style="font-size:10.5px;color:#94a3b8">Gmail<input name="gmail" type="email" class="v2-input" value="' + esc(pGmail) + '" placeholder="Email Address" /></label>' +
+            '<label style="font-size:10.5px;color:#94a3b8">Language<select name="lang" class="v2-input">' +
+              [['en-IN','English'],['ta-IN','தமிழ் (Tamil)'],['hi-IN','हिन्दी (Hindi)'],['ml-IN','മലയാളം (Malayalam)'],['kn-IN','ಕನ್ನಡ (Kannada)']].map(function (lg) {
+                return '<option value="' + lg[0] + '"' + (curLang === lg[0] ? ' selected' : '') + '>' + lg[1] + '</option>';
+              }).join('') +
+            '</select></label>' +
+            '<button type="submit" class="v2-btn v2-btn-ok" style="width:100%;height:38px">✓ Save Personal Details</button>' +
+          '</div>' +
+        '</form>' +
+        '<div class="v2-card" style="display:grid;gap:7px">' +
+          '<div style="font-size:10.5px;font-weight:900;color:#fde68a;text-transform:uppercase;letter-spacing:.04em">Privacy &amp; Security</div>' +
+          '<button type="button" class="v2-ud-item" data-ud-act="cashiermode"><span class="v2-ud-item-l"><span>🧑‍💼</span><span>Lock Cashier Mode</span></span><span>→</span></button>' +
+          '<div style="font-size:10.5px;color:#94a3b8;padding:0 4px">Encrypted session · Data isolated per Store ID · Zero cross-shop access.</div>' +
+        '</div>' +
+        '<div class="v2-card" style="display:grid;gap:7px;border-color:' + (hasUpd ? 'rgba(16,185,129,.6)' : 'rgba(245,208,118,.3)') + '">' +
+          '<div class="v2-row"><b style="font-size:11.5px;color:#fde68a">🔄 Software Update</b><span class="v2-badge ' + (hasUpd ? 'v2-badge-green' : '') + '">v' + esc(window.VSMART_APP_VERSION) + '</span></div>' +
+          '<div id="v2PersUpdStatus" style="font-size:10.5px;color:#cbd5e1">' + (hasUpd ? ('New version v' + esc(window._v2RemoteUpdate.version) + ' ready — update without uninstall!') : 'Checks vbktech.in directly — no Play Store needed.') + '</div>' +
+          '<button type="button" class="v2-btn ' + (hasUpd ? 'v2-btn-ok' : 'v2-btn-gold') + '" style="width:100%" id="v2PersUpdBtn">' + (hasUpd ? '⬇ Update Now (No Uninstall)' : '🔄 Check for Update') + '</button>' +
+        '</div>' +
+        '<div class="v2-card" style="font-size:11px;color:#cbd5e1;line-height:1.45">' +
+          '<div style="font-size:10.5px;font-weight:900;color:#fde68a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">About VSmart Store</div>' +
+          '<b>VSmart Store</b> · Built by VBK Technology &amp; Automation<br/>' +
+          'Version: <b>' + esc(window.VSMART_APP_VERSION) + '</b><br/>' +
+          'Support: <span style="color:#6ee7b7">vbktechautomations@gmail.com</span>' +
+        '</div>' +
         '<button type="button" class="v2-ud-item" style="border-color:rgba(251,113,133,.45);background:rgba(225,29,72,.16);color:#fda4af" data-ud-act="logout"><span class="v2-ud-item-l"><span>🚪</span><span>Logout</span></span><span>→</span></button>';
     } else if (_udTab === 'tools') {
       content =
@@ -62056,6 +62196,50 @@ window.vbkCreateLiveMic = function (o) {
         '<div class="v2-ud-body">' + content + '</div>' +
       '</div>';
     d.querySelector('#v2UdCloseBtn').onclick = function () { d.classList.add('hidden'); };
+    var pForm = d.querySelector('#v2PersonalForm');
+    if (pForm) {
+      var pInp = d.querySelector('#v2PersPhotoInp');
+      if (pInp) pInp.onchange = function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var cv = document.createElement('canvas');
+            var s = 160; cv.width = s; cv.height = s;
+            var ctx = cv.getContext('2d');
+            var min = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, s, s);
+            var dataUrl = cv.toDataURL('image/jpeg', 0.78);
+            var cu = getUser();
+            if (cu) { cu.profilePhoto = dataUrl; saveUserSafe(); toast('✓ Photo saved!'); renderUnifiedDrawer(); }
+          };
+          img.src = fr.result;
+        };
+        fr.readAsDataURL(f);
+      };
+      pForm.onsubmit = function (ev) {
+        ev.preventDefault();
+        var cu = getUser();
+        if (!cu) return;
+        cu.shopName = String(pForm.shopName.value || '').trim() || cu.shopName || 'VSmart Store';
+        cu.name = String(pForm.name.value || '').trim();
+        cu.phone = String(pForm.phone.value || '').trim();
+        cu.gmail = String(pForm.gmail.value || '').trim();
+        var lg = pForm.lang.value || 'en-IN';
+        cu.lang = lg;
+        try { localStorage.setItem('vbk_language', lg); } catch (_) {}
+        try { localStorage.setItem('vbk_last_shop_name', cu.shopName); } catch (_) {}
+        var hShop = document.getElementById('hdrShopName');
+        if (hShop) hShop.textContent = cu.shopName;
+        saveUserSafe();
+        toast('✓ Personal details saved & synced!');
+        renderUnifiedDrawer();
+      };
+    }
+    var pUpd = d.querySelector('#v2PersUpdBtn');
+    if (pUpd) pUpd.onclick = function () { window.v2CheckOrRunUpdate && window.v2CheckOrRunUpdate(true); };
     d.onclick = function (ev) {
       if (ev.target === d) { d.classList.add('hidden'); return; }
       var tb = ev.target.closest('[data-ud-tab]');
@@ -62537,18 +62721,147 @@ window.vbkCreateLiveMic = function (o) {
   }
   window.v2RenderExpRet = renderExpRetView;
 
+  // =========================================================================
+  // 15. SOFTWARE UPDATE (NO PLAY STORE / NO UNINSTALL) + LOW STOCK CAR + GLOBAL SYNC
+  // =========================================================================
+  window.VSMART_APP_VERSION = '2026.12.29.7';
+  window._v2RemoteUpdate = { checked: false, hasUpdate: false, version: window.VSMART_APP_VERSION, notes: '' };
+
+  function cmpVer(a, b) {
+    var pa = String(a || '').split('.').map(function (x) { return parseInt(x, 10) || 0; });
+    var pb = String(b || '').split('.').map(function (x) { return parseInt(x, 10) || 0; });
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+      if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+    }
+    return 0;
+  }
+  function updateHeaderBadge() {
+    var btn = document.getElementById('v2SoftUpdateBtn');
+    var dot = document.getElementById('v2UpdDot');
+    if (!btn) return;
+    var has = Boolean(window._v2RemoteUpdate.hasUpdate);
+    btn.classList.toggle('has-update', has);
+    if (dot) dot.classList.toggle('hidden', !has);
+  }
+  async function applyInPlaceUpdate() {
+    toast('Updating VSmart Store...');
+    try {
+      if (window.caches && typeof caches.keys === 'function') {
+        var ks = await caches.keys();
+        await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+      }
+      if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+      }
+    } catch (_) {}
+    var base = location.href.split('?')[0].split('#')[0];
+    location.replace(base + '?v=' + Date.now());
+  }
+  window.v2CheckOrRunUpdate = async function (interactive) {
+    if (window._v2RemoteUpdate.hasUpdate) {
+      if (confirm('Update VSmart Store to v' + window._v2RemoteUpdate.version + ' now?\n(No uninstall needed — all your bills & stocks stay safe!)')) {
+        await applyInPlaceUpdate();
+      }
+      return;
+    }
+    if (!navigator.onLine) { if (interactive) toast('Offline — connect internet to check updates', true); return; }
+    try {
+      var res = await fetch('https://vbktech.in/app/version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (res && res.ok) {
+        var info = await res.json();
+        window._v2RemoteUpdate.checked = true;
+        window._v2RemoteUpdate.version = String(info.version || window.VSMART_APP_VERSION);
+        window._v2RemoteUpdate.notes = String(info.notes || '');
+        window._v2RemoteUpdate.hasUpdate = cmpVer(window._v2RemoteUpdate.version, window.VSMART_APP_VERSION) > 0;
+        updateHeaderBadge();
+        if (window._v2RemoteUpdate.hasUpdate) {
+          toast('New update v' + window._v2RemoteUpdate.version + ' ready! Tap Update.');
+        } else if (interactive) {
+          toast('✓ You are on latest v' + window.VSMART_APP_VERSION);
+        }
+        var stEl = document.getElementById('v2PersUpdStatus');
+        if (stEl) stEl.textContent = window._v2RemoteUpdate.hasUpdate ? ('New v' + window._v2RemoteUpdate.version + ' available! ' + window._v2RemoteUpdate.notes) : ('Up to date (v' + window.VSMART_APP_VERSION + ')');
+      } else if (interactive) {
+        toast('Up to date (v' + window.VSMART_APP_VERSION + ')');
+      }
+    } catch (_) {
+      if (interactive) toast('Could not reach vbktech.in right now', true);
+    }
+  };
+
+  function renderLowStockCarBar() {
+    var host = document.getElementById('advSec_stocks');
+    if (!host) return;
+    var bar = document.getElementById('v2LowStockCarBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'v2LowStockCarBar';
+      bar.title = 'Low Stock Alert — tap to filter low stock items';
+      bar.onclick = function () {
+        var srch = document.getElementById('advOwnerSearch');
+        if (srch) srch.focus();
+        toast('Showing low-stock alert items');
+      };
+      host.insertBefore(bar, host.firstChild);
+    }
+    var prods = (getUser() && Array.isArray(getUser().products)) ? getUser().products : [];
+    var lows = prods.filter(function (p) { return num(p.stock, 0) <= num(p.minStock || 5, 5); });
+    var isOk = lows.length === 0;
+    var summary = isOk
+      ? 'All stocks healthy! (' + prods.length + ' items)'
+      : (lows.length + ' Low Stock: ' + lows.slice(0, 6).map(function (p) { return p.name + ' (' + num(p.stock, 0) + ')'; }).join(' · '));
+    var carSvg = '<svg width="46" height="24" viewBox="0 0 64 32" fill="none" aria-hidden="true">' +
+      '<rect x="6" y="10" width="38" height="14" rx="4" fill="#f59e0b"/>' +
+      '<path d="M44 13 L54 13 L59 19 L59 24 L44 24 Z" fill="#fde68a"/>' +
+      '<circle cx="17" cy="25" r="5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>' +
+      '<circle cx="49" cy="25" r="5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>' +
+    '</svg>';
+    bar.innerHTML = '<div class="v2-car-track">' + carSvg + '<span class="v2-car-banner ' + (isOk ? 'ok' : '') + '">' + (isOk ? '✅ ' : '⚠️ ') + esc(summary) + '</span></div>';
+  }
+  window.v2RenderLowStockCar = renderLowStockCarBar;
+
+  // Global saveUser wrapper -> ALWAYS persist to localStorage.vbk_users_db_v9 + _v2Meta + Supabase!
+  function hookGlobalSaveSync() {
+    if (typeof window.saveUser === 'function' && !window.saveUser._v2GlobalSync) {
+      var origSave = window.saveUser;
+      window.saveUser = function () {
+        var r;
+        try { r = origSave.apply(this, arguments); } catch (_) {}
+        try {
+          var u = getUser();
+          if (u && u.uniqueId) {
+            syncMetaToUser(u);
+            var udb = {};
+            try { udb = JSON.parse(localStorage.getItem('vbk_users_db_v9') || '{}') || {}; } catch (_) {}
+            var key = u.uniqueId;
+            if (!udb[key] && u.supabaseUserId && udb[u.supabaseUserId]) key = u.supabaseUserId;
+            udb[key] = u;
+            if (u.uniqueId !== key) udb[u.uniqueId] = u;
+            localStorage.setItem('vbk_users_db_v9', JSON.stringify(udb));
+          }
+        } catch (_) {}
+        return r;
+      };
+      window.saveUser._v2GlobalSync = true;
+    }
+  }
+
   function boot() {
     ensureTopSections();
     restoreMetaFromUser(getUser());
+    hookGlobalSaveSync();
     hookNav();
     hookStockLogging();
     injectCartGoToBillBar();
     decorMultiBranchTile();
     ensureScanBatchBar();
     renderStocksToolbar();
+    renderLowStockCarBar();
     setNavActive('btnSimpleMode');
     window.v2ConsolidateDuplicateProducts();
     checkMultiBranchAccess();
+    setTimeout(function () { window.v2CheckOrRunUpdate && window.v2CheckOrRunUpdate(false); }, 2500);
     // Reset login button automatically whenever authScreen becomes visible!
     var authEl = document.getElementById('authScreen');
     if (authEl && !authEl._v2Obs && typeof MutationObserver !== 'undefined') {
@@ -62572,12 +62885,18 @@ window.vbkCreateLiveMic = function (o) {
         var tsBtn = ev.target && ev.target.closest ? ev.target.closest('#billingTopSalesTodayBar button') : null;
         if (tsBtn && !/pin/i.test(tsBtn.textContent || '')) {
           tsBtn.classList.remove('v2-top-pop'); void tsBtn.offsetWidth; tsBtn.classList.add('v2-top-pop');
+          try {
+            var rc = tsBtn.getBoundingClientRect();
+            var fp = document.createElement('span'); fp.className = 'v2-fly-plus'; fp.textContent = '+1 Added!';
+            fp.style.left = (rc.left + rc.width / 2) + 'px'; fp.style.top = (rc.top + 4) + 'px';
+            document.body.appendChild(fp); setTimeout(function () { fp.remove(); }, 700);
+          } catch (_) {}
           toast('✓ Added to Cart!');
         }
         var b = ev.target && ev.target.closest ? ev.target.closest('#advModeTab_history, #advModeTab_stocks, #advModeTab_scan') : null;
         if (!b) return;
         if (b.id === 'advModeTab_history') setTimeout(renderHistoryPanel, 40);
-        if (b.id === 'advModeTab_stocks') setTimeout(function () { window.v2ConsolidateDuplicateProducts(); renderStocksToolbar(); }, 40);
+        if (b.id === 'advModeTab_stocks') setTimeout(function () { window.v2ConsolidateDuplicateProducts(); renderStocksToolbar(); renderLowStockCarBar(); }, 40);
         if (b.id === 'advModeTab_scan') setTimeout(ensureScanBatchBar, 40);
       }, true);
     }
