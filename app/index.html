@@ -34733,7 +34733,7 @@ Instructions:
         <div id="fsPanel_cart" class="hidden flex-1 overflow-y-auto p-4 space-y-3">
             <div class="p-4 rounded-3xl bg-[#0b101d] border border-white/10 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="font-black text-sm text-amber-100">Bill Cart</h3>
+                    <h3 class="font-black text-sm text-amber-100" style="visibility:hidden">Bill Cart</h3>
                     <div class="flex items-center gap-1.5">
                         <button type="button" id="btnOverrideCart_stocks" onclick="vbkToggleCartOverrideBox('stocks')"
                             class="px-3 py-1 rounded-xl bg-amber-400/20 border border-amber-300/55 text-amber-200 text-[11px] font-black active:scale-95 transition">➕ Override</button>
@@ -59993,7 +59993,7 @@ window.vbkCreateLiveMic = function (o) {
       '<div id="vbkCustomerStatusModal" class="vbk-s12-modal-bg" onclick="if(event.target===this)window.vbkCloseS12Modal(\'vbkCustomerStatusModal\')">' +
         '<div class="vbk-s12-modal">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
-            '<h3 style="font-size:17px;font-weight:900;color:#f5d076;margin:0">🪙 Customer Status &amp; Loyalty Coins</h3>' +
+            '<h3 style="font-size:17px;font-weight:900;color:#f5d076;margin:0">📒 Customer Book</h3>' +
             '<button type="button" class="vbk-s12-btn vbk-s12-btn-dark" onclick="window.vbkCloseS12Modal(\'vbkCustomerStatusModal\')">✕</button>' +
           '</div>' +
           '<div style="display:flex;gap:6px;margin-bottom:12px">' +
@@ -60470,7 +60470,7 @@ window.vbkCreateLiveMic = function (o) {
     }
     if (!cust) {
       out.innerHTML = '<div style="padding:12px;border-radius:12px;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.35);color:#fecdd3;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-        '<span>No customer found for ' + esc(phone) + '.</span>' +
+        '<span><b>🆕 NEW customer</b> · ' + esc(phone) + '.</span>' +
         '<button type="button" class="vbk-s12-btn vbk-s12-btn-gold" onclick="window.vbkCloseS12Modal(\'vbkCustomerStatusModal\');window.vbkOpenAddCustomerModal();document.getElementById(\'vbkQC_phone\').value=\'' + esc(phone) + '\';">➕ Add New</button></div>';
       return;
     }
@@ -60480,7 +60480,7 @@ window.vbkCreateLiveMic = function (o) {
     out.innerHTML =
       '<div style="padding:14px;border-radius:14px;background:rgba(15,23,42,.8);border:1px solid rgba(245,208,118,.32);display:grid;gap:10px">' +
         '<div style="display:flex;justify-content:space-between;align-items:start">' +
-          '<div><div style="font-size:16px;font-weight:900;color:#f8fafc">' + esc(cust.name) + '</div>' +
+          '<div><div style="font-size:16px;font-weight:900;color:#f8fafc">' + esc(cust.name) + ' · ✅ OLD</div>' +
           '<div style="font-size:11.5px;color:#94a3b8">📞 ' + esc(cust.phone_number) + (cust.city ? ' · ' + esc(cust.city) : '') + '</div></div>' +
           '<span class="vbk-s12-readonly-badge" style="background:rgba(16,185,129,.16);color:#6ee7b7">Orders: ' + num(cust.total_orders, 0) + '</span>' +
         '</div>' +
@@ -65073,7 +65073,7 @@ window.vbkCreateLiveMic = function (o) {
             vtState.stockLogs.unshift(entry);
             saveLocal();
             if (vtState.session && vtState.session.cloud && getSb()) {
-              getSb().rpc('vteam_upsert_product', {
+              window.vbkVtUpsert(getSb(), np, {
                 p_session_token: vtState.session.token, p_name: entry.product_name,
                 p_stock: entry.new_stock, p_sell_price: num(np.normal_price || np.sell, 0),
                 p_buy_price: num(np.buy, 0), p_unit: String(np.unit || 'pcs'),
@@ -70156,7 +70156,7 @@ async function flushQueue(force){
           var jobs=[];
           if(op.action!=='delete'&&!op.upsert_done){
             attempted=true;
-            jobs.push(Promise.resolve(sb.rpc('vteam_upsert_product',{
+            jobs.push(Promise.resolve(window.vbkVtUpsert(sb,op.product||{},{
               p_session_token:sess.token,p_name:String((op.product||{}).name||'Product'),
               p_stock:num(op.new_stock,0),p_sell_price:num((op.product||{}).normal_price||(op.product||{}).normalRate||(op.product||{}).sell,0),
               p_buy_price:num((op.product||{}).buy,0),p_unit:String((op.product||{}).unit||'pcs'),
@@ -77270,6 +77270,43 @@ setInterval(tick,250);
 })();
 </script>
 
+<style id="vbk-align-fix">
+#vbkStocksBillingLaunch{gap:8px}
+#vbkStocksBillingLaunch>span:first-child{flex:1 1 0!important;min-width:0!important;text-align:left}
+#vbkStocksBillingLaunch>span:first-child>span:last-child{min-width:0;white-space:normal!important;overflow-wrap:anywhere}
+#vbkStocksBillingLaunch>span:last-child{flex-shrink:0!important;position:static!important}
+@media (max-width:480px){
+  #hdrBackupDuePill{font-size:0!important;width:36px!important;min-width:36px!important;padding:0!important;justify-content:center}
+  #hdrBackupDuePill::before{content:"\1F4BE";font-size:16px}
+}
+@media (min-width:1024px){
+  html body #mainApp #simSec_billing#simSec_billing>#vbkStocksBillingLaunch{grid-column:1!important;grid-row:2!important}
+  html body #mainApp #simSec_billing#simSec_billing>#vbkLowStockCarTab{grid-column:2!important;grid-row:2!important}
+  html body #mainApp #simSec_billing#simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:3!important}
+  html body #mainApp #simSec_billing#simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:3!important;align-self:start}
+}
+html body #mainApp #royalHomeDashboard#royalHomeDashboard{padding-top:0!important;padding-bottom:0!important}
+@media (max-width:480px){html body #mainApp .vbk-mode-dock{margin-top:12px!important}}
+</style>
+<style id="vbk-book-smooth">
+html body .v66-customer-add:not(#a):not(#b):not(#c):not(#d){display:none!important}
+html body .v66-customer-status:not(#a):not(#b):not(#c):not(#d){font-size:0!important;width:100%!important;grid-column:1/-1!important;flex:1 1 100%!important}
+html body .v66-customer-status:not(#a):not(#b):not(#c):not(#d)::after{content:"\1F4D2  Customer Book";font-size:12px;font-weight:900}
+html body #vbkLowStockCarTab,html body #vbkLowStockCarTab *,html body #hdrBackupDuePill,html body #hdrBackupDuePill::after,html body #vbkMainBillCartCard,html body #royalHomeDashboard,html body #simpleView,html body #advanceView,html body .tab-slide-in,html body .animate-bounce{animation:none!important}
+</style>
+<script id="vbk-vteam-rates">
+window.vbkVtUpsert=function(sb,p,args){
+  p=p||{};
+  function n(){for(var i=0;i<arguments.length;i++){var v=Number(p[arguments[i]]);if(v>0)return v;}return null;}
+  var more=Object.assign({},args,{p_client_prod_id:String(p.id==null?'':p.id),
+    p_dealer_price:n('dealer_price','dealerRate','dealer'),p_agent_price:n('agent_price','agentRate','agent'),
+    p_wholesale_price:n('wholesale_price','wholesaleRate','wholesale'),p_vic_price:n('vic_price','vicRate','vic')});
+  return Promise.resolve(sb.rpc('vteam_upsert_product_v2',more)).then(function(r){
+    /* SQL innum run pannala-na pazhaya function */
+    return r&&r.error&&r.error.code==='PGRST202'?sb.rpc('vteam_upsert_product',args):r;
+  });
+};
+</script>
 </body>
 
 </html>
