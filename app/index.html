@@ -63570,6 +63570,115 @@ window.addEventListener('submit',async function(ev){
 window.__v79Test={localMember:localMember,withTimeout:withTimeout};
 })();
 </script>
+
+<!-- V80 ONLY: car animation nalla 3D, stuck kammi, left-to-right train mari continuous. Vera thodala. -->
+<style id="v80-css">
+/* Main low-stock tow car: steady train-mari left -> right, transform-only (stuck kammi) */
+html body #vbkCarNoticeLane .v4-tow-stage{perspective:950px!important;perspective-origin:50% 78%!important;contain:layout paint!important}
+html body #vbkCarNoticeLane .v4-tow-host{container-type:inline-size!important;transform-style:preserve-3d!important}
+html body #vbkCarNoticeLane .v4-tow-track{
+  left:0!important;filter:none!important;backface-visibility:hidden!important;
+  transform-style:preserve-3d!important;transform-origin:50% 100%!important;
+  will-change:transform!important;
+  animation:v80CarDriveVw 11s linear infinite!important;animation-play-state:running!important;
+}
+@keyframes v80CarDriveVw{
+  0%{transform:translate3d(-115%,0,-72px) rotateY(11deg) rotateX(2deg) scale(.94)}
+  50%{transform:translate3d(calc(50vw - 50%),-2px,34px) rotateY(0deg) rotateX(0deg) scale(1.02)}
+  100%{transform:translate3d(108vw,0,-58px) rotateY(-9deg) rotateX(2deg) scale(.95)}
+}
+@supports (width:1cqw){
+  html body #vbkCarNoticeLane .v4-tow-track{animation-name:v80CarDrive!important}
+  @keyframes v80CarDrive{
+    0%{transform:translate3d(-115%,0,-72px) rotateY(11deg) rotateX(2deg) scale(.94)}
+    50%{transform:translate3d(calc(50cqw - 50%),-2px,34px) rotateY(0deg) rotateX(0deg) scale(1.02)}
+    100%{transform:translate3d(105cqw,0,-58px) rotateY(-9deg) rotateX(2deg) scale(.95)}
+  }
+}
+/* 3D depth: car, trailer, rope, wheels, headlight — ellaame transform/opacity mattum */
+html body #vbkCarNoticeLane .v5-car-wrap{
+  transform-style:preserve-3d!important;backface-visibility:hidden!important;
+  animation:v80Car3d .46s ease-in-out infinite alternate!important;animation-play-state:running!important;
+}
+@keyframes v80Car3d{
+  from{transform:translate3d(0,0,0) rotateY(-9deg) rotateX(1.5deg) rotateZ(-.5deg)}
+  to{transform:translate3d(0,-3px,18px) rotateY(9deg) rotateX(-1.5deg) rotateZ(.5deg)}
+}
+html body #vbkCarNoticeLane .v4-trailer-board{
+  transform-style:preserve-3d!important;backface-visibility:hidden!important;
+  animation:v80Trailer3d .58s ease-in-out infinite alternate!important;animation-play-state:running!important;
+}
+@keyframes v80Trailer3d{
+  from{transform:translate3d(0,-1px,-8px) rotateY(7deg) rotateZ(-1.1deg)}
+  to{transform:translate3d(0,-4px,12px) rotateY(-6deg) rotateZ(1.1deg)}
+}
+html body #vbkCarNoticeLane .v4-rope-link{
+  transform-style:preserve-3d!important;
+  animation:v80Rope3d .58s ease-in-out infinite alternate!important;animation-play-state:running!important;
+}
+@keyframes v80Rope3d{from{transform:rotateZ(-2.6deg) rotateY(-8deg)}to{transform:rotateZ(2.6deg) rotateY(8deg)}}
+html body #vbkCarNoticeLane .v4-car-wheel,html body #vbkCarNoticeLane .v4-wheel-dot{
+  animation:v80WheelSpin .36s linear infinite!important;animation-play-state:running!important;
+}
+@keyframes v80WheelSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+html body #vbkCarNoticeLane .v5-headlight-cone{
+  transform-origin:left center!important;backface-visibility:hidden!important;
+  animation:v80Beam .7s ease-in-out infinite alternate!important;animation-play-state:running!important;
+}
+@keyframes v80Beam{from{opacity:.55;transform:scaleX(.92) rotateY(-6deg)}to{opacity:1;transform:scaleX(1.08) rotateY(4deg)}}
+/* Road: background repaint illa, transform loop mattum */
+html body #vbkCarNoticeLane .v4-road-dashes{
+  width:calc(100% + 52px)!important;right:auto!important;will-change:transform!important;
+  animation:v80Road .5s linear infinite!important;animation-play-state:running!important;
+}
+@keyframes v80Road{from{transform:translate3d(0,0,0)}to{transform:translate3d(-52px,0,0)}}
+
+/* Advance Stocks car bar: pazhaya left animation (layout thrash/stuck) -> transform train drive */
+html body #v2LowStockCarBar{perspective:950px!important;perspective-origin:50% 75%!important;container-type:inline-size!important;contain:layout paint!important}
+html body #v2LowStockCarBar .v2-car-track{
+  left:0!important;top:50%!important;backface-visibility:hidden!important;
+  transform-style:preserve-3d!important;transform-origin:50% 100%!important;
+  will-change:transform!important;
+  animation:v80BarDriveVw 11s linear infinite!important;animation-play-state:running!important;
+}
+@keyframes v80BarDriveVw{
+  0%{transform:translate3d(-112%,-56%,-64px) rotateY(10deg) scale(.95)}
+  50%{transform:translate3d(calc(50vw - 50%),calc(-56% - 2px),30px) rotateY(0deg) scale(1.02)}
+  100%{transform:translate3d(108vw,-56%,-52px) rotateY(-8deg) scale(.96)}
+}
+@supports (width:1cqw){
+  html body #v2LowStockCarBar .v2-car-track{animation-name:v80BarDrive!important}
+  @keyframes v80BarDrive{
+    0%{transform:translate3d(-112%,-56%,-64px) rotateY(10deg) scale(.95)}
+    50%{transform:translate3d(calc(50cqw - 50%),calc(-56% - 2px),30px) rotateY(0deg) scale(1.02)}
+    100%{transform:translate3d(105cqw,-56%,-52px) rotateY(-8deg) scale(.96)}
+  }
+}
+html body #v2LowStockCarBar .v2-car-rig{
+  transform-style:preserve-3d!important;backface-visibility:hidden!important;
+  animation:v80Car3d .42s ease-in-out infinite alternate!important;animation-play-state:running!important;
+}
+html body #v2LowStockCarBar .v2-car-banner{
+  transform-style:preserve-3d!important;backface-visibility:hidden!important;
+  animation:v80Trailer3d .58s ease-in-out infinite alternate!important;animation-play-state:running!important;
+}
+html body #v2LowStockCarBar .v2-wheel-spin{animation:v80WheelSpin .42s linear infinite!important;animation-play-state:running!important}
+html body #v2LowStockCarBar::after{
+  width:calc(100% + 34px)!important;right:auto!important;will-change:transform!important;
+  animation:v80BarRoad .55s linear infinite!important;animation-play-state:running!important;
+}
+@keyframes v80BarRoad{from{transform:translate3d(0,0,0)}to{transform:translate3d(-34px,0,0)}}
+
+/* Hover/press/reduced-motion-layum car nikkaadhu, train mari odite irukkum */
+html body #vbkCarNoticeLane:hover *,html body #vbkCarNoticeLane:active *,
+html body #v2LowStockCarBar:hover *,html body #v2LowStockCarBar:active *{animation-play-state:running!important}
+@media (prefers-reduced-motion:reduce){
+  html body #vbkCarNoticeLane .v4-tow-track,html body #vbkCarNoticeLane .v5-car-wrap,
+  html body #vbkCarNoticeLane .v4-trailer-board,html body #vbkCarNoticeLane .v4-car-wheel,
+  html body #v2LowStockCarBar .v2-car-track,html body #v2LowStockCarBar .v2-car-rig,
+  html body #v2LowStockCarBar .v2-wheel-spin{animation-play-state:running!important}
+}
+</style>
 </body>
 
 </html>
