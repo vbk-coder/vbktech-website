@@ -5439,7 +5439,7 @@
                         onpointercancel="handleVbkWakePointerUp(event)" title="Double-tap or swipe up for VSmart AI"
                         class="flex flex-col items-start justify-center select-none touch-none min-w-0 flex-1 leading-none overflow-hidden">
                         <div class="flex items-center gap-1.5 min-w-0 max-w-full">
-                            <button type="button" id="v2LogoDrawerBtn" onclick="openProfileDrawer()" title="Open Side Drawer" class="p-0 m-0 bg-transparent border-0 rounded-2xl focus:outline-none active:scale-95 transition shrink-0"><img id="vsmartHdrLogoSvg" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="VSmart Store" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 object-contain" style="filter:drop-shadow(0 3px 10px rgba(245,208,118,.35))" /></button>
+                            <button type="button" id="v2LogoDrawerBtn" onclick="openLeftHubDrawer()" title="Open Command Hub" class="p-0 m-0 bg-transparent border-0 rounded-2xl focus:outline-none active:scale-95 transition shrink-0"><img id="vsmartHdrLogoSvg" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="VSmart Store" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 object-contain" style="filter:drop-shadow(0 3px 10px rgba(245,208,118,.35))" /></button>
                             <span id="hdrBrandName" data-no-i18n
                                 style="font-family:'Plus Jakarta Sans','Inter','Outfit',sans-serif; font-size: clamp(0.98rem, 2.5vw, 1.42rem); letter-spacing: -0.02em;"
                                 class="font-extrabold bg-gradient-to-b from-white via-[#fff4cc] to-[#f5d076] bg-clip-text text-transparent leading-none whitespace-nowrap truncate">VSmart</span>
@@ -59733,17 +59733,11 @@ window.vbkCreateLiveMic = function (o) {
   @keyframes v2Spin { to { transform: rotate(360deg); } }
 
   /* 2. TOP BAR & FLOATING CLUTTER CLEANUP */
-  /* Hide floating hex V menu + Chat/Check AI submenu */
+  /* Hide floating hex V menu + old 3D toggle (KEEP Left Command Hub & Right Profile/Settings drawers!) */
   #vbkUnifiedAssistant, #vbkAssistantMenu, #vbkFloatingVLauncher,
-  /* Hide redundant left 3-lines hub btn, right separate settings btn & 3D toggle */
-  header button[onclick="openLeftHubDrawer()"],
-  header button[onclick="openProfileDrawer()"]:not(#v2LogoDrawerBtn),
   .v4-anim-wrap, .v4-anim-pill, .v4-anim-gear,
   #v4MainAnimWrap, #v4LoginAnimWrap, #vbk3dInfoBackdrop,
-  #v7AnimModal, #v8LvlModal, #v4SelectiveModal, #vbkMotionControlCard,
-  /* Hide side drawer unwanted tiles: Rewards, Daily Tasks, Calculator, Calendar */
-  #advTile_calc, #advTile_calendar, #advTile_watch_earn, #advTile_refer_store,
-  [data-tile="rewards"], [data-tile="daily_tasks"] {
+  #v7AnimModal, #v8LvlModal, #v4SelectiveModal, #vbkMotionControlCard {
     display: none !important; visibility: hidden !important; pointer-events: none !important;
   }
   /* 4-tab balanced navigation bar (Simple | Advance | Customer Book | VTeam) */
@@ -59862,15 +59856,75 @@ window.vbkCreateLiveMic = function (o) {
     width: 100% !important;
     box-sizing: border-box !important;
   }
-  html body #btnMainLoginSubmit.is-loading {
-    width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 48px !important;
-    border-radius: 9999px !important; padding: 0 !important; margin: 0 auto !important;
+  /* LOGIN BUTTON: Beat L59106 specificity (1,2,3) -> TRUE smooth pill -> round 48x48 circle with crisp GOLD/WHITE spinner! */
+  html body #authScreen .vbk-login-card button#btnMainLoginSubmit {
+    position: relative !important; width: 100% !important; max-width: 100% !important; height: 48px !important;
+    min-width: 0 !important; border-radius: 14px !important; padding: 0 18px !important; margin: 0 auto !important;
+    display: flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important;
+    overflow: hidden !important; cursor: pointer !important;
+    background: linear-gradient(135deg, #0a0a0a, #1f2937) !important;
+    color: #fff4cc !important; -webkit-text-fill-color: #fff4cc !important;
+    border: 1.5px solid #0a0a0a !important;
+    transition: width .36s cubic-bezier(.22,1,.36,1), min-width .36s cubic-bezier(.22,1,.36,1), max-width .36s cubic-bezier(.22,1,.36,1), border-radius .36s cubic-bezier(.22,1,.36,1), background .24s ease, transform .18s ease !important;
   }
-  html body #btnMainLoginSubmit.is-success {
+  html body #authScreen .vbk-login-card button#btnMainLoginSubmit::after { content: none !important; display: none !important; }
+  html body #authScreen .vbk-login-card button#btnMainLoginSubmit.is-loading {
     width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 48px !important;
-    border-radius: 9999px !important; padding: 0 !important; margin: 0 auto !important;
-    background: linear-gradient(135deg,#059669,#10b981) !important; color: #fff !important; font-size: 22px !important;
+    border-radius: 50% !important; padding: 0 !important; margin: 0 auto !important; flex: 0 0 48px !important;
+    border-color: #f5d076 !important;
+    box-shadow: 0 0 0 4px rgba(245,208,118,.28), 0 12px 28px -6px rgba(0,0,0,.55) !important;
   }
+  html body #authScreen .vbk-login-card button#btnMainLoginSubmit .vbk-btn-spinner {
+    display: inline-block !important; width: 22px !important; height: 22px !important; border-radius: 50% !important;
+    border: 3px solid rgba(255,244,204,.28) !important; border-top-color: #f5d076 !important; border-right-color: #f5d076 !important;
+    animation: v2Spin .68s linear infinite !important;
+  }
+  html body #authScreen .vbk-login-card button#btnMainLoginSubmit.is-success {
+    width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 48px !important;
+    border-radius: 50% !important; padding: 0 !important; margin: 0 auto !important; flex: 0 0 48px !important;
+    background: linear-gradient(135deg,#059669,#10b981) !important; border-color: #10b981 !important;
+    color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: 22px !important;
+  }
+  html body #authScreen .vbk-login-card button#btnMainLoginSubmit.v2-shake { animation: v2Shake .38s ease !important; }
+  /* Stock Update page clean alignment (balanced, overflow-safe) */
+  html body #advSec_scan { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  html body #advSec_scan > * { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  html body #advSec_scan #vbkBulkGridCard { overflow: hidden !important; }
+  html body #advSec_scan #vbkBulkGridCard .overflow-x-auto,
+  html body #advSec_scan table { max-width: 100% !important; }
+  @media (min-width: 1024px) {
+    html body #advSec_scan:not(.hidden) {
+      display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px !important; align-items: start !important;
+    }
+    html body #advSec_scan > #v2ScanBatchBar,
+    html body #advSec_scan > .vbk-stock-io,
+    html body #advSec_scan > #stockAiHeroStage,
+    html body #advSec_scan > #vbkBulkGridCard { grid-column: 1 / -1 !important; }
+  }
+  /* Upgraded VTeam luxury role card styling */
+  .v2-vt-hero {
+    background: linear-gradient(135deg, rgba(15,23,42,.95), rgba(30,27,75,.92) 55%, rgba(69,26,3,.75));
+    border: 1px solid rgba(245,208,118,.38); border-radius: 22px; padding: 16px;
+    box-shadow: 0 24px 48px -20px rgba(0,0,0,.9);
+  }
+  .v2-vt-card { border-left: 4px solid #06b6d4 !important; transition: transform .2s ease, border-color .2s ease !important; }
+  .v2-vt-card.role-cashier_manager { border-left-color: #f59e0b !important; }
+  .v2-vt-card.role-stock_updater { border-left-color: #10b981 !important; }
+  .v2-vt-card:hover { transform: translateY(-2px); }
+  /* Separate Exit and End Shift buttons inside VTeam Role Header */
+  .v2-rh-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .v2-rh-endshift {
+    padding: 7px 11px; border-radius: 10px; border: 1px solid rgba(251,113,133,.55);
+    background: rgba(225,29,72,.28); color: #ffe4e6; font-size: 11px; font-weight: 900;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .v2-rh-exit {
+    padding: 7px 11px; border-radius: 10px; border: 1px solid rgba(148,163,184,.45);
+    background: rgba(30,41,59,.85); color: #e2e8f0; font-size: 11px; font-weight: 900;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  /* Remove legacy toolbar from Advance -> Stocks (moved Batch Up to Stock Update!) */
+  #v2StocksToolbar { display: none !important; }
   /* 6. UNIFIED V2 UI PRIMITIVES (Responsive 360px -> 1920px, FULL width, zero overflow) */
   .v2-panel {
     margin: 0 0 14px; padding: 14px; border-radius: 20px; width: 100%; max-width: 100%;
@@ -60090,6 +60144,7 @@ window.vbkCreateLiveMic = function (o) {
   var K_VTEAM_SESS = 'vbk_v2_team_session_v1';
   var K_BATCHES    = 'vbk_v2_batches_v1';
   var K_STOCK_LOG  = 'vbk_v2_stock_logs_v1';
+  var K_SHIFTS     = 'vbk_v2_shifts_v1';
   var K_RATE       = 'vbk_v2_rate_tier';
   var K_BRANCHES   = 'vbk_v2_branches_v1';
 
@@ -60105,10 +60160,60 @@ window.vbkCreateLiveMic = function (o) {
   function num(v, d) { var n = Number(v); return Number.isFinite(n) ? n : (d == null ? 0 : d); }
   function money(n) { var v = Math.round(num(n, 0)); return (v < 0 ? '-₹' : '₹') + Math.abs(v).toLocaleString('en-IN'); }
   function getUser() { try { if (typeof currentUser !== 'undefined' && currentUser) return currentUser; } catch (_) {} return window.currentUser || null; }
-  function uid() { var u = getUser(); return String((u && (u.supabaseUserId || u.uniqueId || u.id)) || 'default'); }
-  function readJson(k, fb) { try { var v = JSON.parse(localStorage.getItem(k + ':' + uid()) || 'null'); return v != null ? v : fb; } catch (_) { return fb; } }
-  function writeJson(k, val) { try { localStorage.setItem(k + ':' + uid(), JSON.stringify(val)); } catch (_) {} }
-  function saveUserSafe() { try { if (typeof window.saveUser === 'function') window.saveUser(); } catch (_) {} }
+  function getTeamSession() { try { return JSON.parse(localStorage.getItem(K_VTEAM_SESS) || 'null'); } catch (_) { return null; } }
+  function uid() {
+    var s = getTeamSession();
+    if (s && s.owner_uid) return String(s.owner_uid);
+    var u = getUser();
+    return String((u && (u.uniqueId || u.supabaseUserId || u.id)) || 'default');
+  }
+  function altUids() {
+    var keys = [];
+    var u = getUser();
+    var s = getTeamSession();
+    if (s && s.owner_uid) keys.push(String(s.owner_uid));
+    if (u && u.uniqueId) keys.push(String(u.uniqueId));
+    if (u && u.supabaseUserId) keys.push(String(u.supabaseUserId));
+    if (u && u.id) keys.push(String(u.id));
+    if (!keys.length) keys.push('default');
+    return Array.from(new Set(keys));
+  }
+  function readJson(k, fb) {
+    try {
+      var ks = altUids();
+      for (var i = 0; i < ks.length; i++) {
+        var raw = localStorage.getItem(k + ':' + ks[i]);
+        if (raw && raw !== '[]' && raw !== 'null') {
+          var v = JSON.parse(raw);
+          if (v != null) return v;
+        }
+      }
+      var first = JSON.parse(localStorage.getItem(k + ':' + ks[0]) || 'null');
+      return first != null ? first : fb;
+    } catch (_) { return fb; }
+  }
+  function writeJson(k, val) {
+    try {
+      var str = JSON.stringify(val);
+      altUids().forEach(function (id) { localStorage.setItem(k + ':' + id, str); });
+    } catch (_) {}
+  }
+  function saveUserSafe() {
+    try {
+      var u = getUser();
+      if (u && u.uniqueId) {
+        var udb = {};
+        try { udb = JSON.parse(localStorage.getItem('vbk_users_db_v9') || '{}') || {}; } catch (_) {}
+        udb[u.uniqueId] = u;
+        localStorage.setItem('vbk_users_db_v9', JSON.stringify(udb));
+        try { if (typeof usersDb !== 'undefined' && usersDb) usersDb[u.uniqueId] = u; } catch (_) {}
+      }
+      if (typeof window.saveUser === 'function') window.saveUser();
+      if (navigator.onLine && window.vbkSupabaseSync && typeof window.vbkSupabaseSync.scheduleUserSync === 'function') {
+        window.vbkSupabaseSync.scheduleUserSync();
+      }
+    } catch (_) {}
+  }
   function toast(msg, bad) {
     var el = document.getElementById('v2Toast');
     if (!el) {
@@ -60591,163 +60696,99 @@ window.vbkCreateLiveMic = function (o) {
     if (!box) {
       box = document.createElement('div'); box.id = 'v2HistoryPanel'; box.className = 'v2-panel';
       box.addEventListener('click', function (ev) {
-        var t = ev.target.closest('[data-htab],[data-hc],[data-hb]');
-        if (!t) return;
-        if (t.hasAttribute('data-htab')) { histState.tab = t.getAttribute('data-htab'); histState.cashier = null; renderHistoryPanel(); }
-        else if (t.hasAttribute('data-hc')) { histState.cashier = t.getAttribute('data-hc') || null; renderHistoryPanel(); }
-        else if (t.hasAttribute('data-hb')) { window.v2OpenDigitalBill(t.getAttribute('data-hb')); }
+        var t = ev.target.closest('[data-hb]');
+        if (t) window.v2OpenDigitalBill(t.getAttribute('data-hb'));
       });
       host.insertBefore(box, host.firstChild);
     }
-    // Hide legacy duplicate history box so zero clutter/jump
     Array.from(host.children).forEach(function (ch) { if (ch.id !== 'v2HistoryPanel') ch.style.display = 'none'; });
 
     var sales = (getUser() && Array.isArray(getUser().sales)) ? getUser().sales : [];
-    var mainBills = sales.filter(function (s) { return !s.created_by_vteam && !s.vteam_member_id; });
-    var teamBills = sales.filter(function (s) { return s.created_by_vteam || s.vteam_member_id; });
-
-    var tabs = '<div class="v2-tabs"><button type="button" class="v2-tab ' + (histState.tab === 'main' ? 'active' : '') + '" data-htab="main">🏪 Main Bills (' + mainBills.length + ')</button><button type="button" class="v2-tab ' + (histState.tab === 'vteam' ? 'active' : '') + '" data-htab="vteam">👥 VTeam Bills (' + teamBills.length + ')</button></div>';
-
-    var body = '';
-    if (histState.tab === 'main') {
-      body = mainBills.map(function (s) {
-        return '<button type="button" class="v2-card v2-bill-glow v2-row v2-3d-card" style="width:100%;text-align:left;cursor:pointer;margin-bottom:7px" data-hb="' + esc(s.id) + '">' +
-          '<div><b style="color:#fff;font-size:13px">' + esc(s.id) + '</b><div style="font-size:10.5px;color:#94a3b8">' + esc(s.time || fmtTime(s.ts)) + ' · ' + (s.items || []).length + ' item(s)</div></div>' +
-          '<div style="text-align:right"><b style="color:#6ee7b7;font-size:14px">' + money(s.total) + '</b><div style="font-size:9.5px;color:#fde68a">View Bill ↗</div></div>' +
-        '</button>';
-      }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No Main Bills yet. First completed bill starts at <b>Bill 1</b>!</div>';
-    } else {
-      // ONLY show currently active members (deleting a role removes it from History VTeam Bills immediately!)
-      var activeMems = getTeamMembers();
-      var activeIds = {};
-      var byCashier = {};
-      activeMems.forEach(function (m) {
-        if (m.role !== 'cashier' && m.role !== 'cashier_manager') return;
-        activeIds[String(m.id)] = true;
-        byCashier[m.id] = { id: m.id, name: m.name, vid: m.vteam_id, role: m.role, count: 0, total: 0, bills: [] };
-      });
-      teamBills.forEach(function (s) {
-        var k = String(s.vteam_member_id || '');
-        if (!k || !activeIds[k]) return;
-        byCashier[k].count++; byCashier[k].total += num(s.total, 0); byCashier[k].bills.push(s);
-      });
-      if (!histState.cashier) {
-        body = '<div class="v2-grid">' + (Object.values(byCashier).map(function (c) {
-          return '<button type="button" class="v2-card v2-3d-card" style="text-align:left;cursor:pointer" data-hc="' + esc(c.id) + '"><div class="v2-row"><b>🧾 ' + esc(c.name) + '</b><span class="v2-badge v2-badge-green">' + c.count + ' Bills</span></div><div style="font-size:14px;font-weight:900;color:#6ee7b7;margin-top:6px">' + money(c.total) + '</div></button>';
-        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No VTeam cashiers yet. Create them in <b>VTeam</b>!</div>') + '</div>';
-      } else {
-        var cObj = byCashier[histState.cashier] || { name: histState.cashier, bills: [] };
-        body = '<div class="v2-row" style="margin-bottom:8px"><button type="button" class="v2-btn v2-btn-sm" data-hc="">← All Cashiers</button><b>' + esc(cObj.name) + '</b></div>' +
-          (cObj.bills.map(function (s) {
-            return '<button type="button" class="v2-card v2-bill-glow v2-row v2-3d-card" style="width:100%;text-align:left;cursor:pointer;margin-bottom:6px" data-hb="' + esc(s.id) + '"><div><b>' + esc(s.id) + '</b><div style="font-size:10.5px;color:#94a3b8">' + esc(s.time || fmtTime(s.ts)) + '</div></div><b style="color:#6ee7b7">' + money(s.total) + '</b></button>';
-          }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No bills from this cashier yet.</div>');
-      }
-    }
-    box.innerHTML = tabs + body;
+    var totalSalesAmt = sales.reduce(function (a, s) { return a + num(s.total, 0); }, 0);
+    var hdr =
+      '<div class="v2-row" style="margin-bottom:10px">' +
+        '<div><h3 style="margin:0;font-size:16px;font-weight:900;color:#fde68a">🧾 Bills History</h3><div style="font-size:11px;color:#94a3b8">' + sales.length + ' Bills · Total: ' + money(totalSalesAmt) + '</div></div>' +
+        '<span class="v2-badge v2-badge-green">' + sales.length + ' Saved</span>' +
+      '</div>';
+    var body = sales.map(function (s) {
+      var staffTag = (s.vteam_member_name || s.created_by_vteam)
+        ? ' <span class="v2-badge v2-badge-amber">' + esc(s.vteam_member_name || 'Staff') + '</span>'
+        : '';
+      var payTag = s.payment_mode || s.mode ? ' · ' + esc(s.payment_mode || s.mode) : '';
+      var rateTag = s.rate_tier ? ' · ' + esc(String(s.rate_tier).toUpperCase()) : '';
+      return '<button type="button" class="v2-card v2-bill-glow v2-row v2-3d-card" style="width:100%;text-align:left;cursor:pointer;margin-bottom:7px" data-hb="' + esc(s.id) + '">' +
+        '<div><b style="color:#fff;font-size:13px">' + esc(s.id) + '</b>' + staffTag + '<div style="font-size:10.5px;color:#94a3b8">' + esc(s.time || fmtTime(s.ts)) + ' · ' + (s.items || []).length + ' item(s)' + payTag + rateTag + '</div></div>' +
+        '<div style="text-align:right"><b style="color:#6ee7b7;font-size:14px">' + money(s.total) + '</b><div style="font-size:9.5px;color:#fde68a">View Bill ↗</div></div>' +
+      '</button>';
+    }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No bills saved yet. Completed bills start at <b>Bill 1</b>!</div>';
+    box.innerHTML = hdr + body;
   }
 
   // =========================================================================
-  // 9. ADVANCE -> STOCKS: RECENT STOCKS, UPDATER FILTER & 'BATCH UP'
+  // 9. STOCK LOGS, BATCHES ('BATCH UP' MOVED INTO STOCK UPDATE!)
   // =========================================================================
-  var stkState = { tab: 'all', updaterFilter: '' };
+  var stkState = { tab: 'all', updaterFilter: '', recentScope: 'mine' };
   function getBatches() { return readJson(K_BATCHES, []); }
   function saveBatches(arr) { writeJson(K_BATCHES, arr); }
   function getStockLogs() { return readJson(K_STOCK_LOG, []); }
   function addStockLog(entry) { var arr = getStockLogs(); arr.unshift(entry); writeJson(K_STOCK_LOG, arr.slice(0, 400)); }
+  function getShifts() { return readJson(K_SHIFTS, []); }
+  function saveShifts(arr) { writeJson(K_SHIFTS, arr.slice(0, 300)); }
 
-  function renderStocksToolbar() {
-    var host = document.getElementById('advSec_stocks');
+  function openBatchesViewModal() {
+    var m = ensureModal('v2BatchesViewModal', 'v2-modal-sheet');
+    var sh = m.querySelector('.v2-modal-sheet');
+    function draw() {
+      var batches = getBatches();
+      sh.innerHTML =
+        '<div class="v2-row" style="margin-bottom:10px"><b style="font-size:15px;color:#fde68a">📦 Saved Batches (' + batches.length + ')</b><div style="display:flex;gap:6px"><button type="button" class="v2-btn v2-btn-ok v2-btn-sm" data-bv-add="1">➕ Batch Up</button><button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button></div></div>' +
+        (batches.map(function (b) {
+          return '<div class="v2-card v2-3d-card" style="margin-bottom:8px">' +
+            '<div class="v2-row"><b style="color:#fde68a">📦 ' + esc(b.name) + '</b><div style="display:flex;gap:6px;align-items:center"><span class="v2-badge v2-badge-green">' + (b.items || []).length + ' items</span><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-del-batch="' + esc(b.id) + '">✕</button></div></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">' + (b.items || []).map(function (it) { return '<span class="v2-badge v2-badge-amber">' + esc(it.name) + ' (' + num(it.stock, 0) + ')</span>'; }).join('') + '</div>' +
+          '</div>';
+        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No batches yet. Tap <b>➕ Batch Up</b> to group products!</div>');
+    }
+    m.onclick = function (ev) {
+      if (ev.target === m || ev.target.closest('[data-m-close]')) { m.classList.add('hidden'); return; }
+      if (ev.target.closest('[data-bv-add]')) { m.classList.add('hidden'); window.v2OpenBatchUpModal(); return; }
+      var db = ev.target.closest('[data-del-batch]');
+      if (db) { saveBatches(getBatches().filter(function (b) { return b.id !== db.getAttribute('data-del-batch'); })); draw(); ensureScanBatchBar(); }
+    };
+    draw();
+    m.classList.remove('hidden');
+  }
+
+  function ensureScanBatchBar() {
+    var host = document.getElementById('advSec_scan');
     if (!host) return;
-    var bar = document.getElementById('v2StocksToolbar');
+    var bar = document.getElementById('v2ScanBatchBar');
     if (!bar) {
-      bar = document.createElement('div'); bar.id = 'v2StocksToolbar'; bar.className = 'v2-panel';
+      bar = document.createElement('div'); bar.id = 'v2ScanBatchBar'; bar.className = 'v2-panel';
+      bar.style.marginBottom = '0';
       bar.addEventListener('click', function (ev) {
-        var t = ev.target.closest('[data-stab],[data-batchup],[data-del-batch],[data-pick-updater]');
-        if (!t) return;
-        if (t.hasAttribute('data-stab')) { stkState.tab = t.getAttribute('data-stab'); stkState.updaterFilter = ''; renderStocksToolbar(); }
-        else if (t.hasAttribute('data-pick-updater')) { stkState.updaterFilter = t.getAttribute('data-pick-updater') || ''; renderStocksToolbar(); }
-        else if (t.hasAttribute('data-batchup')) { window.v2OpenBatchUpModal(); }
-        else if (t.hasAttribute('data-del-batch')) {
-          var bid = t.getAttribute('data-del-batch');
-          saveBatches(getBatches().filter(function (b) { return b.id !== bid; }));
-          renderStocksToolbar();
-        }
-      });
-      bar.addEventListener('change', function (ev) {
-        if (ev.target && ev.target.id === 'v2UpdaterFilterSel') { stkState.updaterFilter = ev.target.value; renderStocksToolbar(); }
+        if (ev.target.closest('[data-sb-add]')) window.v2OpenBatchUpModal();
+        else if (ev.target.closest('[data-sb-view]')) openBatchesViewModal();
       });
       host.insertBefore(bar, host.firstChild);
     }
-    // Show/hide default stock list depending on sub-tab
-    var proList = document.getElementById('proStockList');
-    if (proList) proList.style.display = (stkState.tab === 'all') ? '' : 'none';
-
-    var logs = getStockLogs();
-    var batches = getBatches();
-    var totalVol = logs.reduce(function (a, l) { return a + Math.abs(num(l.delta_qty, 0)); }, 0);
-    var totalVal = logs.reduce(function (a, l) { return a + Math.max(0, num(l.delta_qty, 0)) * num(l.price, 0); }, 0);
-    var updaters = Array.from(new Set(logs.map(function (l) { return l.actor_name; }).filter(Boolean)));
-    var teamUpdaters = getTeamMembers().filter(function (m) { return m.role === 'stock_updater'; });
-    var updMap = {};
-    teamUpdaters.forEach(function (m) {
-      updMap[m.name] = { name: m.name, vid: m.vteam_id || '', count: 0, qty: 0, logs: [] };
-    });
-    logs.forEach(function (l) {
-      var nm = l.actor_name || 'Owner';
-      if (!updMap[nm]) updMap[nm] = { name: nm, vid: l.actor_vteam_id || '', count: 0, qty: 0, logs: [] };
-      updMap[nm].count++;
-      if (num(l.delta_qty, 0) > 0) updMap[nm].qty += num(l.delta_qty, 0);
-      updMap[nm].logs.push(l);
-    });
-    var vteamApproved = teamUpdaters.length > 0 || updaters.length > 0;
-
-    var inner = '';
-    if (stkState.tab === 'recent') {
-      var list = logs.filter(function (l) { return !stkState.updaterFilter || l.actor_name === stkState.updaterFilter; });
-      var updCardsHtml = '';
-      if (vteamApproved && !stkState.updaterFilter) {
-        updCardsHtml =
-          '<div style="font-size:11px;font-weight:800;color:#fde68a;margin:4px 0 6px">📦 Tap a Stock Updater to inspect their updates:</div>' +
-          '<div class="v2-grid" style="margin-bottom:10px">' +
-            Object.values(updMap).map(function (u) {
-              return '<button type="button" class="v2-card v2-3d-card" style="text-align:left;cursor:pointer;border-color:rgba(16,185,129,.45)" data-pick-updater="' + esc(u.name) + '">' +
-                '<div class="v2-row"><b>📦 ' + esc(u.name) + '</b><span class="v2-badge v2-badge-green">' + u.count + ' updates</span></div>' +
-                (u.vid ? '<div style="font-size:10.5px;color:#fde68a;font-family:monospace;margin-top:2px">ID: ' + esc(u.vid) + '</div>' : '') +
-                '<div style="font-size:12px;font-weight:800;color:#6ee7b7;margin-top:4px">+' + u.qty + ' qty added →</div>' +
-              '</button>';
-            }).join('') +
-          '</div>';
-      } else if (stkState.updaterFilter) {
-        updCardsHtml =
-          '<div class="v2-row" style="margin-bottom:8px"><button type="button" class="v2-btn v2-btn-sm" data-pick-updater="">← All Updaters</button><b style="color:#6ee7b7">Updates by ' + esc(stkState.updaterFilter) + ' (' + list.length + ')</b></div>';
-      }
-      inner =
-        '<div class="v2-grid" style="margin-bottom:10px">' +
-          '<div class="v2-card"><div class="v2-kpi-lbl">Updates</div><div class="v2-kpi-val">' + list.length + '</div></div>' +
-          '<div class="v2-card"><div class="v2-kpi-lbl">Total Qty Volume</div><div class="v2-kpi-val" style="color:#fde68a">' + totalVol + '</div></div>' +
-          '<div class="v2-card"><div class="v2-kpi-lbl">Updated Value</div><div class="v2-kpi-val" style="color:#6ee7b7">' + money(totalVal) + '</div></div>' +
-        '</div>' +
-        updCardsHtml +
-        (list.slice(0, 80).map(function (l) {
-          var d = num(l.delta_qty, 0);
-          return '<div class="v2-card v2-row" style="margin-bottom:6px;font-size:12px"><div><b>' + esc(l.product_name) + '</b> <span style="color:#94a3b8">· by ' + esc(l.actor_name || 'Owner') + ' · ' + esc(fmtTime(l.created_at)) + '</span></div><span class="v2-badge ' + (d >= 0 ? 'v2-badge-green' : 'v2-badge-red') + '">' + (d >= 0 ? '+' : '') + d + '</span></div>';
-        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No recent stock updates yet.</div>');
-    } else if (stkState.tab === 'batches') {
-      inner = batches.map(function (b) {
-        return '<div class="v2-card v2-3d-card" style="margin-bottom:8px">' +
-          '<div class="v2-row"><b style="color:#fde68a">📦 ' + esc(b.name) + '</b><div style="display:flex;gap:6px;align-items:center"><span class="v2-badge v2-badge-green">' + (b.items || []).length + ' items</span><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-del-batch="' + esc(b.id) + '">✕</button></div></div>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">' + (b.items || []).map(function (it) { return '<span class="v2-badge v2-badge-amber">' + esc(it.name) + ' (' + num(it.stock, 0) + ')</span>'; }).join('') + '</div>' +
-        '</div>';
-      }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No batches yet. Tap <b>➕ Batch Up</b> to create Batch 1, Batch 2...</div>';
-    }
-
+    var cnt = getBatches().length;
     bar.innerHTML =
-      '<div class="v2-tabs" style="margin-bottom:' + (inner ? '10px' : '0') + '">' +
-        '<button type="button" class="v2-tab ' + (stkState.tab === 'all' ? 'active' : '') + '" data-stab="all">All Stocks</button>' +
-        '<button type="button" class="v2-tab ' + (stkState.tab === 'recent' ? 'active' : '') + '" data-stab="recent">🕒 Recent Stocks (' + logs.length + ')</button>' +
-        '<button type="button" class="v2-tab ' + (stkState.tab === 'batches' ? 'active' : '') + '" data-stab="batches">📦 Batches (' + batches.length + ')</button>' +
-        '<button type="button" class="v2-btn v2-btn-ok" style="margin-left:auto" data-batchup="1">➕ Batch Up</button>' +
-      '</div>' + inner;
+      '<div class="v2-row">' +
+        '<div><b style="font-size:13.5px;color:#fde68a">🗂️ Product Batches</b><div style="font-size:11px;color:#94a3b8">' + cnt + ' batch group(s) saved — organize rack/godown batches here</div></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="v2-btn v2-btn-sm" data-sb-view="1">📦 View Batches (' + cnt + ')</button>' +
+          '<button type="button" class="v2-btn v2-btn-ok v2-btn-sm" data-sb-add="1">➕ Batch Up</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderStocksToolbar() {
+    var old = document.getElementById('v2StocksToolbar');
+    if (old) old.remove();
+    var proList = document.getElementById('proStockList');
+    if (proList) proList.style.display = '';
+    ensureScanBatchBar();
   }
 
   window.v2OpenBatchUpModal = function () {
@@ -60865,24 +60906,29 @@ window.vbkCreateLiveMic = function (o) {
   // =========================================================================
   function getTeamMembers() { return readJson(K_VTEAM_MEM, []); }
   function saveTeamMembers(arr) { writeJson(K_VTEAM_MEM, arr); }
-  function getTeamSession() { try { return JSON.parse(localStorage.getItem(K_VTEAM_SESS) || 'null'); } catch (_) { return null; } }
-  var vtTab = 'create';
 
   function renderVTeamTopView() {
     var sec = document.getElementById('v2VTeamSec');
     if (!sec) return;
     var mems = getTeamMembers();
-    var sales = ((getUser() && getUser().sales) || []).filter(function (s) { return s.created_by_vteam || s.vteam_member_id; });
-    var totalRev = sales.reduce(function (a, s) { return a + num(s.total, 0); }, 0);
-    var avgBill = sales.length ? Math.round(totalRev / sales.length) : 0;
-    var onlineAmt = sales.filter(function (s) { return String(s.payment_mode || s.mode || 'Cash').toLowerCase() !== 'cash'; }).reduce(function (a, s) { return a + num(s.total, 0); }, 0);
-    var offlineAmt = totalRev - onlineAmt;
+    var cCount = mems.filter(function (m) { return m.role === 'cashier'; }).length;
+    var mCount = mems.filter(function (m) { return m.role === 'cashier_manager'; }).length;
+    var sCount = mems.filter(function (m) { return m.role === 'stock_updater'; }).length;
 
-    var inner = '';
-    if (vtTab === 'create') {
-      inner =
-        '<form id="v2CreateMemForm" class="v2-card" style="margin-bottom:12px">' +
-          '<b style="font-size:13px;display:block;margin-bottom:8px">➕ Create VTeam Member</b>' +
+    sec.innerHTML =
+      '<div class="v2-vt-hero v2-3d-card">' +
+        '<div class="v2-row" style="margin-bottom:12px">' +
+          '<div><h2 style="margin:0;font-size:20px;font-weight:900;color:#fff4cc">🧑‍🤝‍🧑 VTeam Command Center</h2><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">Owner can tap <b>Enter</b> to access any sub-ID from here. On other devices, staff log in via <b>Are you VTeam?</b> (1 sub-ID per device).</div></div>' +
+          '<span class="v2-badge v2-badge-amber">' + mems.length + ' Active IDs</span>' +
+        '</div>' +
+        '<div class="v2-grid" style="margin-bottom:14px">' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Total Team</div><div class="v2-kpi-val" style="color:#fff4cc">' + mems.length + '</div></div>' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Cashiers</div><div class="v2-kpi-val" style="color:#22d3ee">' + cCount + '</div></div>' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Managers</div><div class="v2-kpi-val" style="color:#fbbf24">' + mCount + '</div></div>' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Stock Updaters</div><div class="v2-kpi-val" style="color:#34d399">' + sCount + '</div></div>' +
+        '</div>' +
+        '<form id="v2CreateMemForm" class="v2-card" style="margin-bottom:14px;border-color:rgba(245,208,118,.35)">' +
+          '<b style="font-size:13.5px;color:#fde68a;display:block;margin-bottom:10px">➕ Add New VTeam Member</b>' +
           '<div class="v2-grid">' +
             '<input name="name" class="v2-input" placeholder="Member Name *" required />' +
             '<input name="vteam_id" class="v2-input" placeholder="VTeam ID (e.g. CSH1) *" required />' +
@@ -60890,7 +60936,7 @@ window.vbkCreateLiveMic = function (o) {
             '<input name="shift_id" class="v2-input" placeholder="Shift ID (Optional)" />' +
             '<select name="role" id="v2CreateRoleSel" class="v2-input">' +
               '<option value="cashier">Billing Staff / Cashier</option>' +
-              '<option value="cashier_manager">Manager</option>' +
+              '<option value="cashier_manager">Cashier Manager</option>' +
               '<option value="stock_updater">Stock Updater</option>' +
             '</select>' +
             '<label id="v2MgrPayWrap" class="v2-card v2-row" style="display:none;padding:8px 10px;font-size:11.5px;cursor:pointer;border-color:rgba(245,158,11,.5)">' +
@@ -60900,68 +60946,24 @@ window.vbkCreateLiveMic = function (o) {
             '<button type="submit" class="v2-btn v2-btn-gold">Create Member</button>' +
           '</div>' +
         '</form>' +
-        '<div class="v2-grid">' + (mems.map(function (m) {
+        '<div class="v2-grid-2">' + (mems.map(function (m) {
           var badge = m.role === 'cashier_manager' ? 'v2-badge-amber' : (m.role === 'stock_updater' ? 'v2-badge-green' : 'v2-badge');
+          var roleLbl = m.role === 'cashier_manager' ? 'Manager' : (m.role === 'stock_updater' ? 'Stock Updater' : 'Cashier');
           var payBtn = m.role === 'cashier_manager'
             ? '<button type="button" class="v2-btn v2-btn-sm ' + (m.can_view_payments ? 'v2-btn-ok' : '') + '" data-vt-pay="' + esc(m.id) + '">Payments: ' + (m.can_view_payments ? 'ON' : 'OFF') + '</button>'
             : '';
-          return '<div class="v2-card v2-3d-card">' +
-            '<div class="v2-row"><b>' + esc(m.name) + '</b><span class="v2-badge ' + badge + '">' + esc(m.role.replace('_', ' ')) + '</span></div>' +
-            '<div style="font-size:11px;color:#fde68a;font-family:monospace;margin-top:4px">ID: ' + esc(m.vteam_id) + (m.shift_id ? ' · Shift: ' + esc(m.shift_id) : ' · Shift: Optional') + '</div>' +
-            '<div class="v2-row" style="margin-top:8px;gap:5px">' + payBtn + '<button type="button" class="v2-btn v2-btn-sm" data-vt-open="' + esc(m.id) + '">Preview Theme</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vt-del="' + esc(m.id) + '">Remove</button></div>' +
+          return '<div class="v2-card v2-3d-card v2-vt-card role-' + esc(m.role) + '">' +
+            '<div class="v2-row"><b style="font-size:15px;color:#fff">' + esc(m.name) + '</b><span class="v2-badge ' + badge + '">' + roleLbl + '</span></div>' +
+            '<div style="font-size:11.5px;color:#fde68a;font-family:monospace;margin-top:5px">ID: ' + esc(m.vteam_id) + (m.shift_id ? ' · Shift: ' + esc(m.shift_id) : ' · Shift: Optional') + '</div>' +
+            '<div class="v2-row" style="margin-top:10px;gap:6px">' + payBtn + '<button type="button" class="v2-btn v2-btn-gold v2-btn-sm" data-vt-open="' + esc(m.id) + '">Enter →</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vt-del="' + esc(m.id) + '">Remove</button></div>' +
           '</div>';
-        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No team members yet. Create Cashiers, Managers or Stock Updaters above!</div>') + '</div>';
-    } else {
-      // Seed ALL currently created team members so Performance Analytics ALWAYS shows every created ID (even at 0 bills!)
-      var byMem = {};
-      mems.forEach(function (m) {
-        byMem[m.id] = { id: m.id, name: m.name, vid: m.vteam_id, role: m.role, count: 0, total: 0 };
-      });
-      sales.forEach(function (s) {
-        var k = String(s.vteam_member_id || '');
-        if (!k || !byMem[k]) return;
-        byMem[k].count++; byMem[k].total += num(s.total, 0);
-      });
-      var stockLogsAll = getStockLogs();
-      var updCounts = {};
-      stockLogsAll.forEach(function (l) {
-        var nm = String(l.actor_name || '');
-        updCounts[nm] = (updCounts[nm] || 0) + 1;
-      });
-      var maxM = Math.max(1, ...Object.values(byMem).map(function (x) { return x.total; }));
-      inner =
-        '<div class="v2-grid" style="margin-bottom:12px">' +
-          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Team IDs</div><div class="v2-kpi-val" style="color:#a5b4fc">' + mems.length + '</div></div>' +
-          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Revenue</div><div class="v2-kpi-val" style="color:#6ee7b7">' + money(totalRev) + '</div></div>' +
-          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Bills</div><div class="v2-kpi-val">' + sales.length + '</div></div>' +
-          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Avg Bill Value</div><div class="v2-kpi-val" style="color:#fde68a">' + money(avgBill) + '</div></div>' +
-          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Online / Offline</div><div style="font-size:13px;font-weight:900;margin-top:6px"><span style="color:#7dd3fc">' + money(onlineAmt) + '</span> / <span style="color:#fde68a">' + money(offlineAmt) + '</span></div></div>' +
-        '</div>' +
-        '<div class="v2-card v2-3d-card"><b style="font-size:12.5px;display:block;margin-bottom:8px">All Team IDs — Performance &amp; Efficiency</b>' +
-          (Object.values(byMem).map(function (c) {
-            var sub = c.role === 'stock_updater'
-              ? ((updCounts[c.name] || 0) + ' stock updates')
-              : (c.count + ' bills · ' + money(c.total));
-            return '<div style="margin-bottom:9px"><div class="v2-row" style="font-size:12px"><span><b>' + esc(c.name) + '</b> <span style="color:#fde68a;font-family:monospace;font-size:10.5px">(' + esc(c.vid) + ' · ' + esc(c.role.replace('_', ' ')) + ')</span></span><span>' + sub + '</span></div><div class="v2-bar-track"><div class="v2-bar-fill" style="width:' + Math.max(c.total ? 8 : 2, Math.round(c.total / maxM * 100)) + '%"></div></div></div>';
-          }).join('') || '<div style="font-size:12px;color:#94a3b8">No team members created yet.</div>') +
-        '</div>';
-    }
-
-    sec.innerHTML =
-      '<div class="v2-panel v2-3d-card">' +
-        '<div class="v2-row" style="margin-bottom:10px"><h2 style="margin:0;font-size:18px;font-weight:900;color:#fde68a">🧑‍🤝‍🧑 VTeam Command Center</h2>' +
-          '<div class="v2-tabs" style="margin:0">' +
-            '<button type="button" class="v2-tab ' + (vtTab === 'create' ? 'active' : '') + '" data-vt-tab="create">Create Team (' + mems.length + ')</button>' +
-            '<button type="button" class="v2-tab ' + (vtTab === 'analytics' ? 'active' : '') + '" data-vt-tab="analytics">Performance Analytics</button>' +
-          '</div>' +
-        '</div>' + inner +
+        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No team members yet. Create Cashiers, Managers, or Stock Updaters above!</div>') + '</div>' +
       '</div>';
 
     sec.onclick = function (ev) {
-      var t = ev.target.closest('[data-vt-tab],[data-vt-del],[data-vt-open],[data-vt-pay]');
+      var t = ev.target.closest('[data-vt-del],[data-vt-open],[data-vt-pay]');
       if (!t) return;
-      if (t.hasAttribute('data-vt-tab')) { vtTab = t.getAttribute('data-vt-tab'); renderVTeamTopView(); }
-      else if (t.hasAttribute('data-vt-pay')) {
+      if (t.hasAttribute('data-vt-pay')) {
         var pid = t.getAttribute('data-vt-pay');
         var listM = getTeamMembers();
         var mm = listM.find(function (x) { return x.id === pid; });
@@ -60971,11 +60973,10 @@ window.vbkCreateLiveMic = function (o) {
         saveTeamMembers(getTeamMembers().filter(function (x) { return x.id !== did; }));
         renderVTeamTopView();
         renderHistoryPanel();
-        renderStocksToolbar();
-        toast('Role removed everywhere');
+        toast('Role removed');
       } else if (t.hasAttribute('data-vt-open')) {
         var mem = getTeamMembers().find(function (x) { return x.id === t.getAttribute('data-vt-open'); });
-        if (mem) openRoleWorkspace(mem);
+        if (mem) openRoleWorkspace(Object.assign({}, mem, { owner_uid: uid(), owner_preview: true, logged_in_at: new Date().toISOString() }));
       }
     };
     var roleSel = sec.querySelector('#v2CreateRoleSel');
@@ -61113,12 +61114,16 @@ window.vbkCreateLiveMic = function (o) {
       '<div class="v2-rh-left">' +
         '<div class="v2-rh-icon">' + meta.icon + '</div>' +
         '<div class="v2-rh-meta">' +
-          '<div class="v2-rh-title">' + esc(shopName) + ' · ' + esc(member.name) + '</div>' +
+          '<div class="v2-rh-title">' + esc(shopName) + ' · ' + esc(member.name) + (member.owner_preview ? ' <span class="v2-badge v2-badge-amber">Owner View</span>' : '') + '</div>' +
           '<div class="v2-rh-sub">' + esc(meta.label) + ' · ID: ' + esc(member.vteam_id) + (member.active_shift ? ' · Shift: ' + esc(member.active_shift) : '') + '</div>' +
         '</div>' +
       '</div>' +
-      '<button type="button" class="v2-rh-exit" id="v2RoleExitBtn">Exit / End Shift</button>';
-    ui.hdr.querySelector('#v2RoleExitBtn').onclick = function () { exitRoleWorkspace(); };
+      '<div class="v2-rh-actions">' +
+        '<button type="button" class="v2-rh-exit" id="v2RoleExitBtn">Exit</button>' +
+        '<button type="button" class="v2-rh-endshift" id="v2RoleEndShiftBtn">End Shift</button>' +
+      '</div>';
+    ui.hdr.querySelector('#v2RoleExitBtn').onclick = function () { exitRoleWorkspace(false); };
+    ui.hdr.querySelector('#v2RoleEndShiftBtn').onclick = function () { exitRoleWorkspace(true); };
 
     ui.nav.innerHTML = tabs.map(function (t) {
       return '<button type="button" class="v2-rn-btn ' + (_v2RoleState.tab === t.key ? 'active' : '') + '" data-rtab="' + esc(t.key) + '">' +
@@ -61252,12 +61257,64 @@ window.vbkCreateLiveMic = function (o) {
             }).join('') +
           '</div>';
       }
+    } else if (tab === 'recent') {
+      var myLogs = logs.filter(function (l) {
+        return String(l.actor_vteam_id || '').toLowerCase() === String(m.vteam_id || '').toLowerCase() || String(l.actor_name || '') === String(m.name || '');
+      });
+      var shownLogs = stkState.recentScope === 'all' ? logs : myLogs;
+      var totalQtyAdded = shownLogs.reduce(function (a, l) { return a + Math.max(0, num(l.delta_qty, 0)); }, 0);
+      var batches = getBatches();
+      panel.innerHTML =
+        '<div class="v2-panel v2-3d-card" style="border-color:#10b981">' +
+          '<div class="v2-row" style="margin-bottom:10px">' +
+            '<div><h2 style="margin:0;font-size:17px;font-weight:900;color:#6ee7b7">🕒 Recent Stock Updates &amp; Details</h2><div style="font-size:11px;color:#94a3b8">Updates by ' + esc(m.name) + ' (' + esc(m.vteam_id) + '), batches &amp; full product rates</div></div>' +
+            '<div class="v2-tabs" style="margin:0">' +
+              '<button type="button" class="v2-tab ' + (stkState.recentScope !== 'all' ? 'active' : '') + '" data-rscope="mine">My ID (' + myLogs.length + ')</button>' +
+              '<button type="button" class="v2-tab ' + (stkState.recentScope === 'all' ? 'active' : '') + '" data-rscope="all">All (' + logs.length + ')</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="v2-grid" style="margin-bottom:12px">' +
+            '<div class="v2-card"><div class="v2-kpi-lbl">Updates</div><div class="v2-kpi-val" style="color:#6ee7b7">' + shownLogs.length + '</div></div>' +
+            '<div class="v2-card"><div class="v2-kpi-lbl">Qty Added</div><div class="v2-kpi-val" style="color:#fde68a">+' + totalQtyAdded + '</div></div>' +
+            '<div class="v2-card"><div class="v2-kpi-lbl">Batches</div><div class="v2-kpi-val">' + batches.length + '</div></div>' +
+            '<div class="v2-card"><div class="v2-kpi-lbl">Total Products</div><div class="v2-kpi-val">' + prods.length + '</div></div>' +
+          '</div>' +
+          '<div style="font-size:12px;font-weight:800;color:#fde68a;margin-bottom:6px">Recent Update History</div>' +
+          (shownLogs.slice(0, 60).map(function (l) {
+            var d = num(l.delta_qty, 0);
+            var rates = [];
+            if (num(l.buy, 0) > 0) rates.push('Buy ₹' + num(l.buy, 0));
+            if (num(l.price, 0) > 0) rates.push('N ₹' + num(l.price, 0));
+            if (num(l.dealer_rate, 0) > 0) rates.push('D ₹' + num(l.dealer_rate, 0));
+            if (num(l.wholesale_rate, 0) > 0) rates.push('W ₹' + num(l.wholesale_rate, 0));
+            if (num(l.agent_rate, 0) > 0) rates.push('A ₹' + num(l.agent_rate, 0));
+            if (num(l.vic_rate, 0) > 0) rates.push('VIC ₹' + num(l.vic_rate, 0));
+            return '<div class="v2-card" style="margin-bottom:7px;font-size:12px">' +
+              '<div class="v2-row"><div><b>' + esc(l.product_name) + '</b> <span class="v2-badge v2-badge-amber">' + esc(l.type || 'Manual') + '</span></div><span class="v2-badge ' + (d >= 0 ? 'v2-badge-green' : 'v2-badge-red') + '">' + (d >= 0 ? '+' : '') + d + ' ' + esc(l.unit || 'pc') + '</span></div>' +
+              '<div style="font-size:10.5px;color:#94a3b8;margin-top:3px">By ' + esc(l.actor_name || 'Owner') + (l.actor_vteam_id ? ' (' + esc(l.actor_vteam_id) + ')' : '') + ' · ' + esc(fmtTime(l.created_at)) + '</div>' +
+              (rates.length ? '<div style="font-size:10.5px;color:#6ee7b7;margin-top:3px">Rates: ' + esc(rates.join(' · ')) + '</div>' : '') +
+            '</div>';
+          }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px">No stock updates logged yet for this ID. Add/update stock in <b>Stock Update</b>!</div>') +
+          '<div class="v2-row" style="margin:12px 0 6px"><b style="font-size:12px;color:#fde68a">Saved Batches (' + batches.length + ')</b><button type="button" class="v2-btn v2-btn-ok v2-btn-sm" data-r-batchup="1">➕ Batch Up</button></div>' +
+          (batches.map(function (b) {
+            return '<div class="v2-card" style="margin-bottom:6px;font-size:11.5px"><div class="v2-row"><b>📦 ' + esc(b.name) + '</b><span class="v2-badge v2-badge-green">' + (b.items || []).length + ' items</span></div><div style="color:#94a3b8;margin-top:3px">' + (b.items || []).map(function (it) { return esc(it.name) + ' (' + num(it.stock, 0) + ')'; }).join(', ') + '</div></div>';
+          }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:11.5px">No batches created yet.</div>') +
+          '<div style="font-size:12px;font-weight:800;color:#fde68a;margin:12px 0 6px">Current Stocks &amp; Rate Details</div>' +
+          '<div class="v2-grid">' + prods.slice(0, 80).map(function (p) {
+            return '<div class="v2-card" style="font-size:11.5px"><div class="v2-row"><b>' + esc(p.name) + '</b><span class="v2-badge v2-badge-green">' + num(p.stock, 0) + ' ' + esc(p.unit || 'pc') + '</span></div>' +
+              '<div style="color:#cbd5e1;margin-top:3px">Buy ₹' + num(p.buy, 0) + ' · Normal ₹' + num(p.sell || p.normalRate, 0) + (num(p.dealerRate || p.dealer_price, 0) ? ' · D ₹' + num(p.dealerRate || p.dealer_price, 0) : '') + (num(p.wholesaleRate || p.wholesale_price, 0) ? ' · W ₹' + num(p.wholesaleRate || p.wholesale_price, 0) : '') + '</div>' +
+              '<div style="color:#94a3b8;font-size:10px;margin-top:2px">' + esc(p.category || 'General') + (p.expiry ? ' · Exp: ' + esc(p.expiry) : '') + '</div></div>';
+          }).join('') + '</div>' +
+        '</div>';
     }
     panel.onclick = function (ev) {
       var hb = ev.target && ev.target.closest ? ev.target.closest('[data-rhb]') : null;
       if (hb) { window.v2OpenDigitalBill(hb.getAttribute('data-rhb')); return; }
       var gt = ev.target && ev.target.closest ? ev.target.closest('[data-rgoto]') : null;
-      if (gt) switchRoleTab(gt.getAttribute('data-rgoto'));
+      if (gt) { switchRoleTab(gt.getAttribute('data-rgoto')); return; }
+      var rs = ev.target && ev.target.closest ? ev.target.closest('[data-rscope]') : null;
+      if (rs) { stkState.recentScope = rs.getAttribute('data-rscope'); renderRolePanelContent(); return; }
+      if (ev.target && ev.target.closest && ev.target.closest('[data-r-batchup]')) window.v2OpenBatchUpModal();
     };
   }
 
@@ -61290,7 +61347,7 @@ window.vbkCreateLiveMic = function (o) {
       try { if (typeof window.setAppMode === 'function') window.setAppMode('simple'); } catch (_) {}
       try { if (typeof window.setSimpleTab === 'function') window.setSimpleTab(tabKey === 'loose' ? 'loose' : 'billing'); } catch (_) {}
       _v2BypassRoleGuard = false;
-    } else if (tabKey === 'stocks' || tabKey === 'recent' || tabKey === 'stockupdate') {
+    } else if (tabKey === 'stocks' || tabKey === 'stockupdate') {
       if (panel) panel.classList.remove('active');
       if (sim) sim.classList.add('hidden');
       if (adv) adv.classList.remove('hidden');
@@ -61298,12 +61355,10 @@ window.vbkCreateLiveMic = function (o) {
       try { if (typeof window.setAppMode === 'function') window.setAppMode('advance'); } catch (_) {}
       try { if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab(tabKey === 'stockupdate' ? 'scan' : 'stocks'); } catch (_) {}
       _v2BypassRoleGuard = false;
-      if (tabKey === 'stocks' || tabKey === 'recent') {
-        stkState.tab = (tabKey === 'recent') ? 'recent' : 'all';
-        stkState.updaterFilter = '';
+      if (tabKey === 'stocks') {
         try { window.v2ConsolidateDuplicateProducts && window.v2ConsolidateDuplicateProducts(); } catch (_) {}
-        renderStocksToolbar();
       }
+      ensureScanBatchBar();
     } else {
       if (sim) sim.classList.add('hidden');
       if (adv) adv.classList.add('hidden');
@@ -61312,19 +61367,36 @@ window.vbkCreateLiveMic = function (o) {
     }
   }
 
-  function exitRoleWorkspace() {
+  function exitRoleWorkspace(endShift) {
+    var cur = _v2RoleState.member || getTeamSession();
+    var wasOwnerPreview = Boolean(cur && cur.owner_preview);
+    if (endShift && cur) {
+      var startMs = cur.logged_in_at ? new Date(cur.logged_in_at).getTime() : Date.now();
+      var shArr = getShifts();
+      shArr.unshift({
+        member_id: cur.id, name: cur.name, vteam_id: cur.vteam_id, role: cur.role,
+        shift_id: cur.active_shift || '', started_at: cur.logged_in_at || new Date().toISOString(),
+        ended_at: new Date().toISOString(), duration_min: Math.max(0, Math.round((Date.now() - startMs) / 60000))
+      });
+      saveShifts(shArr);
+      toast('Shift ended for ' + cur.name);
+    }
     localStorage.removeItem(K_VTEAM_SESS);
     _v2RoleState = { active: false, member: null, tab: '' };
     document.body.classList.remove('v2-role-mode', 'v2-role-cashier', 'v2-role-cashier_manager', 'v2-role-stock_updater', 'v2-role-can-pay');
     var panel = document.getElementById('v2RolePanel');
     if (panel) panel.classList.remove('active');
-    if (!localStorage.getItem('vbk_logged_in_user')) {
+    if (wasOwnerPreview || localStorage.getItem('vbk_logged_in_user')) {
+      document.getElementById('mainApp')?.classList.remove('hidden');
+      document.getElementById('authScreen')?.classList.add('hidden');
+      window.v2OpenTopTab && window.v2OpenTopTab(wasOwnerPreview ? 'vteam' : 'customerbook');
+      if (!wasOwnerPreview) {
+        try { if (typeof window.setAppMode === 'function') window.setAppMode('simple'); } catch (_) {}
+        try { if (typeof window.setSimpleTab === 'function') window.setSimpleTab('billing'); } catch (_) {}
+      }
+    } else {
       document.getElementById('mainApp')?.classList.add('hidden');
       document.getElementById('authScreen')?.classList.remove('hidden');
-    } else {
-      document.getElementById('mainApp')?.classList.remove('hidden');
-      try { if (typeof window.setAppMode === 'function') window.setAppMode('simple'); } catch (_) {}
-      try { if (typeof window.setSimpleTab === 'function') window.setSimpleTab('billing'); } catch (_) {}
     }
   }
 
@@ -61541,11 +61613,69 @@ window.vbkCreateLiveMic = function (o) {
     }
   }
 
+  function hookStockLogging() {
+    if (typeof window.addNewProduct === 'function' && !window.addNewProduct._v2Logged) {
+      var origAdd = window.addNewProduct;
+      window.addNewProduct = function () {
+        var nm = (document.getElementById('newProdName')?.value || '').trim();
+        var qty = num(document.getElementById('newProdStock')?.value, 0);
+        var unit = document.getElementById('newProdUnit')?.value || 'pcs';
+        var buy = num(document.getElementById('newProdBuy')?.value, 0);
+        var sell = num(document.getElementById('newProdSell')?.value, 0);
+        var res = origAdd.apply(this, arguments);
+        if (nm && qty > 0) {
+          var s = getTeamSession();
+          addStockLog({
+            product_name: nm, delta_qty: qty, unit: unit, buy: buy, price: sell,
+            type: 'Manual', actor_name: s ? s.name : 'Owner', actor_vteam_id: s ? s.vteam_id : 'OWNER',
+            actor_role: s ? s.role : 'owner', created_at: new Date().toISOString()
+          });
+          saveUserSafe();
+          if (_v2RoleState.active && _v2RoleState.tab === 'recent') renderRolePanelContent();
+        }
+        return res;
+      };
+      window.addNewProduct._v2Logged = true;
+    }
+    if (typeof window.commitBulkStockGrid === 'function' && !window.commitBulkStockGrid._v2Logged) {
+      var origBulk = window.commitBulkStockGrid;
+      window.commitBulkStockGrid = function () {
+        var snapshot = [];
+        try {
+          if (typeof bulkStockRowsState !== 'undefined' && Array.isArray(bulkStockRowsState)) {
+            snapshot = bulkStockRowsState.filter(function (r) { return r && String(r.name || '').trim() && num(r.qty, 0) > 0; }).map(function (r) { return Object.assign({}, r); });
+          }
+        } catch (_) {}
+        var res = origBulk.apply(this, arguments);
+        if (snapshot.length) {
+          var s = getTeamSession();
+          snapshot.forEach(function (r) {
+            addStockLog({
+              product_name: String(r.name).trim(), delta_qty: num(r.qty, 0), unit: r.unit || 'pcs',
+              buy: num(r.buy, 0), price: num(r.sell, 0),
+              dealer_rate: num(r.dealerRate, 0), wholesale_rate: num(r.wholesaleRate, 0),
+              agent_rate: num(r.agentRate, 0), vic_rate: num(r.vicRate, 0),
+              type: 'Bulk', actor_name: s ? s.name : 'Owner', actor_vteam_id: s ? s.vteam_id : 'OWNER',
+              actor_role: s ? s.role : 'owner', created_at: new Date().toISOString()
+            });
+          });
+          saveUserSafe();
+          if (_v2RoleState.active && _v2RoleState.tab === 'recent') renderRolePanelContent();
+        }
+        return res;
+      };
+      window.commitBulkStockGrid._v2Logged = true;
+    }
+  }
+
   function boot() {
     ensureTopSections();
     hookNav();
+    hookStockLogging();
     injectCartGoToBillBar();
     decorMultiBranchTile();
+    ensureScanBatchBar();
+    renderStocksToolbar();
     setNavActive('btnSimpleMode');
     window.v2ConsolidateDuplicateProducts();
     checkMultiBranchAccess();
@@ -61554,10 +61684,11 @@ window.vbkCreateLiveMic = function (o) {
       openRoleWorkspace(savedSess);
     }
     document.addEventListener('click', function (ev) {
-      var b = ev.target && ev.target.closest ? ev.target.closest('#advModeTab_history, #advModeTab_stocks') : null;
+      var b = ev.target && ev.target.closest ? ev.target.closest('#advModeTab_history, #advModeTab_stocks, #advModeTab_scan') : null;
       if (!b) return;
       if (b.id === 'advModeTab_history') setTimeout(renderHistoryPanel, 40);
       if (b.id === 'advModeTab_stocks') setTimeout(function () { window.v2ConsolidateDuplicateProducts(); renderStocksToolbar(); }, 40);
+      if (b.id === 'advModeTab_scan') setTimeout(ensureScanBatchBar, 40);
     }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
