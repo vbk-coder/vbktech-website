@@ -66906,6 +66906,79 @@ setInterval(tick,900);
 })();
 </script>
 
+<!-- V102 ONLY: VTeam lock simplify, neat professional. Unlock normal. Vera thodala. -->
+<style id="v102-vteam-lock-simple">
+/* Romba animated vendam: glow/pulse/sway/shine ellaam off.
+   Thin chain + chinna padlock mattum, static, neat professional. */
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked{
+ min-height:42px!important;padding:8px 32px 12px 10px!important;
+ background:linear-gradient(180deg,#1e293b,#0f172a)!important;
+ border:1px solid rgba(212,175,55,.55)!important;
+ box-shadow:none!important;animation:none!important;color:#e2e8f0!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v100-label{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;font-size:12px!important;font-weight:800!important;
+ letter-spacing:.2px!important;text-shadow:none!important;color:#f1f5f9!important;-webkit-text-fill-color:#f1f5f9!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-chain-a,
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-chain-b{
+ animation:none!important;opacity:.5!important;height:10px!important;filter:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-chain-a{top:0!important;transform:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-chain-b{bottom:0!important;top:auto!important;transform:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v100-chain-side{display:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-link{
+ width:15px!important;height:8px!important;border:2px solid #c9a84c!important;
+ margin:0 -3px!important;transform:none!important;box-shadow:none!important;filter:none!important;background:transparent!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-link:nth-child(even){
+ width:9px!important;height:11px!important;border-color:#d9bc6a!important;transform:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-link::before,
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-link::after{display:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-padlock{
+ width:22px!important;height:19px!important;right:6px!important;top:50%!important;
+ transform:translateY(-50%)!important;animation:none!important;filter:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-shackle{
+ left:5px!important;top:-10px!important;width:12px!important;height:12px!important;
+ border:3px solid #d9bc6a!important;border-bottom:0!important;box-shadow:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-lock-body{
+ background:linear-gradient(180deg,#e7c873,#c9a84c)!important;border:1px solid rgba(255,244,204,.7)!important;
+ border-radius:5px!important;box-shadow:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-keyhole{
+ top:5px!important;width:6px!important;height:6px!important;box-shadow:0 5px 0 -1px #241a05!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-lock-shine{display:none!important;animation:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked::after{
+ content:"LOCKED"!important;bottom:1px!important;padding:0 5px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:#d9bc6a!important;-webkit-text-fill-color:#d9bc6a!important;
+ font-size:7px!important;font-weight:800!important;letter-spacing:1.4px!important;animation:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-lock-shake{animation:v102LockShake .3s ease-in-out!important}
+@keyframes v102LockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* Unlock: simple fade mattum, apram normal tab. */
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking{animation:none!important;box-shadow:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v86-chain-a,
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v86-chain-b,
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v100-chain-side,
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking .v86-padlock{
+ animation:v102UnlockFade .35s ease-out forwards!important;filter:none!important}
+html body #modeToggleTrack > #btnVTeamMode.v86-unlocking::after{
+ content:""!important;background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
+@keyframes v102UnlockFade{to{opacity:0}}
+/* Unlock aanapram normal VTeam tab, plate/glow edhuvum illa. */
+html body #modeToggleTrack > #btnVTeamMode:not(.v86-vteam-locked):not(.v86-unlocking) .v100-label{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;font-size:inherit!important;font-weight:inherit!important;
+ letter-spacing:normal!important;text-shadow:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important}
+@media (max-width:480px){
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked{min-height:40px!important;padding-right:29px!important}
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v100-label{font-size:11px!important}
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-padlock{width:20px!important;height:17px!important;right:5px!important}
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked .v86-shackle{left:4px!important;top:-9px!important;width:11px!important;height:11px!important;border-width:3px!important}
+}
+@media (prefers-reduced-motion:reduce){
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked,
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked *,
+ html body #modeToggleTrack > #btnVTeamMode.v86-vteam-locked::after{animation:none!important}
+}
+</style>
+
 </body>
 
 </html>
