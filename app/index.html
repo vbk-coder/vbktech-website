@@ -4959,7 +4959,7 @@
                     </button>
                     <div id="v2LoginErrorBanner" class="hidden w-full text-center text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-400/40 rounded-xl px-3 py-2">Incorrect</div>
                     <button type="button" id="btnAreYouVTeam" onclick="window.v2OpenVTeamLogin && window.v2OpenVTeamLogin()"
-                        class="text-xs font-extrabold text-amber-300 hover:text-amber-200 underline underline-offset-4 pt-1">Are you VTeam? →</button>
+                        style="width:100%;height:44px;border-radius:12px;border:1.5px solid #f5d076;background:linear-gradient(135deg,rgba(99,102,241,.28),rgba(245,208,118,.18));color:#fff4cc;font-size:13px;font-weight:900;letter-spacing:.02em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px -10px rgba(245,208,118,.65);">👥 Are you VTeam? — Staff Login →</button>
                 </div>
             </form>
 
@@ -60564,9 +60564,10 @@ window.vbkCreateLiveMic = function (o) {
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'v2StocksToolbar'; bar.className = 'v2-panel';
       bar.addEventListener('click', function (ev) {
-        var t = ev.target.closest('[data-stab],[data-batchup],[data-del-batch]');
+        var t = ev.target.closest('[data-stab],[data-batchup],[data-del-batch],[data-pick-updater]');
         if (!t) return;
-        if (t.hasAttribute('data-stab')) { stkState.tab = t.getAttribute('data-stab'); renderStocksToolbar(); }
+        if (t.hasAttribute('data-stab')) { stkState.tab = t.getAttribute('data-stab'); stkState.updaterFilter = ''; renderStocksToolbar(); }
+        else if (t.hasAttribute('data-pick-updater')) { stkState.updaterFilter = t.getAttribute('data-pick-updater') || ''; renderStocksToolbar(); }
         else if (t.hasAttribute('data-batchup')) { window.v2OpenBatchUpModal(); }
         else if (t.hasAttribute('data-del-batch')) {
           var bid = t.getAttribute('data-del-batch');
@@ -60588,18 +60589,47 @@ window.vbkCreateLiveMic = function (o) {
     var totalVol = logs.reduce(function (a, l) { return a + Math.abs(num(l.delta_qty, 0)); }, 0);
     var totalVal = logs.reduce(function (a, l) { return a + Math.max(0, num(l.delta_qty, 0)) * num(l.price, 0); }, 0);
     var updaters = Array.from(new Set(logs.map(function (l) { return l.actor_name; }).filter(Boolean)));
-    var vteamApproved = getTeamMembers().length > 0;
+    var teamUpdaters = getTeamMembers().filter(function (m) { return m.role === 'stock_updater'; });
+    var updMap = {};
+    teamUpdaters.forEach(function (m) {
+      updMap[m.name] = { name: m.name, vid: m.vteam_id || '', count: 0, qty: 0, logs: [] };
+    });
+    logs.forEach(function (l) {
+      var nm = l.actor_name || 'Owner';
+      if (!updMap[nm]) updMap[nm] = { name: nm, vid: l.actor_vteam_id || '', count: 0, qty: 0, logs: [] };
+      updMap[nm].count++;
+      if (num(l.delta_qty, 0) > 0) updMap[nm].qty += num(l.delta_qty, 0);
+      updMap[nm].logs.push(l);
+    });
+    var vteamApproved = teamUpdaters.length > 0 || updaters.length > 0;
 
     var inner = '';
     if (stkState.tab === 'recent') {
       var list = logs.filter(function (l) { return !stkState.updaterFilter || l.actor_name === stkState.updaterFilter; });
+      var updCardsHtml = '';
+      if (vteamApproved && !stkState.updaterFilter) {
+        updCardsHtml =
+          '<div style="font-size:11px;font-weight:800;color:#fde68a;margin:4px 0 6px">📦 Tap a Stock Updater to inspect their updates:</div>' +
+          '<div class="v2-grid" style="margin-bottom:10px">' +
+            Object.values(updMap).map(function (u) {
+              return '<button type="button" class="v2-card v2-3d-card" style="text-align:left;cursor:pointer;border-color:rgba(16,185,129,.45)" data-pick-updater="' + esc(u.name) + '">' +
+                '<div class="v2-row"><b>📦 ' + esc(u.name) + '</b><span class="v2-badge v2-badge-green">' + u.count + ' updates</span></div>' +
+                (u.vid ? '<div style="font-size:10.5px;color:#fde68a;font-family:monospace;margin-top:2px">ID: ' + esc(u.vid) + '</div>' : '') +
+                '<div style="font-size:12px;font-weight:800;color:#6ee7b7;margin-top:4px">+' + u.qty + ' qty added →</div>' +
+              '</button>';
+            }).join('') +
+          '</div>';
+      } else if (stkState.updaterFilter) {
+        updCardsHtml =
+          '<div class="v2-row" style="margin-bottom:8px"><button type="button" class="v2-btn v2-btn-sm" data-pick-updater="">← All Updaters</button><b style="color:#6ee7b7">Updates by ' + esc(stkState.updaterFilter) + ' (' + list.length + ')</b></div>';
+      }
       inner =
         '<div class="v2-grid" style="margin-bottom:10px">' +
           '<div class="v2-card"><div class="v2-kpi-lbl">Updates</div><div class="v2-kpi-val">' + list.length + '</div></div>' +
           '<div class="v2-card"><div class="v2-kpi-lbl">Total Qty Volume</div><div class="v2-kpi-val" style="color:#fde68a">' + totalVol + '</div></div>' +
           '<div class="v2-card"><div class="v2-kpi-lbl">Updated Value</div><div class="v2-kpi-val" style="color:#6ee7b7">' + money(totalVal) + '</div></div>' +
         '</div>' +
-        (vteamApproved ? '<div style="margin-bottom:8px"><select id="v2UpdaterFilterSel" class="v2-input" style="max-width:260px"><option value="">All Updaters (Updated by Updater)</option>' + updaters.map(function (u) { return '<option value="' + esc(u) + '"' + (stkState.updaterFilter === u ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select></div>' : '') +
+        updCardsHtml +
         (list.slice(0, 80).map(function (l) {
           var d = num(l.delta_qty, 0);
           return '<div class="v2-card v2-row" style="margin-bottom:6px;font-size:12px"><div><b>' + esc(l.product_name) + '</b> <span style="color:#94a3b8">· by ' + esc(l.actor_name || 'Owner') + ' · ' + esc(fmtTime(l.created_at)) + '</span></div><span class="v2-badge ' + (d >= 0 ? 'v2-badge-green' : 'v2-badge-red') + '">' + (d >= 0 ? '+' : '') + d + '</span></div>';
@@ -60756,23 +60786,31 @@ window.vbkCreateLiveMic = function (o) {
         '<form id="v2CreateMemForm" class="v2-card" style="margin-bottom:12px">' +
           '<b style="font-size:13px;display:block;margin-bottom:8px">➕ Create VTeam Member</b>' +
           '<div class="v2-grid">' +
-            '<input name="name" class="v2-input" placeholder="Member Name" required />' +
-            '<input name="vteam_id" class="v2-input" placeholder="VTeam ID (e.g. CSH1)" required />' +
-            '<input name="password" type="password" class="v2-input" placeholder="Password" required />' +
-            '<select name="role" class="v2-input">' +
+            '<input name="name" class="v2-input" placeholder="Member Name *" required />' +
+            '<input name="vteam_id" class="v2-input" placeholder="VTeam ID (e.g. CSH1) *" required />' +
+            '<input name="password" type="password" class="v2-input" placeholder="Password *" required />' +
+            '<input name="shift_id" class="v2-input" placeholder="Shift ID (Optional)" />' +
+            '<select name="role" id="v2CreateRoleSel" class="v2-input">' +
               '<option value="cashier">Billing Staff / Cashier</option>' +
               '<option value="cashier_manager">Manager</option>' +
               '<option value="stock_updater">Stock Updater</option>' +
             '</select>' +
+            '<label id="v2MgrPayWrap" class="v2-card v2-row" style="display:none;padding:8px 10px;font-size:11.5px;cursor:pointer;border-color:rgba(245,158,11,.5)">' +
+              '<span>💰 Allow Payment Details</span>' +
+              '<input name="can_view_payments" type="checkbox" style="width:17px;height:17px;accent-color:#f59e0b" />' +
+            '</label>' +
             '<button type="submit" class="v2-btn v2-btn-gold">Create Member</button>' +
           '</div>' +
         '</form>' +
         '<div class="v2-grid">' + (mems.map(function (m) {
           var badge = m.role === 'cashier_manager' ? 'v2-badge-amber' : (m.role === 'stock_updater' ? 'v2-badge-green' : 'v2-badge');
+          var payBtn = m.role === 'cashier_manager'
+            ? '<button type="button" class="v2-btn v2-btn-sm ' + (m.can_view_payments ? 'v2-btn-ok' : '') + '" data-vt-pay="' + esc(m.id) + '">Payments: ' + (m.can_view_payments ? 'ON' : 'OFF') + '</button>'
+            : '';
           return '<div class="v2-card v2-3d-card">' +
             '<div class="v2-row"><b>' + esc(m.name) + '</b><span class="v2-badge ' + badge + '">' + esc(m.role.replace('_', ' ')) + '</span></div>' +
-            '<div style="font-size:11px;color:#fde68a;font-family:monospace;margin-top:4px">ID: ' + esc(m.vteam_id) + '</div>' +
-            '<div class="v2-row" style="margin-top:8px"><button type="button" class="v2-btn v2-btn-sm" data-vt-open="' + esc(m.id) + '">Preview Theme</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vt-del="' + esc(m.id) + '">Remove</button></div>' +
+            '<div style="font-size:11px;color:#fde68a;font-family:monospace;margin-top:4px">ID: ' + esc(m.vteam_id) + (m.shift_id ? ' · Shift: ' + esc(m.shift_id) : ' · Shift: Optional') + '</div>' +
+            '<div class="v2-row" style="margin-top:8px;gap:5px">' + payBtn + '<button type="button" class="v2-btn v2-btn-sm" data-vt-open="' + esc(m.id) + '">Preview Theme</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vt-del="' + esc(m.id) + '">Remove</button></div>' +
           '</div>';
         }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No team members yet. Create Cashiers, Managers or Stock Updaters above!</div>') + '</div>';
     } else {
@@ -60808,10 +60846,15 @@ window.vbkCreateLiveMic = function (o) {
       '</div>';
 
     sec.onclick = function (ev) {
-      var t = ev.target.closest('[data-vt-tab],[data-vt-del],[data-vt-open]');
+      var t = ev.target.closest('[data-vt-tab],[data-vt-del],[data-vt-open],[data-vt-pay]');
       if (!t) return;
       if (t.hasAttribute('data-vt-tab')) { vtTab = t.getAttribute('data-vt-tab'); renderVTeamTopView(); }
-      else if (t.hasAttribute('data-vt-del')) {
+      else if (t.hasAttribute('data-vt-pay')) {
+        var pid = t.getAttribute('data-vt-pay');
+        var listM = getTeamMembers();
+        var mm = listM.find(function (x) { return x.id === pid; });
+        if (mm) { mm.can_view_payments = !mm.can_view_payments; saveTeamMembers(listM); toast('Payment Details: ' + (mm.can_view_payments ? 'ENABLED' : 'LOCKED')); renderVTeamTopView(); }
+      } else if (t.hasAttribute('data-vt-del')) {
         var did = t.getAttribute('data-vt-del');
         saveTeamMembers(getTeamMembers().filter(function (x) { return x.id !== did; }));
         renderVTeamTopView();
@@ -60820,14 +60863,29 @@ window.vbkCreateLiveMic = function (o) {
         if (mem) openRoleWorkspace(mem);
       }
     };
+    var roleSel = sec.querySelector('#v2CreateRoleSel');
+    var mgrPayWrap = sec.querySelector('#v2MgrPayWrap');
+    if (roleSel && mgrPayWrap) {
+      var syncPayToggle = function () { mgrPayWrap.style.display = roleSel.value === 'cashier_manager' ? 'flex' : 'none'; };
+      roleSel.onchange = syncPayToggle;
+      syncPayToggle();
+    }
     var cf = sec.querySelector('#v2CreateMemForm');
     if (cf) cf.onsubmit = function (ev) {
       ev.preventDefault();
       var nm = cf.name.value.trim(), vid = cf.vteam_id.value.trim(), pw = cf.password.value.trim(), rl = cf.role.value;
+      var shiftId = (cf.shift_id && cf.shift_id.value || '').trim();
+      var allowPay = rl === 'cashier_manager' && Boolean(cf.can_view_payments && cf.can_view_payments.checked);
       var arr = getTeamMembers();
       if (arr.some(function (x) { return String(x.vteam_id).toLowerCase() === vid.toLowerCase(); })) { alert('VTeam ID already exists'); return; }
-      arr.unshift({ id: 'VT-' + Date.now(), name: nm, vteam_id: vid, pass: btoa(pw), role: rl, created_at: new Date().toISOString() });
-      saveTeamMembers(arr); toast('Created ' + nm + ' (' + vid + ')'); renderVTeamTopView();
+      arr.unshift({
+        id: 'VT-' + Date.now(), owner_uid: uid(), name: nm, vteam_id: vid, pass: btoa(pw),
+        role: rl, shift_id: shiftId, allow_no_shift: true, can_view_payments: allowPay,
+        created_at: new Date().toISOString()
+      });
+      saveTeamMembers(arr);
+      toast('Created ' + nm + ' (' + vid + ')' + (shiftId ? ' · Shift ' + shiftId : ''));
+      renderVTeamTopView();
     };
   }
 
@@ -60841,18 +60899,28 @@ window.vbkCreateLiveMic = function (o) {
       '<div class="v2-section-shell">' +
         '<div class="v2-panel v2-3d-card" style="border-color:' + accent + '">' +
           '<div class="v2-row">' +
-            '<div><div style="font-size:10px;font-weight:900;text-transform:uppercase;color:' + accent + '">' + label + '</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:900">' + esc(member.name) + ' (' + esc(member.vteam_id) + ')</h2></div>' +
+            '<div><div style="font-size:10px;font-weight:900;text-transform:uppercase;color:' + accent + '">' + label + (member.active_shift ? ' · Shift: ' + esc(member.active_shift) : '') + '</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:900">' + esc(member.name) + ' (' + esc(member.vteam_id) + ')</h2></div>' +
             '<button type="button" class="v2-btn v2-btn-bad" id="v2RoleExitBtn">Exit Workspace</button>' +
           '</div>' +
           '<div class="v2-tabs" style="margin-top:12px">' +
             (member.role !== 'stock_updater' ? '<button type="button" class="v2-btn v2-btn-ok" id="v2RwBillBtn">🧾 Open Billing Counter</button>' : '') +
             (member.role === 'stock_updater' || member.role === 'cashier_manager' ? '<button type="button" class="v2-btn v2-btn-gold" id="v2RwBatchBtn">➕ Batch Up</button>' : '') +
             (member.role === 'stock_updater' || member.role === 'cashier_manager' ? '<button type="button" class="v2-btn" id="v2RwStockBtn">📦 Inventory &amp; Updates</button>' : '') +
+            (member.role === 'cashier_manager' && member.can_view_payments ? '<button type="button" class="v2-btn v2-btn-ok" id="v2RwPayBtn">💰 Payment Details</button>' : '') +
           '</div>' +
           '<div class="v2-card" style="font-size:12px;color:#cbd5e1">Logged into <b>' + esc(member.name) + '</b> with distinct <b>' + esc(member.role.replace('_', ' ')) + '</b> theme. All bills &amp; stock updates sync directly to the main store.</div>' +
         '</div>' +
       '</div>';
-    shell.querySelector('#v2RoleExitBtn').onclick = function () { localStorage.removeItem(K_VTEAM_SESS); shell.classList.remove('open'); };
+    var pb = shell.querySelector('#v2RwPayBtn');
+    if (pb) pb.onclick = function () { shell.classList.remove('open'); window.setAppMode('advance'); window.setAdvanceTab('history'); window.v2RenderHistory && window.v2RenderHistory(); };
+    shell.querySelector('#v2RoleExitBtn').onclick = function () {
+      localStorage.removeItem(K_VTEAM_SESS);
+      shell.classList.remove('open');
+      if (!localStorage.getItem('vbk_logged_in_user')) {
+        document.getElementById('mainApp')?.classList.add('hidden');
+        document.getElementById('authScreen')?.classList.remove('hidden');
+      }
+    };
     var bb = shell.querySelector('#v2RwBillBtn');
     if (bb) bb.onclick = function () { localStorage.setItem(K_VTEAM_SESS, JSON.stringify(member)); shell.classList.remove('open'); window.setAppMode('simple'); window.v2OpenGoToBill(); };
     var btu = shell.querySelector('#v2RwBatchBtn');
@@ -60861,28 +60929,105 @@ window.vbkCreateLiveMic = function (o) {
     if (sb) sb.onclick = function () { shell.classList.remove('open'); window.setAppMode('advance'); window.setAdvanceTab('stocks'); };
   }
 
+  function findTeamMemberAcrossBuckets(vid, pwd) {
+    var vidLow = String(vid || '').trim().toLowerCase();
+    var pwdEnc = btoa(String(pwd || '').trim());
+    var allFound = [];
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf(K_VTEAM_MEM + ':') !== 0 && k.indexOf('vbk_vteam_members_v1:') !== 0) return;
+        var arr = JSON.parse(localStorage.getItem(k) || '[]') || [];
+        var ownerBucket = k.slice(k.indexOf(':') + 1);
+        arr.forEach(function (m) {
+          if (!m) return;
+          allFound.push({ member: m, ownerBucket: ownerBucket });
+        });
+      });
+    } catch (_) {}
+    var hit = allFound.find(function (x) {
+      var m = x.member;
+      var idOk = String(m.vteam_id || '').trim().toLowerCase() === vidLow;
+      var passOk = (m.pass && m.pass === pwdEnc) || (m.password && m.password === String(pwd || '').trim());
+      return idOk && passOk;
+    });
+    return hit || null;
+  }
+
   window.v2OpenVTeamLogin = function () {
     var m = ensureModal('v2TeamLoginModal', 'v2-modal-sheet');
     var sh = m.querySelector('.v2-modal-sheet');
     sh.innerHTML =
       '<form id="v2TeamLoginForm">' +
-        '<div class="v2-row" style="margin-bottom:10px"><b style="font-size:16px;color:#fde68a">🧑‍🤝‍🧑 VTeam Login</b><button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button></div>' +
-        '<div style="display:grid;gap:8px">' +
-          '<input name="vid" class="v2-input" placeholder="VTeam ID" required />' +
-          '<input name="pwd" type="password" class="v2-input" placeholder="Password" required />' +
-          '<button type="submit" class="v2-btn v2-btn-gold" style="height:44px">Login to Workspace</button>' +
+        '<div class="v2-row" style="margin-bottom:12px"><b style="font-size:17px;color:#fde68a">🧑‍🤝‍🧑 VTeam Staff Login</b><button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button></div>' +
+        '<div style="display:grid;gap:9px">' +
+          '<div><label style="font-size:11px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:3px">Name (Optional)</label><input name="name" class="v2-input" placeholder="Enter your Name" /></div>' +
+          '<div><label style="font-size:11px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:3px">VTeam ID *</label><input name="vid" class="v2-input" placeholder="Enter VTeam ID (e.g. CSH1)" required /></div>' +
+          '<div><label style="font-size:11px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:3px">Password *</label><input name="pwd" type="password" class="v2-input" placeholder="Enter Password" required /></div>' +
+          '<div><label style="font-size:11px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:3px">Shift ID (Optional for Cashier)</label><input name="shift_id" class="v2-input" placeholder="Enter Shift ID (optional)" /></div>' +
+          '<div id="v2VtLoginErr" class="hidden" style="text-align:center;font-size:12px;font-weight:900;color:#fda4af;background:rgba(225,29,72,.16);border:1px solid rgba(251,113,133,.4);border-radius:10px;padding:7px">Incorrect</div>' +
+          '<button type="submit" class="v2-btn v2-btn-gold" style="height:46px;font-size:13.5px;margin-top:4px">Login to Workspace</button>' +
         '</div>' +
       '</form>';
     m.onclick = function (ev) { if (ev.target === m || ev.target.closest('[data-m-close]')) m.classList.add('hidden'); };
-    sh.querySelector('#v2TeamLoginForm').onsubmit = function (ev) {
+    sh.querySelector('#v2TeamLoginForm').onsubmit = async function (ev) {
       ev.preventDefault();
-      var vid = ev.target.vid.value.trim().toLowerCase();
-      var pwd = ev.target.pwd.value.trim();
-      var mem = getTeamMembers().find(function (x) { return String(x.vteam_id).toLowerCase() === vid && x.pass === btoa(pwd); });
-      if (!mem) { toast('Incorrect VTeam ID or Password', true); return; }
-      localStorage.setItem(K_VTEAM_SESS, JSON.stringify(mem));
+      var errEl = sh.querySelector('#v2VtLoginErr');
+      if (errEl) errEl.classList.add('hidden');
+      var nmInp = (ev.target.name.value || '').trim();
+      var vid = (ev.target.vid.value || '').trim();
+      var pwd = (ev.target.pwd.value || '').trim();
+      var shiftInp = (ev.target.shift_id.value || '').trim();
+
+      // 1) Cross-bucket local lookup (WORKS even after Owner logout!)
+      var found = findTeamMemberAcrossBuckets(vid, pwd);
+      var mem = found ? found.member : null;
+
+      // 2) Fallback: Supabase cloud vteam_login RPC (works across ANY device!)
+      if (!mem && navigator.onLine) {
+        try {
+          var sb = window.supabaseClient || (window.vbkSupabaseSync && await window.vbkSupabaseSync.getClient());
+          if (sb && typeof sb.rpc === 'function') {
+            var r = await sb.rpc('vteam_login', {
+              p_vteam_id: vid,
+              p_password: pwd,
+              p_shift_code: shiftInp || null,
+              p_device_label: /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : (/Android/i.test(navigator.userAgent) ? 'Android' : 'PC')
+            });
+            if (r && !r.error && r.data && r.data.ok && r.data.member) {
+              mem = Object.assign({}, r.data.member, { cloud: true, session_token: r.data.session_token });
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!mem) {
+        if (errEl) { errEl.textContent = 'Incorrect VTeam ID or Password'; errEl.classList.remove('hidden'); }
+        toast('Incorrect VTeam ID or Password', true);
+        return;
+      }
+
+      var sessionObj = Object.assign({}, mem, {
+        name: mem.name || nmInp || vid,
+        active_shift: shiftInp || mem.shift_id || '',
+        owner_uid: mem.owner_uid || (found ? found.ownerBucket : uid()),
+        logged_in_at: new Date().toISOString()
+      });
+      // Attach matching owner store data from local users DB so member sees real stocks/bills!
+      try {
+        var udb = JSON.parse(localStorage.getItem('vbk_users_db_v9') || '{}') || {};
+        var ownerRec = udb[sessionObj.owner_uid] || Object.values(udb).find(function (u) {
+          return u && (String(u.supabaseUserId || '') === String(sessionObj.owner_uid) || String(u.uniqueId || '') === String(sessionObj.owner_uid));
+        });
+        if (ownerRec) {
+          window.currentUser = ownerRec;
+          if (typeof currentUser !== 'undefined') currentUser = ownerRec;
+        }
+      } catch (_) {}
+      localStorage.setItem(K_VTEAM_SESS, JSON.stringify(sessionObj));
       m.classList.add('hidden');
-      openRoleWorkspace(mem);
+      document.getElementById('authScreen')?.classList.add('hidden');
+      document.getElementById('mainApp')?.classList.remove('hidden');
+      openRoleWorkspace(sessionObj);
     };
     m.classList.remove('hidden');
   };
