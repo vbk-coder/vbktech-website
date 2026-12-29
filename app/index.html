@@ -77726,6 +77726,347 @@ setInterval(tick,700);
 })();
 </script>
 
+<!-- V68 ONLY: VTeam Analysis press Simple pogama guard + Supabase owner cloud connect ensure + Team ID cloud create fix + selected-language alerts. Vera mathala. -->
+<script id="vbk-v68-vteam-cloud-js">
+(function(){
+'use strict';
+if(window.__vbkV68VTeamCloud)return;window.__vbkV68VTeamCloud=true;
+var intent='',intentOwner='',lastTopNavAt=0,cloudStatus=null,cloudPromise=null,creating=false;
+var DICT={
+'en-IN':{cloudConnected:'☁ Cloud Connected',cloudNot:'⚠ Cloud Not Connected',cloudFail:'Cloud save failed for Team ID "{id}". This ID was not created, so it will not work on another phone.',idRule:'The cloud rejected this ID format. Run the VTeam ID SQL fix in Supabase, or use an ID like aaa1 or counter1, then create again.',authFail:'Owner cloud login is not connected. Log out, log in with the main Owner ID again, then create the Team ID.',duplicate:'Team ID "{id}" already exists. Use a different ID.',network:'Internet connection failed. Check internet and try again.',enter:'Enter Name, Team ID (2-32 letters, numbers, - or _), and Password (minimum 8 characters).',created:'Team member created and saved in cloud ✓',creating:'Creating...',createBtn:'✨ Create & Generate Credentials',creds:'✅ Created in cloud! Save these credentials now (passwords are hashed & never displayed again)'},
+'ta-IN':{cloudConnected:'☁ கிளவுட் இணைக்கப்பட்டது',cloudNot:'⚠ கிளவுட் இணைக்கப்படவில்லை',cloudFail:'"{id}" குழு ஐடியை கிளவுடில் சேமிக்க முடியவில்லை. இந்த ஐடி உருவாக்கப்படவில்லை, எனவே வேறு போனில் வேலை செய்யாது.',idRule:'கிளவுட் இந்த ஐடி வடிவத்தை ஏற்கவில்லை. Supabase-இல் VTeam ID SQL fix ஓட்டவும், அல்லது aaa1 / counter1 போன்ற ஐடியைப் பயன்படுத்தி மீண்டும் உருவாக்கவும்.',authFail:'Owner கிளவுட் உள்நுழைவு இணைக்கப்படவில்லை. வெளியேறி, முக்கிய Owner ஐடியால் மீண்டும் உள்நுழைந்து, பின் குழு ஐடியை உருவாக்கவும்.',duplicate:'"{id}" குழு ஐடி ஏற்கனவே உள்ளது. வேறு ஐடியைப் பயன்படுத்தவும்.',network:'இணைய இணைப்பு தோல்வியடைந்தது. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',enter:'பெயர், குழு ஐடி (2-32 எழுத்துகள், எண்கள், - அல்லது _), கடவுச்சொல் (குறைந்தது 8 எழுத்துகள்) உள்ளிடவும்.',created:'குழு உறுப்பினர் உருவாக்கப்பட்டு கிளவுடில் சேமிக்கப்பட்டார் ✓',creating:'உருவாக்குகிறது...',createBtn:'✨ Create & Generate Credentials',creds:'✅ கிளவுடில் உருவாக்கப்பட்டது! இந்த விவரங்களை இப்போதே சேமிக்கவும் (கடவுச்சொற்கள் மீண்டும் காட்டப்படாது)'},
+'hi-IN':{cloudConnected:'☁ क्लाउड जुड़ा है',cloudNot:'⚠ क्लाउड नहीं जुड़ा है',cloudFail:'टीम आईडी "{id}" क्लाउड में सेव नहीं हुई। यह आईडी नहीं बनाई गई, इसलिए दूसरे फोन पर काम नहीं करेगी।',idRule:'क्लाउड ने इस आईडी प्रारूप को अस्वीकार किया। Supabase में VTeam ID SQL fix चलाएँ, या aaa1 / counter1 जैसी आईडी उपयोग करके फिर बनाएँ।',authFail:'Owner क्लाउड लॉगिन जुड़ा नहीं है। लॉग आउट करके मुख्य Owner आईडी से फिर लॉगिन करें, फिर टीम आईडी बनाएँ।',duplicate:'टीम आईडी "{id}" पहले से है। दूसरी आईडी उपयोग करें।',network:'इंटरनेट कनेक्शन विफल हुआ। इंटरनेट जाँचकर फिर कोशिश करें।',enter:'नाम, टीम आईडी (2-32 अक्षर, अंक, - या _) और पासवर्ड (कम से कम 8 अक्षर) डालें।',created:'टीम सदस्य बनाया गया और क्लाउड में सेव हुआ ✓',creating:'बना रहा है...',createBtn:'✨ Create & Generate Credentials',creds:'✅ क्लाउड में बनाया गया! ये विवरण अभी सेव करें (पासवर्ड फिर नहीं दिखेगा)'},
+'kn-IN':{cloudConnected:'☁ ಕ್ಲೌಡ್ ಸಂಪರ್ಕವಾಗಿದೆ',cloudNot:'⚠ ಕ್ಲೌಡ್ ಸಂಪರ್ಕವಾಗಿಲ್ಲ',cloudFail:'ತಂಡದ ಐಡಿ "{id}" ಕ್ಲೌಡ್‌ನಲ್ಲಿ ಉಳಿಯಲಿಲ್ಲ. ಈ ಐಡಿ ರಚಿಸಲಾಗಿಲ್ಲ, ಆದ್ದರಿಂದ ಬೇರೆ ಫೋನ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ.',idRule:'ಕ್ಲೌಡ್ ಈ ಐಡಿ ಸ್ವರೂಪವನ್ನು ತಿರಸ್ಕರಿಸಿದೆ. Supabase ನಲ್ಲಿ VTeam ID SQL fix ಚಲಾಯಿಸಿ, ಅಥವಾ aaa1 / counter1 ರೀತಿಯ ಐಡಿ ಬಳಸಿ ಮತ್ತೆ ರಚಿಸಿ.',authFail:'Owner ಕ್ಲೌಡ್ ಲಾಗಿನ್ ಸಂಪರ್ಕವಾಗಿಲ್ಲ. ಲಾಗ್ ಔಟ್ ಮಾಡಿ ಮುಖ್ಯ Owner ಐಡಿಯಿಂದ ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ, ನಂತರ ತಂಡದ ಐಡಿ ರಚಿಸಿ.',duplicate:'ತಂಡದ ಐಡಿ "{id}" ಈಗಾಗಲೇ ಇದೆ. ಬೇರೆ ಐಡಿ ಬಳಸಿ.',network:'ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',enter:'ಹೆಸರು, ತಂಡದ ಐಡಿ (2-32 ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು, - ಅಥವಾ _) ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ (ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು) ನಮೂದಿಸಿ.',created:'ತಂಡದ ಸದಸ್ಯರನ್ನು ರಚಿಸಿ ಕ್ಲೌಡ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ ✓',creating:'ರಚಿಸುತ್ತಿದೆ...',createBtn:'✨ Create & Generate Credentials',creds:'✅ ಕ್ಲೌಡ್‌ನಲ್ಲಿ ರಚಿಸಲಾಗಿದೆ! ಈ ವಿವರಗಳನ್ನು ಈಗಲೇ ಉಳಿಸಿ (ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತೆ ತೋರಿಸಲಾಗುವುದಿಲ್ಲ)'}
+};
+function str(v){return v==null?'':String(v);}
+function arr(v){return Array.isArray(v)?v:[];}
+function esc(v){return str(v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function el(id){return document.getElementById?document.getElementById(id):null;}
+function shown(n){return !!(n&&n.classList&&!n.classList.contains('hidden'));}
+function getLang(){
+  var v='';
+  try{v=(window.currentUser&&window.currentUser.lang)||'';}catch(e){}
+  if(!v){try{var s=el('profLangSelect');v=(s&&s.value)||'';}catch(e){}}
+  if(!v){try{v=localStorage.getItem('vbk_language')||'';}catch(e){}}
+  return DICT[str(v)]?str(v):'en-IN';
+}
+function msg(k,id){var d=DICT[getLang()]||DICT['en-IN'];return str(d[k]||DICT['en-IN'][k]||k).replace('{id}',str(id));}
+function ownerKey(){var u=window.currentUser||{};return str(u.uniqueId||u.supabaseUserId||'');}
+function readJson(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?f:v;}catch(e){return f;}}
+function writeJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* ---- Analysis press -> Simple pogama guard ----
+   Root: pazhaya blank/mode guards (500ms interval) VTeam Analysis open-la
+   irundhaalum Simple Billing force panna chance irukku. User VTeam/Analysis
+   press panna intent lock; top Simple/Advance/Customers user press pannina
+   mattum intent clear. Programmatic setAppMode('simple') block + VTeam restore. */
+function enforceTop(){
+  if(intent!=='vteam')return false;
+  var main=el('mainApp'),auth=el('authScreen'),ws=el('vteamWorkspaceShell');
+  if((auth&&shown(auth))||(main&&!shown(main))||(ws&&ws.classList.contains('open'))){intent='';return false;}
+  if(intentOwner&&ownerKey()&&intentOwner!==ownerKey()){intent='';return false;}
+  var vs=el('vteamOwnerSec');if(!vs)return false;
+  ['simpleView','advanceView','royalHomeDashboard','customersTopSec'].forEach(function(id){var n=el(id);if(n)n.classList.add('hidden');});
+  vs.classList.remove('hidden');
+  if(document.body&&document.body.classList){
+    document.body.classList.add('vbk-v29-top-active');
+    document.body.classList.remove('vbk-v29-simple-active','vbk-v29-advance-active');
+  }
+  var track=el('modeToggleTrack');
+  if(track){
+    track.dataset.v54Active='vteam';
+    if(track.style&&track.style.setProperty)track.style.setProperty('--v54-index','3');
+    if(track.querySelectorAll)Array.prototype.forEach.call(track.querySelectorAll(':scope > button'),function(b){
+      var active=b.id==='btnVTeamMode';
+      b.classList.toggle('vt-nav-active',active);
+      if(b.setAttribute)b.setAttribute('aria-pressed',active?'true':'false');
+    });
+  }
+  return true;
+}
+function setIntent(v){intent=v||'';intentOwner=intent?ownerKey():'';if(intent==='vteam')enforceTop();}
+if(document.addEventListener){
+  document.addEventListener('click',function(e){
+    var t=e&&e.target;
+    var top=t&&t.closest?t.closest('#btnSimpleMode,#btnAdvanceMode,#btnCustomersMode,#btnVTeamMode'):null;
+    if(top){
+      lastTopNavAt=Date.now();
+      if(top.id==='btnVTeamMode')setIntent('vteam');else intent='';
+      return;
+    }
+    var analysis=t&&t.closest?t.closest('#vteamOwnerSec .vt-tab-btn'):null;
+    if(analysis&&/analysis/i.test(str(analysis.getAttribute&&analysis.getAttribute('onclick'))+' '+str(analysis.textContent))){
+      setIntent('vteam');
+      [0,80,240,600].forEach(function(ms){setTimeout(enforceTop,ms);});
+      var wasOk=Boolean(cloudStatus&&cloudStatus.ok);
+      ensureCloud(false).then(function(st){
+        enforceTop();
+        if(!wasOk&&st&&st.ok&&typeof window.vtRefreshOwner==='function'&&!creating){
+          try{window.vtRefreshOwner();}catch(e){}
+          setTimeout(enforceTop,120);setTimeout(enforceTop,500);
+        }
+      });
+    }
+  },true);
+}
+function wrapTopTab(){
+  var orig=window.vtOpenTopTab;
+  if(typeof orig!=='function'||orig._v68)return false;
+  var wrapped=function(tab){
+    if(tab==='vteam')setIntent('vteam');else intent='';
+    var r=orig.apply(this,arguments);
+    if(tab==='vteam'){enforceTop();ensureCloud(false);}
+    return r;
+  };
+  Object.keys(orig).forEach(function(k){wrapped[k]=orig[k];});wrapped._v68=true;wrapped._v68Orig=orig;window.vtOpenTopTab=wrapped;return true;
+}
+function wrapOwnerTab(){
+  var orig=window.vtSwitchOwnerTab;
+  if(typeof orig!=='function'||orig._v68)return false;
+  var wrapped=function(t){
+    setIntent('vteam');
+    var r=orig.apply(this,arguments);
+    enforceTop();
+    [0,80,240,600].forEach(function(ms){setTimeout(enforceTop,ms);});
+    if(t==='analysis')ensureCloud(false);
+    return r;
+  };
+  Object.keys(orig).forEach(function(k){wrapped[k]=orig[k];});wrapped._v68=true;wrapped._v68Orig=orig;window.vtSwitchOwnerTab=wrapped;return true;
+}
+function wrapSetAppMode(){
+  var orig=window.setAppMode;
+  if(typeof orig!=='function'||orig._v68)return false;
+  var wrapped=function(mode){
+    if(intent==='vteam'&&(mode==='simple'||mode==='advance')&&Date.now()-lastTopNavAt>400){
+      enforceTop();
+      return;
+    }
+    return orig.apply(this,arguments);
+  };
+  /* Pazhaya wrapper flags ellaame preserve: innoru guard marubadiyum wrap pannaama stack aaga koodadhu. */
+  Object.keys(orig).forEach(function(k){wrapped[k]=orig[k];});
+  wrapped._v68=true;wrapped._v68Orig=orig;
+  window.setAppMode=wrapped;return true;
+}
+function installGuards(){wrapTopTab();wrapOwnerTab();wrapSetAppMode();}
+installGuards();
+setInterval(function(){installGuards();if(intent==='vteam')enforceTop();},400);
+
+/* ---- Supabase owner cloud connect ensure ---- */
+function waitClient(timeoutMs){
+  return new Promise(function(resolve){
+    var start=Date.now();
+    (function check(){
+      if(window.supabaseClient)return resolve(window.supabaseClient);
+      if(window.__vbkSupabaseReady&&typeof window.__vbkSupabaseReady.then==='function'){
+        window.__vbkSupabaseReady.then(function(c){resolve(c||window.supabaseClient||null);},function(){resolve(window.supabaseClient||null);});
+        return;
+      }
+      if(Date.now()-start>=(timeoutMs||5000))return resolve(null);
+      setTimeout(check,100);
+    })();
+  });
+}
+function updateBadge(st){
+  try{
+    var badge=document.querySelector&&document.querySelector('#vteamOwnerSec .vt-badge-cloud, #vteamOwnerSec .vt-badge-warn');
+    if(badge){
+      badge.className='vt-badge '+(st&&st.ok?'vt-badge-cloud':'vt-badge-warn');
+      badge.textContent=msg(st&&st.ok?'cloudConnected':'cloudNot');
+    }
+  }catch(e){}
+}
+async function ensureCloud(force){
+  if(cloudPromise)return cloudPromise;
+  if(!force&&cloudStatus&&cloudStatus.ok&&Date.now()-cloudStatus.at<30000)return cloudStatus;
+  cloudPromise=(async function(){
+    var st={ok:false,authUserId:'',members:[],error:'',at:Date.now()};
+    try{
+      if(typeof navigator!=='undefined'&&navigator.onLine===false){st.error='offline';return st;}
+      var sb=await waitClient(5000);
+      if(!sb||typeof sb.rpc!=='function'){st.error='client-not-ready';return st;}
+      var sess=null;
+      try{var sr=await sb.auth.getSession();sess=sr&&sr.data&&sr.data.session;}catch(e){}
+      if(!sess||!sess.user){
+        var u=window.currentUser||{};
+        var sync=window.vbkSupabaseSync;
+        if(u.uniqueId&&u.password&&sync&&typeof sync.ensureAuthSession==='function'){
+          var rec=await sync.ensureAuthSession(u.uniqueId,u.password,{allowAutoProvision:true,name:u.name});
+          if(rec&&rec.user)sess={user:rec.user};
+          else if(rec&&rec.error)st.error=str(rec.error.message||rec.error);
+        }
+      }
+      if(!sess||!sess.user){if(!st.error)st.error='owner-auth-required';return st;}
+      st.authUserId=str(sess.user.id||'');
+      var r=await sb.rpc('vteam_owner_list_members');
+      if(r&&r.error){st.error=str(r.error.message||r.error);return st;}
+      st.ok=true;st.members=arr(r&&r.data);st.error='';
+      return st;
+    }catch(e){
+      st.error=str((e&&e.message)||e);return st;
+    }finally{
+      cloudStatus=st;cloudPromise=null;updateBadge(st);
+    }
+  })();
+  return cloudPromise;
+}
+function friendlyError(err,id){
+  var e=str(err);
+  if(/vteam_members_vteam_id_check|check constraint/i.test(e))return msg('cloudFail',id)+'\n'+msg('idRule');
+  if(/authentication required|owner.*auth|jwt|session/i.test(e))return msg('cloudFail',id)+'\n'+msg('authFail');
+  if(/duplicate|unique|already exists/i.test(e))return msg('duplicate',id);
+  if(/fetch|network|offline|failed to fetch/i.test(e))return msg('cloudFail',id)+'\n'+msg('network');
+  return msg('cloudFail',id)+(e?'\n'+e:'');
+}
+function validVid(vid){return /^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(str(vid));}
+async function hashPassword(salt,pwd){
+  try{
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){
+      var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'::'+str(pwd)));
+      return 'sha256$'+salt+'$'+Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0');}).join('');
+    }
+  }catch(e){}
+  var h=2166136261,input=salt+'::'+str(pwd);
+  for(var i=0;i<input.length;i++){h^=input.charCodeAt(i);h=Math.imul(h,16777619);}
+  return 'fnv$'+salt+'$'+(h>>>0).toString(16);
+}
+function randSalt(){
+  var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',out='';
+  for(var i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+  return 'S-'+out;
+}
+function mirrorMember(member,passwordHash,authUserId){
+  var u=window.currentUser||{};
+  var buckets=[];
+  [authUserId,u.supabaseUserId,u.uniqueId].forEach(function(b){b=str(b);if(b&&buckets.indexOf(b)<0)buckets.push(b);});
+  buckets.forEach(function(bucket){
+    var key='vbk_vteam_members_v1:'+bucket;
+    var list=arr(readJson(key,[]));
+    var idx=-1;
+    list.forEach(function(m,i){if(str(m&&m.vteam_id).toLowerCase()===str(member.vteam_id).toLowerCase())idx=i;});
+    var rec=Object.assign({},idx>=0?list[idx]:{},member);
+    if(passwordHash)rec.password_hash=passwordHash;
+    if(rec.is_active==null)rec.is_active=true;
+    if(idx>=0)list[idx]=rec;else list.unshift(rec);
+    writeJson(key,list);
+  });
+  /* Recreate panna ID pazhaya delete tombstone-la maraika koodadhu. */
+  var tomb=arr(readJson('vbk_v67_deleted_vteam_ids_v1',[])).filter(function(x){
+    return !(x&&str(x.vid).toLowerCase()===str(member.vteam_id).toLowerCase());
+  });
+  writeJson('vbk_v67_deleted_vteam_ids_v1',tomb);
+}
+async function createMembers(items){
+  var st=await ensureCloud(true);
+  if(!st.ok){
+    if(typeof alert==='function')alert(friendlyError(st.error,items[0]&&items[0].vid));
+    return{ok:false,created:[],error:st.error,status:st};
+  }
+  var sb=window.supabaseClient;
+  var created=[];
+  for(var j=0;j<items.length;j++){
+    var item=items[j];
+    if(st.members.some(function(m){return str(m&&m.vteam_id).toLowerCase()===str(item.vid).toLowerCase();})){
+      if(typeof alert==='function')alert(msg('duplicate',item.vid));
+      return{ok:false,created:created,error:'duplicate',status:st};
+    }
+    var r;
+    try{
+      r=await sb.rpc('vteam_owner_create_member',{
+        p_name:item.name,p_password:item.password,p_role:item.role,
+        p_shift_id:item.shift||null,
+        p_allow_no_shift:(item.role==='cashier')||!item.shift,
+        p_can_view_payments:Boolean(item.allowPay),
+        p_vteam_id:item.vid
+      });
+    }catch(e){r={error:e};}
+    if(!r||r.error||!r.data||!r.data.ok){
+      var err=str((r&&r.error&&(r.error.message||r.error))||(r&&r.data&&r.data.error)||'');
+      /* Cloud fail-na local-only ID create panna maattom: vera phone login
+         aagaadha ID ready-nu poi solla koodadhu. Form values apdiye irukkum. */
+      if(typeof alert==='function')alert(friendlyError(err,item.vid));
+      return{ok:false,created:created,error:err,status:st};
+    }
+    var member=Object.assign({},r.data.member||{});
+    if(!member.vteam_id)member.vteam_id=item.vid;
+    if(!member.name)member.name=item.name;
+    if(!member.role)member.role=item.role;
+    if(member.assigned_shift_id==null)member.assigned_shift_id=item.shift||null;
+    if(member.allow_no_shift==null)member.allow_no_shift=item.role==='cashier'||!item.shift;
+    if(member.can_view_payments==null)member.can_view_payments=Boolean(item.allowPay);
+    if(member.is_active==null)member.is_active=true;
+    if(!member.owner_id)member.owner_id=st.authUserId;
+    var hash=await hashPassword(randSalt(),item.password);
+    mirrorMember(member,hash,st.authUserId);
+    created.push({member:member,tempPassword:item.password});
+    st.members.push(member);
+  }
+  cloudStatus=st;
+  return{ok:true,created:created,error:'',status:st};
+}
+async function submitBatchCreate(){
+  if(creating)return false;
+  var rows=document.querySelectorAll?Array.prototype.slice.call(document.querySelectorAll('#vtBatchRows .vt-member-row-form')):[];
+  var items=[];
+  for(var i=0;i<rows.length;i++){
+    var q=function(sel){return rows[i].querySelector(sel);};
+    var name=str(q('[data-f="name"]')&&q('[data-f="name"]').value).trim();
+    var vid=str(q('[data-f="vid"]')&&q('[data-f="vid"]').value).trim();
+    var pwd=str(q('[data-f="password"]')&&q('[data-f="password"]').value);
+    var role=str(q('[data-f="role"]')&&q('[data-f="role"]').value)||'cashier';
+    var shift=str(q('[data-f="shift"]')&&q('[data-f="shift"]').value).trim().toUpperCase();
+    var allowEl=q('[data-f="allowPay"]');
+    var allowPay=role==='cashier_manager'&&allowEl?Boolean(allowEl.checked):false;
+    if(!name||!validVid(vid)||pwd.length<8){
+      if(typeof alert==='function')alert(msg('enter'));
+      return false;
+    }
+    if(items.some(function(x){return x.vid.toLowerCase()===vid.toLowerCase();})){
+      if(typeof alert==='function')alert(msg('duplicate',vid));
+      return false;
+    }
+    items.push({name:name,vid:vid,password:pwd,role:role,shift:shift||null,allowPay:allowPay});
+  }
+  if(!items.length)return false;
+  creating=true;
+  var btn=el('vtBatchSubmitBtn');
+  if(btn){btn.disabled=true;btn.textContent=msg('creating');}
+  try{
+    var result=await createMembers(items);
+    if(!result.ok)return false;
+    setIntent('vteam');
+    if(typeof window.vtRefreshOwner==='function'){
+      try{window.vtRefreshOwner();}catch(e){}
+      await new Promise(function(res){setTimeout(res,700);});
+      enforceTop();
+    }
+    var box=el('vtNewCredsBox');
+    if(box){
+      box.innerHTML='<div style="padding:12px;border-radius:14px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.45)">'+
+        '<div style="font-size:12.5px;font-weight:900;color:#6ee7b7;margin-bottom:8px">'+esc(msg('creds'))+'</div>'+
+        result.created.map(function(c){
+          var m=c.member;
+          return '<div style="padding:8px 10px;border-radius:10px;background:rgba(2,6,23,.65);margin-bottom:6px;font-size:12px"><b>'+esc(m.name)+'</b>'+
+            '<div style="font-family:monospace;color:#fde68a;margin-top:2px">ID: <b>'+esc(m.vteam_id)+'</b> · Pwd: <b>'+esc(c.tempPassword)+'</b> · Shift: <b>'+esc(m.assigned_shift_id||'—')+'</b></div></div>';
+        }).join('')+'</div>';
+    }
+    if(typeof alert==='function')alert(msg('created'));
+    return true;
+  }finally{
+    creating=false;
+    var b2=el('vtBatchSubmitBtn');
+    if(b2){b2.disabled=false;b2.textContent=msg('createBtn');}
+  }
+}
+window.vtSubmitBatchCreate=submitBatchCreate;
+window.vbkV68={ensureCloud:ensureCloud,createMembers:createMembers,submitBatchCreate:submitBatchCreate,
+  friendlyError:friendlyError,validVid:validVid,msg:msg,getLang:getLang,enforceTop:enforceTop,
+  setIntent:setIntent,getIntent:function(){return intent;},getCloudStatus:function(){return cloudStatus;}};
+if(document.addEventListener)document.addEventListener('DOMContentLoaded',function(){installGuards();});
+if(window.addEventListener)window.addEventListener('load',function(){installGuards();});
+})();
+</script>
+
 </body>
 
 </html>
