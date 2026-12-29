@@ -4391,5 +4391,28 @@ document.querySelectorAll('main section,main [data-view],.st-scene,.lineup,.marq
 @media(hover:none) and (max-width:900px){.card:hover,.g-card:hover,.scene-card:hover,.stat:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.vbk-touch-ripple,.vbk-touch-ring{display:none!important}.vbk-pressing,a:active,button:active{transform:none!important}}
 </style>
+<style id="vbkTrialPremium20261230">
+/* Request Trial: premium animated, website emerald/gold mari, transform/opacity only */
+.vbk-trial{isolation:isolate;background:linear-gradient(135deg,rgba(4,47,36,.96),rgba(6,78,59,.92) 45%,rgba(8,47,73,.94));border:1px solid rgba(253,230,138,.55);box-shadow:0 22px 55px -18px rgba(0,0,0,.65),0 0 0 1px rgba(46,229,157,.12),0 14px 42px -18px rgba(46,229,157,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+.vbk-trial:before{animation:vbkTrialOrbs 9s ease-in-out infinite alternate;will-change:transform,opacity}
+.vbk-trial:after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.13) 45%,rgba(253,230,138,.2) 55%,transparent);transform:translate3d(-160%,0,0) skewX(-18deg);animation:vbkTrialShine 4.8s ease-in-out infinite;pointer-events:none;z-index:0}
+.vbk-trial>*{z-index:1}
+.vbk-trial h2{background:linear-gradient(92deg,#fff 15%,#fde68a 42%,#6ee7b7 62%,#fff 88%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:vbkTrialTitle 6s ease-in-out infinite}
+.vbk-trial-btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#fef3c7,#fbbf24 52%,#f59e0b);box-shadow:0 14px 34px -10px rgba(245,158,11,.75),0 0 0 1px rgba(255,255,255,.35) inset;animation:vbkTrialPulse 2.6s ease-in-out infinite}
+.vbk-trial-btn:after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:translate3d(-180%,0,0) skewX(-20deg);animation:vbkTrialBtnShine 3.2s ease-in-out infinite;pointer-events:none}
+.vbk-trial-btn:hover{transform:translateY(-2px)}
+.vbk-trial-options:not([hidden]){animation:vbkTrialOpen .45s cubic-bezier(.22,1,.36,1) both}
+.vbk-trial-options:not([hidden]) a{animation:vbkTrialOpt .5s cubic-bezier(.22,1.25,.36,1) both}
+.vbk-trial-options:not([hidden]) a:nth-child(2){animation-delay:.09s}
+.vbk-trial-options a:hover{transform:translateY(-2px)}
+@keyframes vbkTrialOrbs{from{transform:translate3d(-2%,-1%,0) scale(1);opacity:.85}to{transform:translate3d(3%,2%,0) scale(1.08);opacity:1}}
+@keyframes vbkTrialShine{0%,55%{transform:translate3d(-160%,0,0) skewX(-18deg);opacity:0}68%{opacity:1}88%,100%{transform:translate3d(340%,0,0) skewX(-18deg);opacity:0}}
+@keyframes vbkTrialTitle{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes vbkTrialBtnShine{0%,58%{transform:translate3d(-180%,0,0) skewX(-20deg);opacity:0}70%{opacity:1}92%,100%{transform:translate3d(360%,0,0) skewX(-20deg);opacity:0}}
+@keyframes vbkTrialPulse{0%,100%{box-shadow:0 14px 34px -10px rgba(245,158,11,.65),0 0 0 0 rgba(251,191,36,.35)}50%{box-shadow:0 18px 42px -10px rgba(245,158,11,.85),0 0 0 9px rgba(251,191,36,0)}}
+@keyframes vbkTrialOpen{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes vbkTrialOpt{from{opacity:0;transform:translate3d(0,14px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.vbk-trial:before,.vbk-trial:after,.vbk-trial h2,.vbk-trial-btn,.vbk-trial-btn:after,.vbk-trial-options:not([hidden]),.vbk-trial-options:not([hidden]) a{animation:none!important}}
+</style>
 </body>
 </html>
