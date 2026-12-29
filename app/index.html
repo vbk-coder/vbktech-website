@@ -4952,11 +4952,14 @@
                         Forgot Password?
                     </button>
                 </div>
-                <div class="vbk-login-btn-wrap flex justify-center w-full">
+                <div class="vbk-login-btn-wrap flex flex-col items-center gap-2 w-full">
                     <button type="submit" id="btnMainLoginSubmit"
                         class="w-full max-w-full mx-auto h-12 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#d4af37] text-[#050609] font-black text-sm shadow-[0_12px_28px_-8px_rgba(245,208,118,0.5)] opacity-100 flex items-center justify-center gap-2 overflow-hidden">
                         <span>Login</span>
                     </button>
+                    <div id="v2LoginErrorBanner" class="hidden w-full text-center text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-400/40 rounded-xl px-3 py-2">Incorrect</div>
+                    <button type="button" id="btnAreYouVTeam" onclick="window.v2OpenVTeamLogin && window.v2OpenVTeamLogin()"
+                        class="text-xs font-extrabold text-amber-300 hover:text-amber-200 underline underline-offset-4 pt-1">Are you VTeam? →</button>
                 </div>
             </form>
 
@@ -5436,7 +5439,7 @@
                         onpointercancel="handleVbkWakePointerUp(event)" title="Double-tap or swipe up for VSmart AI"
                         class="flex flex-col items-start justify-center select-none touch-none min-w-0 flex-1 leading-none overflow-hidden">
                         <div class="flex items-center gap-1.5 min-w-0 max-w-full">
-                            <img id="vsmartHdrLogoSvg" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="VSmart Store" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 object-contain" style="filter:drop-shadow(0 3px 10px rgba(245,208,118,.35))" />
+                            <button type="button" id="v2LogoDrawerBtn" onclick="openProfileDrawer()" title="Open Side Drawer" class="p-0 m-0 bg-transparent border-0 rounded-2xl focus:outline-none active:scale-95 transition shrink-0"><img id="vsmartHdrLogoSvg" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="VSmart Store" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 object-contain" style="filter:drop-shadow(0 3px 10px rgba(245,208,118,.35))" /></button>
                             <span id="hdrBrandName" data-no-i18n
                                 style="font-family:'Plus Jakarta Sans','Inter','Outfit',sans-serif; font-size: clamp(0.98rem, 2.5vw, 1.42rem); letter-spacing: -0.02em;"
                                 class="font-extrabold bg-gradient-to-b from-white via-[#fff4cc] to-[#f5d076] bg-clip-text text-transparent leading-none whitespace-nowrap truncate">VSmart</span>
@@ -5457,6 +5460,7 @@
                     <span id="hdrTrialBadge" data-no-i18n
                         class="hidden px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-300/45 text-amber-200 font-mono text-[10px] font-black whitespace-nowrap">⏱️
                         Trial</span>
+                    <button type="button" id="hdrCheckAiBtn" onclick="openCheckAiModal()" title="Check AI Assistant" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-indigo-500/25 to-emerald-500/25 hover:from-indigo-500/40 hover:to-emerald-500/40 border border-indigo-300/45 text-indigo-100 font-black text-[11px] flex items-center gap-1 shadow-sm transition shrink-0"><span>✨</span><span>Check AI</span></button>
                     <button type="button" id="hdrCartBtn" onclick="jumpToLiveBillCartHdr()" title="Open Live Bill Cart"
                         class="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-black text-[11px] flex items-center gap-1 shadow-sm transition shrink-0">
                         <span>🛒</span>
@@ -5528,6 +5532,8 @@
                 <button type="button" id="btnAdvanceMode" onclick="setAppMode('advance')"
                     class="relative z-10 px-4 py-1.5 rounded-full text-[11.5px] font-extrabold text-slate-300 hover:text-white transition-colors duration-300 text-center">👑
                     Advance</button>
+                    <button type="button" id="btnCustomerBookMode" onclick="window.v2OpenTopTab && window.v2OpenTopTab('customerbook')" class="relative z-10 px-3 py-1.5 rounded-full text-[11.5px] font-extrabold text-slate-300 hover:text-white transition-colors duration-300 text-center whitespace-nowrap">👥 Customer Book</button>
+                    <button type="button" id="btnVTeamMode" onclick="window.v2OpenTopTab && window.v2OpenTopTab('vteam')" class="relative z-10 px-3 py-1.5 rounded-full text-[11.5px] font-extrabold text-slate-300 hover:text-white transition-colors duration-300 text-center whitespace-nowrap">🧑‍🤝‍🧑 VTeam</button>
             </div>
         </div>
 
@@ -5742,6 +5748,13 @@
                 </div>
 
                 <!-- 1. BILLING AI — GLOWING MIC & DUAL ACOUSTIC WAVES -->
+                <!-- STOCKS & BILLING: QUICK ACCESS ABOVE THE BILL CART -->
+                <button type="button" id="vbkStocksBillingLaunch" onclick="openAllStocksFullscreenModal('stocks')"
+                    class="vbk-stocks-billing-launch w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#fbf2d0] via-[#e5be5c] to-[#34d399] text-[#06070a] font-black text-xs shadow-lg flex items-center justify-between active:scale-[0.98] transition">
+                    <span class="flex items-center gap-2"><span class="text-base">📦</span><span>Stocks &amp; Billing ·
+                            Categories, Filters &amp; Cart</span></span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-black/15 text-[10px] font-black shrink-0">Open →</span>
+                </button>
                 <div id="billingAiHeroStage"
                     class="vbk-billing-ai-card rounded-3xl p-4 sm:p-5 text-white space-y-3.5 relative overflow-hidden">
                     <div class="relative z-10 flex items-center justify-between gap-2">
@@ -5981,13 +5994,7 @@
                     </div>
                 </div>
 
-                <!-- STOCKS & BILLING: QUICK ACCESS ABOVE THE BILL CART -->
-                <button type="button" id="vbkStocksBillingLaunch" onclick="openAllStocksFullscreenModal('stocks')"
-                    class="vbk-stocks-billing-launch w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#fbf2d0] via-[#e5be5c] to-[#34d399] text-[#06070a] font-black text-xs shadow-lg flex items-center justify-between active:scale-[0.98] transition">
-                    <span class="flex items-center gap-2"><span class="text-base">📦</span><span>Stocks &amp; Billing ·
-                            Categories, Filters &amp; Cart</span></span>
-                    <span class="px-2.5 py-0.5 rounded-lg bg-black/15 text-[10px] font-black shrink-0">Open →</span>
-                </button>
+                <!-- Stocks & Billing moved above Voice Billing AI -->
 
                 <!-- 3. BILL CART -->
                 <div id="vbkMainBillCartCard" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/90 space-y-3">
@@ -8905,7 +8912,7 @@
             setTimeout(async () => {
                 const sp = document.getElementById('splashScreen');
                 if(sp)sp.classList.add('splash-exit', 'pointer-events-none');
-                setTimeout(() => sp.classList.add('hidden'), 180);
+                setTimeout(() => sp?.classList.add('hidden'), 180);
 
                 const activeId = localStorage.getItem(KEYS.activeId);
                 const adminSess = getActiveAdminSession();
@@ -10080,7 +10087,7 @@
                         }
                     }
 
-                    const sales = Array.isArray(userObj.sales) ? userObj.sales.slice(0, 100) : [];
+                    const sales = Array.isArray(userObj.sales) ? userObj.sales.slice() : [];
                     if (sales.length > 0) {
                         const saleMap = new Map();
                         sales.forEach((s, idx) => {
@@ -12624,7 +12631,8 @@
                 );
                 const knownRole = localMatch ? resolvePortalRole(localMatch) : 'merchant';
                 if (localMatch && localMatch.password && localMatch.password !== pwd) {
-                    return alert('Invalid ID or Password. Please Sign Up first.');
+                    window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Incorrect');
+                    return;
                 }
 
                 const localStatus = localMatch ? String(localMatch.status || (localMatch.deactivated ? 'revoked' : 'pending')).toLowerCase() : '';
@@ -12638,7 +12646,8 @@
                 if (authRes.error || !authRes.user) {
                     console.error('[VBK Supabase] Auth error:', authRes.error);
                     if (!localMatch && authRes.error?.message?.toLowerCase().includes('invalid login')) {
-                        return alert('Invalid ID or Password. Please Sign Up first.');
+                        window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Incorrect');
+                        return;
                     }
                     return alert('Authentication error: ' + (authRes.error?.message || 'Unable to sign in.'));
                 }
@@ -52819,7 +52828,7 @@ function ensure(){document.querySelectorAll('#vbkScanCart').forEach(function(e){
   d.querySelector('.items').innerHTML=cart.length?cart.slice(-6).map(function(c){return '<div class="row"><span>'+esc(c.name)+' × '+esc(c.qty)+'</span><b>₹'+Math.round(Number(c.qty||0)*Number(c.price||0)).toLocaleString('en-IN')+'</b></div>'}).join(''):'<div style="opacity:.75">Scan panna items inga varum</div>';
  });
 }
-function init(){ensure();setInterval(ensure,900)}
+function init(){ensure();setInterval(ensure,5000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -52941,7 +52950,7 @@ function fix(){
   wrap.querySelectorAll('button').forEach(function(btn){if(icons[btn.dataset.rate]&&btn.textContent!==icons[btn.dataset.rate])btn.textContent=icons[btn.dataset.rate]});
  }
 }
-function init(){fix();setInterval(fix,1200)}
+function init(){fix();setInterval(fix,5000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -53224,10 +53233,10 @@ body #simSec_billing>.vbk-stocks-billing-launch>span:last-child{font-size:12px!i
   stocks.forEach(function(e,i){if(i>0)e.remove()});
   var voice=document.getElementById('billingAiHeroStage'),scan=document.getElementById('vbkInstantScanCard');
   var cart=document.getElementById('vbkMainBillCartCard'),stock=sec.querySelector(':scope > .vbk-stocks-billing-launch');
-  if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';if(voice&&cart.previousElementSibling!==voice)voice.after(cart)}
-  if(stock&&scan&&stock.previousElementSibling!==scan)scan.after(stock);
+  if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';}
+  if(stock&&voice&&stock.nextElementSibling!==voice)voice.before(stock);
  }
- function init(){fix();setInterval(fix,1500)}
+ function init(){fix();setInterval(fix,6000)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -53238,18 +53247,18 @@ body #simSec_billing>.vbk-stocks-billing-launch>span:last-child{font-size:12px!i
 @media(min-width:1024px){
  html body #simSec_billing{display:grid!important;grid-template-columns:minmax(0,1.22fr) minmax(380px,.88fr)!important;gap:14px!important;align-items:start!important}
  html body #simSec_billing>#billingTopSalesTodayBar{grid-column:1/-1!important;grid-row:1!important}
- html body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:2!important}
- html body #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:2!important}
- html body #simSec_billing>#vbkMainBillCartCard{grid-column:1!important;grid-row:3!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;min-height:280px!important;margin-top:0!important}
- html body #simSec_billing>#vbkStocksBillingLaunch{grid-column:2!important;grid-row:3!important;align-self:start!important;height:118px!important;min-height:118px!important;max-height:118px!important;position:relative!important;margin-top:0!important}
+ html body #simSec_billing>#vbkStocksBillingLaunch{grid-column:1/-1!important;grid-row:2!important;align-self:stretch!important;height:66px!important;min-height:66px!important;max-height:76px!important;position:relative!important;margin-top:0!important}
+ html body #simSec_billing>#billingAiHeroStage{grid-column:1!important;grid-row:3!important}
+ html body #simSec_billing>#vbkInstantScanCard{grid-column:2!important;grid-row:3!important}
+ html body #simSec_billing>#vbkMainBillCartCard{grid-column:1/-1!important;grid-row:4!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important;min-height:280px!important;margin-top:0!important}
 }
 @media(max-width:1023px){
  html body #simSec_billing{display:flex!important;flex-direction:column!important;gap:12px!important}
  html body #simSec_billing>#billingTopSalesTodayBar{order:1!important}
- html body #simSec_billing>#billingAiHeroStage{order:2!important}
- html body #simSec_billing>#vbkInstantScanCard{order:3!important}
- html body #simSec_billing>#vbkMainBillCartCard{order:4!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important}
- html body #simSec_billing>#vbkStocksBillingLaunch{order:5!important;height:88px!important;min-height:88px!important;max-height:88px!important;position:relative!important}
+ html body #simSec_billing>#vbkStocksBillingLaunch{order:2!important;height:64px!important;min-height:64px!important;max-height:76px!important;position:relative!important}
+ html body #simSec_billing>#billingAiHeroStage{order:3!important}
+ html body #simSec_billing>#vbkInstantScanCard{order:4!important}
+ html body #simSec_billing>#vbkMainBillCartCard{order:5!important;display:block!important;visibility:visible!important;opacity:1!important;position:static!important}
 }
 html body #simSec_billing>#vbkStocksBillingLaunch{overflow:hidden!important;isolation:isolate;width:100%!important;padding:16px 18px!important;border-radius:22px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;text-align:left!important;transform-style:preserve-3d;box-shadow:0 18px 34px -14px rgba(0,0,0,.75),0 12px 0 -7px rgba(120,83,9,.55),0 0 28px -8px rgba(52,211,153,.75),inset 0 1px 0 rgba(255,255,255,.85)!important;animation:vbkStocks3dFloat 3.2s ease-in-out infinite!important}
 html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
@@ -53269,10 +53278,10 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   if(stock&&!stock.id)stock.id='vbkStocksBillingLaunch';
   if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';
     if(voice&&cart.parentElement!==sec||voice&&cart.previousElementSibling!==voice)voice.after(cart);}
-  /* Move stocks OUT wherever it is (even nested inside Bill Cart) to right after Instant Scan */
-  if(stock&&scan&&(stock.parentElement!==sec||stock.previousElementSibling!==scan))scan.after(stock);
+  /* Keep Stocks & Billing directly ABOVE Voice Billing AI */
+  if(stock&&voice&&(stock.parentElement!==sec||stock.nextElementSibling!==voice))voice.before(stock);
  }
- function init(){fix();setInterval(fix,1200)}
+ function init(){fix();setInterval(fix,5000)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -53681,7 +53690,7 @@ html body #mainApp{padding-bottom:84px!important}
  }
  function scan(){setHeaderH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
- setInterval(scan,1500);
+ setInterval(scan,6000);
  window.addEventListener('resize',setHeaderH);
 })();
 </script>
@@ -53777,7 +53786,7 @@ html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36
  }
  function scan(){headerH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
- setInterval(scan,1200);
+ setInterval(scan,5000);
  window.addEventListener('resize',headerH);
 })();
 </script>
@@ -53937,7 +53946,7 @@ html body .vbk-notice-names{margin-top:4px;font-size:11px;font-weight:800;line-h
 </style>
 <script id="vbkCarNoticeCleanupJs">
 (function(){function clean(){document.querySelectorAll('.vbk-thrown-chip,.vbk-drop-zone').forEach(function(e){e.remove()});}
-clean();setInterval(clean,900);})();
+clean();setInterval(clean,5000);})();
 </script>
 
 <style id="vbkCarLaneVisibleFix">
@@ -54021,143 +54030,8 @@ html body #vbkCarNoticeLane .vbk-notice-names{font-size:10.8px!important;line-he
 }
 </style>
 
-<style id="vbkPlayingCardsCss">
-/* ===== Playing-cards row below Stocks & Billing (Kadan / Hold / Stock Items) ===== */
-html body #vbkMiniDashboard{background:linear-gradient(150deg,rgba(5,18,24,.96),rgba(10,24,46,.96) 58%,rgba(30,22,6,.96))!important}
-html body #vbkMiniDashboard .vbk-mini-title{font-size:12.5px!important}
-html body #vbkMiniDashboard .vbk-mini-grid{grid-template-columns:repeat(3,1fr)!important;gap:14px!important;perspective:1100px!important;padding:4px 2px 2px!important}
-html body #vbkMiniDashboard .vbk-mini-card.vbk-play-card{
-  aspect-ratio:.74!important;min-height:196px!important;padding:0!important;overflow:visible!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important;
-  transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px))!important;transition:transform .25s ease!important;
-}
-html body #vbkMiniDashboard .vbk-mini-card.vbk-play-card::after{content:none!important}
-html body #vbkMiniDashboard .vbk-play-card:nth-child(1){--tilt:-4deg;--lift:5px;--suit:#e11d48;--suit2:#fb7185}
-html body #vbkMiniDashboard .vbk-play-card:nth-child(2){--tilt:0deg;--lift:-4px;--suit:#2563eb;--suit2:#38bdf8}
-html body #vbkMiniDashboard .vbk-play-card:nth-child(3){--tilt:4deg;--lift:5px;--suit:#059669;--suit2:#34d399}
-html body #vbkMiniDashboard .vbk-play-card:hover{transform:rotate(0deg) translateY(-9px) scale(1.035)!important;z-index:3}
-html body #vbkMiniDashboard .vbk-play-card:active{transform:rotate(0deg) translateY(-3px) scale(.98)!important}
-.vbk-play-inner{position:absolute;inset:0;transform-style:preserve-3d;animation:vbkPlayFlip 7.5s cubic-bezier(.4,.05,.25,1) infinite;will-change:transform}
-.vbk-play-card:nth-child(2) .vbk-play-inner{animation-delay:1.15s}
-.vbk-play-card:nth-child(3) .vbk-play-inner{animation-delay:2.3s}
-@keyframes vbkPlayFlip{
-  0%{transform:rotateY(-88deg) translateY(16px);opacity:0}
-  9%{transform:rotateY(0deg) translateY(0);opacity:1}
-  72%{transform:rotateY(0deg)}
-  82%{transform:rotateY(180deg)}
-  90%{transform:rotateY(180deg)}
-  100%{transform:rotateY(360deg)}
-}
-.vbk-play-face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
-  box-shadow:0 20px 30px -14px rgba(0,0,0,.88),inset 0 0 0 1px rgba(15,23,42,.14)}
-.vbk-play-front{
-  background:
-    radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--suit) 13%,transparent),transparent 58%),
-    linear-gradient(155deg,#ffffff 0%,#fffdf4 55%,#f1f5f9 100%);
-  border:2px solid color-mix(in srgb,var(--suit) 55%,#f5d076);
-  color:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:24px 8px 22px;text-align:center;
-}
-.vbk-play-front::before{content:"";position:absolute;inset:7px;border:1.5px solid color-mix(in srgb,var(--suit) 38%,transparent);border-radius:11px;pointer-events:none}
-.vbk-play-front::after{content:"";position:absolute;inset:-45%;background:linear-gradient(115deg,transparent 43%,rgba(255,255,255,.75) 50%,transparent 57%);transform:translateX(-60%);animation:vbkPlayShine 3.6s ease-in-out infinite;pointer-events:none}
-@keyframes vbkPlayShine{0%,55%{transform:translateX(-60%)}88%,100%{transform:translateX(60%)}}
-.vbk-play-corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:.92;font-weight:1000;color:var(--suit);font-size:19px;z-index:2}
-.vbk-play-corner small{font-size:16px}
-.vbk-play-corner.tl{top:8px;left:10px}
-.vbk-play-corner.br{bottom:8px;right:10px;transform:rotate(180deg)}
-.vbk-play-suit{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);font-size:104px;line-height:1;color:var(--suit);opacity:.14;pointer-events:none}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-ic{position:relative;z-index:1;width:46px!important;height:46px!important;font-size:25px!important;border-radius:50%!important;
-  background:linear-gradient(145deg,var(--suit2),var(--suit))!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 10px 18px -8px var(--suit)!important;margin:0 auto 3px!important}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-label{position:relative;z-index:1;color:var(--suit)!important;font-size:12px!important;letter-spacing:.1em!important}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-value{position:relative;z-index:1;color:#0f172a!important;font-size:29px!important;line-height:1.05!important;text-shadow:none!important}
-html body #vbkMiniDashboard .vbk-play-front .vbk-mini-sub{position:relative;z-index:1;color:#475569!important;font-size:10.5px!important;white-space:normal!important;line-height:1.25!important;max-width:94%}
-.vbk-play-back{transform:rotateY(180deg);border:2px solid #f5d076;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px 8px;
-  background:
-    repeating-linear-gradient(45deg,rgba(245,208,118,.20) 0 7px,transparent 7px 14px),
-    repeating-linear-gradient(-45deg,rgba(94,234,212,.16) 0 7px,transparent 7px 14px),
-    linear-gradient(155deg,#123524,#0b1e3a 58%,#3a2703)}
-.vbk-play-back::before{content:"";position:absolute;inset:7px;border:1.5px solid rgba(245,208,118,.75);border-radius:11px}
-.vbk-play-back .bk-suit{font-size:52px;line-height:1;color:#f5d076;text-shadow:0 0 22px rgba(245,208,118,.8)}
-.vbk-play-back .bk-name{font-weight:1000;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
-.vbk-play-back .bk-tap{font-size:10.5px;font-weight:900;color:#a7f3d0}
-@media(max-width:640px){
-  html body #vbkMiniDashboard{padding:13px 11px!important}
-  html body #vbkMiniDashboard .vbk-mini-grid{gap:8px!important}
-  html body #vbkMiniDashboard .vbk-mini-card.vbk-play-card{min-height:158px!important}
-  .vbk-play-suit{font-size:76px}
-  .vbk-play-corner{font-size:16px}.vbk-play-corner small{font-size:13px}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-ic{width:38px!important;height:38px!important;font-size:21px!important}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-value{font-size:22px!important}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-label{font-size:10.5px!important}
-  html body #vbkMiniDashboard .vbk-play-front .vbk-mini-sub{font-size:9.5px!important}
-  .vbk-play-back .bk-suit{font-size:40px}
-}
-@media(prefers-reduced-motion:reduce){
-  .vbk-play-inner,.vbk-play-front::after{animation:none!important}
-}
-</style>
-<script id="vbkLowStocksPlayingCardsJs">
-(function(){
-  var SUITS={kadan:{rank:'K',suit:'♥',name:'Kadan'},hold:{rank:'Q',suit:'♠',name:'Hold Bills'},items:{rank:'J',suit:'♣',name:'Stock Items'}};
-  function openLowStocks(){
-    if(typeof window.openAllStocksFullscreenModal==='function')window.openAllStocksFullscreenModal('stocks');
-    var apply=function(){
-      var f=document.getElementById('fsStockFilterV95'); if(f)f.value='low';
-      var so=document.getElementById('fsStockSortV95'); if(so)so.value='stockLow';
-      if(typeof window.renderFsAllStocksGrid==='function')window.renderFsAllStocksGrid();
-    };
-    requestAnimationFrame(apply);
-  }
-  function openAllStocksNormal(){
-    if(typeof window.openAllStocksFullscreenModal==='function')window.openAllStocksFullscreenModal('stocks');
-    var apply=function(){
-      var f=document.getElementById('fsStockFilterV95'); if(f)f.value='all';
-      var so=document.getElementById('fsStockSortV95'); if(so)so.value='nameAsc';
-      if(typeof window.renderFsAllStocksGrid==='function')window.renderFsAllStocksGrid();
-    };
-    requestAnimationFrame(apply);
-  }
-  window.vbkOpenLowStocksPage=openLowStocks;
-  window.vbkOpenAllStocksPage=openAllStocksNormal;
-  function wireStocksLaunch(){
-    var b=document.getElementById('vbkStocksBillingLaunch')||document.querySelector('.vbk-stocks-billing-launch');
-    if(!b)return;
-    if(b.getAttribute('data-stocks-normal-wired')!=='1'){
-      b.setAttribute('data-stocks-normal-wired','1');
-      b.removeAttribute('data-low-wired');
-      b.setAttribute('onclick',"window.vbkOpenAllStocksPage && window.vbkOpenAllStocksPage()");
-      b.title='Open Stocks & Billing';
-      b.setAttribute('aria-label','Open Stocks and Billing');
-    }
-    var pill=b.querySelector(':scope > span:last-child');
-    if(pill)pill.textContent='Open →';
-  }
-  function makePlayingCards(){
-    var d=document.getElementById('vbkMiniDashboard'); if(!d)return;
-    var title=d.querySelector('.vbk-mini-title');
-    if(title&&title.textContent.indexOf('Playing')<0)title.textContent='🃏 Shop Playing Cards';
-    d.querySelectorAll('.vbk-mini-card[data-act]').forEach(function(card){
-      var act=card.getAttribute('data-act'), meta=SUITS[act]; if(!meta)return;
-      if(card.classList.contains('vbk-play-card'))return;
-      var inner=document.createElement('span'); inner.className='vbk-play-inner';
-      var front=document.createElement('span'); front.className='vbk-play-face vbk-play-front';
-      var suit=document.createElement('span'); suit.className='vbk-play-suit'; suit.textContent=meta.suit;
-      var tl=document.createElement('span'); tl.className='vbk-play-corner tl'; tl.innerHTML=meta.rank+'<small>'+meta.suit+'</small>';
-      var br=document.createElement('span'); br.className='vbk-play-corner br'; br.innerHTML=meta.rank+'<small>'+meta.suit+'</small>';
-      front.appendChild(suit); front.appendChild(tl); front.appendChild(br);
-      while(card.firstChild)front.appendChild(card.firstChild);
-      var back=document.createElement('span'); back.className='vbk-play-face vbk-play-back';
-      back.innerHTML='<span class="bk-suit">'+meta.suit+'</span><span class="bk-name">'+meta.name+'</span><span class="bk-tap">Tap to open →</span>';
-      inner.appendChild(front); inner.appendChild(back);
-      card.appendChild(inner);
-      card.classList.add('vbk-play-card');
-      card.setAttribute('aria-label','Open '+meta.name);
-    });
-  }
-  function ensure(){wireStocksLaunch();makePlayingCards();}
-  function init(){ensure();setInterval(ensure,1500);}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
+<!-- Shop Playing Cards removed -->
+<!-- Shop Playing Cards JS removed -->
 
 <style id="vbkPremiumTrainFinal">
 /* Premium cinematic loading train — final override */
@@ -57054,7 +56928,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   } else {
     v4Tick(); setTimeout(showAppLock, 2600);
   }
-  setInterval(v4Tick, 1300);
+  setInterval(v4Tick, 6000);
 })();
 </script>
 <!-- VBK_V4_SUITE_END -->
@@ -57390,7 +57264,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', v5Tick);
   else v5Tick();
-  setInterval(v5Tick, 800);
+  setInterval(v5Tick, 5000);
 })();
 </script>
 <!-- VBK_V5_PATCH_END -->
@@ -58149,7 +58023,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 
     var host = document.querySelector('#vbkCarNoticeLane .v4-tow-host');
     var tr = document.querySelector('#vbkCarNoticeLane .v4-tow-track');
-    if (host && tr) {
+    if (host && tr && host.offsetParent !== null) {
       var hw = host.clientWidth || 340;
       var tw = tr.offsetWidth || 300;
       if (carX === null) carX = 24; // start cleanly visible on screen!
@@ -59137,7 +59011,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   } else {
     decorateLogin(); runV9Intro();
   }
-  setInterval(decorateLogin, 1500);
+  setInterval(decorateLogin, 6000);
 })();
 </script>
 <!-- VBK_V9_INTRO_LOGIN_END -->
@@ -59430,7 +59304,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', polishBwLogin);
   else polishBwLogin();
-  setInterval(polishBwLogin, 700);
+  setInterval(polishBwLogin, 5000);
 })();
 </script>
 <!-- VBK_V10_BW_END -->
@@ -59925,6 +59799,1171 @@ window.vbkCreateLiveMic = function (o) {
     return { start, stop, pause: () => { paused = true; queue = []; }, resume: () => { paused = false; pending = 0; reopen(); }, isRunning: () => on, isLive: true, setLang: (l) => { if (l !== o.langHint) { o.langHint = l; if (on) connect(); } } };
 };
 </script>
+<style id="vsmartV2SuiteCss">
+  /* ========================================================================
+     VSMART STORE V2 CLEAN SUITE — ZERO BLINK, ZERO OVERFLOW, 3D POLISH
+     ======================================================================== */
+  html, body { margin: 0 !important; max-width: 100% !important; overflow-x: clip !important; }
+  html body button, html body a { touch-action: manipulation; }
+
+  /* 1. LOGIN SCREEN: high-contrast inputs + smooth shrink-to-spinner + shake */
+  html body #loginIdInput,
+  html body #loginPassInput {
+    background: rgba(15,23,42,.96) !important;
+    border: 1.5px solid rgba(148,163,184,.58) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  html body #loginIdInput::placeholder,
+  html body #loginPassInput::placeholder { color: #cbd5e1 !important; opacity: .78 !important; }
+  html body #loginIdInput:focus,
+  html body #loginPassInput:focus {
+    border-color: #f5d076 !important;
+    box-shadow: 0 0 0 3px rgba(245,208,118,.26) !important;
+    outline: none !important;
+  }
+  html body #btnMainLoginSubmit {
+    transition: width .28s cubic-bezier(.22,1,.36,1), border-radius .28s ease, transform .18s ease !important;
+  }
+  html body #btnMainLoginSubmit.is-loading {
+    width: 48px !important; min-width: 48px !important; max-width: 48px !important;
+    border-radius: 9999px !important; padding: 0 !important; margin: 0 auto !important;
+  }
+  @keyframes v2Shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+  html body #btnMainLoginSubmit.v2-shake { animation: v2Shake .38s ease !important; }
+  .vbk-btn-spinner {
+    display: inline-block; width: 20px; height: 20px; border-radius: 9999px;
+    border: 3px solid rgba(5,6,9,.22); border-top-color: #050609;
+    animation: v2Spin .7s linear infinite;
+  }
+  @keyframes v2Spin { to { transform: rotate(360deg); } }
+
+  /* 2. TOP BAR & FLOATING CLUTTER CLEANUP */
+  /* Hide floating hex V menu + Chat/Check AI submenu */
+  #vbkUnifiedAssistant, #vbkAssistantMenu, #vbkFloatingVLauncher,
+  /* Hide redundant left 3-lines hub btn, right separate settings btn & 3D toggle */
+  header button[onclick="openLeftHubDrawer()"],
+  header button[onclick="openProfileDrawer()"]:not(#v2LogoDrawerBtn),
+  .v4-anim-wrap, .v4-anim-pill, .v4-anim-gear,
+  #v4MainAnimWrap, #v4LoginAnimWrap, #vbk3dInfoBackdrop,
+  #v7AnimModal, #v8LvlModal, #v4SelectiveModal, #vbkMotionControlCard,
+  /* Hide side drawer unwanted tiles: Rewards, Daily Tasks, Calculator, Calendar */
+  #advTile_calc, #advTile_calendar, #advTile_watch_earn, #advTile_refer_store,
+  [data-tile="rewards"], [data-tile="daily_tasks"] {
+    display: none !important; visibility: hidden !important; pointer-events: none !important;
+  }
+  /* 4-tab balanced navigation bar (Simple | Advance | Customer Book | VTeam) */
+  html body #modeToggleTrack {
+    display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important; width: 100% !important; max-width: 680px !important;
+    padding: 4px !important; border-radius: 16px !important;
+    background: rgba(9,13,26,.94) !important; border: 1px solid rgba(245,208,118,.28) !important;
+    overflow: hidden !important;
+  }
+  html body #modeToggleThumb { display: none !important; }
+  html body #modeToggleTrack > button {
+    padding: 8px 4px !important; border-radius: 12px !important; font-size: clamp(10px, 2.6vw, 12px) !important;
+    font-weight: 800 !important; color: #cbd5e1 !important; white-space: nowrap !important;
+    overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important;
+    transition: background .2s ease, color .2s ease, transform .15s ease !important;
+  }
+  html body #modeToggleTrack > button.v2-nav-active {
+    background: linear-gradient(135deg,#fff4cc,#f5d076,#d4af37) !important;
+    color: #050609 !important; font-weight: 900 !important;
+    box-shadow: 0 6px 18px -6px rgba(245,208,118,.65) !important;
+  }
+  /* Hide top-bar header right clutter overflow on 360px phone */
+  header #hdrCheckAiBtn span:last-child { display: none; }
+  @media (min-width: 480px) { header #hdrCheckAiBtn span:last-child { display: inline; } }
+
+  /* 3. SIMPLE TAB STOCKS OVERLAP FIX (B2B/V2B Market cleanly below stocks!) */
+  #simSec_stocks_ai #simpleAllStocksList {
+    position: relative !important; z-index: 2 !important;
+    max-height: 56vh !important; overflow-y: auto !important; padding-bottom: 8px !important;
+  }
+  #simSec_stocks_ai #simB2bComparePanel {
+    position: relative !important; z-index: 1 !important; clear: both !important;
+    margin-top: 16px !important;
+  }
+
+  /* 4. SIMPLIFIED BILL CARD (Hide inline payment buttons; show Total + Go to Bill!) */
+  #vbkMainBillCartCard .grid.grid-cols-4.gap-2:has(button[onclick^="checkoutBill"]) {
+    display: none !important;
+  }
+  .v2-gtb-btn {
+    width: 100%; height: 48px; border-radius: 14px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg,#059669,#10b981,#34d399); color: #052e16;
+    font-size: 14.5px; font-weight: 900; letter-spacing: .01em;
+    box-shadow: 0 12px 26px -10px rgba(16,185,129,.7);
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .v2-gtb-btn:active { transform: scale(.97); }
+  .v2-rate-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 10px; border: 1px solid rgba(245,208,118,.4);
+    background: rgba(15,23,42,.92); color: #fde68a; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+
+  /* 5. GOLDEN GLOW ON ACTIVE BILL CARDS + 3D PERSPECTIVE ANIMATIONS */
+  @keyframes v2GoldGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(245,208,118,.35), 0 6px 18px -8px rgba(245,208,118,.42); }
+    50% { box-shadow: 0 0 0 1.5px rgba(254,240,138,.7), 0 10px 24px -6px rgba(245,208,118,.68); }
+  }
+  .v2-bill-glow {
+    animation: v2GoldGlow 3.2s ease-in-out infinite !important;
+    border-color: rgba(245,208,118,.5) !important;
+  }
+  @keyframes v2Card3DIn {
+    from { opacity: 0; transform: perspective(900px) rotateX(8deg) translateY(14px) scale(.97); }
+    to { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0) scale(1); }
+  }
+  .v2-3d-card {
+    animation: v2Card3DIn .36s cubic-bezier(.16,1,.3,1) both;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    transform-style: preserve-3d;
+  }
+  @media (hover: hover) {
+    .v2-3d-card:hover { transform: perspective(900px) translateY(-3px) rotateX(2deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v2-bill-glow, .v2-3d-card { animation: none !important; transition: none !important; }
+  }
+
+  /* 6. UNIFIED V2 UI PRIMITIVES (Responsive 360px -> 1920px, zero overflow) */
+  .v2-panel {
+    margin: 0 auto 14px; padding: 14px; border-radius: 20px; width: 100%; max-width: 1120px;
+    background: linear-gradient(155deg, rgba(13,19,38,.96), rgba(9,13,24,.98));
+    border: 1px solid rgba(245,208,118,.28); color: #f8fafc; box-sizing: border-box;
+    box-shadow: 0 20px 44px -18px rgba(0,0,0,.78);
+  }
+  .v2-section-shell { padding: 12px 12px 92px; max-width: 1160px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+  .v2-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .v2-tab {
+    padding: 8px 13px; border-radius: 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    background: rgba(255,255,255,.06); color: #cbd5e1; border: 1px solid rgba(148,163,184,.22);
+    transition: all .18s ease;
+  }
+  .v2-tab.active { background: linear-gradient(135deg,#6366f1,#0ea5e9); color: #fff; border-color: rgba(165,180,252,.55); }
+  .v2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; }
+  .v2-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .v2-card {
+    padding: 12px; border-radius: 14px; background: rgba(2,6,23,.68);
+    border: 1px solid rgba(148,163,184,.2); color: #e2e8f0; box-sizing: border-box;
+  }
+  .v2-kpi-val { font-size: 20px; font-weight: 900; color: #fff; margin-top: 3px; }
+  .v2-kpi-lbl { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+  .v2-input {
+    width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 11px;
+    background: rgba(2,6,23,.82); border: 1px solid rgba(148,163,184,.34); color: #f8fafc;
+    font-size: 12.5px; font-weight: 600; outline: none;
+  }
+  .v2-input:focus { border-color: #f5d076; box-shadow: 0 0 0 2px rgba(245,208,118,.22); }
+  .v2-btn {
+    padding: 8px 13px; border-radius: 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    border: 1px solid rgba(148,163,184,.25); background: rgba(99,102,241,.24); color: #e0e7ff;
+  }
+  .v2-btn-gold { background: linear-gradient(135deg,#fff4cc,#f5d076,#d4af37); color: #050609; border: 0; font-weight: 900; }
+  .v2-btn-ok { background: linear-gradient(135deg,#059669,#10b981); color: #fff; border: 0; }
+  .v2-btn-bad { background: linear-gradient(135deg,#be123c,#e11d48); color: #fff; border: 0; }
+  .v2-btn-sm { padding: 5px 9px; font-size: 10.5px; border-radius: 8px; }
+  .v2-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .v2-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+  .v2-badge-green { background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .v2-badge-amber { background: rgba(217,119,6,.22); color: #fde68a; border: 1px solid rgba(251,191,36,.4); }
+  .v2-badge-red { background: rgba(225,29,72,.22); color: #fda4af; border: 1px solid rgba(251,113,133,.4); }
+  .v2-bar-track { height: 7px; border-radius: 999px; background: rgba(148,163,184,.16); overflow: hidden; margin-top: 5px; }
+  .v2-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg,#6366f1,#10b981,#f5d076); }
+  /* Modals */
+  .v2-modal-bg {
+    position: fixed; inset: 0; z-index: 99990; background: rgba(2,6,23,.8);
+    backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .v2-modal-bg.hidden { display: none !important; }
+  .v2-modal-sheet {
+    width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; border-radius: 22px;
+    background: #0d1326; color: #f8fafc; border: 1px solid rgba(245,208,118,.38); padding: 18px;
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,.85); animation: v2Card3DIn .28s cubic-bezier(.16,1,.3,1) both;
+  }
+  .v2-receipt-sheet {
+    width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; border-radius: 20px;
+    background: #fff; color: #0f172a; padding: 18px;
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,.8); animation: v2Card3DIn .28s cubic-bezier(.16,1,.3,1) both;
+  }
+  /* Distinct Role Workspace Themes */
+  #v2RoleShell { position: fixed; inset: 0; z-index: 99900; overflow-y: auto; display: none; }
+  #v2RoleShell.open { display: block; }
+  #v2RoleShell.role-cashier { background: radial-gradient(circle at top right, #083344, #020617 70%); }
+  #v2RoleShell.role-cashier_manager { background: radial-gradient(circle at top right, #451a03, #090d16 70%); }
+  #v2RoleShell.role-stock_updater { background: radial-gradient(circle at top right, #064e3b, #020617 70%); }
+  /* Side Drawer Multi-Branch lock pill */
+  #advTile_branches { position: relative; }
+  .v2-lock-tag {
+    position: absolute; top: 4px; right: 4px; font-size: 9px; font-weight: 900;
+    padding: 1px 5px; border-radius: 6px; background: rgba(245,158,11,.22); color: #fde68a; border: 1px solid rgba(251,191,36,.45);
+  }
+  @media print { .v2-no-print { display: none !important; } }
+</style>
+<script id="vsmartV2SuiteJs">
+(function () {
+  'use strict';
+
+  var K_SEQ_RESET  = 'vbk_seq_reset_v26_done';
+  var K_SEQ_NUM    = 'vbk_seq_bill_counter_v26';
+  var K_CUSTOMERS  = 'vbk_v2_customers_v1';
+  var K_LOYALTY    = 'vbk_v2_loyalty_rules_v1';
+  var K_VTEAM_MEM  = 'vbk_v2_team_members_v1';
+  var K_VTEAM_SESS = 'vbk_v2_team_session_v1';
+  var K_BATCHES    = 'vbk_v2_batches_v1';
+  var K_STOCK_LOG  = 'vbk_v2_stock_logs_v1';
+  var K_RATE       = 'vbk_v2_rate_tier';
+  var K_BRANCHES   = 'vbk_v2_branches_v1';
+
+  var RATES = [
+    { key: 'normal', label: 'Normal' },
+    { key: 'dealer', label: 'Dealer' },
+    { key: 'wholesale', label: 'Wholesale' },
+    { key: 'agent', label: 'Agent' },
+    { key: 'vic', label: 'VIC' }
+  ];
+
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function num(v, d) { var n = Number(v); return Number.isFinite(n) ? n : (d == null ? 0 : d); }
+  function money(n) { var v = Math.round(num(n, 0)); return (v < 0 ? '-₹' : '₹') + Math.abs(v).toLocaleString('en-IN'); }
+  function getUser() { try { if (typeof currentUser !== 'undefined' && currentUser) return currentUser; } catch (_) {} return window.currentUser || null; }
+  function uid() { var u = getUser(); return String((u && (u.supabaseUserId || u.uniqueId || u.id)) || 'default'); }
+  function readJson(k, fb) { try { var v = JSON.parse(localStorage.getItem(k + ':' + uid()) || 'null'); return v != null ? v : fb; } catch (_) { return fb; } }
+  function writeJson(k, val) { try { localStorage.setItem(k + ':' + uid(), JSON.stringify(val)); } catch (_) {} }
+  function saveUserSafe() { try { if (typeof window.saveUser === 'function') window.saveUser(); } catch (_) {} }
+  function toast(msg, bad) {
+    var el = document.getElementById('v2Toast');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'v2Toast';
+      el.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:14px;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 18px 36px -12px rgba(0,0,0,.8);pointer-events:none;transition:opacity .2s ease;max-width:92vw;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.background = bad ? '#be123c' : '#065f46'; el.style.opacity = '1';
+    clearTimeout(el._t); el._t = setTimeout(function () { el.style.opacity = '0'; }, 2400);
+  }
+  function fmtTime(iso) {
+    if (!iso) return '-';
+    try { var d = new Date(iso); return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); }
+    catch (_) { return String(iso).slice(0, 16); }
+  }
+  function rateOfProduct(p, tier) {
+    if (!p) return 0;
+    var normal = num(p.normal_price != null ? p.normal_price : (p.sell != null ? p.sell : p.price), 0);
+    if (tier === 'dealer') return num(p.dealer_price || p.dealerRate, 0) || normal;
+    if (tier === 'wholesale') return num(p.wholesale_price || p.wholesaleRate, 0) || normal;
+    if (tier === 'agent') return num(p.agent_price || p.agentRate, 0) || normal;
+    if (tier === 'vic') return num(p.vic_price || p.vicRate, 0) || normal;
+    return normal;
+  }
+  function getActiveRate() { return localStorage.getItem(K_RATE) || 'normal'; }
+  function setActiveRate(tier) {
+    tier = RATES.some(function (r) { return r.key === tier; }) ? tier : 'normal';
+    localStorage.setItem(K_RATE, tier);
+    var u = getUser();
+    if (u && Array.isArray(u.cart) && Array.isArray(u.products)) {
+      u.cart.forEach(function (ci) {
+        var p = u.products.find(function (x) { return String(x.id) === String(ci.productId || ci.id); });
+        if (p && !ci.isOverridePrice) { var pr = rateOfProduct(p, tier); ci.price = pr; ci.sell = pr; }
+      });
+      saveUserSafe();
+      try { if (typeof window.renderCart === 'function') window.renderCart(); } catch (_) {}
+    }
+    document.querySelectorAll('.v2-rate-sel').forEach(function (el) { el.value = tier; });
+    toast('Rate set: ' + tier.toUpperCase());
+  }
+  window.v2SetRate = setActiveRate;
+
+  // =========================================================================
+  // 1. LOGIN INLINE 'INCORRECT' ERROR & SMOOTH BUTTON RESTORE
+  // =========================================================================
+  window.v2ShowLoginIncorrect = function (msg) {
+    var btn = document.getElementById('btnMainLoginSubmit');
+    var err = document.getElementById('v2LoginErrorBanner');
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('is-loading');
+      btn.removeAttribute('aria-busy');
+      btn.innerHTML = '<span>Login</span>';
+      btn.classList.remove('v2-shake'); void btn.offsetWidth; btn.classList.add('v2-shake');
+    }
+    if (err) { err.textContent = msg || 'Incorrect'; err.classList.remove('hidden'); }
+  };
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.id === 'loginIdInput' || e.target.id === 'loginPassInput')) {
+      document.getElementById('v2LoginErrorBanner')?.classList.add('hidden');
+    }
+  });
+
+  // =========================================================================
+  // 2. ONE-TIME RESET & STRICT SEQUENTIAL BILL NUMBERING (Bill 1, Bill 2...)
+  // =========================================================================
+  function ensureSeqResetOnce() {
+    var u = getUser();
+    if (!u) return;
+    if (!localStorage.getItem(K_SEQ_RESET + ':' + uid())) {
+      u.sales = [];
+      localStorage.setItem(K_SEQ_RESET + ':' + uid(), '1');
+      localStorage.setItem(K_SEQ_NUM + ':' + uid(), '0');
+      saveUserSafe();
+    }
+  }
+  function nextSeqBillId() {
+    var cur = parseInt(localStorage.getItem(K_SEQ_NUM + ':' + uid()) || '0', 10) || 0;
+    var next = cur + 1;
+    localStorage.setItem(K_SEQ_NUM + ':' + uid(), String(next));
+    return 'Bill ' + next;
+  }
+
+  // =========================================================================
+  // 3. DUPLICATE PRODUCT CONSOLIDATION (KEEP BATCH TRACEABILITY!)
+  // =========================================================================
+  window.v2ConsolidateDuplicateProducts = function () {
+    var u = getUser();
+    if (!u || !Array.isArray(u.products) || u.products.length < 2) return 0;
+    var map = new Map();
+    var merged = 0;
+    var out = [];
+    u.products.forEach(function (p) {
+      if (!p || !p.name) return;
+      var k = String(p.name).trim().toLowerCase().replace(/s+/g, ' ') + '|' + String(p.unit || 'pc').trim().toLowerCase();
+      if (!map.has(k)) {
+        var copy = Object.assign({}, p);
+        copy._batches = Array.isArray(p._batches) ? p._batches.slice() : [{ id: p.id, stock: num(p.stock, 0), ts: p.updatedAt || Date.now() }];
+        map.set(k, copy);
+        out.push(copy);
+      } else {
+        var master = map.get(k);
+        master.stock = Number((num(master.stock, 0) + num(p.stock, 0)).toFixed(3));
+        master._batches.push({ id: p.id, stock: num(p.stock, 0), ts: p.updatedAt || Date.now() });
+        if (!master.image && p.image) master.image = p.image;
+        if (!master.barcode && p.barcode) master.barcode = p.barcode;
+        merged++;
+      }
+    });
+    if (merged > 0) {
+      u.products = out;
+      saveUserSafe();
+      try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
+      try { if (typeof window.renderSimpleAllStocks === 'function') window.renderSimpleAllStocks(); } catch (_) {}
+    }
+    return merged;
+  };
+
+  // =========================================================================
+  // 4. CUSTOMER BOOK & AUTOMATED LOYALTY COINS (READ-ONLY BALANCE!)
+  // =========================================================================
+  function getLoyaltyRules() {
+    return readJson(K_LOYALTY, { spend_per_coin: 10, coins_for_rupee: 150, rupee_value: 50 });
+  }
+  function saveLoyaltyRules(r) { writeJson(K_LOYALTY, r); }
+  function getCustomers() { return readJson(K_CUSTOMERS, []); }
+  function saveCustomers(arr) { writeJson(K_CUSTOMERS, arr); }
+  function coinsToDiscount(coins) {
+    var r = getLoyaltyRules();
+    var c = Math.max(0, Math.floor(num(coins, 0)));
+    var unitCoins = Math.max(1, num(r.coins_for_rupee, 150));
+    var unitRs = Math.max(0, num(r.rupee_value, 50));
+    return Math.round((c / unitCoins) * unitRs * 100) / 100;
+  }
+  function billToEarnedCoins(total) {
+    var r = getLoyaltyRules();
+    var sp = Math.max(1, num(r.spend_per_coin, 10));
+    return Math.floor(Math.max(0, num(total, 0)) / sp);
+  }
+
+  // =========================================================================
+  // 5. MULTI-BRANCH SUPABASE-GATED SWITCHER (LOCKED BY DEFAULT!)
+  // =========================================================================
+  var branchState = { enabled: false, branches: [], active: 'Branch 1' };
+  function decorMultiBranchTile() {
+    var tile = document.getElementById('advTile_branches');
+    if (!tile) return;
+    var oldTag = tile.querySelector('.v2-lock-tag');
+    if (!branchState.enabled) {
+      if (!oldTag) {
+        var tag = document.createElement('span'); tag.className = 'v2-lock-tag'; tag.textContent = '🔒 Locked';
+        tile.appendChild(tag);
+      }
+      tile.onclick = function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        toast('Multi-Branch requires Supabase admin approval.', true);
+      };
+    } else {
+      if (oldTag) oldTag.remove();
+      tile.onclick = function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        openBranchSwitcherModal();
+      };
+    }
+  }
+  function openBranchSwitcherModal() {
+    var m = ensureModal('v2BranchModal', 'v2-modal-sheet');
+    var list = branchState.branches.length ? branchState.branches : [{ branch_code: 'B1', branch_name: 'Branch 1' }, { branch_code: 'B2', branch_name: 'Branch 2' }];
+    m.querySelector('.v2-modal-sheet').innerHTML =
+      '<div class="v2-row" style="margin-bottom:10px"><b style="font-size:15px;color:#fde68a">🏬 Multi-Branch Switcher</b><button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button></div>' +
+      '<div style="display:grid;gap:8px">' + list.map(function (b) {
+        var active = branchState.active === b.branch_name;
+        return '<button type="button" class="v2-card v2-row" data-pick-branch="' + esc(b.branch_name) + '" style="width:100%;text-align:left;cursor:pointer;border-color:' + (active ? '#10b981' : 'rgba(148,163,184,.25)') + '"><b>' + esc(b.branch_name) + '</b><span class="v2-badge ' + (active ? 'v2-badge-green' : 'v2-badge-amber') + '">' + (active ? 'Active' : 'Switch') + '</span></button>';
+      }).join('') + '</div>';
+    m.onclick = function (ev) {
+      if (ev.target === m || ev.target.closest('[data-m-close]')) { m.classList.add('hidden'); return; }
+      var pb = ev.target.closest('[data-pick-branch]');
+      if (pb) { branchState.active = pb.getAttribute('data-pick-branch'); m.classList.add('hidden'); toast('Switched to ' + branchState.active); }
+    };
+    m.classList.remove('hidden');
+  }
+  async function checkMultiBranchAccess() {
+    try {
+      var c = window.supabaseClient || (window.vbkSupabaseSync && await window.vbkSupabaseSync.getClient());
+      if (c && typeof c.rpc === 'function') {
+        var r = await c.rpc('vbk_get_branch_access');
+        if (r && r.data && r.data.ok) {
+          branchState.enabled = Boolean(r.data.enabled);
+          branchState.branches = Array.isArray(r.data.branches) ? r.data.branches : [];
+        }
+      }
+    } catch (_) {}
+    decorMultiBranchTile();
+  }
+
+  // =========================================================================
+  // 6. SIMPLIFIED BILL CARD + 'GO TO BILL' + PARTIAL COIN REDEMPTION
+  // =========================================================================
+  var gtbState = { mode: 'Cash', customerId: null, redeemCoins: 0, paid: false, lastSale: null, busy: false };
+
+  function ensureModal(id, sheetCls) {
+    var m = document.getElementById(id);
+    if (!m) {
+      m = document.createElement('div'); m.id = id; m.className = 'v2-modal-bg hidden';
+      m.innerHTML = '<div class="' + (sheetCls || 'v2-modal-sheet') + '"></div>';
+      document.body.appendChild(m);
+    }
+    return m;
+  }
+
+  function injectCartGoToBillBar() {
+    var card = document.getElementById('vbkMainBillCartCard');
+    if (!card || document.getElementById('v2CartGtbWrap')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'v2CartGtbWrap';
+    wrap.style.cssText = 'display:grid;gap:8px;margin-top:6px;';
+    wrap.innerHTML =
+      '<div class="v2-row">' +
+        '<label style="font-size:11px;font-weight:800;color:#cbd5e1;display:flex;align-items:center;gap:6px">Rate ' +
+          '<select class="v2-rate-btn v2-rate-sel" onchange="window.v2SetRate(this.value)">' +
+            RATES.map(function (r) { return '<option value="' + r.key + '"' + (getActiveRate() === r.key ? ' selected' : '') + '>' + r.label + '</option>'; }).join('') +
+          '</select>' +
+        '</label>' +
+      '</div>' +
+      '<button type="button" id="v2MainGoToBillBtn" class="v2-gtb-btn" onclick="window.v2OpenGoToBill()">Go to Bill →</button>';
+    card.appendChild(wrap);
+  }
+
+  function cartItems() { var u = getUser(); return (u && Array.isArray(u.cart)) ? u.cart : []; }
+  function cartSubtotal() {
+    return cartItems().reduce(function (sum, it) {
+      var q = num(it.qty != null ? it.qty : 1, 1);
+      var p = num(it.price != null ? it.price : it.sell, 0);
+      return sum + (it.customSubtotal != null ? num(it.customSubtotal, 0) : q * p);
+    }, 0);
+  }
+
+  window.v2OpenGoToBill = function () {
+    gtbState.paid = false; gtbState.redeemCoins = 0; gtbState.lastSale = null; gtbState.customerId = null;
+    renderGoToBillModal();
+  };
+
+  function renderGoToBillModal() {
+    var m = ensureModal('v2GoToBillModal', 'v2-modal-sheet');
+    var sh = m.querySelector('.v2-modal-sheet');
+    var items = cartItems();
+    var sub = cartSubtotal();
+    var cust = gtbState.customerId ? getCustomers().find(function (c) { return String(c.id) === String(gtbState.customerId); }) : null;
+    var maxRedeem = cust ? Math.max(0, Math.floor(num(cust.coins_balance, 0))) : 0;
+    var redeem = Math.min(maxRedeem, Math.max(0, Math.floor(num(gtbState.redeemCoins, 0))));
+    gtbState.redeemCoins = redeem;
+    var disc = Math.min(sub, coinsToDiscount(redeem));
+    var grand = Math.max(0, sub - disc);
+    var earned = billToEarnedCoins(grand);
+
+    if (gtbState.paid && gtbState.lastSale) {
+      sh.innerHTML =
+        '<div style="text-align:center;padding:10px 0">' +
+          '<div style="font-size:44px">✅</div>' +
+          '<h3 style="margin:4px 0;font-size:18px;font-weight:900;color:#6ee7b7">' + esc(gtbState.lastSale.id) + ' PAID!</h3>' +
+          '<div style="font-size:13px;color:#cbd5e1">' + money(gtbState.lastSale.total) + ' (' + esc(gtbState.lastSale.mode) + ')' + (gtbState.lastSale.coins_earned ? ' · +' + gtbState.lastSale.coins_earned + ' coins earned' : '') + '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">' +
+            '<button type="button" class="v2-btn v2-btn-gold" data-gtb-act="receipt">🧾 Bill</button>' +
+            '<button type="button" class="v2-btn v2-btn-ok" data-gtb-act="wa">💬 WA</button>' +
+            '<button type="button" class="v2-btn" data-gtb-act="share">📤 Share</button>' +
+          '</div>' +
+          '<button type="button" class="v2-btn" style="width:100%;margin-top:10px" data-m-close="1">✓ Done / New Bill</button>' +
+        '</div>';
+    } else {
+      sh.innerHTML =
+        '<div class="v2-row" style="margin-bottom:10px">' +
+          '<b style="font-size:15px;color:#fde68a">🧾 Go to Bill</b>' +
+          '<div style="display:flex;gap:6px;align-items:center">' +
+            '<select class="v2-rate-btn v2-rate-sel" data-gtb-rate="1">' +
+              RATES.map(function (r) { return '<option value="' + r.key + '"' + (getActiveRate() === r.key ? ' selected' : '') + '>Select Rate: ' + r.label + '</option>'; }).join('') +
+            '</select>' +
+            '<button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:grid;gap:5px;max-height:170px;overflow-y:auto;margin-bottom:10px">' +
+          (items.map(function (it) {
+            var q = num(it.qty != null ? it.qty : 1, 1);
+            var p = num(it.price != null ? it.price : it.sell, 0);
+            return '<div class="v2-card v2-row" style="padding:8px 10px;font-size:12px"><span><b>' + esc(it.name || 'Item') + '</b> × ' + q + '</span><b>' + money(it.customSubtotal != null ? it.customSubtotal : q * p) + '</b></div>';
+          }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">Cart is empty. Add items first.</div>') +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
+          '<button type="button" class="v2-btn" data-gtb-act="edit">✏️ Edit Bill</button>' +
+          '<button type="button" class="v2-btn v2-btn-gold" data-gtb-act="cust">👥 Customer Book</button>' +
+        '</div>' +
+        (cust ? '<div class="v2-card" style="margin-bottom:10px;border-color:rgba(16,185,129,.45)">' +
+          '<div class="v2-row" style="font-size:12px"><b>👤 ' + esc(cust.name) + ' (' + esc(cust.phone) + ')</b><span class="v2-badge v2-badge-amber">Coins: ' + maxRedeem + '</span></div>' +
+          '<div class="v2-row" style="margin-top:6px;font-size:11.5px">' +
+            '<span>Redeem points (max ' + maxRedeem + '):</span>' +
+            '<input id="v2RedeemCoinsInp" type="number" min="0" max="' + maxRedeem + '" value="' + redeem + '" class="v2-input" style="width:92px;padding:5px 8px" />' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:#6ee7b7;margin-top:4px">Discount: ' + money(disc) + ' · Remaining: ' + (maxRedeem - redeem) + ' coins · Earn: +' + earned + '</div>' +
+        '</div>' : '') +
+        '<div class="v2-card v2-row" style="margin-bottom:10px"><span style="font-size:12px;color:#94a3b8">Total Payable</span><b style="font-size:22px;color:#6ee7b7">' + money(grand) + '</b></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">' +
+          ['Cash','UPI','Card','Kadan'].map(function (pm) {
+            return '<button type="button" class="v2-tab ' + (gtbState.mode === pm ? 'active' : '') + '" style="text-align:center;padding:8px 4px" data-gtb-mode="' + pm + '">' + pm + '</button>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="v2-gtb-btn" data-gtb-act="pay">✓ Paid (' + esc(gtbState.mode) + ' · ' + money(grand) + ')</button>';
+    }
+
+    m.onclick = function (ev) {
+      if (ev.target === m || ev.target.closest('[data-m-close]')) { m.classList.add('hidden'); return; }
+      var modeBtn = ev.target.closest('[data-gtb-mode]');
+      if (modeBtn) { gtbState.mode = modeBtn.getAttribute('data-gtb-mode'); renderGoToBillModal(); return; }
+      var actBtn = ev.target.closest('[data-gtb-act]');
+      if (!actBtn) return;
+      var act = actBtn.getAttribute('data-gtb-act');
+      if (act === 'edit') { m.classList.add('hidden'); document.getElementById('vbkMainBillCartCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else if (act === 'cust') { openCustomerLookupModal(function (c) { gtbState.customerId = c.id; gtbState.redeemCoins = 0; renderGoToBillModal(); }); }
+      else if (act === 'pay') { confirmGoToBillPaid(); }
+      else if (act === 'receipt' && gtbState.lastSale) { window.v2OpenDigitalBill(gtbState.lastSale.id); }
+      else if (act === 'wa' && gtbState.lastSale) { window.open('https://wa.me/?text=' + encodeURIComponent(billTextOf(gtbState.lastSale)), '_blank'); }
+      else if (act === 'share' && gtbState.lastSale) { var t = billTextOf(gtbState.lastSale); if (navigator.share) navigator.share({ title: gtbState.lastSale.id, text: t }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Copied!'); }); }
+    };
+    var selRate = sh.querySelector('[data-gtb-rate]');
+    if (selRate) selRate.onchange = function () { setActiveRate(selRate.value); renderGoToBillModal(); };
+    var redInp = sh.querySelector('#v2RedeemCoinsInp');
+    if (redInp) redInp.oninput = function () { gtbState.redeemCoins = Math.max(0, Math.min(maxRedeem, Math.floor(num(redInp.value, 0)))); renderGoToBillModal(); };
+    m.classList.remove('hidden');
+  }
+
+  function confirmGoToBillPaid() {
+    if (gtbState.busy) return;
+    var items = cartItems();
+    if (!items.length) { toast('Cart is empty', true); return; }
+    var u = getUser();
+    // Hard stock limit guard
+    for (var i = 0; i < items.length; i++) {
+      var ci = items[i];
+      var p = (u.products || []).find(function (x) { return String(x.id) === String(ci.productId || ci.id); });
+      var req = num(ci.qty != null ? ci.qty : 1, 1);
+      if (p && req > num(p.stock, 0)) {
+        alert('Insufficient stock for "' + (p.name || 'Item') + '"! Available: ' + num(p.stock, 0) + ', Requested: ' + req);
+        return;
+      }
+    }
+    gtbState.busy = true;
+    setTimeout(function () { gtbState.busy = false; }, 1000);
+
+    ensureSeqResetOnce();
+    var sub = cartSubtotal();
+    var custs = getCustomers();
+    var cust = gtbState.customerId ? custs.find(function (c) { return String(c.id) === String(gtbState.customerId); }) : null;
+    var redeem = cust ? Math.min(num(cust.coins_balance, 0), Math.max(0, Math.floor(num(gtbState.redeemCoins, 0)))) : 0;
+    var disc = Math.min(sub, coinsToDiscount(redeem));
+    var grand = Math.max(0, Math.round(sub - disc));
+    var earned = cust ? billToEarnedCoins(grand) : 0;
+    var teamSess = getTeamSession();
+
+    var bill = {
+      id: nextSeqBillId(),
+      ts: Date.now(),
+      time: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+      mode: gtbState.mode,
+      payment_mode: gtbState.mode,
+      rate_tier: getActiveRate(),
+      subtotal: Math.round(sub),
+      coin_discount: disc,
+      coins_redeemed: redeem,
+      coins_earned: earned,
+      total: grand,
+      items: JSON.parse(JSON.stringify(items)),
+      customer_id: cust ? cust.id : null,
+      customer_name: cust ? cust.name : null,
+      vteam_member_id: teamSess ? teamSess.id : null,
+      vteam_member_name: teamSess ? teamSess.name : null,
+      vteam_role: teamSess ? teamSess.role : null,
+      created_by_vteam: Boolean(teamSess)
+    };
+
+    // Deduct stock atomically
+    items.forEach(function (ci) {
+      var p = (u.products || []).find(function (x) { return String(x.id) === String(ci.productId || ci.id); });
+      if (p) p.stock = Math.max(0, Number((num(p.stock, 0) - num(ci.qty != null ? ci.qty : 1, 1)).toFixed(3)));
+    });
+    if (!Array.isArray(u.sales)) u.sales = [];
+    u.sales.unshift(bill);
+    u.cart = [];
+
+    // Update customer book points automatically (strictly non-manual!)
+    if (cust) {
+      cust.coins_balance = Math.max(0, Math.floor(num(cust.coins_balance, 0) - redeem + earned));
+      cust.total_orders = num(cust.total_orders, 0) + 1;
+      cust.total_spent = num(cust.total_spent, 0) + grand;
+      if (!Array.isArray(cust.history)) cust.history = [];
+      cust.history.unshift({ bill_id: bill.id, total: grand, mode: bill.mode, earned: earned, redeemed: redeem, date: bill.time });
+      saveCustomers(custs);
+    }
+
+    saveUserSafe();
+    // Auto-close legacy duplicate #receiptModal
+    document.getElementById('receiptModal')?.classList.add('hidden');
+    try { if (typeof window.renderCart === 'function') window.renderCart(); } catch (_) {}
+    try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
+    try { if (typeof window.renderSimpleAllStocks === 'function') window.renderSimpleAllStocks(); } catch (_) {}
+    try { if (typeof window.renderBillingHistory === 'function') window.renderBillingHistory(); } catch (_) {}
+
+    gtbState.lastSale = bill; gtbState.paid = true;
+    renderGoToBillModal();
+    renderHistoryPanel();
+  }
+
+  // =========================================================================
+  // 7. DIGITAL BILL RECEIPT POPUP
+  // =========================================================================
+  function billTextOf(s) {
+    var shop = (getUser() && getUser().shopName) || 'VSmart Store';
+    var lines = [shop + ' — ' + s.id, 'Date: ' + (s.time || fmtTime(s.ts))];
+    if (s.vteam_member_name) lines.push('Cashier: ' + s.vteam_member_name);
+    lines.push('------------------------');
+    (s.items || []).forEach(function (it) {
+      var q = num(it.qty, 1), p = num(it.price != null ? it.price : it.sell, 0);
+      lines.push((it.name || 'Item') + ' ' + q + ' x ₹' + p + ' = ' + money(it.customSubtotal != null ? it.customSubtotal : q * p));
+    });
+    lines.push('------------------------');
+    lines.push('TOTAL: ' + money(s.total) + ' (' + (s.payment_mode || s.mode || 'Cash') + ' PAID)');
+    return lines.join('\n');
+  }
+  window.v2OpenDigitalBill = function (billId) {
+    var u = getUser();
+    var s = ((u && u.sales) || []).find(function (x) { return String(x.id) === String(billId); });
+    if (!s) return;
+    var m = ensureModal('v2DigitalBillModal', 'v2-receipt-sheet');
+    var sh = m.querySelector('.v2-receipt-sheet');
+    var shop = (u && u.shopName) || 'VSmart Store';
+    var rows = (s.items || []).map(function (it) {
+      var q = num(it.qty, 1), p = num(it.price != null ? it.price : it.sell, 0);
+      return '<tr style="border-bottom:1px dashed #cbd5e1"><td style="padding:7px 2px;font-weight:700">' + esc(it.name || 'Item') + '</td><td style="text-align:center;color:#475569">' + q + ' × ₹' + p + '</td><td style="text-align:right;font-weight:800">' + money(it.customSubtotal != null ? it.customSubtotal : q * p) + '</td></tr>';
+    }).join('');
+    sh.innerHTML =
+      '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px">' +
+        '<div><div style="font-size:17px;font-weight:900">' + esc(shop) + '</div><div style="font-size:11px;color:#475569"><b>' + esc(s.id) + '</b> · ' + esc(s.time || fmtTime(s.ts)) + '</div>' +
+        (s.vteam_member_name ? '<div style="font-size:11px;color:#4f46e5;font-weight:800">Cashier: ' + esc(s.vteam_member_name) + '</div>' : '<div style="font-size:10.5px;color:#059669;font-weight:800">Main Owner Bill</div>') + '</div>' +
+        '<button type="button" data-m-close="1" class="v2-no-print" style="background:#f1f5f9;border:0;border-radius:10px;padding:6px 10px;font-weight:900;cursor:pointer">✕</button>' +
+      '</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px"><thead><tr style="border-bottom:1px solid #0f172a;font-size:10px;color:#475569;text-transform:uppercase"><th style="text-align:left;padding:4px 2px">Item</th><th>Qty × Rate</th><th style="text-align:right;padding:4px 2px">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:10px 12px;margin-bottom:10px"><div><div style="font-size:10px;font-weight:800;color:#047857">TOTAL (' + esc(s.payment_mode || s.mode || 'Cash') + ')</div><div style="font-size:21px;font-weight:900;color:#064e3b">' + money(s.total) + '</div></div><span style="background:#059669;color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900">✓ PAID</span></div>' +
+      '<div class="v2-no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" onclick="window.print()" style="padding:9px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer">🖨 Print</button><button type="button" data-db-wa="1" style="padding:9px;border-radius:10px;border:0;background:#059669;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer">💬 WhatsApp</button></div>';
+    m.onclick = function (ev) {
+      if (ev.target === m || ev.target.closest('[data-m-close]')) m.classList.add('hidden');
+      else if (ev.target.closest('[data-db-wa]')) window.open('https://wa.me/?text=' + encodeURIComponent(billTextOf(s)), '_blank');
+    };
+    m.classList.remove('hidden');
+  };
+
+  // =========================================================================
+  // 8. BILLING HISTORY: MAIN BILLS | VTEAM BILLS + GOLDEN GLOW + ZERO JUMP
+  // =========================================================================
+  var histState = { tab: 'main', cashier: null };
+  function renderHistoryPanel() {
+    var host = document.getElementById('advSec_history');
+    if (!host) return;
+    var box = document.getElementById('v2HistoryPanel');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'v2HistoryPanel'; box.className = 'v2-panel';
+      box.addEventListener('click', function (ev) {
+        var t = ev.target.closest('[data-htab],[data-hc],[data-hb]');
+        if (!t) return;
+        if (t.hasAttribute('data-htab')) { histState.tab = t.getAttribute('data-htab'); histState.cashier = null; renderHistoryPanel(); }
+        else if (t.hasAttribute('data-hc')) { histState.cashier = t.getAttribute('data-hc') || null; renderHistoryPanel(); }
+        else if (t.hasAttribute('data-hb')) { window.v2OpenDigitalBill(t.getAttribute('data-hb')); }
+      });
+      host.insertBefore(box, host.firstChild);
+    }
+    // Hide legacy duplicate history box so zero clutter/jump
+    Array.from(host.children).forEach(function (ch) { if (ch.id !== 'v2HistoryPanel') ch.style.display = 'none'; });
+
+    var sales = (getUser() && Array.isArray(getUser().sales)) ? getUser().sales : [];
+    var mainBills = sales.filter(function (s) { return !s.created_by_vteam && !s.vteam_member_id; });
+    var teamBills = sales.filter(function (s) { return s.created_by_vteam || s.vteam_member_id; });
+
+    var tabs = '<div class="v2-tabs"><button type="button" class="v2-tab ' + (histState.tab === 'main' ? 'active' : '') + '" data-htab="main">🏪 Main Bills (' + mainBills.length + ')</button><button type="button" class="v2-tab ' + (histState.tab === 'vteam' ? 'active' : '') + '" data-htab="vteam">👥 VTeam Bills (' + teamBills.length + ')</button></div>';
+
+    var body = '';
+    if (histState.tab === 'main') {
+      body = mainBills.map(function (s) {
+        return '<button type="button" class="v2-card v2-bill-glow v2-row v2-3d-card" style="width:100%;text-align:left;cursor:pointer;margin-bottom:7px" data-hb="' + esc(s.id) + '">' +
+          '<div><b style="color:#fff;font-size:13px">' + esc(s.id) + '</b><div style="font-size:10.5px;color:#94a3b8">' + esc(s.time || fmtTime(s.ts)) + ' · ' + (s.items || []).length + ' item(s)</div></div>' +
+          '<div style="text-align:right"><b style="color:#6ee7b7;font-size:14px">' + money(s.total) + '</b><div style="font-size:9.5px;color:#fde68a">View Bill ↗</div></div>' +
+        '</button>';
+      }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No Main Bills yet. First completed bill starts at <b>Bill 1</b>!</div>';
+    } else {
+      var byCashier = {};
+      getTeamMembers().filter(function (m) { return m.role === 'cashier' || m.role === 'cashier_manager'; }).forEach(function (m) {
+        byCashier[m.id] = { id: m.id, name: m.name, vid: m.vteam_id, count: 0, total: 0, bills: [] };
+      });
+      teamBills.forEach(function (s) {
+        var k = String(s.vteam_member_id || s.vteam_member_name || 'Staff');
+        if (!byCashier[k]) byCashier[k] = { id: k, name: s.vteam_member_name || k, vid: '', count: 0, total: 0, bills: [] };
+        byCashier[k].count++; byCashier[k].total += num(s.total, 0); byCashier[k].bills.push(s);
+      });
+      if (!histState.cashier) {
+        body = '<div class="v2-grid">' + (Object.values(byCashier).map(function (c) {
+          return '<button type="button" class="v2-card v2-3d-card" style="text-align:left;cursor:pointer" data-hc="' + esc(c.id) + '"><div class="v2-row"><b>🧾 ' + esc(c.name) + '</b><span class="v2-badge v2-badge-green">' + c.count + ' Bills</span></div><div style="font-size:14px;font-weight:900;color:#6ee7b7;margin-top:6px">' + money(c.total) + '</div></button>';
+        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No VTeam cashiers yet. Create them in <b>VTeam</b>!</div>') + '</div>';
+      } else {
+        var cObj = byCashier[histState.cashier] || { name: histState.cashier, bills: [] };
+        body = '<div class="v2-row" style="margin-bottom:8px"><button type="button" class="v2-btn v2-btn-sm" data-hc="">← All Cashiers</button><b>' + esc(cObj.name) + '</b></div>' +
+          (cObj.bills.map(function (s) {
+            return '<button type="button" class="v2-card v2-bill-glow v2-row v2-3d-card" style="width:100%;text-align:left;cursor:pointer;margin-bottom:6px" data-hb="' + esc(s.id) + '"><div><b>' + esc(s.id) + '</b><div style="font-size:10.5px;color:#94a3b8">' + esc(s.time || fmtTime(s.ts)) + '</div></div><b style="color:#6ee7b7">' + money(s.total) + '</b></button>';
+          }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No bills from this cashier yet.</div>');
+      }
+    }
+    box.innerHTML = tabs + body;
+  }
+
+  // =========================================================================
+  // 9. ADVANCE -> STOCKS: RECENT STOCKS, UPDATER FILTER & 'BATCH UP'
+  // =========================================================================
+  var stkState = { tab: 'all', updaterFilter: '' };
+  function getBatches() { return readJson(K_BATCHES, []); }
+  function saveBatches(arr) { writeJson(K_BATCHES, arr); }
+  function getStockLogs() { return readJson(K_STOCK_LOG, []); }
+  function addStockLog(entry) { var arr = getStockLogs(); arr.unshift(entry); writeJson(K_STOCK_LOG, arr.slice(0, 400)); }
+
+  function renderStocksToolbar() {
+    var host = document.getElementById('advSec_stocks');
+    if (!host) return;
+    var bar = document.getElementById('v2StocksToolbar');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'v2StocksToolbar'; bar.className = 'v2-panel';
+      bar.addEventListener('click', function (ev) {
+        var t = ev.target.closest('[data-stab],[data-batchup],[data-del-batch]');
+        if (!t) return;
+        if (t.hasAttribute('data-stab')) { stkState.tab = t.getAttribute('data-stab'); renderStocksToolbar(); }
+        else if (t.hasAttribute('data-batchup')) { window.v2OpenBatchUpModal(); }
+        else if (t.hasAttribute('data-del-batch')) {
+          var bid = t.getAttribute('data-del-batch');
+          saveBatches(getBatches().filter(function (b) { return b.id !== bid; }));
+          renderStocksToolbar();
+        }
+      });
+      bar.addEventListener('change', function (ev) {
+        if (ev.target && ev.target.id === 'v2UpdaterFilterSel') { stkState.updaterFilter = ev.target.value; renderStocksToolbar(); }
+      });
+      host.insertBefore(bar, host.firstChild);
+    }
+    // Show/hide default stock list depending on sub-tab
+    var proList = document.getElementById('proStockList');
+    if (proList) proList.style.display = (stkState.tab === 'all') ? '' : 'none';
+
+    var logs = getStockLogs();
+    var batches = getBatches();
+    var totalVol = logs.reduce(function (a, l) { return a + Math.abs(num(l.delta_qty, 0)); }, 0);
+    var totalVal = logs.reduce(function (a, l) { return a + Math.max(0, num(l.delta_qty, 0)) * num(l.price, 0); }, 0);
+    var updaters = Array.from(new Set(logs.map(function (l) { return l.actor_name; }).filter(Boolean)));
+    var vteamApproved = getTeamMembers().length > 0;
+
+    var inner = '';
+    if (stkState.tab === 'recent') {
+      var list = logs.filter(function (l) { return !stkState.updaterFilter || l.actor_name === stkState.updaterFilter; });
+      inner =
+        '<div class="v2-grid" style="margin-bottom:10px">' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Updates</div><div class="v2-kpi-val">' + list.length + '</div></div>' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Total Qty Volume</div><div class="v2-kpi-val" style="color:#fde68a">' + totalVol + '</div></div>' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Updated Value</div><div class="v2-kpi-val" style="color:#6ee7b7">' + money(totalVal) + '</div></div>' +
+        '</div>' +
+        (vteamApproved ? '<div style="margin-bottom:8px"><select id="v2UpdaterFilterSel" class="v2-input" style="max-width:260px"><option value="">All Updaters (Updated by Updater)</option>' + updaters.map(function (u) { return '<option value="' + esc(u) + '"' + (stkState.updaterFilter === u ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select></div>' : '') +
+        (list.slice(0, 80).map(function (l) {
+          var d = num(l.delta_qty, 0);
+          return '<div class="v2-card v2-row" style="margin-bottom:6px;font-size:12px"><div><b>' + esc(l.product_name) + '</b> <span style="color:#94a3b8">· by ' + esc(l.actor_name || 'Owner') + ' · ' + esc(fmtTime(l.created_at)) + '</span></div><span class="v2-badge ' + (d >= 0 ? 'v2-badge-green' : 'v2-badge-red') + '">' + (d >= 0 ? '+' : '') + d + '</span></div>';
+        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No recent stock updates yet.</div>');
+    } else if (stkState.tab === 'batches') {
+      inner = batches.map(function (b) {
+        return '<div class="v2-card v2-3d-card" style="margin-bottom:8px">' +
+          '<div class="v2-row"><b style="color:#fde68a">📦 ' + esc(b.name) + '</b><div style="display:flex;gap:6px;align-items:center"><span class="v2-badge v2-badge-green">' + (b.items || []).length + ' items</span><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-del-batch="' + esc(b.id) + '">✕</button></div></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">' + (b.items || []).map(function (it) { return '<span class="v2-badge v2-badge-amber">' + esc(it.name) + ' (' + num(it.stock, 0) + ')</span>'; }).join('') + '</div>' +
+        '</div>';
+      }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No batches yet. Tap <b>➕ Batch Up</b> to create Batch 1, Batch 2...</div>';
+    }
+
+    bar.innerHTML =
+      '<div class="v2-tabs" style="margin-bottom:' + (inner ? '10px' : '0') + '">' +
+        '<button type="button" class="v2-tab ' + (stkState.tab === 'all' ? 'active' : '') + '" data-stab="all">All Stocks</button>' +
+        '<button type="button" class="v2-tab ' + (stkState.tab === 'recent' ? 'active' : '') + '" data-stab="recent">🕒 Recent Stocks (' + logs.length + ')</button>' +
+        '<button type="button" class="v2-tab ' + (stkState.tab === 'batches' ? 'active' : '') + '" data-stab="batches">📦 Batches (' + batches.length + ')</button>' +
+        '<button type="button" class="v2-btn v2-btn-ok" style="margin-left:auto" data-batchup="1">➕ Batch Up</button>' +
+      '</div>' + inner;
+  }
+
+  window.v2OpenBatchUpModal = function () {
+    var m = ensureModal('v2BatchUpModal', 'v2-modal-sheet');
+    var sh = m.querySelector('.v2-modal-sheet');
+    var nextNo = getBatches().length + 1;
+    var prods = (getUser() && Array.isArray(getUser().products)) ? getUser().products : [];
+    sh.innerHTML =
+      '<form id="v2BatchForm">' +
+        '<div class="v2-row" style="margin-bottom:10px"><b style="font-size:15px;color:#fde68a">📦 Batch Up — Group Products</b><button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button></div>' +
+        '<input id="v2BatchNameInp" class="v2-input" value="Batch ' + nextNo + '" placeholder="Batch name (e.g. Batch 1)" style="margin-bottom:10px" required />' +
+        '<div style="display:grid;gap:6px;max-height:260px;overflow-y:auto;margin-bottom:12px">' +
+          (prods.slice(0, 150).map(function (p) {
+            return '<label class="v2-card v2-row" style="padding:8px 10px;cursor:pointer;font-size:12px"><span><input type="checkbox" data-bp-id="' + esc(p.id) + '" style="margin-right:8px;accent-color:#10b981"><b>' + esc(p.name) + '</b></span><span class="v2-badge v2-badge-green">' + num(p.stock, 0) + ' ' + esc(p.unit || 'pc') + '</span></label>';
+          }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8">No products yet.</div>') +
+        '</div>' +
+        '<button type="submit" class="v2-btn v2-btn-ok" style="width:100%">✓ Save Batch</button>' +
+      '</form>';
+    m.onclick = function (ev) { if (ev.target === m || ev.target.closest('[data-m-close]')) m.classList.add('hidden'); };
+    sh.querySelector('#v2BatchForm').onsubmit = function (ev) {
+      ev.preventDefault();
+      var name = (sh.querySelector('#v2BatchNameInp').value || '').trim() || ('Batch ' + nextNo);
+      var ids = Array.from(sh.querySelectorAll('[data-bp-id]:checked')).map(function (el) { return el.getAttribute('data-bp-id'); });
+      if (!ids.length) { alert('Select at least 1 product'); return; }
+      var items = ids.map(function (id) {
+        var p = prods.find(function (x) { return String(x.id) === String(id); });
+        return p ? { id: String(p.id), name: p.name, stock: num(p.stock, 0) } : null;
+      }).filter(Boolean);
+      var arr = getBatches();
+      arr.unshift({ id: 'B-' + Date.now(), name: name, items: items, created_at: new Date().toISOString() });
+      saveBatches(arr);
+      m.classList.add('hidden');
+      stkState.tab = 'batches';
+      renderStocksToolbar();
+      toast('Saved "' + name + '" (' + items.length + ' items)');
+    };
+    m.classList.remove('hidden');
+  };
+
+  // =========================================================================
+  // 10. CUSTOMER BOOK TOP TAB + LOOKUP MODAL (3D ANIMATIONS!)
+  // =========================================================================
+  function openCustomerLookupModal(onPick) {
+    var m = ensureModal('v2CustLookupModal', 'v2-modal-sheet');
+    var sh = m.querySelector('.v2-modal-sheet');
+    function draw(phoneVal) {
+      var ph = String(phoneVal || '').trim();
+      var hit = ph.length >= 6 ? getCustomers().find(function (c) { return String(c.phone).replace(/\D/g, '').endsWith(ph.replace(/\D/g, '')); }) : null;
+      sh.innerHTML =
+        '<div class="v2-row" style="margin-bottom:10px"><b style="font-size:15px;color:#fde68a">👥 Customer Book Lookup</b><button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button></div>' +
+        '<input id="v2CustPhInp" class="v2-input" placeholder="Enter phone number..." value="' + esc(ph) + '" style="margin-bottom:10px" />' +
+        (hit ? '<div class="v2-card v2-3d-card" style="border-color:#10b981;margin-bottom:10px">' +
+          '<div class="v2-row"><b>' + esc(hit.name) + '</b><span class="v2-badge v2-badge-amber">Coins: ' + num(hit.coins_balance, 0) + ' (Locked)</span></div>' +
+          '<div style="font-size:11px;color:#94a3b8;margin:4px 0">' + esc(hit.phone) + ' · Orders: ' + num(hit.total_orders, 0) + ' · Spent: ' + money(hit.total_spent) + '</div>' +
+          '<button type="button" class="v2-btn v2-btn-ok" style="width:100%" data-link-cust="' + esc(hit.id) + '">Link Customer to Bill</button>' +
+        '</div>' : (ph.length >= 6 ? '<form id="v2NewCustForm" class="v2-card v2-3d-card" style="display:grid;gap:8px">' +
+          '<b style="font-size:12.5px;color:#fde68a">New Customer Profile</b>' +
+          '<input id="v2NcName" class="v2-input" placeholder="Customer Name" required />' +
+          '<input id="v2NcCity" class="v2-input" placeholder="City (optional)" />' +
+          '<button type="submit" class="v2-btn v2-btn-gold">Create & Link</button>' +
+        '</form>' : '<div class="v2-card" style="font-size:12px;color:#94a3b8;text-align:center">Type at least 6 digits to find or create a customer.</div>'));
+      var phInp = sh.querySelector('#v2CustPhInp');
+      if (phInp) { phInp.focus(); phInp.oninput = function () { draw(phInp.value); }; }
+      var lf = sh.querySelector('[data-link-cust]');
+      if (lf) lf.onclick = function () { m.classList.add('hidden'); onPick && onPick(hit); };
+      var nf = sh.querySelector('#v2NewCustForm');
+      if (nf) nf.onsubmit = function (ev) {
+        ev.preventDefault();
+        var nc = { id: 'CUST-' + Date.now(), name: sh.querySelector('#v2NcName').value.trim(), phone: ph, city: sh.querySelector('#v2NcCity').value.trim(), coins_balance: 0, total_orders: 0, total_spent: 0, history: [] };
+        var arr = getCustomers(); arr.unshift(nc); saveCustomers(arr);
+        m.classList.add('hidden'); toast('Customer added!'); onPick && onPick(nc);
+      };
+    }
+    m.onclick = function (ev) { if (ev.target === m || ev.target.closest('[data-m-close]')) m.classList.add('hidden'); };
+    draw('');
+    m.classList.remove('hidden');
+  }
+
+  function renderCustomerBookTopView() {
+    var sec = document.getElementById('v2CustomerBookSec');
+    if (!sec) return;
+    var r = getLoyaltyRules();
+    var custs = getCustomers();
+    sec.innerHTML =
+      '<div class="v2-panel v2-3d-card">' +
+        '<div class="v2-row" style="margin-bottom:10px"><h2 style="margin:0;font-size:18px;font-weight:900;color:#fde68a">👥 Customer Book &amp; Loyalty Coins</h2><button type="button" class="v2-btn v2-btn-gold" id="v2CbAddBtn">+ New Customer</button></div>' +
+        '<form id="v2LoyaltyRuleForm" class="v2-card" style="margin-bottom:12px">' +
+          '<div style="font-size:11.5px;font-weight:800;color:#a5b4fc;margin-bottom:6px">⚙️ Admin Loyalty Rules (Points balance is strictly auto-calculated &amp; locked!)</div>' +
+          '<div class="v2-grid">' +
+            '<label style="font-size:11px">₹ Spent per 1 Coin<input name="spend_per_coin" type="number" min="1" class="v2-input" value="' + num(r.spend_per_coin, 10) + '"></label>' +
+            '<label style="font-size:11px">Coins Bundle<input name="coins_for_rupee" type="number" min="1" class="v2-input" value="' + num(r.coins_for_rupee, 150) + '"></label>' +
+            '<label style="font-size:11px">Equals ₹ Discount<input name="rupee_value" type="number" min="1" class="v2-input" value="' + num(r.rupee_value, 50) + '"></label>' +
+            '<button type="submit" class="v2-btn v2-btn-ok" style="align-self:end">Save Rules</button>' +
+          '</div>' +
+        '</form>' +
+        '<div class="v2-grid">' + (custs.map(function (c) {
+          return '<div class="v2-card v2-3d-card">' +
+            '<div class="v2-row"><b style="font-size:14px">' + esc(c.name) + '</b><span class="v2-badge v2-badge-amber">🔒 ' + num(c.coins_balance, 0) + ' Coins</span></div>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + esc(c.phone) + (c.city ? ' · ' + esc(c.city) : '') + '</div>' +
+            '<div style="font-size:11.5px;color:#6ee7b7;font-weight:800;margin-top:5px">Orders: ' + num(c.total_orders, 0) + ' · Spent: ' + money(c.total_spent) + '</div>' +
+          '</div>';
+        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No customers yet. Add from here or inside <b>Go to Bill → Customer Book</b>.</div>') + '</div>' +
+      '</div>';
+    sec.querySelector('#v2CbAddBtn').onclick = function () { openCustomerLookupModal(function () { renderCustomerBookTopView(); }); };
+    sec.querySelector('#v2LoyaltyRuleForm').onsubmit = function (ev) {
+      ev.preventDefault();
+      var f = ev.target;
+      saveLoyaltyRules({ spend_per_coin: num(f.spend_per_coin.value, 10), coins_for_rupee: num(f.coins_for_rupee.value, 150), rupee_value: num(f.rupee_value.value, 50) });
+      toast('Loyalty rules saved!');
+    };
+  }
+
+  // =========================================================================
+  // 11. VTEAM: ROLE-BASED WORKSPACES, DISTINCT THEMES & PERFORMANCE ANALYTICS
+  // =========================================================================
+  function getTeamMembers() { return readJson(K_VTEAM_MEM, []); }
+  function saveTeamMembers(arr) { writeJson(K_VTEAM_MEM, arr); }
+  function getTeamSession() { try { return JSON.parse(localStorage.getItem(K_VTEAM_SESS) || 'null'); } catch (_) { return null; } }
+  var vtTab = 'create';
+
+  function renderVTeamTopView() {
+    var sec = document.getElementById('v2VTeamSec');
+    if (!sec) return;
+    var mems = getTeamMembers();
+    var sales = ((getUser() && getUser().sales) || []).filter(function (s) { return s.created_by_vteam || s.vteam_member_id; });
+    var totalRev = sales.reduce(function (a, s) { return a + num(s.total, 0); }, 0);
+    var avgBill = sales.length ? Math.round(totalRev / sales.length) : 0;
+    var onlineAmt = sales.filter(function (s) { return String(s.payment_mode || s.mode || 'Cash').toLowerCase() !== 'cash'; }).reduce(function (a, s) { return a + num(s.total, 0); }, 0);
+    var offlineAmt = totalRev - onlineAmt;
+
+    var inner = '';
+    if (vtTab === 'create') {
+      inner =
+        '<form id="v2CreateMemForm" class="v2-card" style="margin-bottom:12px">' +
+          '<b style="font-size:13px;display:block;margin-bottom:8px">➕ Create VTeam Member</b>' +
+          '<div class="v2-grid">' +
+            '<input name="name" class="v2-input" placeholder="Member Name" required />' +
+            '<input name="vteam_id" class="v2-input" placeholder="VTeam ID (e.g. CSH1)" required />' +
+            '<input name="password" type="password" class="v2-input" placeholder="Password" required />' +
+            '<select name="role" class="v2-input">' +
+              '<option value="cashier">Billing Staff / Cashier</option>' +
+              '<option value="cashier_manager">Manager</option>' +
+              '<option value="stock_updater">Stock Updater</option>' +
+            '</select>' +
+            '<button type="submit" class="v2-btn v2-btn-gold">Create Member</button>' +
+          '</div>' +
+        '</form>' +
+        '<div class="v2-grid">' + (mems.map(function (m) {
+          var badge = m.role === 'cashier_manager' ? 'v2-badge-amber' : (m.role === 'stock_updater' ? 'v2-badge-green' : 'v2-badge');
+          return '<div class="v2-card v2-3d-card">' +
+            '<div class="v2-row"><b>' + esc(m.name) + '</b><span class="v2-badge ' + badge + '">' + esc(m.role.replace('_', ' ')) + '</span></div>' +
+            '<div style="font-size:11px;color:#fde68a;font-family:monospace;margin-top:4px">ID: ' + esc(m.vteam_id) + '</div>' +
+            '<div class="v2-row" style="margin-top:8px"><button type="button" class="v2-btn v2-btn-sm" data-vt-open="' + esc(m.id) + '">Preview Theme</button><button type="button" class="v2-btn v2-btn-bad v2-btn-sm" data-vt-del="' + esc(m.id) + '">Remove</button></div>' +
+          '</div>';
+        }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No team members yet. Create Cashiers, Managers or Stock Updaters above!</div>') + '</div>';
+    } else {
+      var byMem = {};
+      sales.forEach(function (s) {
+        var k = String(s.vteam_member_id || s.vteam_member_name || 'Staff');
+        if (!byMem[k]) byMem[k] = { name: s.vteam_member_name || k, count: 0, total: 0 };
+        byMem[k].count++; byMem[k].total += num(s.total, 0);
+      });
+      var maxM = Math.max(1, ...Object.values(byMem).map(function (x) { return x.total; }));
+      inner =
+        '<div class="v2-grid" style="margin-bottom:12px">' +
+          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Revenue</div><div class="v2-kpi-val" style="color:#6ee7b7">' + money(totalRev) + '</div></div>' +
+          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Total Bills</div><div class="v2-kpi-val">' + sales.length + '</div></div>' +
+          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Avg Bill Value</div><div class="v2-kpi-val" style="color:#fde68a">' + money(avgBill) + '</div></div>' +
+          '<div class="v2-card v2-3d-card"><div class="v2-kpi-lbl">Online / Offline</div><div style="font-size:13px;font-weight:900;margin-top:6px"><span style="color:#7dd3fc">' + money(onlineAmt) + '</span> / <span style="color:#fde68a">' + money(offlineAmt) + '</span></div></div>' +
+        '</div>' +
+        '<div class="v2-card v2-3d-card"><b style="font-size:12.5px;display:block;margin-bottom:8px">Cashier Efficiency Graph</b>' +
+          (Object.values(byMem).map(function (c) {
+            return '<div style="margin-bottom:7px"><div class="v2-row" style="font-size:11.5px"><b>' + esc(c.name) + '</b><span>' + c.count + ' bills · ' + money(c.total) + '</span></div><div class="v2-bar-track"><div class="v2-bar-fill" style="width:' + Math.max(5, Math.round(c.total / maxM * 100)) + '%"></div></div></div>';
+          }).join('') || '<div style="font-size:12px;color:#94a3b8">No VTeam sales recorded yet.</div>') +
+        '</div>';
+    }
+
+    sec.innerHTML =
+      '<div class="v2-panel v2-3d-card">' +
+        '<div class="v2-row" style="margin-bottom:10px"><h2 style="margin:0;font-size:18px;font-weight:900;color:#fde68a">🧑‍🤝‍🧑 VTeam Command Center</h2>' +
+          '<div class="v2-tabs" style="margin:0">' +
+            '<button type="button" class="v2-tab ' + (vtTab === 'create' ? 'active' : '') + '" data-vt-tab="create">Create Team (' + mems.length + ')</button>' +
+            '<button type="button" class="v2-tab ' + (vtTab === 'analytics' ? 'active' : '') + '" data-vt-tab="analytics">Performance Analytics</button>' +
+          '</div>' +
+        '</div>' + inner +
+      '</div>';
+
+    sec.onclick = function (ev) {
+      var t = ev.target.closest('[data-vt-tab],[data-vt-del],[data-vt-open]');
+      if (!t) return;
+      if (t.hasAttribute('data-vt-tab')) { vtTab = t.getAttribute('data-vt-tab'); renderVTeamTopView(); }
+      else if (t.hasAttribute('data-vt-del')) {
+        var did = t.getAttribute('data-vt-del');
+        saveTeamMembers(getTeamMembers().filter(function (x) { return x.id !== did; }));
+        renderVTeamTopView();
+      } else if (t.hasAttribute('data-vt-open')) {
+        var mem = getTeamMembers().find(function (x) { return x.id === t.getAttribute('data-vt-open'); });
+        if (mem) openRoleWorkspace(mem);
+      }
+    };
+    var cf = sec.querySelector('#v2CreateMemForm');
+    if (cf) cf.onsubmit = function (ev) {
+      ev.preventDefault();
+      var nm = cf.name.value.trim(), vid = cf.vteam_id.value.trim(), pw = cf.password.value.trim(), rl = cf.role.value;
+      var arr = getTeamMembers();
+      if (arr.some(function (x) { return String(x.vteam_id).toLowerCase() === vid.toLowerCase(); })) { alert('VTeam ID already exists'); return; }
+      arr.unshift({ id: 'VT-' + Date.now(), name: nm, vteam_id: vid, pass: btoa(pw), role: rl, created_at: new Date().toISOString() });
+      saveTeamMembers(arr); toast('Created ' + nm + ' (' + vid + ')'); renderVTeamTopView();
+    };
+  }
+
+  function openRoleWorkspace(member) {
+    var shell = document.getElementById('v2RoleShell');
+    if (!shell) { shell = document.createElement('div'); shell.id = 'v2RoleShell'; document.body.appendChild(shell); }
+    shell.className = 'open role-' + member.role;
+    var label = member.role === 'cashier_manager' ? 'Manager Workspace' : (member.role === 'stock_updater' ? 'Stock Updater Workspace' : 'Cashier Billing Counter');
+    var accent = member.role === 'cashier_manager' ? '#f59e0b' : (member.role === 'stock_updater' ? '#10b981' : '#06b6d4');
+    shell.innerHTML =
+      '<div class="v2-section-shell">' +
+        '<div class="v2-panel v2-3d-card" style="border-color:' + accent + '">' +
+          '<div class="v2-row">' +
+            '<div><div style="font-size:10px;font-weight:900;text-transform:uppercase;color:' + accent + '">' + label + '</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:900">' + esc(member.name) + ' (' + esc(member.vteam_id) + ')</h2></div>' +
+            '<button type="button" class="v2-btn v2-btn-bad" id="v2RoleExitBtn">Exit Workspace</button>' +
+          '</div>' +
+          '<div class="v2-tabs" style="margin-top:12px">' +
+            (member.role !== 'stock_updater' ? '<button type="button" class="v2-btn v2-btn-ok" id="v2RwBillBtn">🧾 Open Billing Counter</button>' : '') +
+            (member.role === 'stock_updater' || member.role === 'cashier_manager' ? '<button type="button" class="v2-btn v2-btn-gold" id="v2RwBatchBtn">➕ Batch Up</button>' : '') +
+            (member.role === 'stock_updater' || member.role === 'cashier_manager' ? '<button type="button" class="v2-btn" id="v2RwStockBtn">📦 Inventory &amp; Updates</button>' : '') +
+          '</div>' +
+          '<div class="v2-card" style="font-size:12px;color:#cbd5e1">Logged into <b>' + esc(member.name) + '</b> with distinct <b>' + esc(member.role.replace('_', ' ')) + '</b> theme. All bills &amp; stock updates sync directly to the main store.</div>' +
+        '</div>' +
+      '</div>';
+    shell.querySelector('#v2RoleExitBtn').onclick = function () { localStorage.removeItem(K_VTEAM_SESS); shell.classList.remove('open'); };
+    var bb = shell.querySelector('#v2RwBillBtn');
+    if (bb) bb.onclick = function () { localStorage.setItem(K_VTEAM_SESS, JSON.stringify(member)); shell.classList.remove('open'); window.setAppMode('simple'); window.v2OpenGoToBill(); };
+    var btu = shell.querySelector('#v2RwBatchBtn');
+    if (btu) btu.onclick = function () { window.v2OpenBatchUpModal(); };
+    var sb = shell.querySelector('#v2RwStockBtn');
+    if (sb) sb.onclick = function () { shell.classList.remove('open'); window.setAppMode('advance'); window.setAdvanceTab('stocks'); };
+  }
+
+  window.v2OpenVTeamLogin = function () {
+    var m = ensureModal('v2TeamLoginModal', 'v2-modal-sheet');
+    var sh = m.querySelector('.v2-modal-sheet');
+    sh.innerHTML =
+      '<form id="v2TeamLoginForm">' +
+        '<div class="v2-row" style="margin-bottom:10px"><b style="font-size:16px;color:#fde68a">🧑‍🤝‍🧑 VTeam Login</b><button type="button" data-m-close="1" class="v2-btn v2-btn-sm">✕</button></div>' +
+        '<div style="display:grid;gap:8px">' +
+          '<input name="vid" class="v2-input" placeholder="VTeam ID" required />' +
+          '<input name="pwd" type="password" class="v2-input" placeholder="Password" required />' +
+          '<button type="submit" class="v2-btn v2-btn-gold" style="height:44px">Login to Workspace</button>' +
+        '</div>' +
+      '</form>';
+    m.onclick = function (ev) { if (ev.target === m || ev.target.closest('[data-m-close]')) m.classList.add('hidden'); };
+    sh.querySelector('#v2TeamLoginForm').onsubmit = function (ev) {
+      ev.preventDefault();
+      var vid = ev.target.vid.value.trim().toLowerCase();
+      var pwd = ev.target.pwd.value.trim();
+      var mem = getTeamMembers().find(function (x) { return String(x.vteam_id).toLowerCase() === vid && x.pass === btoa(pwd); });
+      if (!mem) { toast('Incorrect VTeam ID or Password', true); return; }
+      localStorage.setItem(K_VTEAM_SESS, JSON.stringify(mem));
+      m.classList.add('hidden');
+      openRoleWorkspace(mem);
+    };
+    m.classList.remove('hidden');
+  };
+
+  // =========================================================================
+  // 12. 4-TAB TOP NAVIGATION (Simple | Advance | Customer Book | VTeam)
+  // =========================================================================
+  function ensureTopSections() {
+    var app = document.getElementById('mainApp');
+    if (!app) return;
+    if (!document.getElementById('v2CustomerBookSec')) {
+      var cb = document.createElement('section'); cb.id = 'v2CustomerBookSec'; cb.className = 'hidden v2-section-shell';
+      app.appendChild(cb);
+    }
+    if (!document.getElementById('v2VTeamSec')) {
+      var vt = document.createElement('section'); vt.id = 'v2VTeamSec'; vt.className = 'hidden v2-section-shell';
+      app.appendChild(vt);
+    }
+  }
+  function setNavActive(id) {
+    ['btnSimpleMode','btnAdvanceMode','btnCustomerBookMode','btnVTeamMode'].forEach(function (k) {
+      var b = document.getElementById(k);
+      if (b) b.classList.toggle('v2-nav-active', k === id);
+    });
+  }
+  window.v2OpenTopTab = function (tab) {
+    ensureTopSections();
+    ['simpleView','advanceView','royalHomeDashboard','v2CustomerBookSec','v2VTeamSec'].forEach(function (id) {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+    if (tab === 'customerbook') {
+      document.getElementById('v2CustomerBookSec')?.classList.remove('hidden');
+      setNavActive('btnCustomerBookMode');
+      renderCustomerBookTopView();
+    } else if (tab === 'vteam') {
+      document.getElementById('v2VTeamSec')?.classList.remove('hidden');
+      setNavActive('btnVTeamMode');
+      renderVTeamTopView();
+    }
+  };
+
+  // Hook setAppMode cleanly ONCE
+  function hookNav() {
+    if (typeof window.setAppMode === 'function' && !window.setAppMode._v2Suite) {
+      var orig = window.setAppMode;
+      window.setAppMode = function (mode) {
+        document.getElementById('v2CustomerBookSec')?.classList.add('hidden');
+        document.getElementById('v2VTeamSec')?.classList.add('hidden');
+        if (mode === 'simple') setNavActive('btnSimpleMode');
+        else if (mode === 'advance') setNavActive('btnAdvanceMode');
+        return orig.apply(this, arguments);
+      };
+      window.setAppMode._v2Suite = true;
+    }
+  }
+
+  function boot() {
+    ensureTopSections();
+    hookNav();
+    injectCartGoToBillBar();
+    decorMultiBranchTile();
+    setNavActive('btnSimpleMode');
+    window.v2ConsolidateDuplicateProducts();
+    checkMultiBranchAccess();
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('#advModeTab_history, #advModeTab_stocks') : null;
+      if (!b) return;
+      if (b.id === 'advModeTab_history') setTimeout(renderHistoryPanel, 40);
+      if (b.id === 'advModeTab_stocks') setTimeout(function () { window.v2ConsolidateDuplicateProducts(); renderStocksToolbar(); }, 40);
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', function () { setTimeout(boot, 400); });
+  window.v2RenderHistory = renderHistoryPanel;
+  window.v2RenderStocksToolbar = renderStocksToolbar;
+  window.v2RenderCustomerBook = renderCustomerBookTopView;
+  window.v2RenderVTeam = renderVTeamTopView;
+})();
+</script>
+
 </body>
 
 </html>
