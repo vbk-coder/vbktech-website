@@ -6405,7 +6405,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         <button type="button" id="simStkBtn_expired" onclick="setSimpleStockFilter('expired')"
                             class="px-2 py-2 rounded-xl bg-slate-200 text-slate-800 border border-slate-300 transition flex items-center justify-center gap-1 whitespace-nowrap">Expired <span id="simStkCnt_expired" class="px-1.5 rounded-full bg-slate-900/15 text-[9px]">0</span></button>
                         <button type="button" id="simStkBtn_high" onclick="setSimpleStockFilter('high')"
-                            class="px-2 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-200 transition flex items-center justify-center gap-1 whitespace-nowrap">More <span id="simStkCnt_high" class="px-1.5 rounded-full bg-emerald-900/15 text-[9px]">0</span></button>
+                            class="px-2 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-200 transition flex items-center justify-center gap-1 whitespace-nowrap">High <span id="simStkCnt_high" class="px-1.5 rounded-full bg-emerald-900/15 text-[9px]">0</span></button>
                     </div>
                     <div id="simpleAllStocksList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[58dvh] lg:max-h-[65dvh] overflow-y-auto pr-0.5"></div>
                 </div>
@@ -10804,6 +10804,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             let _visibilityAccessBound = false;
 
             async function claimDeviceSession(customToken, forceNew = false) {
+                const _prevTok = getLocalDeviceToken();
+                const _prevVer = getLocalSessionVer();
                 try {
                     const client = await getClient();
                     const tok = customToken || getOrCreateLocalDeviceToken(forceNew);
@@ -10821,7 +10823,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
                     if (error) {
                         console.warn('[VBK Supabase] claim_device_session warning:', error.message);
-                        return { ok: false, token: tok, error };
+                        /* V135: claim fail-na login veliya pogakoodadhu */
+                        if (_prevTok) { setLocalDeviceToken(_prevTok); setLocalSessionVer(_prevVer); }
+                        else clearLocalDeviceToken();
+                        return { ok: false, token: _prevTok || '', error };
                     }
                     const finalTok = data?.active_session_token || tok;
                     const finalVer = Number(data?.session_version || 1);
@@ -10834,6 +10839,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
                     return { ok: true, token: finalTok, sessionVersion: finalVer };
                 } catch (err) {
+                    if (_prevTok) { setLocalDeviceToken(_prevTok); setLocalSessionVer(_prevVer); }
+                    else clearLocalDeviceToken();
                     return { ok: false, error: err };
                 }
             }
@@ -14839,8 +14846,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         function renderScannedConfirmList(items) {
             pendingScanItems = items.map(it => {
                 const detected = detectProductUnitFromSheet(it.name || '');
-                const defCat = typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59({ name: it.name || '', category: it.category }) : 'General';
-                return { ...it, unit: it.unit || detected.unit, category: it.category || defCat, serialNo: it.serialNo || '', barcode: it.barcode || '', ratePerKg: it.ratePerKg || '' };
+                return { ...it, unit: it.unit || detected.unit, category: String(it.category || '').trim(), serialNo: it.serialNo || '', barcode: it.barcode || '', ratePerKg: it.ratePerKg || '' };
             });
             document.getElementById('scanReviewArea').classList.remove('hidden');
             document.getElementById('scannedItemsList').innerHTML = pendingScanItems.map((it, i) => `
@@ -14883,7 +14889,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const buy = Number(it.buy) || 0, sell = Number(it.sell) || buy;
                 const sn = String(it.serialNo || '').trim();
                 const bc = String(it.barcode || '').trim();
-                const cat = String(it.category || '').trim() || (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59({ name: clean }) : 'General');
+                const cat = String(it.category || '').trim();
                 const rateKg = Number(it.ratePerKg || 0) > 0 ? Number(it.ratePerKg) : (storedUnit === 'kg' ? sell : 0);
                 batchTotal += qty * buy;
                 const ex = currentUser.products.find(p => p.name.toLowerCase() === clean.toLowerCase());
@@ -14895,7 +14901,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     if (rateKg > 0) ex.ratePerKg = rateKg;
                     if (sn) ex.serialNo = sn;
                     if (bc) ex.barcode = bc;
-                    if (cat && (!ex.category || ex.category === 'General')) ex.category = cat;
+                    if (cat) ex.category = cat;
                     if (!ex.image) ex.image = generateProductAutoImage(clean);
                 } else {
                     currentUser.products.push({ id: Date.now() + Math.random(), name: clean, buy, sell, ratePerKg: rateKg, stock: qty, unit: storedUnit, serialNo: sn, barcode: bc, category: cat, image: it.image || generateProductAutoImage(clean), expiry: '' });
@@ -14915,7 +14921,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         // ---------- MODE 1: SMART BULK ENTRY SPREADSHEET GRID ----------
         let bulkStockRowsState = [];
         function createBlankBulkRow() {
-            return { name: '', unit: 'pcs', qty: '', buy: '', sell: '', dealerRate: '', wholesaleRate: '', agentRate: '', category: 'General', serialNo: '', barcode: '', ratePerKg: '', image: '' };
+            return { name: '', unit: 'pcs', qty: '', buy: '', sell: '', dealerRate: '', wholesaleRate: '', agentRate: '', category: '', serialNo: '', barcode: '', ratePerKg: '', image: '' };
         }
         window.onBulkRowPhotoPick = function (idx, ev) {
             const file = ev && ev.target && ev.target.files && ev.target.files[0];
@@ -14941,7 +14947,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (!bulkStockRowsState.length) {
                 bulkStockRowsState = [createBlankBulkRow(), createBlankBulkRow(), createBlankBulkRow()];
             }
-            const cats = ['General', 'Vegetables', 'Fruits', 'Grocery', 'Masalas', 'Dairy', 'Snacks', 'Oils', 'Beverages', 'Personal Care', 'Grains & Pulses', 'Cleaning', 'Meat & Seafood', 'Medicines'];
+            const cats = ['', 'General', 'Vegetables', 'Fruits', 'Grocery', 'Masalas', 'Dairy', 'Snacks', 'Oils', 'Beverages', 'Personal Care', 'Grains & Pulses', 'Cleaning', 'Meat & Seafood', 'Medicines'];
             body.innerHTML = bulkStockRowsState.map((r, idx) => `
               <tr class="border-b border-indigo-100/70 bg-white/95 hover:bg-indigo-50/40">
                 <td class="px-2 py-1.5 font-mono text-[10px] text-slate-400 font-bold">${idx + 1}</td>
@@ -14977,7 +14983,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 </td>
                 <td class="px-1.5 py-1.5">
                   <select onchange="bulkStockRowsState[${idx}].category=this.value" class="px-1.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-800 text-[11px]">
-                    ${cats.map(c => `<option value="${c}" ${(r.category || 'General') === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    ${cats.map(c => `<option value="${c}" ${String(r.category || '') === c ? 'selected' : ''}>${c || 'No Category'}</option>`).join('')}
                   </select>
                 </td>
                 <td class="px-1.5 py-1.5">
@@ -15018,9 +15024,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (!r.ratePerKg && match.ratePerKg) r.ratePerKg = String(match.ratePerKg);
                 renderBulkStockGrid();
             } else {
-                if (typeof window.inferStockCategoryV59 === 'function' && (!r.category || r.category === 'General')) {
-                    r.category = window.inferStockCategoryV59({ name: r.name });
-                }
                 if (typeof detectProductUnitFromSheet === 'function') {
                     const det = detectProductUnitFromSheet(r.name);
                     if (det && det.unit && r.unit === 'pcs' && det.unit !== 'pcs') r.unit = det.unit;
@@ -15072,7 +15075,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (storedUnit === 'g') { qty = Number((qty / 1000).toFixed(3)); storedUnit = 'kg'; }
                 else if (storedUnit === 'ml') { qty = Number((qty / 1000).toFixed(3)); storedUnit = 'l'; }
                 batchTotal += qty * it.buy;
-                const cat = (it.category && it.category !== 'General') ? it.category : (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59({ name: it.name }) : 'General');
+                const cat = String(it.category || '').trim();
                 const rateKg = it.ratePerKg > 0 ? it.ratePerKg : (storedUnit === 'kg' ? it.sell : 0);
                 const ex = currentUser.products.find(p => String(p.name || '').trim().toLowerCase() === it.name.toLowerCase());
                 if (ex) {
@@ -15086,7 +15089,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     if (rateKg > 0) ex.ratePerKg = rateKg;
                     if (it.serialNo) ex.serialNo = it.serialNo;
                     if (it.barcode) ex.barcode = it.barcode;
-                    if (cat && (!ex.category || ex.category === 'General')) ex.category = cat;
+                    if (cat) ex.category = cat;
                     if (it.image) ex.image = it.image;
                 } else {
                     currentUser.products.push({
@@ -15704,18 +15707,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         };
         function renderSimpleProducts() {
             const prods = (currentUser && Array.isArray(currentUser.products)) ? currentUser.products : [];
-            const cats = ['All'];
+            const catCounts = { All: prods.length };
             for (const p of prods) {
                 const c = inferLooseProductCategory(p);
-                if (!cats.includes(c)) cats.push(c);
+                catCounts[c] = (catCounts[c] || 0) + 1;
             }
+            const cats = ['All', ...Object.keys(catCounts).filter(c => c !== 'All').sort((a, b) => a.localeCompare(b))];
             const activeCat = cats.includes(window._billCatFilter) ? window._billCatFilter : 'All';
             window._billCatFilter = activeCat;
             const catBar = document.getElementById('billManualCatBar');
             if (catBar) {
                 catBar.innerHTML = cats.map(c => {
                     const act = c === activeCat;
-                    return `<button type="button" onclick="setBillManualCategoryFilter('${c.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-black transition ${act ? 'bg-amber-400 text-slate-950' : 'bg-white/10 hover:bg-white/15 text-slate-200'}">${c}</button>`;
+                    return `<button type="button" onclick="setBillManualCategoryFilter('${c.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-black transition ${act ? 'bg-amber-400 text-slate-950' : 'bg-white/10 hover:bg-white/15 text-slate-200'}">${c} (${catCounts[c] || 0})</button>`;
                 }).join('');
             }
             const q = (document.getElementById('simpleSearch')?.value || '').toLowerCase();
@@ -15727,16 +15731,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         function toggleLooseCalc() { setSimpleTab('loose'); populateLooseDropdown(); }
         window._looseCatFilter = 'All';
         function inferLooseProductCategory(p) {
-            const c = String((p && p.category) || '').trim();
-            if (c) return c;
-            const n = String((p && p.name) || '').toLowerCase();
-            if (/tomato|thakkali|onion|vengayam|potato|urulai|carrot|beans|chilli|milagai|garlic|poondu|ginger|inji|lemon|coconut|thengai|brinjal|drumstick/.test(n)) return 'Vegetables';
-            if (/apple|banana|mango|orange|grape|papaya|pomegranate|guava/.test(n)) return 'Fruits';
-            if (/masala|podi|powder|turmeric|manjal|cumin|jeera|pepper|milagu|coriander|mustard|salt|uppu|tamarind|puli/.test(n)) return 'Masalas';
-            if (/oil|ennai|ghee|nei|milk|paal|curd|butter|paneer/.test(n)) return 'Oil & Dairy';
-            if (/rice|arisi|dal|paruppu|sugar|sakkarai|atta|maida|rava|wheat|jaggery/.test(n)) return 'Grocery';
-            if (/biscuit|chips|chocolate|cake|noodle|maggi|tea|coffee|snack/.test(n)) return 'Snacks';
-            return 'General';
+            /* V135: kudutha category mattum; name vachu define pannaadhu. */
+            if (typeof window.vbkExplicitStockCategory === 'function') return window.vbkExplicitStockCategory(p);
+            var c = String((p && p.category) || '').replace(/\s+/g, ' ').trim();
+            return c || 'General';
         }
         window.toggleLooseManualSelect = function (forceShow) {
             const wrap = document.getElementById('looseManualProductWrap');
@@ -15774,18 +15772,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const sel = document.getElementById('looseProductSelect');
             if (!sel || !currentUser) return;
             const prods = currentUser.products || [];
-            const cats = ['All'];
+            const catCounts = { All: prods.length };
             for (const p of prods) {
                 const c = inferLooseProductCategory(p);
-                if (!cats.includes(c)) cats.push(c);
+                catCounts[c] = (catCounts[c] || 0) + 1;
             }
+            const cats = ['All', ...Object.keys(catCounts).filter(c => c !== 'All').sort((a, b) => a.localeCompare(b))];
             const activeCat = cats.includes(window._looseCatFilter) ? window._looseCatFilter : 'All';
             window._looseCatFilter = activeCat;
             const catBar = document.getElementById('looseCatFilterBar');
             if (catBar) {
                 catBar.innerHTML = cats.map(c => {
                     const active = c === activeCat;
-                    return `<button type="button" onclick="setLooseStockCategoryFilter('${c.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-black transition ${active ? 'bg-amber-400 text-slate-950' : 'bg-white/10 hover:bg-white/15 text-slate-200'}">${c}</button>`;
+                    return `<button type="button" onclick="setLooseStockCategoryFilter('${c.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-black transition ${active ? 'bg-amber-400 text-slate-950' : 'bg-white/10 hover:bg-white/15 text-slate-200'}">${c} (${catCounts[c] || 0})</button>`;
                 }).join('');
             }
             const filtered = activeCat === 'All' ? prods : prods.filter(p => inferLooseProductCategory(p) === activeCat);
@@ -16113,11 +16112,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 top_today: rankFrom(soldToday),
                 top_week: rankFrom(soldWeek),
                 top_month: rankFrom(soldMonth),
-                low: all.filter(p => Number(p.stock) > 0 && Number(p.stock) < 10),
-                empty: all.filter(p => Number(p.stock) <= 0),
-                high: all.filter(p => Number(p.stock) >= 100),
-                expiring: all.filter(p => p.expiry && new Date(p.expiry) >= now && new Date(p.expiry) <= soon),
-                expired: all.filter(p => p.expiry && new Date(p.expiry) < now)
+                low: all.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, 'low') : (Number(p.stock) > 0 && Number(p.stock) < 10)),
+                empty: all.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, 'empty') : Number(p.stock) <= 0),
+                high: all.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, 'high') : Number(p.stock) >= 100),
+                healthy: all.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, 'healthy') : Number(p.stock) >= 10),
+                available: all.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, 'available') : Number(p.stock) > 0),
+                expiring: all.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, 'expiring') : (p.expiry && new Date(p.expiry) >= now && new Date(p.expiry) <= soon)),
+                expired: all.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, 'expired') : (p.expiry && new Date(p.expiry) < now))
             };
         }
         function setSimpleStockFilter(f) {
@@ -16157,16 +16158,16 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const qEl = document.getElementById('simStockSearch');
             const q = (qEl ? qEl.value : '').toLowerCase().trim();
             const b = getStockBuckets();
-            // Populate Category Filter with standard retail categories + live inventory categories
+            // V135: Stock Update-la kudutha category mattum filter-la varum.
             const catSel = document.getElementById('simStockCatFilter');
             let catFilter = '';
             if (catSel) {
                 const prev = catSel.value || '';
-                const baseCats = ['Sports', 'Vegetables', 'Fruits', 'Dairy', 'Grocery', 'Snacks', 'Beverages', 'Bakery', 'Masala & Spices', 'Personal Care', 'Household', 'Medicine', 'Stationery', 'Electronics', 'General'];
-                const prodCats = (b.all || []).map(p => (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59(p) : (p.category || 'General')));
-                const cats = [...new Set([...prodCats, ...baseCats])].filter(Boolean).sort();
-                catSel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${String(c).replace(/"/g, '&quot;')}">${c}</option>`).join('');
-                if (prev && cats.includes(prev)) catSel.value = prev;
+                const catCounts = {};
+                (b.all || []).forEach(p => { const c = window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General'); catCounts[c] = (catCounts[c] || 0) + 1; });
+                const cats = Object.keys(catCounts).sort((a, b2) => a.localeCompare(b2));
+                catSel.innerHTML = '<option value="">All Categories (' + (b.all || []).length + ')</option>' + cats.map(c => `<option value="${String(c).replace(/"/g, '&quot;')}">${c} (${catCounts[c]})</option>`).join('');
+                catSel.value = (prev && cats.includes(prev)) ? prev : '';
                 catFilter = catSel.value || '';
             }
             // Update live counts & active highlight on all 9 filter pills
@@ -30047,7 +30048,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             }
 
             const ratePerKg = (storedUnit === 'kg') ? sell : Number((existingMatch && existingMatch.ratePerKg) || 0);
-            const resolvedCat = spokenCategory || (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59({ name: finalName, category: existingMatch && existingMatch.category }) : 'General');
+            const resolvedCat = String(spokenCategory || (existingMatch && existingMatch.category) || '').trim();
 
             let savedProd = null;
             const ex = currentUser.products.find(p => p.name.toLowerCase() === finalName.toLowerCase());
@@ -30059,7 +30060,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 if (ratePerKg > 0) ex.ratePerKg = ratePerKg;
                 ex.unit = storedUnit;
                 if (spokenSerial) ex.serialNo = spokenSerial;
-                if (resolvedCat && (!ex.category || ex.category === 'General')) ex.category = resolvedCat;
+                if (spokenCategory) ex.category = resolvedCat;
                 if (expiryIso) ex.expiry = expiryIso;
                 if (!ex.image) ex.image = defaultThumb;
                 savedProd = ex;
@@ -35037,8 +35038,12 @@ Instructions:
                 <select id="fsStockFilterV95" onchange="renderFsAllStocksGrid()"
                     class="w-full rounded-xl bg-[#0b101d] border border-white/15 px-3 py-2.5 text-[11px] text-white">
                     <option value="all">All Stock Levels</option>
-                    <option value="low">Low Stock (&lt;10)</option>
-                    <option value="empty">Out of Stock</option>
+                    <option value="low">Low Stock</option>
+                    <option value="empty">Empty / Out of Stock</option>
+                    <option value="high">High Stock</option>
+                    <option value="expiring">Expiring</option>
+                    <option value="expired">Expired</option>
+                    <option value="healthy">Healthy Stock</option>
                     <option value="available">Available Stock</option>
                 </select>
                 <select id="fsStockSortV95" onchange="renderFsAllStocksGrid()"
@@ -35127,6 +35132,7 @@ Instructions:
                         <label class="text-[10px] font-bold text-slate-400">Category</label>
                         <select id="editStkCat"
                             class="w-full mt-0.5 px-2.5 py-2 rounded-xl bg-[#05070d] border border-white/15 text-white font-bold">
+                            <option value="">No Category</option>
                             <option value="Vegetables">🥬 Vegetables</option>
                             <option value="Fruits">🍎 Fruits</option>
                             <option value="Grocery">🛒 Grocery</option>
@@ -35209,19 +35215,20 @@ Instructions:
             /* =========================================================================
                1. AUTO-DETECT CATEGORY FOR EVERY STOCK ITEM
                ========================================================================= */
-            window.inferStockCategoryV59 = function (p) {
-                if (p && p.category && p.category !== 'General') return p.category;
-                const n = (typeof tamilToLatin === 'function' ? tamilToLatin((p && p.name) || '') : ((p && p.name) || '')).toLowerCase();
-                if (/(vengayam|onion|thakkali|tomato|urulai|potato|kathirikai|brinjal|carrot|beans|beetroot|cabbage|cauliflower|mullangi|poondu|garlic|inji|ginger|milagai|chilli|keerai|spinach|coriander|kothamalli|pudina|mint|vellari|cucumber|murungakkai|vendakkai|lad|okra|kaalan|mushroom|solam|corn|elumichai|lemon|thengai|coconut)/.test(n)) return 'Vegetables';
-                if (/(apple|banana|vazhai|mango|maampazham|orange|sathukudi|grapes|thiratchai|drakshai|watermelon|tharpusani|pineapple|annasi|pomegranate|madhulai|papaya|pappali|guava|koyya|kiwi|strawberry|fruit)/.test(n)) return 'Fruits';
-                if (/(masala|sakthi|aachi|turmeric|manjal|powder|chilli powder|pepper|jeera|seeragam|kadugu|mustard|vendhayam|sombu|spice)/.test(n)) return 'Masalas';
-                if (/(milk|paal|aavin|hatsun|arokya|curd|thayir|butter|vennai|ghee|nei|paneer|cheese|ice cream|egg|muttai|mutta)/.test(n)) return 'Dairy';
-                if (/(lays|bingo|kurkure|chips|biscuit|marie|oreo|good day|parle|britannia|chocolate|dairy milk|kitkat|munch|perk|snickers|5 star|murukku|mixture|cake|bread|bun|rusk|noodles|maggi|yippee|juice|maaza|frooti|pepsi|coke|sprite|soda|tea|coffee|bru|boost|horlicks)/.test(n)) return 'Snacks';
-                if (/(oil|ennai|sunflower|gold winner|gingelly|nallennai|groundnut|kadalai ennai|coconut oil)/.test(n)) return 'Oils';
-                if (/(soap|soppu|shampoo|paste|colgate|dettol|vim|surf|harpic|powder|cream|lotion|brush)/.test(n)) return 'Personal Care';
-                if (/(rice|arisi|ponni|basmati|dal|paruppu|atta|maida|rava|wheat|gothumai|sugar|sarkarai|salt|uppu|vellam|jaggery|aval|semiya|tamarind|puli)/.test(n)) return 'Grocery';
-                return (p && p.category) || 'General';
+            /* V135: Category filter = Stock Update-la kudutha category mattum.
+               Product name vachu category define pannaadhu. Blank-na General. */
+            window.vbkExplicitStockCategory = function (p) {
+                if (!p || typeof p !== 'object') return 'General';
+                var fields = ['category', 'categoryName', 'category_name', 'productCategory', 'product_category', 'group', 'cat'];
+                for (var i = 0; i < fields.length; i++) {
+                    var v = p[fields[i]];
+                    if (v && typeof v === 'object') v = v.name || v.title || v.label || '';
+                    v = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+                    if (v) return v;
+                }
+                return 'General';
             };
+            window.inferStockCategoryV59 = window.vbkExplicitStockCategory;
 
             /* =========================================================================
                2. FULL-SCREEN 2-TAB ALL STOCKS (CATEGORY WISE) & BILL CART MODAL
@@ -35319,7 +35326,8 @@ Instructions:
                     catCounts[c] = (catCounts[c] || 0) + 1;
                 });
 
-                const cats = ['All', ...Object.keys(catCounts).filter(k => k !== 'All')];
+                const cats = ['All', ...Object.keys(catCounts).filter(k => k !== 'All').sort((a, b) => a.localeCompare(b))];
+                if (!cats.includes(_fsActiveCat)) _fsActiveCat = 'All';
                 pillsEl.innerHTML = cats.map(c => {
                     const active = c === _fsActiveCat;
                     return `<button type="button" onclick="setFsStockCategory('${c}')" class="px-3.5 py-1.5 rounded-full shrink-0 transition ${active ? 'bg-emerald-400 text-slate-950 font-black shadow' : 'bg-[#0b101d] border border-white/15 text-slate-300'}">${c} (${catCounts[c] || 0})</button>`;
@@ -35333,9 +35341,7 @@ Instructions:
                     return true;
                 });
                 const levelFilter = document.getElementById('fsStockFilterV95')?.value || 'all';
-                if (levelFilter === 'low') filtered = filtered.filter(p => Number(p.stock || 0) > 0 && Number(p.stock || 0) < 10);
-                if (levelFilter === 'empty') filtered = filtered.filter(p => Number(p.stock || 0) <= 0);
-                if (levelFilter === 'available') filtered = filtered.filter(p => Number(p.stock || 0) > 0);
+                if (levelFilter !== 'all') filtered = filtered.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, levelFilter) : true);
                 const sortMode = document.getElementById('fsStockSortV95')?.value || 'nameAsc';
                 if (sortMode === 'nameAsc') filtered.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
                 if (sortMode === 'nameDesc') filtered.sort((a, b) => String(b.name || '').localeCompare(String(a.name || '')));
@@ -35418,7 +35424,7 @@ Instructions:
                 if (!p) return;
                 document.getElementById('editStkId').value = String(p.id);
                 document.getElementById('editStkName').value = p.name || '';
-                document.getElementById('editStkCat').value = window.inferStockCategoryV59(p);
+                document.getElementById('editStkCat').value = String(p.category || '').trim();
                 document.getElementById('editStkUnit').value = (typeof getProductUnit === 'function' ? getProductUnit(p) : (p.unit || 'pcs'));
                 document.getElementById('editStkBuy').value = p.buy || 0;
                 document.getElementById('editStkSell').value = p.sell || 0;
@@ -35458,7 +35464,7 @@ Instructions:
                 const newRatePerKg = editKgRaw > 0 ? editKgRaw : (editUnit === 'kg' ? newSell : 0);
                 const candidate = Object.assign({}, p, {
                     name: newName,
-                    category: document.getElementById('editStkCat').value || 'General',
+                    category: String(document.getElementById('editStkCat').value || '').trim(),
                     unit: editUnit,
                     buy: Number(document.getElementById('editStkBuy').value) || 0,
                     sell: newSell,
@@ -36990,9 +36996,11 @@ Instructions:
                 const products = currentUser.products || [];
                 if (catSel) {
                     const prev = catSel.value || '';
-                    const cats = [...new Set(products.map(p => (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59(p) : (p.category || 'General'))))].sort();
-                    catSel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${String(c).replace(/"/g, '&quot;')}">${c}</option>`).join('');
-                    if (prev && cats.includes(prev)) catSel.value = prev;
+                    const catCounts = {};
+                    products.forEach(p => { const c = window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General'); catCounts[c] = (catCounts[c] || 0) + 1; });
+                    const cats = Object.keys(catCounts).sort((a, b) => a.localeCompare(b));
+                    catSel.innerHTML = '<option value="">All Categories (' + products.length + ')</option>' + cats.map(c => `<option value="${String(c).replace(/"/g, '&quot;')}">${c} (${catCounts[c]})</option>`).join('');
+                    catSel.value = (prev && cats.includes(prev)) ? prev : '';
                 }
                 const q = String(inp?.value || '').trim().toLowerCase();
                 const catFilter = String(catSel?.value || '').trim();
@@ -42909,7 +42917,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             if (typeof _v94RenderSimple === 'function') window.renderSimpleAllStocks = function () { _v94RenderSimple.apply(this, arguments); const q = (document.getElementById('simStockSearch')?.value || '').toLowerCase().trim(), catF = (document.getElementById('simStockCatFilter')?.value || '').trim(), b = getStockBuckets(); const isTop = /^top_/.test(String(simpleStockFilter || '')); let a = (b[simpleStockFilter] || b.all).filter(p => { const pCat = (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59(p) : (p.category || 'General')); if (catF && pCat !== catF) return false; if (!q) return true; return String(p.name || '').toLowerCase().includes(q) || String(p.serialNo || '').toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q) || String(pCat || '').toLowerCase().includes(q); }); v94StockGallery(a, 'simpleAllStocksList', { ranked: isTop }); };
             // Add stock sorting / category filters without removing the existing stock status filters.
             const advStock = document.getElementById('advSec_stocks'); if (advStock && !document.getElementById('v94StockCategoryFilter')) { const f = document.createElement('div'); f.className = 'grid grid-cols-2 gap-2'; f.innerHTML = `<select id="v94StockCategoryFilter" onchange="v94ApplyStockCategory()" class="rounded-xl bg-white border p-2 text-xs"><option value="">All Categories</option></select><select id="v94StockSort" onchange="v94ApplyStockCategory()" class="rounded-xl bg-white border p-2 text-xs"><option value="name">Name A–Z</option><option value="stockHigh">High Stock</option><option value="stockLow">Low Stock</option><option value="rateHigh">High Rate</option><option value="rateLow">Low Rate</option><option value="serial">Serial No.</option></select>`; advStock.insertBefore(f, document.getElementById('advLowStockB2BAlert')); }
-            window.v94ApplyStockCategory = function () { const sel = document.getElementById('v94StockCategoryFilter'), sort = document.getElementById('v94StockSort'); if (!sel || !currentUser) return; const cats = [...new Set((currentUser.products || []).map(p => p.category || 'Other'))].sort(), v = sel.value; sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option>${c}</option>`).join(''); sel.value = v; const b = getStockBuckets(); let a = (b[stockFilter] || b.all).filter(p => !sel.value || (p.category || 'Other') === sel.value); const s = sort.value; if (s === 'stockHigh') a.sort((x, y) => y.stock - x.stock); if (s === 'stockLow') a.sort((x, y) => x.stock - y.stock); if (s === 'rateHigh') a.sort((x, y) => y.sell - x.sell); if (s === 'rateLow') a.sort((x, y) => x.sell - y.sell); if (s === 'serial') a.sort((x, y) => String(x.serialNo || '').localeCompare(String(y.serialNo || ''))); v94StockGallery(a, 'proStockList'); };
+            window.v94ApplyStockCategory = function () { const sel = document.getElementById('v94StockCategoryFilter'), sort = document.getElementById('v94StockSort'); if (!sel || !currentUser) return; const catCounts = {}; (currentUser.products || []).forEach(p => { const c = window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General'); catCounts[c] = (catCounts[c] || 0) + 1; }); const cats = Object.keys(catCounts).sort(), v = sel.value; sel.innerHTML = '<option value="">All Categories (' + (currentUser.products || []).length + ')</option>' + cats.map(c => `<option value="${String(c).replace(/"/g, '&quot;')}">${c} (${catCounts[c]})</option>`).join(''); sel.value = cats.includes(v) ? v : ''; const b = getStockBuckets(); let a = (b[stockFilter] || b.all).filter(p => !sel.value || (window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General')) === sel.value); const s = sort.value; if (s === 'stockHigh') a.sort((x, y) => y.stock - x.stock); if (s === 'stockLow') a.sort((x, y) => x.stock - y.stock); if (s === 'rateHigh') a.sort((x, y) => y.sell - x.sell); if (s === 'rateLow') a.sort((x, y) => x.sell - y.sell); if (s === 'serial') a.sort((x, y) => String(x.serialNo || '').localeCompare(String(y.serialNo || ''))); v94StockGallery(a, 'proStockList'); };
             const _v94SetStockFilter = window.setStockFilter; if (typeof _v94SetStockFilter === 'function') window.setStockFilter = function (f) { const r = _v94SetStockFilter.apply(this, arguments); v94ApplyStockCategory(); return r; };
 
             // Bill history cards open a full bill view with exact timestamp and all line details.
@@ -52617,13 +52625,13 @@ html{scroll-behavior:smooth} #mainApp button{transition:transform .15s,filter .1
 var state={status:'all',cat:'',sort:'name'};
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function catOf(p){try{return (typeof window.inferStockCategoryV59==='function'?window.inferStockCategoryV59(p):(p.category||'General'))||'General'}catch(e){return p.category||'General'}}
-function statusOf(p){var st=Number(p.stock||0);var now=new Date();now.setHours(0,0,0,0);if(p.expiry&&new Date(p.expiry)<now)return'expired';if(p.expiry&&new Date(p.expiry)<=new Date(now.getTime()+30*864e5))return'expiring';if(st<=0)return'empty';if(st<10)return'low';return'ok'}
+function statusOf(p){if(window.vbkStockPrimaryStatus)return window.vbkStockPrimaryStatus(p);var st=Number(p.stock||0);var now=new Date();now.setHours(0,0,0,0);if(p.expiry&&new Date(p.expiry)<now)return'expired';if(p.expiry&&new Date(p.expiry)<=new Date(now.getTime()+30*864e5))return'expiring';if(st<=0)return'empty';if(st<10)return'low';if(st>=100)return'high';return'healthy'}
 window.vbkStockSet=function(k,v){state[k]=v;if(window.renderProStocks)window.renderProStocks()};
 window.vbkStockQty=function(id,val){var p=(window.currentUser&&currentUser.products||[]).find(function(x){return String(x.id)===String(id)});if(!p)return;var n=Number(val);if(!isFinite(n)||n<0)return;p.stock=Math.round(n*1000)/1000;if(typeof saveUser==='function')saveUser();if(typeof renderAll==='function')renderAll();else if(window.renderProStocks)window.renderProStocks()};
 function ensureBar(){
  var sec=document.getElementById('advSec_stocks');if(!sec||document.getElementById('vbkStockBar'))return;
  var bar=document.createElement('div');bar.id='vbkStockBar';
- var chips=[['all','📋 All'],['low','⚠️ Low'],['empty','⛔ Empty'],['expiring','⏳ Expiring'],['expired','🗓 Expired'],['ok','✅ Healthy']];
+ var chips=[['all','📋 All'],['low','⚠️ Low'],['empty','⛔ Empty'],['high','📦 High'],['expiring','⏳ Expiring'],['expired','🗓 Expired'],['healthy','✅ Healthy']];
  bar.innerHTML=chips.map(function(c){return '<button type="button" class="vbk-chip" data-st="'+c[0]+'" onclick="vbkStockSet(\'status\',\''+c[0]+'\')">'+c[1]+'</button>'}).join('')
  +'<select id="vbkStockSort" onchange="vbkStockSet(\'sort\',this.value)"><option value="name">Sort: Name A–Z</option><option value="stockLow">Stock Low → High</option><option value="stockHigh">Stock High → Low</option><option value="rateLow">Rate Low → High</option><option value="rateHigh">Rate High → Low</option><option value="expiry">Expiry Soon</option></select>'
  +'<span id="vbkStockCount" style="font-size:11px;font-weight:900;color:#fde68a"></span>';
@@ -52650,7 +52658,7 @@ window.renderProStocks=function(){
  paintBar(products);
  var q=String((document.getElementById('advOwnerSearch')||{}).value||'').toLowerCase().trim();
  var rows=products.filter(function(p){
-  if(state.status!=='all'&&statusOf(p)!==state.status)return false;
+  if(state.status!=='all'&&!(window.vbkStockInCategory?window.vbkStockInCategory(p,state.status):statusOf(p)===state.status))return false;
   if(state.cat&&catOf(p)!==state.cat)return false;
   if(q&&!(String(p.name||'').toLowerCase().includes(q)||String(p.serialNo||'').toLowerCase().includes(q)||String(p.barcode||'').toLowerCase().includes(q)||catOf(p).toLowerCase().includes(q)))return false;
   return true;
@@ -62532,9 +62540,13 @@ window.vbkCreateLiveMic = function (o) {
           '</div>';
         }).join('') || '<div class="v2-card" style="text-align:center;color:#94a3b8;font-size:12px">No expenses recorded yet. Tap a preset chip or fill the form above!</div>');
     } else if (erState.sub === 'returns') {
-      var cats = ['All'].concat(Array.from(new Set(prods.map(function (p) { return p.category || 'General'; }).filter(Boolean))));
+      var retCatCounts = { All: prods.length };
+      prods.forEach(function (p) { var c = window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General'); retCatCounts[c] = (retCatCounts[c] || 0) + 1; });
+      var cats = ['All'].concat(Object.keys(retCatCounts).filter(function (c) { return c !== 'All'; }).sort());
+      if (cats.indexOf(erState.retCat) < 0) erState.retCat = 'All';
       var pickList = prods.filter(function (p) {
-        if (erState.retCat !== 'All' && (p.category || 'General') !== erState.retCat) return false;
+        var pc = window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General');
+        if (erState.retCat !== 'All' && pc !== erState.retCat) return false;
         if (erState.retQ && String(p.name || '').toLowerCase().indexOf(erState.retQ.toLowerCase()) === -1) return false;
         return true;
       }).slice(0, 18);
@@ -62544,7 +62556,7 @@ window.vbkCreateLiveMic = function (o) {
           '<div class="v2-row" style="margin-bottom:8px"><b style="font-size:12.5px;color:#6ee7b7">📦 Pick Product from Stocks (Category Filter)</b><input id="v2RetProdSearch" class="v2-input" style="max-width:190px;padding:6px 10px" placeholder="Search stock..." value="' + esc(erState.retQ) + '" /></div>' +
           '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px">' +
             cats.map(function (c) {
-              return '<button type="button" class="v2-er-chip ' + (erState.retCat === c ? 'active' : '') + '" data-ret-cat="' + esc(c) + '">' + esc(c) + '</button>';
+              return '<button type="button" class="v2-er-chip ' + (erState.retCat === c ? 'active' : '') + '" data-ret-cat="' + esc(c) + '">' + esc(c) + ' (' + (retCatCounts[c] || 0) + ')</button>';
             }).join('') +
           '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:170px;overflow-y:auto">' +
@@ -63203,9 +63215,9 @@ function tileHtml(u,p,note){var q=cartQty(u,p);return '<button type="button" cla
 function boardHtml(u){var t=selectTop(u),q=selectQuick(u);var top=t.items.map(function(p){return tileHtml(u,p,t.sold[p.id]?(+t.sold[p.id].toFixed(2))+' sold today':'Tap to add')});while(top.length<8)top.push('<div class="vb-tile vb-empty">Empty slot</div>');var quick=q.map(function(p){return tileHtml(u,p,'Quick add')});if(quick.length<8)quick.push('<button type="button" class="vb-tile vb-new" data-pin="1">＋ Add item<br><small>'+quick.length+' / 8</small></button>');while(quick.length<8)quick.push('<div class="vb-tile vb-empty">Empty slot</div>');return '<div class="vb-sign"><div class="vb-face"><h3>🔥 Top Sales Today · 8</h3><div class="vb-grid">'+top.join('')+'</div></div></div><div class="vb-sign"><div class="vb-face"><h3>📌 Quick Board · '+q.length+' / 8</h3><div class="vb-grid">'+quick.join('')+'</div></div></div>'}
 function renderBoards(force){var bar=document.getElementById('billingTopSalesTodayBar'),u=user();if(!bar||!u)return;var box=document.getElementById('vbkBoards');if(!box){box=document.createElement('div');box.id='vbkBoards';bar.after(box)}var html=boardHtml(u);if(force||html!==lastBoardSig){box.innerHTML=html;lastBoardSig=html}}
 /* Advance Stocks palagai */
-function stockStatus(p){var st=num(p.stock),now=new Date();now.setHours(0,0,0,0);if(p.expiry&&new Date(p.expiry)<now)return'expired';if(p.expiry&&new Date(p.expiry)<=new Date(now.getTime()+30*864e5))return'expiring';if(st<=0)return'empty';if(st<10)return'low';return'ok'}
-function stockRows(u){var P=arr(u&&u.products).slice(),mode=window.advOwnerToolMode||'all',q=str((document.getElementById('advOwnerSearch')||{}).value||'').toLowerCase().trim();var catSel=document.getElementById('v94StockCategoryFilter'),cat=catSel?catSel.value:'';var rows=P.filter(function(p){var st=stockStatus(p);if(mode==='expiry'&&st!=='expiring'&&st!=='expired')return false;if(mode==='reorder'&&st!=='low'&&st!=='empty')return false;if(mode==='dead'&&num(p.stock)<=0)return false;if(mode==='lowmargin'&&!(num(p.sell)>0&&(num(p.buy)>=num(p.sell)||(num(p.sell)-num(p.buy))/num(p.sell)<.1)))return false;if(cat&&str(p.category||'General')!==cat)return false;if(q&&!(str(p.name).toLowerCase().includes(q)||str(p.barcode).toLowerCase().includes(q)||str(p.serialNo).toLowerCase().includes(q)||str(p.category).toLowerCase().includes(q)))return false;return true});rows.sort(function(a,b){return str(a.name).localeCompare(str(b.name))});return rows}
-function stockBoardHtml(u){var rows=stockRows(u);if(!rows.length)return '<div class="v76-stock-tile" style="grid-column:1/-1;text-align:center;font-weight:800">No stock items match.</div>';return rows.map(function(p){var sid=str(p.id).replace(/'/g,''),st=stockStatus(p),badge=st==='empty'?'⛔ Empty':st==='low'?'⚠️ Low Stock':st==='expiring'?'⏳ Expiring':st==='expired'?'Expired':'✅ In Stock';return '<div class="v76-stock-tile '+st+'"><div class="v76-stock-name">'+esc(p.name)+'</div><div class="v76-stock-meta">'+esc(p.category||'General')+' · '+esc(p.unit||'pcs')+(p.barcode?' · '+esc(p.barcode):'')+'<br>'+badge+(p.expiry?' · Exp '+esc(p.expiry):'')+'</div><div class="v76-stock-row"><span>Buy <b>₹'+esc(p.buy||0)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div><div class="v76-stock-row"><div class="v76-stock-qty"><button type="button" style="background:#e2e8f0" onclick="advAdjustStock(\''+sid+'\',-1)">−</button><input type="number" step="any" min="0" value="'+esc(p.stock)+'" onchange="window.v76StockQty&&v76StockQty(\''+sid+'\',this.value)" title="Stock qty"><button type="button" style="background:#a7f3d0;color:#064e3b" onclick="advAdjustStock(\''+sid+'\',1)">+</button></div><div class="v76-stock-actions"><button type="button" onclick="if(typeof openEditStockModal===\'function\')openEditStockModal(\''+sid+'\')" style="background:#e0e7ff;color:#3730a3">Edit</button><button type="button" onclick="deleteStockProduct(\''+sid+'\')" style="background:#ffe4e6;color:#be123c">✕</button></div></div></div>'}).join('')}
+function stockStatus(p){if(window.vbkStockPrimaryStatus)return window.vbkStockPrimaryStatus(p);var st=num(p.stock),now=new Date();now.setHours(0,0,0,0);if(p.expiry&&new Date(p.expiry)<now)return'expired';if(p.expiry&&new Date(p.expiry)<=new Date(now.getTime()+30*864e5))return'expiring';if(st<=0)return'empty';if(st<10)return'low';if(st>=100)return'high';return'healthy'}
+function stockRows(u){var P=arr(u&&u.products).slice(),mode=window.advOwnerToolMode||'all',status=window.__v135AdvanceStockStatus||'all',q=str((document.getElementById('advOwnerSearch')||{}).value||'').toLowerCase().trim();var catSel=document.getElementById('v94StockCategoryFilter'),cat=catSel?catSel.value:'';var rows=P.filter(function(p){var inCat=function(k){return window.vbkStockInCategory?window.vbkStockInCategory(p,k):stockStatus(p)===k};if(status!=='all'&&!inCat(status))return false;if(mode==='expiry'&&!inCat('expiring')&&!inCat('expired'))return false;if(mode==='reorder'&&!inCat('low')&&!inCat('empty'))return false;if(mode==='dead'&&!(window.vbkStockQtyOf?window.vbkStockQtyOf(p):num(p.stock))>0)return false;if(mode==='lowmargin'&&!(num(p.sell)>0&&(num(p.buy)>=num(p.sell)||(num(p.sell)-num(p.buy))/num(p.sell)<.1)))return false;var pc=window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General');if(cat&&pc!==cat)return false;if(q&&!(str(p.name).toLowerCase().includes(q)||str(p.barcode).toLowerCase().includes(q)||str(p.serialNo).toLowerCase().includes(q)||pc.toLowerCase().includes(q)))return false;return true});rows.sort(function(a,b){return str(a.name).localeCompare(str(b.name))});return rows}
+function stockBoardHtml(u){var rows=stockRows(u);if(!rows.length)return '<div class="v76-stock-tile" style="grid-column:1/-1;text-align:center;font-weight:800">No stock items match.</div>';return rows.map(function(p){var sid=str(p.id).replace(/'/g,''),st=stockStatus(p),badge=st==='empty'?'⛔ Empty':st==='low'?'⚠️ Low Stock':st==='high'?'📦 High Stock':st==='expiring'?'⏳ Expiring':st==='expired'?'⛔ Expired':'✅ Healthy';return '<div class="v76-stock-tile '+st+'"><div class="v76-stock-name">'+esc(p.name)+'</div><div class="v76-stock-meta">'+esc(window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General'))+' · '+esc(p.unit||'pcs')+(p.barcode?' · '+esc(p.barcode):'')+'<br>'+badge+(p.expiry?' · Exp '+esc(p.expiry):'')+'</div><div class="v76-stock-row"><span>Buy <b>₹'+esc(p.buy||0)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div><div class="v76-stock-row"><div class="v76-stock-qty"><button type="button" style="background:#e2e8f0" onclick="advAdjustStock(\''+sid+'\',-1)">−</button><input type="number" step="any" min="0" value="'+esc(p.stock)+'" onchange="window.v76StockQty&&v76StockQty(\''+sid+'\',this.value)" title="Stock qty"><button type="button" style="background:#a7f3d0;color:#064e3b" onclick="advAdjustStock(\''+sid+'\',1)">+</button></div><div class="v76-stock-actions"><button type="button" onclick="if(typeof openEditStockModal===\'function\')openEditStockModal(\''+sid+'\')" style="background:#e0e7ff;color:#3730a3">Edit</button><button type="button" onclick="deleteStockProduct(\''+sid+'\')" style="background:#ffe4e6;color:#be123c">✕</button></div></div></div>'}).join('')}
 window.v76StockQty=function(id,val){var p=arr(user()&&user().products).find(function(x){return str(x.id)===str(id)});if(!p)return;var n=Number(val);if(!Number.isFinite(n)||n<0)return;p.stock=Math.round(n*1000)/1000;try{if(typeof saveUser==='function')saveUser()}catch(e){}watchDiffs();renderStocksBoard(true)};
 function renderStocksBoard(force){var list=document.getElementById('proStockList'),u=user();if(!list||!u)return;var html=stockBoardHtml(u),sig=html+'|'+(window.advOwnerToolMode||'all');list.classList.add('v76-palagai');list.classList.remove('vbk-grid');if(force||sig!==lastStockSig){if(list.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&!force)return;list.innerHTML=html;lastStockSig=sig}var cnt=document.getElementById('vbkStockCount');if(cnt)cnt.textContent=stockRows(u).length+' / '+arr(u.products).length+' items';var setT=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v};setT('cntStkAll',arr(u.products).length+' items')}
 /* VTeam analysis */
@@ -64794,8 +64806,7 @@ function normalizeProduct(p){
  if(!p||!p.name)return false;
  var changed=false;
  var det=detect(p.name);
- var catMissing=!p.category||/^(other|general|grocery)$/i.test(String(p.category).trim());
- if(det&&catMissing&&det.category!=='Other'){p.category=det.category;changed=true}
+ /* V135: product name vachu category define pannaadhu; GST% mattum auto. */
  var gstMissing=(p.gstPct==null&&p.gst_pct==null&&p.gstPercent==null&&p.gst==null)||p.gstPct==='';
  if(gstMissing){
   var g=null;
@@ -64818,6 +64829,9 @@ function populateSelect(sel){
  var first=sel.querySelector('option[value=""],option[value="All"],option[value="all"]');
  sel.innerHTML='';
  if(first)sel.appendChild(first);
+ else if(/^(newProdCategory|editStkCat|looseCategorySel)$/.test(sel.id||'')){
+  var blankOpt=document.createElement('option');blankOpt.value='';blankOpt.textContent='No Category';sel.appendChild(blankOpt);
+ }
  allCats().forEach(function(c){
   var o=document.createElement('option');o.value=c[0];o.textContent=c[0]+' — GST '+c[1]+'%';o.dataset.gst=c[1];sel.appendChild(o);
  });
@@ -64857,8 +64871,8 @@ function addCategory(sel){
  /* Indha category products-ku GST update */
  var u2=user();
  if(u2&&Array.isArray(u2.products)){u2.products.forEach(function(p){
-   if(String(p.category||'').toLowerCase()===name.toLowerCase()||norm(p.name).indexOf(norm(name))>=0){
-     p.category=name;p.gstPct=gst;p.gst_pct=gst;p.gstPercent=gst;
+   if(String(p.category||'').trim().toLowerCase()===name.toLowerCase()){
+     p.gstPct=gst;p.gst_pct=gst;p.gstPercent=gst;
    }});
    if(typeof window.saveUser==='function')try{window.saveUser()}catch(_){}
  }
@@ -64882,9 +64896,10 @@ function wireForm(nameId,selId){
   nameEl.dataset.v87Wired='1';
   nameEl.addEventListener('input',function(){
    if(!nameEl.value.trim()){delete sel.dataset.v87Manual;return}
-   if(sel.dataset.v87Manual)return;
    var det=detect(nameEl.value);
-   if(det){sel.value=det.category;setFormGst(sel,det.gst)}
+   /* V135: name type panna category select maaradhu; GST% mattum auto. */
+   if(det&&!sel.value)setFormGst(sel,det.gst);
+   else if(sel.value)setFormGst(sel,gstForCategory(sel.value));
   });
  }
 }
@@ -65562,14 +65577,10 @@ function normalizeRow(r,p){
  var kgP=pick(r,['rateperkg','1kgrate','oneKgrate'.toLowerCase(),'kgrate','baserateperkg','looserate']);
  var expP=pick(r,['expiry','expirydate','exp','expdate','bestbefore']);
  var imgP=pick(r,['image','photo','imageurl','photourl','picture','img']);
- var det=detect(name);
  var catRaw=str(catP.value);
  var categoryAuto=false;
- var category=catRaw;
- if(!category||/^(other|general)$/i.test(category)){
-   if(det&&det.category&&det.category!=='Other'){category=det.category;categoryAuto=true}
-   else category=category||(p&&p.category)||'Other';
- }
+ /* V135: sheet/stock-update-la kudutha category mattum; name vachu define pannaadhu. */
+ var category=catRaw||str(p&&p.category)||'General';
  var buy=!blank(buyP.value)?num(buyP.value):(p?num(p.buy):0);
  var normal=!blank(normalP.value)?num(normalP.value):(!blank(sellP.value)?num(sellP.value):(p?num(p.normalRate||p.sell):0));
  var sell=!blank(sellP.value)?num(sellP.value):(normal>0?normal:(p?num(p.sell||p.normalRate):0));
@@ -65624,7 +65635,7 @@ function instructionRows(){
   ['Column','Use'],
   ['name','Product name (required)'],
   ['barcode / serialNo','Optional. Existing product match-ku use aagum'],
-  ['category','Blank / Other-na product name vachu automatic select aagum'],
+  ['category','Stock Update-la kudutha category mattum filter-la varum; blank-na General'],
   ['brand / grade','Optional, namma store-ku etha mari podalam'],
   ['unit','pcs, kg, g, l, ml'],
   ['qty','Stock quantity'],
@@ -65692,10 +65703,7 @@ function ensureRowFields(r){
 function autoBulkRow(r,forceCategory){
  if(!r||!str(r.name))return;
  ensureRowFields(r);
- var det=detect(r.name);
- if(det&&(forceCategory||!r._catManual)&&(!r.category||/^(other|general)$/i.test(r.category)||forceCategory)){
-  if(det.category&&det.category!=='Other')r.category=det.category;
- }
+ /* V135: category user select pannadhu mattum; GST% mattum auto. */
  if(!r._gstManual&&(r.gstPct===''||r.gstPct==null||forceCategory)){
   r.gstPct=autoGst(r.name,r.category,r.sell);
  }
@@ -65795,7 +65803,7 @@ function wireBulk(){
      if(!r.expiry&&match.expiry)r.expiry=fmtExpiry(match.expiry);
      if(!r.brand&&match.brand)r.brand=match.brand;
      if(!r.grade&&match.grade)r.grade=match.grade;
-     if(match.category&&(!r.category||/^(other|general)$/i.test(r.category)))r.category=match.category;
+     if(match.category&&!r.category)r.category=match.category;
     }
     autoBulkRow(r,false);
     enhanceBulk();syncBulkDom();
@@ -65821,7 +65829,7 @@ function wrapBulkCommit(){
     var p=findExisting(currentUser.products,x);
     if(!p)return;
     p.gstPct=x.gstPct;p.gst_pct=x.gstPct;p.gstPercent=x.gstPct;
-    if(x.category&&!/^(other|general)$/i.test(x.category))p.category=x.category;
+    if(x.category)p.category=x.category;
     if(x.expiry)p.expiry=x.expiry;
     if(x.brand)p.brand=x.brand;
     if(x.grade)p.grade=x.grade;
@@ -69711,9 +69719,10 @@ function ensureStockStatus(){
 }
 function setStockStatus(txt,count){ensureStockStatus();var a=$('v118StockStatusTxt'),b=$('v118StockStatusCount');if(a)a.textContent=txt;if(b&&count!=null)b.textContent=count}
 function stockStatus(p){
+  if(window.vbkStockPrimaryStatus)return window.vbkStockPrimaryStatus(p);
   var st=num(p&&p.stock),now=new Date();now.setHours(0,0,0,0);
   if(p&&p.expiry){var ex=new Date(p.expiry);if(!isNaN(ex)&&ex<now)return'expired';if(!isNaN(ex)&&ex<=new Date(now.getTime()+30*864e5))return'expiring'}
-  if(st<=0)return'empty';if(st<10)return'low';return'ok';
+  if(st<=0)return'empty';if(st<10)return'low';if(st>=100)return'high';return'healthy';
 }
 function imageSrc(p){
   if(!p)return'';
@@ -69730,9 +69739,10 @@ function imageSrc(p){
 function updateStats(all){
   var low=0,empty=0,exp=0,valBuy=0,valSell=0,valRisk=0;
   all.forEach(function(p){
-    var st=stockStatus(p),qty=Math.max(0,num(p.stock)),buy=num(p.buy||p.sell),sell=num(p.sell);
-    if(st==='low')low++;if(st==='empty')empty++;if(st==='expiring'||st==='expired')exp++;
-    valBuy+=qty*buy;valSell+=qty*sell;if(st==='expired'||st==='expiring'||st==='empty')valRisk+=qty*buy;
+    var qty=Math.max(0,window.vbkStockQtyOf?window.vbkStockQtyOf(p):num(p.stock)),buy=num(p.buy||p.sell),sell=num(p.sell);
+    var inCat=function(k){return window.vbkStockInCategory?window.vbkStockInCategory(p,k):stockStatus(p)===k};
+    if(inCat('low'))low++;if(inCat('empty'))empty++;if(inCat('expiring')||inCat('expired'))exp++;
+    valBuy+=qty*buy;valSell+=qty*sell;if(inCat('expired')||inCat('expiring')||inCat('empty'))valRisk+=qty*buy;
   });
   var profit=valSell-valBuy,margin=valSell>0?Math.round(profit/valSell*100):0;
   var set=function(id,v){var e=$(id);if(e)e.textContent=v};
@@ -69744,12 +69754,14 @@ function updateStats(all){
   var cnt=$('vbkStockCount');if(cnt){cnt.textContent='📦 Total Stocks: '+all.length.toLocaleString('en-IN')+' items';cnt.style.cssText='font-size:14px;font-weight:900;color:#06070a;background:linear-gradient(90deg,#fbf2d0,#f5d076);padding:6px 12px;border-radius:999px;white-space:nowrap'}
 }
 function populateCategories(all){
-  var sel=$('v94StockCategoryFilter');if(!sel||sel.dataset.v118Version===String(productsVersion))return;
-  var keep=sel.value,cats=[],seen={};
-  all.forEach(function(p){var c=str(p.category||'General').trim()||'General';if(!seen[c]){seen[c]=1;cats.push(c)}});
-  cats.sort(function(a,b){return a.localeCompare(b)});
-  sel.innerHTML='<option value="">All Categories</option>'+cats.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
-  sel.value=cats.indexOf(keep)>=0?keep:'';sel.dataset.v118Version=String(productsVersion);
+  var sel=$('v94StockCategoryFilter');if(!sel)return;
+  var keep=sel.value,counts={};
+  all.forEach(function(p){var c=window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General');counts[c]=(counts[c]||0)+1});
+  var cats=Object.keys(counts).sort(function(a,b){return a.localeCompare(b)});
+  var sig=cats.map(function(c){return c+':'+counts[c]}).join('|')+'#'+all.length;
+  if(sel.dataset.v135CatSig===sig)return;
+  sel.innerHTML='<option value="">All Categories ('+all.length+')</option>'+cats.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+' ('+counts[c]+')</option>'}).join('');
+  sel.value=cats.indexOf(keep)>=0?keep:'';sel.dataset.v135CatSig=sig;sel.dataset.v118Version=String(productsVersion);
 }
 function soldRecentIds(){
   var u=user(),sales=u&&Array.isArray(u.sales)?u.sales:[],cut=Date.now()-30*864e5,set=new Set();
@@ -69766,14 +69778,18 @@ function stockRowsFast(){
   var catSel=$('v94StockCategoryFilter'),cat=catSel?catSel.value:'';
   var sortSel=$('v94StockSort'),sort=sortSel?sortSel.value:'name';
   var sold=mode==='dead'?soldRecentIds():null;
+  var status=window.__v135AdvanceStockStatus||'all';
   var rows=all.filter(function(p){
-    var st=stockStatus(p);
-    if(mode==='expiry'&&st!=='expiring'&&st!=='expired')return false;
-    if(mode==='reorder'&&(num(p.stock)>=10))return false;
-    if(mode==='dead'&&(num(p.stock)<=0||sold.has(String(p.id))||sold.has(str(p.name).trim().toLowerCase())))return false;
+    var inCat=function(k){return window.vbkStockInCategory?window.vbkStockInCategory(p,k):stockStatus(p)===k};
+    var qty=window.vbkStockQtyOf?window.vbkStockQtyOf(p):num(p.stock);
+    if(status!=='all'&&!inCat(status))return false;
+    if(mode==='expiry'&&!inCat('expiring')&&!inCat('expired'))return false;
+    if(mode==='reorder'&&!inCat('low')&&!inCat('empty'))return false;
+    if(mode==='dead'&&(qty<=0||sold.has(String(p.id))||sold.has(str(p.name).trim().toLowerCase())))return false;
     if(mode==='lowmargin'&&!(num(p.sell)>0&&(num(p.buy)>=num(p.sell)||(num(p.sell)-num(p.buy))/num(p.sell)<.1)))return false;
-    if(cat&&str(p.category||'General')!==cat)return false;
-    if(q){var hay=(str(p.name)+' '+str(p.barcode)+' '+str(p.serialNo)+' '+str(p.category)+' '+str(p.brand)+' '+str(p.itemCode||p.sku)).toLowerCase();if(hay.indexOf(q)<0)return false}
+    var pc=window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General');
+    if(cat&&pc!==cat)return false;
+    if(q){var hay=(str(p.name)+' '+str(p.barcode)+' '+str(p.serialNo)+' '+pc+' '+str(p.brand)+' '+str(p.itemCode||p.sku)).toLowerCase();if(hay.indexOf(q)<0)return false}
     return true;
   });
   rows.sort(function(a,b){
@@ -69788,7 +69804,7 @@ function stockRowsFast(){
 }
 function tileHtml(p,idx){
   var sid=str(p.id).replace(/'/g,''),st=stockStatus(p);
-  var badge=st==='empty'?'⛔ Empty':st==='low'?'⚠️ Low Stock':st==='expiring'?'⏳ Expiring':st==='expired'?'⛔ Expired':'✅ In Stock';
+  var badge=st==='empty'?'⛔ Empty':st==='low'?'⚠️ Low Stock':st==='high'?'📦 High Stock':st==='expiring'?'⏳ Expiring':st==='expired'?'⛔ Expired':'✅ Healthy';
   var src=imageSrc(p),delay=(idx%12)*18;
   var actions=stockState.mode==='expiry'
     ?'<button type="button" onclick="advApplyExpiryOffer(\''+sid+'\',10)" style="background:#fde68a;color:#92400e">-10%</button><button type="button" onclick="advApplyExpiryOffer(\''+sid+'\',20)" style="background:#fecdd3;color:#881337">-20%</button>'
@@ -69796,7 +69812,7 @@ function tileHtml(p,idx){
   return'<div class="v76-stock-tile '+st+'" data-v118-id="'+esc(sid)+'" style="--v118-d:'+delay+'ms">'
     +'<div class="v81-stock-head">'+(src?'<img class="v81-stock-img" src="'+esc(src)+'" alt="'+esc(p.name||'Product')+'" loading="lazy" decoding="async">':'')
     +'<div class="v81-stock-text"><div class="v76-stock-name">'+esc(p.name||'Item')+'</div>'
-    +'<div class="v76-stock-meta">'+esc(p.category||'General')+' · '+esc(p.unit||'pcs')+(p.barcode?' · '+esc(p.barcode):'')+'<br><span data-v118-badge>'+badge+'</span>'+(p.expiry?' · Exp '+esc(p.expiry):'')+'</div></div></div>'
+    +'<div class="v76-stock-meta">'+esc(window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General'))+' · '+esc(p.unit||'pcs')+(p.barcode?' · '+esc(p.barcode):'')+'<br><span data-v118-badge>'+badge+'</span>'+(p.expiry?' · Exp '+esc(p.expiry):'')+'</div></div></div>'
     +'<div class="v76-stock-row"><span>Buy <b>₹'+esc(p.buy||0)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div>'
     +'<div class="v76-stock-row"><div class="v76-stock-qty"><button type="button" style="background:#e2e8f0" onclick="advAdjustStock(\''+sid+'\',-1)">−</button>'
     +'<input type="number" step="any" min="0" value="'+esc(p.stock==null?0:p.stock)+'" data-v118-qty onchange="window.v76StockQty&&v76StockQty(\''+sid+'\',this.value)" title="Stock qty">'
@@ -69811,9 +69827,9 @@ function tableRowHtml(p,idx){
   var sid=str(p.id).replace(/'/g,''),delay=(idx%12)*14;
   if(stockState.mode==='reorder'){
     var need=Math.max(10,10-num(p.stock)),cost=Math.round(need*num(p.buy||p.sell));
-    return'<tr class="v118-row-in" data-v118-id="'+esc(sid)+'" style="--v118-d:'+delay+'ms"><td><b>'+esc(p.name)+'</b><br><span style="color:#64748b">'+esc(p.category||'General')+'</span></td><td style="color:#be123c;font-weight:900">'+esc(p.stock||0)+'</td><td style="color:#047857;font-weight:900">+'+need+'</td><td style="font-weight:900">₹'+cost.toLocaleString('en-IN')+'</td></tr>';
+    return'<tr class="v118-row-in" data-v118-id="'+esc(sid)+'" style="--v118-d:'+delay+'ms"><td><b>'+esc(p.name)+'</b><br><span style="color:#64748b">'+esc(window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General'))+'</span></td><td style="color:#be123c;font-weight:900">'+esc(p.stock||0)+'</td><td style="color:#047857;font-weight:900">+'+need+'</td><td style="font-weight:900">₹'+cost.toLocaleString('en-IN')+'</td></tr>';
   }
-  return'<tr class="v118-row-in" data-v118-id="'+esc(sid)+'" style="--v118-d:'+delay+'ms"><td><b>'+esc(p.name)+'</b><br><span style="color:#64748b">'+esc(p.category||'General')+'</span></td><td style="font-weight:900">'+esc(p.stock||0)+'</td><td><input type="number" step="any" min="0" placeholder="'+esc(p.stock||0)+'" oninput="advSetAuditVal(\''+sid+'\',this.value)" style="width:86px;padding:7px;border:1px solid #cbd5e1;border-radius:9px;font-weight:800"></td><td><button type="button" onclick="if(typeof openEditStockModal===\'function\')openEditStockModal(\''+sid+'\')" style="border:0;border-radius:9px;padding:7px 10px;background:#e0e7ff;color:#3730a3;font-weight:900">Edit</button></td></tr>';
+  return'<tr class="v118-row-in" data-v118-id="'+esc(sid)+'" style="--v118-d:'+delay+'ms"><td><b>'+esc(p.name)+'</b><br><span style="color:#64748b">'+esc(window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General'))+'</span></td><td style="font-weight:900">'+esc(p.stock||0)+'</td><td><input type="number" step="any" min="0" placeholder="'+esc(p.stock||0)+'" oninput="advSetAuditVal(\''+sid+'\',this.value)" style="width:86px;padding:7px;border:1px solid #cbd5e1;border-radius:9px;font-weight:800"></td><td><button type="button" onclick="if(typeof openEditStockModal===\'function\')openEditStockModal(\''+sid+'\')" style="border:0;border-radius:9px;padding:7px 10px;background:#e0e7ff;color:#3730a3;font-weight:900">Edit</button></td></tr>';
 }
 function appendStockChunk(token){
   if(token!==stockToken)return;
@@ -69932,9 +69948,9 @@ function updateTileQty(pid){
   var tile=document.querySelector('#proStockList [data-v118-id="'+String(pid).replace(/"/g,'')+'"]');
   if(tile){
     var inp=tile.querySelector('[data-v118-qty]');if(inp&&document.activeElement!==inp)inp.value=p.stock;
-    var st=stockStatus(p);tile.classList.remove('ok','low','empty','expiring','expired');tile.classList.add(st);
+    var st=stockStatus(p);tile.classList.remove('ok','healthy','low','empty','high','expiring','expired');tile.classList.add(st);
     var badge=tile.querySelector('[data-v118-badge]');
-    if(badge)badge.textContent=st==='empty'?'⛔ Empty':st==='low'?'⚠️ Low Stock':st==='expiring'?'⏳ Expiring':st==='expired'?'⛔ Expired':'✅ In Stock';
+    if(badge)badge.textContent=st==='empty'?'⛔ Empty':st==='low'?'⚠️ Low Stock':st==='high'?'📦 High Stock':st==='expiring'?'⏳ Expiring':st==='expired'?'⛔ Expired':'✅ Healthy';
     tile.animate&&tile.animate([{transform:'scale(.97)'},{transform:'scale(1.015)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
   updateStats(products());
@@ -70224,7 +70240,7 @@ function refresh(){
  }
  /* Count chips ella edamum ore count */
  [['simStkCnt_all',c.total],['simStkCnt_low',c.low.length],['simStkCnt_empty',c.empty.length],
-  ['cntStkAll',c.total],['cntStkLow',c.low.length+' Low'],['cntStkEmpty',c.empty.length+' Empty']]
+  ['cntStkAll',c.total+' items'],['cntStkLow',c.low.length+' Low'],['cntStkEmpty',String(c.empty.length)]]
  .forEach(function(pair){
   var el=document.getElementById(pair[0]);
   if(el&&el.textContent!==str(pair[1]))el.textContent=str(pair[1]);
@@ -70243,3 +70259,472 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)boot
 setInterval(boot,900);
 })();
 </script>
+
+<!-- V135 ONLY: Stock update odane Low/Empty/High/Expiring/Expired/Healthy ella category correct refresh.
+     Category filter = Stock Update-la kudutha category mattum; product name vachu category define pannaadhu. Vera thodala. -->
+<style id="v135-stock-categories">
+#v135StockStatusBar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:2px 0 4px}
+#v135StockStatusBar .v135-chip{padding:7px 11px;border-radius:999px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:11px;font-weight:900;cursor:pointer;transition:.16s;white-space:nowrap}
+#v135StockStatusBar .v135-chip b{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(15,23,42,.12);font-size:10px}
+#v135StockStatusBar .v135-chip.on{background:linear-gradient(135deg,#059669,#0f172a);color:#fde68a;border-color:#f59e0b;box-shadow:0 6px 16px rgba(5,150,105,.35)}
+#v135StockStatusBar .v135-chip.on b{background:rgba(253,230,138,.22);color:#fff7cc}
+.v76-stock-tile.high{border-color:#34d399!important;box-shadow:0 8px 22px -14px rgba(5,150,105,.75)}
+.v76-stock-tile.healthy{border-color:#a7f3d0}
+</style>
+<script id="v135-stock-categories-js">
+(function(){
+'use strict';
+if(window.__v135StockCategories)return;
+window.__v135StockCategories=true;
+var QTY_FIELDS=['stock','qty','quantity','stockQty','stock_qty','currentStock','availableStock','available_qty','balanceStock','openingStock','stockCount','inventory'];
+var EXPIRY_FIELDS=['expiry','expiryDate','expiry_date','expDate','exp_date','exp','bestBefore','best_before','useBy','use_by'];
+var CAT_FIELDS=['category','categoryName','category_name','productCategory','product_category','group','cat'];
+var STATUS=[
+ ['all','📋 All'],['low','⚠️ Low'],['empty','⛔ Empty'],['high','📦 High'],
+ ['expiring','⏳ Expiring'],['expired','🗓 Expired'],['healthy','✅ Healthy']
+];
+var lastSig='',lastCounts=null,refreshTimer=0,listTimer=0,refreshing=false;
+function arr(v){return Array.isArray(v)?v:[]}
+function str(v){return String(v==null?'':v)}
+function esc(v){return str(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function products(){var u=user();return u&&Array.isArray(u.products)?u.products:[]}
+function parseQty(v){
+ if(v==null||v==='')return null;
+ if(typeof v==='number')return Number.isFinite(v)?v:null;
+ var m=str(v).replace(/,/g,'').trim().match(/-?\d+(?:\.\d+)?/);
+ if(!m)return null;
+ var n=Number(m[0]);
+ return Number.isFinite(n)?n:null;
+}
+function qtyOf(p){
+ if(!p)return 0;
+ for(var i=0;i<QTY_FIELDS.length;i++){
+  var q=parseQty(p[QTY_FIELDS[i]]);
+  if(q!=null)return q;
+ }
+ return 0;
+}
+function thresholdOf(p){
+ var t=parseQty(p&&(p.minStock!=null?p.minStock:(p.min_stock!=null?p.min_stock:(p.reorderLevel!=null?p.reorderLevel:(p.reorder_level!=null?p.reorder_level:p.lowStockLimit)))));
+ return Math.max(10,t||0);
+}
+function expiryTime(p){
+ if(!p)return null;
+ var v=null;
+ for(var i=0;i<EXPIRY_FIELDS.length;i++){
+  if(p[EXPIRY_FIELDS[i]]!=null&&str(p[EXPIRY_FIELDS[i]]).trim()!==''){v=p[EXPIRY_FIELDS[i]];break}
+ }
+ if(v==null)return null;
+ if(v instanceof Date)return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate()).getTime();
+ if(typeof v==='number'){
+  if(v>20000&&v<80000){var ed=new Date(Math.round((v-25569)*86400000));return isNaN(ed)?null:Date.UTC(ed.getUTCFullYear(),ed.getUTCMonth(),ed.getUTCDate())}
+  var ts=v<100000000000?v*1000:v;
+  var nd=new Date(ts);
+  return isNaN(nd)?null:new Date(nd.getFullYear(),nd.getMonth(),nd.getDate()).getTime();
+ }
+ var s=str(v).trim();
+ var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+ if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();
+ m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+ if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
+ m=s.match(/^(\d{4})-(\d{1,2})$/);
+ if(m)return new Date(+m[1],+m[2],0).getTime();
+ m=s.match(/^(\d{1,2})[\/\-.](\d{4})$/);
+ if(m)return new Date(+m[2],+m[1],0).getTime();
+ var d=new Date(s);
+ return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+}
+function explicitCategory(p){
+ if(!p||typeof p!=='object')return 'General';
+ for(var i=0;i<CAT_FIELDS.length;i++){
+  var v=p[CAT_FIELDS[i]];
+  if(v&&typeof v==='object')v=v.name||v.title||v.label||'';
+  v=str(v).replace(/\s+/g,' ').trim();
+  if(v)return v;
+ }
+ return 'General';
+}
+function categoriesOf(p,nowMs){
+ var q=qtyOf(p),th=thresholdOf(p),out=[];
+ try{if(p&&p.stock!==q)p.stock=q}catch(e){}
+ if(q<=0)out.push('empty');
+ else if(q<th)out.push('low');
+ else if(q>=100)out.push('high');
+ if(q>0)out.push('available');
+ var ex=expiryTime(p);
+ var today=new Date(nowMs==null?Date.now():nowMs);today.setHours(0,0,0,0);
+ var todayMs=today.getTime(),soonMs=todayMs+30*86400000;
+ if(ex!=null&&ex<todayMs)out.push('expired');
+ else if(ex!=null&&ex<=soonMs)out.push('expiring');
+ if(q>=th&&out.indexOf('expired')<0&&out.indexOf('expiring')<0)out.push('healthy');
+ out.push('all');
+ return out;
+}
+function inCategory(p,key){
+ if(!key||key==='all')return true;
+ if(key==='ok')key='healthy';
+ return categoriesOf(p).indexOf(key)>=0;
+}
+function primaryStatus(p){
+ var cats=categoriesOf(p);
+ if(cats.indexOf('expired')>=0)return'expired';
+ if(cats.indexOf('expiring')>=0)return'expiring';
+ if(cats.indexOf('empty')>=0)return'empty';
+ if(cats.indexOf('low')>=0)return'low';
+ if(cats.indexOf('high')>=0)return'high';
+ return'healthy';
+}
+function compute(list){
+ var counts={all:0,low:0,empty:0,high:0,expiring:0,expired:0,healthy:0,available:0};
+ var productCats={},hash=2166136261;
+ function mix(txt){
+  txt=str(txt);
+  for(var i=0;i<txt.length;i++){hash^=txt.charCodeAt(i);hash=Math.imul(hash,16777619)}
+ }
+ arr(list).forEach(function(p){
+  if(!p)return;
+  counts.all++;
+  categoriesOf(p).forEach(function(k){if(counts[k]!=null&&k!=='all')counts[k]++});
+  var pc=explicitCategory(p);
+  productCats[pc]=(productCats[pc]||0)+1;
+  mix(str(p.id)+'|'+str(p.name)+'|'+qtyOf(p)+'|'+thresholdOf(p)+'|'+str(expiryTime(p))+'|'+pc+'|'+str(p.updatedAt||p.updated_at||'')+';');
+ });
+ return{counts:counts,productCats:productCats,sig:counts.all+':'+(hash>>>0)+':'+JSON.stringify(counts)+':'+JSON.stringify(productCats)};
+}
+function setText(id,v){
+ var el=document.getElementById(id);
+ if(el&&el.textContent!==str(v))el.textContent=str(v);
+}
+function ensureStatusBar(){
+ var sec=document.getElementById('advSec_stocks');
+ if(!sec)return null;
+ var bar=document.getElementById('v135StockStatusBar');
+ if(!bar){
+  bar=document.createElement('div');
+  bar.id='v135StockStatusBar';
+  bar.setAttribute('aria-label','Stock categories');
+  var toolbar=document.getElementById('advOwnerToolbar');
+  var tools=document.getElementById('advOwnerToolTabs');
+  if(toolbar&&toolbar.parentNode===sec)sec.insertBefore(bar,toolbar);
+  else if(tools&&tools.nextSibling)sec.insertBefore(bar,tools.nextSibling);
+  else sec.insertBefore(bar,sec.firstChild);
+ }
+ if(!bar.dataset.v135Ready){
+  bar.innerHTML=STATUS.map(function(x){
+   return '<button type="button" class="v135-chip" data-v135-status="'+x[0]+'">'+x[1]+' <b data-v135-count="'+x[0]+'">0</b></button>';
+  }).join('');
+  bar.dataset.v135Ready='1';
+  bar.addEventListener('click',function(ev){
+   var btn=ev.target&&ev.target.closest?ev.target.closest('[data-v135-status]'):null;
+   if(!btn)return;
+   window.__v135AdvanceStockStatus=btn.getAttribute('data-v135-status')||'all';
+   try{if(typeof window.setAdvOwnerTool==='function')window.setAdvOwnerTool('all')}catch(e){}
+   refresh({force:true,lists:true});
+  });
+ }
+ return bar;
+}
+function paintCounts(result){
+ var c=result.counts;
+ ensureStatusBar();
+ STATUS.forEach(function(x){
+  var k=x[0];
+  var cnt=document.querySelector('[data-v135-count="'+k+'"]');
+  if(cnt)cnt.textContent=str(c[k]||0);
+  var btn=document.querySelector('[data-v135-status="'+k+'"]');
+  if(btn)btn.classList.toggle('on',(window.__v135AdvanceStockStatus||'all')===k);
+ });
+ /* Simple Stocks */
+ setText('simStkCnt_all',c.all);
+ setText('simStkCnt_low',c.low);
+ setText('simStkCnt_empty',c.empty);
+ setText('simStkCnt_high',c.high);
+ setText('simStkCnt_expiring',c.expiring);
+ setText('simStkCnt_expired',c.expired);
+ var highBtn=document.getElementById('simStkBtn_high');
+ if(highBtn){
+  var label=Array.prototype.find.call(highBtn.childNodes,function(n){return n.nodeType===3&&str(n.textContent).trim()});
+  if(label&&str(label.textContent).trim()!=='High')label.textContent='High ';
+ }
+ /* Advance KPI */
+ setText('cntStkAll',c.all+' items');
+ setText('cntStkLow',c.low+' Low');
+ setText('cntStkEmpty',c.empty);
+ setText('cntStkExp',c.expiring+c.expired);
+ /* Owner tools counts */
+ var toolLabels={all:'📋 All Table ('+c.all+')',expiry:'⏳ Expiry Rescue ('+(c.expiring+c.expired)+')',reorder:'🚚 Auto Order ('+(c.low+c.empty)+')'};
+ Object.keys(toolLabels).forEach(function(k){
+  var b=document.querySelector('#advOwnerToolTabs [data-advtool="'+k+'"]');
+  if(b&&b.textContent!==toolLabels[k])b.textContent=toolLabels[k];
+ });
+ /* Fullscreen Stocks & Billing dropdown counts */
+ var fs=document.getElementById('fsStockFilterV95');
+ if(fs){
+  var labels={all:'All Stock Levels',low:'Low Stock',empty:'Empty / Out of Stock',high:'High Stock',expiring:'Expiring',expired:'Expired',healthy:'Healthy Stock',available:'Available Stock'};
+  Array.prototype.forEach.call(fs.options,function(o){
+   if(labels[o.value]!=null)o.textContent=labels[o.value]+' ('+(c[o.value]||0)+')';
+  });
+ }
+}
+function visible(el){return !!(el&&!el.classList.contains('hidden')&&el.offsetParent!==null)}
+function refreshVisibleLists(){
+ var active=document.activeElement;
+ var adv=document.getElementById('advSec_stocks');
+ if(visible(adv)&&typeof window.renderProStocks==='function'){
+  var list=document.getElementById('proStockList');
+  if(!(list&&active&&list.contains(active)&&active.tagName==='INPUT')){
+   try{window.renderProStocks()}catch(e){}
+  }
+ }
+ var sim=document.getElementById('simSec_stocks_ai');
+ if(visible(sim)&&typeof window.renderSimpleAllStocks==='function'){
+  try{window.renderSimpleAllStocks()}catch(e){}
+ }
+ var fs=document.getElementById('vbkAllStocksFsModal');
+ if(fs&&!fs.classList.contains('hidden')&&typeof window.renderFsAllStocksGrid==='function'){
+  try{window.renderFsAllStocksGrid()}catch(e){}
+ }
+ var loose=document.getElementById('looseManualProductWrap');
+ if(visible(loose)&&typeof window.populateLooseDropdown==='function'){
+  try{window.populateLooseDropdown()}catch(e){}
+ }
+ var manualGrid=document.getElementById('simpleProductGrid');
+ if(visible(manualGrid)&&typeof window.renderSimpleProducts==='function'){
+  try{window.renderSimpleProducts()}catch(e){}
+ }
+}
+function refresh(opts){
+ opts=opts||{};
+ if(refreshing)return lastCounts;
+ refreshing=true;
+ try{
+  var result=compute(products());
+  var changed=result.sig!==lastSig;
+  lastSig=result.sig;
+  lastCounts=result.counts;
+  try{if(typeof window.vbkRefreshLowStockCar==='function')window.vbkRefreshLowStockCar()}catch(e){}
+  paintCounts(result);
+  if(opts.lists&&(changed||opts.force)){
+   clearTimeout(listTimer);
+   listTimer=setTimeout(function(){
+    refreshVisibleLists();
+    paintCounts(compute(products()));
+   },opts.immediate?0:60);
+  }
+  return result.counts;
+ }finally{refreshing=false}
+}
+function schedule(delay,force){
+ clearTimeout(refreshTimer);
+ refreshTimer=setTimeout(function(){refresh({force:!!force,lists:true})},delay==null?40:delay);
+}
+function wrap(name){
+ var fn=window[name];
+ if(typeof fn!=='function'||fn._v135Wrapped)return;
+ var wrapped=function(){
+  var r=fn.apply(this,arguments);
+  if(r&&typeof r.then==='function')r.then(function(){schedule(30,true)},function(){schedule(30,true)});
+  else schedule(30,true);
+  return r;
+ };
+ wrapped._v135Wrapped=true;
+ window[name]=wrapped;
+ try{eval(name+'=window[name]')}catch(e){}
+}
+window.vbkExplicitStockCategory=explicitCategory;
+window.inferStockCategoryV59=explicitCategory;
+window.vbkStockQtyOf=qtyOf;
+window.vbkStockCategoriesOf=categoriesOf;
+window.vbkStockInCategory=inCategory;
+window.vbkStockPrimaryStatus=primaryStatus;
+window.vbkStockCategoryCounts=function(){return compute(products()).counts};
+window.vbkRefreshStockCategories=function(){return refresh({force:true,lists:true,immediate:true})};
+window.__v135Test={qtyOf:qtyOf,expiryTime:expiryTime,explicitCategory:explicitCategory,categoriesOf:categoriesOf,inCategory:inCategory,primaryStatus:primaryStatus,compute:compute,refresh:refresh};
+if(!window.__v135AdvanceStockStatus)window.__v135AdvanceStockStatus='all';
+function boot(){
+ ensureStatusBar();
+ refresh({force:true,lists:false});
+ ['saveUser','addNewProduct','saveEditedStockProduct','deleteStockProduct','advAdjustStock','v76StockQty','vbkStockQty','commitBulkStockGrid','commitScannedStock'].forEach(wrap);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('vbk:products-updated',function(){schedule(30,true)});
+window.addEventListener('vbk:import-complete',function(){schedule(60,true);setTimeout(function(){schedule(0,true)},900)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)schedule(30,true)});
+window.addEventListener('focus',function(){schedule(30,false)});
+window.addEventListener('online',function(){schedule(80,true)});
+window.addEventListener('storage',function(){schedule(80,true)});
+document.addEventListener('click',function(ev){
+ var t=ev.target&&ev.target.closest?ev.target.closest('#advModeTab_stocks,[data-advtool]'):null;
+ if(t){
+  window.__v135AdvanceStockStatus='all';
+  setTimeout(function(){paintCounts(compute(products()))},0);
+ }
+ schedule(70,false);
+ setTimeout(function(){schedule(0,false)},380);
+},true);
+document.addEventListener('change',function(){schedule(50,false)},true);
+setInterval(function(){
+ if(document.hidden)return;
+ var result=compute(products());
+ if(result.sig!==lastSig)refresh({force:true,lists:true});
+ else paintCounts(result);
+},700);
+})();
+</script>
+
+<!-- V135 ONLY: Phone login ulla poitu veliya pogadhu + intro apram blank illa smooth. Vera thodala. -->
+<style id="v135-login-intro-smooth">
+html,body{background:#070b12}
+#v9Intro{transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)!important;will-change:opacity,transform}
+#authScreen{transition:opacity .32s ease,transform .32s ease}
+#authScreen.v135-auth-ready{opacity:1!important;transform:none!important}
+#mainApp{transition:opacity .28s ease}
+</style>
+<script id="v135-login-intro-guard">
+(function(){
+'use strict';
+if(window.__v135LoginIntroGuard)return;
+window.__v135LoginIntroGuard=true;
+var manualLoginAt=0,enteredAt=0,manualLogoutAt=0,lastReclaimAt=0,welcomeSeenAt=0;
+var GRACE_MS=90000;
+function $(id){return document.getElementById(id)}
+function visible(el){return !!(el&&!el.classList.contains('hidden'))}
+function cur(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function portalVisible(){return visible($('officialPortalView'))||visible($('customerAdminPortalView'))||visible($('vbkWebsiteShell'))}
+function markEntered(){
+ var u=cur();
+ if(u&&u.uniqueId&&visible($('mainApp'))){
+  if(!enteredAt||Date.now()-enteredAt>GRACE_MS)enteredAt=Date.now();
+  var auth=$('authScreen');if(auth)auth.classList.add('hidden');
+ }
+}
+function ensureScreen(){
+ var intro=$('v9Intro'),auth=$('authScreen'),main=$('mainApp'),welcome=$('vStoreWelcomeOverlay');
+ if(visible(main)){if(auth)auth.classList.add('hidden');markEntered();return}
+ if(visible(welcome)){
+  if(!welcomeSeenAt)welcomeSeenAt=Date.now();
+  if(cur()&&Date.now()-welcomeSeenAt>2600){
+   welcome.classList.add('hidden');
+   try{if(typeof window.__v135OrigOpenMainApp==='function')window.__v135OrigOpenMainApp()}catch(e){}
+   if(visible(main)){if(auth)auth.classList.add('hidden');return}
+  }
+ }else welcomeSeenAt=0;
+ if(portalVisible())return;
+ /* Intro irukkum bodhe keela login ready; intro mudinja blank varadhu. */
+ if(auth&&(intro||window.VSMART_INTRO_DONE||document.readyState!=='loading')){
+  if(!visible(auth)){
+   auth.classList.add('v135-auth-ready');
+   auth.classList.remove('hidden');
+  }
+ }
+}
+function reclaim(){
+ var now=Date.now();
+ if(now-lastReclaimAt<8000)return;
+ lastReclaimAt=now;
+ try{
+  var sync=window.vbkSupabaseSync;
+  if(sync&&typeof sync.claimDeviceSession==='function'){
+   Promise.resolve(sync.claimDeviceSession(undefined,true)).then(function(){
+    setTimeout(function(){try{sync.checkMyAccessNow&&sync.checkMyAccessNow()}catch(e){}},1200);
+   }).catch(function(){});
+  }
+ }catch(e){}
+}
+function wrapForceLogout(){
+ var fn=window.forceReverifyLogout;
+ if(typeof fn!=='function'||fn._v135Wrapped)return;
+ var wrapped=function(msg,reason,uid){
+  var now=Date.now();
+  var freshLogin=(manualLoginAt&&now-manualLoginAt<GRACE_MS)||(enteredAt&&now-enteredAt<GRACE_MS);
+  var text=String(msg||'');
+  if(/admin forced/i.test(text))return fn.apply(this,arguments);
+  var anotherDevice=/another device|signed in elsewhere|logged in on another/i.test(text)||(reason==='session_replaced'&&!/admin forced/i.test(text));
+  /* Phone + PC rendu login irundha phone veliya thalladhu; indha device session reclaim. Admin force logout mattum allow. */
+  if(anotherDevice&&cur()&&visible($('mainApp'))&&!/admin forced/i.test(text)){
+   reclaim();
+   ensureScreen();
+   return Promise.resolve(false);
+  }
+  /* Login aanadhum stale boot/watchdog race veliya thalladhu; grace mudinja apram real check pogum. */
+  if(freshLogin&&cur()&&(visible($('mainApp'))||visible($('vStoreWelcomeOverlay')))&&reason!=='disabled'){
+   setTimeout(function(){try{window.vbkSupabaseSync&&window.vbkSupabaseSync.checkMyAccessNow&&window.vbkSupabaseSync.checkMyAccessNow()}catch(e){}},GRACE_MS-(now-(manualLoginAt||enteredAt))+1500);
+   ensureScreen();
+   return Promise.resolve(false);
+  }
+  return fn.apply(this,arguments);
+ };
+ wrapped._v135Wrapped=true;
+ window.forceReverifyLogout=wrapped;
+ try{eval('forceReverifyLogout=window.forceReverifyLogout')}catch(e){}
+}
+function wrapLogin(){
+ var fn=window.handleLoginSubmit;
+ if(typeof fn==='function'&&!fn._v135Wrapped){
+  var wrapped=function(){
+   manualLoginAt=Date.now();enteredAt=0;
+   return fn.apply(this,arguments);
+  };
+  wrapped._v135Wrapped=true;
+  window.handleLoginSubmit=wrapped;
+  try{eval('handleLoginSubmit=window.handleLoginSubmit')}catch(e){}
+ }
+ var open=window.openMainApp;
+ if(typeof open==='function'&&!open._v135Wrapped){
+  window.__v135OrigOpenMainApp=open;
+  var wrappedOpen=function(){
+   var r=open.apply(this,arguments);
+   enteredAt=Date.now();
+   var auth=$('authScreen');if(auth&&visible($('mainApp')))auth.classList.add('hidden');
+   return r;
+  };
+  wrappedOpen._v135Wrapped=true;
+  window.openMainApp=wrappedOpen;
+  try{eval('openMainApp=window.openMainApp')}catch(e){}
+ }
+ var logout=window.logoutToAuth;
+ if(typeof logout==='function'&&!logout._v135Wrapped){
+  var wrappedLogout=function(){
+   manualLogoutAt=Date.now();manualLoginAt=0;enteredAt=0;
+   return logout.apply(this,arguments);
+  };
+  wrappedLogout._v135Wrapped=true;
+  window.logoutToAuth=wrappedLogout;
+  try{eval('logoutToAuth=window.logoutToAuth')}catch(e){}
+ }
+}
+function boot(){
+ wrapForceLogout();wrapLogin();ensureScreen();
+}
+boot();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot();ensureScreen()});
+window.addEventListener('load',function(){boot();ensureScreen()});
+window.addEventListener('vsmart-intro-complete',function(){ensureScreen();setTimeout(ensureScreen,60);setTimeout(ensureScreen,320)});
+try{
+ var mo=new MutationObserver(function(){
+  wrapForceLogout();wrapLogin();
+  var main=$('mainApp'),auth=$('authScreen');
+  if(visible(main)&&cur()){
+   if(auth)auth.classList.add('hidden');
+   if(!enteredAt)enteredAt=Date.now();
+  }else if(cur()&&enteredAt&&Date.now()-enteredAt<GRACE_MS&&visible(auth)&&!visible($('vStoreWelcomeOverlay'))&&!portalVisible()){
+   /* Stale code auth kamichu main maraicha, login session innum irundha ulla veikkum. */
+   auth.classList.add('hidden');
+   if(main)main.classList.remove('hidden');
+  }
+  ensureScreen();
+ });
+ mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+}catch(e){}
+var guardTicks=0;
+var guardIv=setInterval(function(){
+ guardTicks++;
+ boot();ensureScreen();
+ if(guardTicks>90)clearInterval(guardIv);
+},250);
+setInterval(function(){ensureScreen()},1500);
+window.__v135LoginGuardTest={ensureScreen:ensureScreen,state:function(){return{manualLoginAt:manualLoginAt,enteredAt:enteredAt,manualLogoutAt:manualLogoutAt}}};
+})();
+</script>
+
