@@ -10650,6 +10650,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             deactivated: Boolean(row.deactivated)
                         });
 
+                        if (!(Array.isArray(invRes.data) && invRes.data.length > 0)) {
+                            /* V122: cloud empty/error/network — local stocks erase aaga koodadhu */
+                            const _pm=new Map(); [].concat(Array.isArray(appData.products)?appData.products:[], Array.isArray(existingLocal.products)?existingLocal.products:[]).forEach(x=>{if(x&&x.id!=null)_pm.set(String(x.id),x)});
+                            if(_pm.size)mergedUser.products=Array.from(_pm.values());
+                        }
                         if (Array.isArray(invRes.data) && invRes.data.length > 0) {
                             const pendingDelSet = new Set(Array.isArray(existingLocal.pendingDeletedProductIds) ? existingLocal.pendingDeletedProductIds.map(String) : []);
                             const appProducts = Array.isArray(appData.products) ? appData.products : [];
@@ -68118,7 +68123,13 @@ window.vbkAllInv=async function(c,uid){
 window.vbkIdbSave=function(users){
   var id=me(),u=id&&users&&users[id];
   if(u&&Array.isArray(u.products)){
-    kv('p:'+id,u.products.slice()).catch(function(){badge('⚠️ Device storage full')});
+    /* V122 guard: chinna/empty list periya IDB stocks-a erase panna koodadhu — union merge */
+    (async function(){try{var old=(await kv('p:'+id))||[];var list=u.products.slice();
+      if(old.length>list.length){var by={};old.forEach(function(x){if(x&&x.id!=null)by[String(x.id)]=x});
+        list.forEach(function(x){if(x&&x.id!=null)by[String(x.id)]=Object.assign({},by[String(x.id)]||{},x)});
+        list=Object.values(by);
+        if(window.currentUser&&currentUser.uniqueId===id&&(currentUser.products||[]).length<list.length){currentUser.products=list;if(window.renderAll)renderAll()}}
+      await kv('p:'+id,list)}catch(e){badge('⚠️ Device storage full')}})();
     setStatus(window.__vbkCloudStatus.state,window.__vbkCloudStatus.message,window.__vbkCloudStatus.pending,u.products.length);
   }
   kick();
