@@ -69172,7 +69172,7 @@ function updateStats(all){
   set('advStkValProfit',(profit<0?'-':'')+money(Math.abs(profit)));set('advStkMarginPct',margin+'% Margin');
   set('advStkValRisk',money(valRisk));set('cntStkAll',all.length+' items');set('cntStkLow',low+' Low');
   set('cntStkEmpty',String(empty));set('cntStkExp',String(exp));
-  var cnt=$('vbkStockCount');if(cnt)cnt.textContent=all.length+' items';
+  var cnt=$('vbkStockCount');if(cnt){cnt.textContent='📦 Total Stocks: '+all.length.toLocaleString('en-IN')+' items';cnt.style.cssText='font-size:14px;font-weight:900;color:#06070a;background:linear-gradient(90deg,#fbf2d0,#f5d076);padding:6px 12px;border-radius:999px;white-space:nowrap'}
 }
 function populateCategories(all){
   var sel=$('v94StockCategoryFilter');if(!sel||sel.dataset.v118Version===String(productsVersion))return;
@@ -69251,14 +69251,14 @@ function appendStockChunk(token){
   var list=$('proStockList');if(!list)return;
   var sentinel=list.querySelector('.v118-sentinel');if(sentinel)sentinel.remove();
   var start=stockState.shown,end=Math.min(stockState.rows.length,start+chunkSize());
-  if(start>=end){setStockStatus('✅ Stocks ready',stockState.rows.length+' / '+stockState.total+' items');return}
+  if(start>=end){setStockStatus('✅ Stocks ready','📦 Total: '+stockState.total.toLocaleString('en-IN')+' items · '+stockState.rows.length.toLocaleString('en-IN')+' shown');return}
   var html='';
   for(var i=start;i<end;i++)html+=(stockState.mode==='reorder'||stockState.mode==='audit')?tableRowHtml(stockState.rows[i],i):tileHtml(stockState.rows[i],i);
   if(stockState.mode==='reorder'||stockState.mode==='audit'){
     var tb=list.querySelector('[data-v118-tbody]');if(tb)tb.insertAdjacentHTML('beforeend',html);
   }else list.insertAdjacentHTML('beforeend',html);
   stockState.shown=end;
-  setStockStatus(end<stockState.rows.length?'📦 Stocks load aagudhu… scroll panna next varum':'✅ Stocks ready',end+' / '+stockState.rows.length+' shown · '+stockState.total+' total');
+  setStockStatus(end<stockState.rows.length?'📦 Stocks load aagudhu… scroll panna next varum':'✅ Stocks ready',end.toLocaleString('en-IN')+' / '+stockState.rows.length.toLocaleString('en-IN')+' shown · 📦 Total '+stockState.total.toLocaleString('en-IN')+' items');
   if(end<stockState.rows.length){
     var s=document.createElement('div');s.className='v118-sentinel';s.innerHTML='<i></i>Next stocks load aagudhu…';
     list.appendChild(s);
@@ -69291,7 +69291,7 @@ function renderStocksSmooth(force){
   if(!data.rows.length){
     var msg=data.mode==='expiry'?'✅ No expiring/expired items right now.':data.mode==='dead'?'🎉 Zero dead stock!':data.mode==='reorder'?'🎉 All stocks are well-stocked!':'No stock items match.';
     list.innerHTML='<div class="v76-stock-tile" style="grid-column:1/-1;text-align:center;font-weight:900;padding:24px">'+msg+'</div>';
-    setStockStatus('✅ Stocks ready','0 / '+data.all.length+' items');return;
+    setStockStatus('✅ Stocks ready','📦 Total: '+data.all.length.toLocaleString('en-IN')+' items');return;
   }
   if(data.mode==='reorder'||data.mode==='audit')list.insertAdjacentHTML('beforeend',tableHead(data.mode));
   appendStockChunk(token);
