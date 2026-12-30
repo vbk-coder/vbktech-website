@@ -70887,3 +70887,133 @@ tick();
 window.__v137Test={tick:tick,total:function(){return lastN}};
 })();
 </script>
+
+<script id="v138-duplicate-merge">
+/* V138 ONLY: Stocks-la ore product duplicate irundha merge panni ore product mattum.
+   Same barcode / item-code, illa same name+unit (vera valid barcode/brand/grade
+   conflict illana) duplicate. Stock max (replica copy sum panna inflate aagum),
+   richest details fill, cart/pinned remap, removed ID cloud delete queue —
+   duplicate thirumba varaadhu. Vera thodala. */
+(function(){
+'use strict';
+if(window.__v138DupMerge)return;window.__v138DupMerge=true;
+var lastSig='',lastRemoved=0;
+function arr(v){return Array.isArray(v)?v:[]}
+function str(v){return v==null?'':String(v)}
+function num(v){var n=Number(str(v).replace(/,/g,''));return isFinite(n)?n:0}
+function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function normName(v){return str(v).trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim()}
+function normUnit(v){var u=str(v).trim().toLowerCase().replace(/\./g,'');
+ if(['l','litre','liter','litres','liters'].indexOf(u)>=0)return'l';
+ if(['pc','pcs','piece','pieces','pkt','packet','packets','pack','nos','no','unit','units'].indexOf(u)>=0)return'pcs';
+ if(['kg','kgs','kilogram','kilograms'].indexOf(u)>=0)return'kg';
+ if(['g','gm','gms','gram','grams'].indexOf(u)>=0)return'g';
+ if(['ml','millilitre','milliliter'].indexOf(u)>=0)return'ml';
+ return u}
+function code(v){var x=str(v).trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+ return (x.length>=3&&!/^(y|n|yes|no|0+|na|none|null|general)$/.test(x))?x:''}
+function bc(p){return code(p&&(p.barcode||p.bar_code||p.ean))}
+function itemCode(p){return code(p&&(p.serialNo||p.serial_no||p.sku||p.itemCode||p.item_code))}
+function stockOf(p){var keys=['stock','qty','quantity','stockQty','stock_qty','currentStock','new_stock'];
+ for(var i=0;i<keys.length;i++){var v=p&&p[keys[i]];if(v!==undefined&&v!==null&&str(v).trim()!=='')return num(v)}return 0}
+function ts(p){var v=p&&(p.updatedAt||p.updated_at);var t=typeof v==='number'?v:Date.parse(v||'');return isFinite(t)?t:0}
+function conflict(a,b,k){var x=normName(a&&a[k]),y=normName(b&&b[k]);return !!(x&&y&&x!==y)}
+function same(a,b){
+ if(!a||!b)return false;
+ var ab=bc(a),bb=bc(b);
+ if(ab&&bb&&ab===bb)return true;
+ var ac=itemCode(a),bcc=itemCode(b);
+ if(ac&&bcc&&ac===bcc&&!(ab&&bb&&ab!==bb))return true;
+ if(normName(a.name||a.product_name)!==normName(b.name||b.product_name))return false;
+ if(ab&&bb&&ab!==bb)return false; /* vera barcode = vera variant */
+ if(ac&&bcc&&ac!==bcc)return false;
+ var ua=normUnit(a.unit||a.uom),ub=normUnit(b.unit||b.uom);
+ if(ua&&ub&&ua!==ub)return false;
+ if(conflict(a,b,'brand')||conflict(a,b,'grade'))return false;
+ return true;
+}
+function score(p){var s=0;
+ ['category','barcode','image','image_url','expiry','serialNo','brand','grade'].forEach(function(k){
+  var v=str(p&&p[k]).trim();if(v&&!/^(other|general)$/i.test(v))s+=2});
+ ['buy','sell','dealerRate','wholesaleRate','agentRate','gstPct','ratePerKg'].forEach(function(k){if(num(p&&p[k])>0)s++});
+ if(stockOf(p)>0)s++;return s}
+function mergeGroup(group){
+ var sorted=group.slice().sort(function(a,b){
+  var d=score(b)-score(a);if(d)return d;
+  d=ts(b)-ts(a);if(d)return d;
+  return stockOf(b)-stockOf(a)});
+ var base=Object.assign({},sorted[0]);
+ var maxStock=0;group.forEach(function(p){maxStock=Math.max(maxStock,stockOf(p))});
+ sorted.slice(1).forEach(function(p){
+  Object.keys(p).forEach(function(k){
+   var cur=base[k],v=p[k];
+   if((cur===undefined||cur===null||str(cur).trim()===''||/^(other|general)$/i.test(str(cur).trim()))&&
+      v!==undefined&&v!==null&&str(v).trim()!=='')base[k]=v;
+  });
+ });
+ base.stock=maxStock;base.qty=maxStock;base.quantity=maxStock;
+ base.updatedAt=Math.max.apply(null,group.map(ts).concat([Date.now()]));
+ return base;
+}
+function dedupe(list){
+ var items=arr(list).filter(function(p){return p&&str(p.name||p.product_name).trim()});
+ var parent=items.map(function(_,i){return i});
+ function find(x){while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x]}return x}
+ function union(a,b){a=find(a);b=find(b);if(a!==b)parent[b]=a}
+ /* indexed candidate buckets — 10000 product-layum hang illa */
+ var buckets={};
+ function addBucket(key,i){if(!key)return;(buckets[key]=buckets[key]||[]).push(i)}
+ items.forEach(function(p,i){
+  addBucket('bc:'+bc(p),i);addBucket('ic:'+itemCode(p),i);
+  addBucket('nm:'+normName(p.name||p.product_name),i);
+ });
+ Object.keys(buckets).forEach(function(k){
+  if(k.slice(3)==='')return;
+  var lst=buckets[k];
+  for(var i=0;i<lst.length;i++)for(var j=i+1;j<lst.length;j++)
+   if(same(items[lst[i]],items[lst[j]]))union(lst[i],lst[j]);
+ });
+ var groups={},order=[];
+ items.forEach(function(p,i){var r=find(i);if(!groups[r]){groups[r]=[];order.push(r)}groups[r].push(p)});
+ var out=[],idMap={},removedIds=[];
+ order.forEach(function(r){
+  var merged=mergeGroup(groups[r]);out.push(merged);
+  groups[r].forEach(function(p){
+   if(p.id!=null){idMap[str(p.id)]=str(merged.id);
+    if(str(p.id)!==str(merged.id))removedIds.push(str(p.id))}});
+ });
+ return{list:out,idMap:idMap,removedIds:removedIds,removed:items.length-out.length};
+}
+function sig(list){return arr(list).map(function(p){return str(p&&p.id)}).join(',')}
+function tick(){
+ var u=user();if(!u||!u.uniqueId||!Array.isArray(u.products))return;
+ var before=sig(u.products);
+ if(before===lastSig)return;
+ var res=dedupe(u.products);
+ lastSig=sig(res.list);lastRemoved=res.removed;
+ if(!res.removed){return}
+ u.products=res.list;
+ /* removed duplicate cloud-layum delete, local guard-layum thirumba varaadhu */
+ u.pendingDeletedProductIds=arr(u.pendingDeletedProductIds).map(String);
+ res.removedIds.forEach(function(id){
+  if(u.pendingDeletedProductIds.indexOf(id)<0)u.pendingDeletedProductIds.push(id)});
+ if(Array.isArray(u.cart))u.cart.forEach(function(c){
+  var nid=res.idMap[str(c.productId||c.id)];if(nid)c.productId=nid});
+ ['pinnedTopSalesIds','quickBoardIds','pinnedIds'].forEach(function(k){
+  if(Array.isArray(u[k]))u[k]=Array.from(new Set(u[k].map(function(id){return res.idMap[str(id)]||str(id)})))});
+ if(window.__vbkStockCache&&str(window.__vbkStockCache.id)===str(u.uniqueId))
+  window.__vbkStockCache={id:u.uniqueId,list:res.list.slice()};
+ try{if(typeof saveUser==='function')saveUser()}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(e){}
+ try{if(typeof window.renderProStocks==='function')window.renderProStocks()}catch(e){}
+ try{if(typeof renderAll==='function')renderAll()}catch(e){}
+ lastSig=sig(u.products);
+}
+setInterval(tick,500);
+addEventListener('vbk:products-updated',function(){setTimeout(tick,30)});
+addEventListener('vbk:import-complete',function(){setTimeout(tick,30);setTimeout(tick,900)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+tick();
+window.__v138Test={dedupe:dedupe,same:same,tick:tick,lastRemoved:function(){return lastRemoved}};
+})();
+</script>
