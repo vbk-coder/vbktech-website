@@ -1,11 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="v140-booting">
 
 <head>
     <meta charset="UTF-8" />
+<style id="v140-critical-paint">/* V140 fast first paint: blank screen varadhu, premium loading animation keep */
+html{background:#03130d;color-scheme:dark}html body{background:#03130d}
+html.v140-booting::before{content:"VSmart Store\A Loading...";white-space:pre-line;position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding-top:92px;box-sizing:border-box;text-align:center;font:800 22px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.02em;color:#fde68a;background:radial-gradient(720px 420px at 50% 28%,rgba(16,185,129,.28),transparent 68%),radial-gradient(560px 360px at 82% 82%,rgba(245,158,11,.16),transparent 70%),linear-gradient(160deg,#06231a,#03130d 58%,#020a07);opacity:1;transition:opacity .28s ease;pointer-events:none}
+html.v140-booting::after{content:"";position:fixed;left:50%;top:calc(50% - 74px);z-index:2147483001;width:54px;height:54px;margin-left:-27px;border-radius:50%;border:4px solid rgba(110,231,183,.22);border-top-color:#fbbf24;border-right-color:#34d399;animation:v140Spin .8s linear infinite;opacity:1;transition:opacity .28s ease;pointer-events:none}
+html.v140-ready::before,html.v140-ready::after{opacity:0}
+@keyframes v140Spin{to{transform:rotate(360deg)}}
+</style>
+<script id="v140-boot-lazy">/* V140: first paint ready check + heavy scan/OCR libs idle lazy. Animation/function remove illa. */
+(function(){'use strict';var root=document.documentElement,started=Date.now(),done=false;
+function visible(el){if(!el)return false;try{var r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity||1)>0.02}catch(e){return false}}
+function ready(){if(done)return true;var els=document.querySelectorAll('#vStoreWelcomeOverlay,#v119Intro,#authScreen,#mainApp');for(var i=0;i<els.length;i++){if(visible(els[i])){done=true;root.classList.add('v140-ready');setTimeout(function(){root.classList.remove('v140-booting','v140-ready')},340);return true}}if(Date.now()-started>15000){done=true;root.classList.remove('v140-booting');return true}return false}
+var iv=setInterval(function(){if(ready())clearInterval(iv)},180);
+document.addEventListener('DOMContentLoaded',function(){ready();setTimeout(ready,120);setTimeout(ready,600)});
+window.addEventListener('load',function(){ready();setTimeout(ready,300)});
+var libs=['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js','https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js','https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js','https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.21/dist/index.js'];
+var loading={},loaded={};
+function loadOne(src){if(loaded[src])return Promise.resolve();if(loading[src])return loading[src];loading[src]=new Promise(function(res){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){loaded[src]=1;res()};s.onerror=function(){res()};document.head.appendChild(s)});return loading[src]}
+function loadSeq(i){i=i||0;if(i>=libs.length)return;loadOne(libs[i]).then(function(){setTimeout(function(){loadSeq(i+1)},60)})}
+function loadAll(){libs.forEach(loadOne)}
+window.__v140LoadScanLibs=loadAll;
+function idleLoad(){if(window.requestIdleCallback)requestIdleCallback(function(){loadSeq(0)},{timeout:3500});else setTimeout(function(){loadSeq(0)},1800)}
+if(document.readyState==='complete')idleLoad();else window.addEventListener('load',idleLoad,{once:true});
+document.addEventListener('pointerdown',function(ev){try{var t=ev.target&&ev.target.closest?ev.target.closest('[onclick*="Barcode"],[onclick*="barcode"],[onclick*="Photo"],[onclick*="photo"],[onclick*="Scan"],[onclick*="scan"],[onclick*="OCR"],[id*="barcode"],[id*="Barcode"],[id*="photo"],[id*="Photo"]'):null;if(t)loadAll()}catch(e){}},{capture:true,passive:true});
+window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
+})();
+</script>
+<link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ecfdf5" />
+    <meta name="theme-color" content="#03130d" />
     <script>/* No saved login on web: always ask password on entry; account data kept */
     try{['vbk_active_id_v9','vbk_logged_in_user','vbk_admin_session_v1'].forEach(k=>localStorage.removeItem(k));
     Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}</script>
@@ -17,13 +45,13 @@
     <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2046%20L60%2022%20L94%2046%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M36%2056%20L60%2096%20L84%2056%22%20fill%3D%22none%22%20stroke%3D%22%230b1220%22%20stroke-width%3D%2212.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
     <title>VSmart Store — Your Wish Your Platform</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script fetchpriority="high" src="https://cdn.tailwindcss.com"></script>
+    <!-- V140 lazy idle: https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js -->
+    <!-- V140 lazy idle: https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js -->
 
-    <script defer src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.21/dist/index.js"></script>
+    <!-- V140 lazy idle: https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js -->
+    <!-- V140 lazy idle: https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js -->
+    <!-- V140 lazy idle: https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.21/dist/index.js -->
 
 
     
@@ -63200,11 +63228,11 @@ function mergeMembers(raws){if(!arr(raws).length)return false;var ids=ownerIds()
 function mergeLogs(raws){if(!arr(raws).length)return false;var ids=ownerIds();if(!ids.length)ids=['default'];var changed=false;ids.forEach(function(owner){var key=LOG_PREFIX+owner,list=arr(readJ(key,[]));arr(raws).forEach(function(raw){var log={id:str(raw.id||('cloud-'+(raw.created_at||'')+'-'+(raw.product_name||raw.name||''))),actor_name:raw.actor_name||raw.member_name||'Team Member',actor_vteam_id:raw.actor_vteam_id||raw.vteam_id||'',actor_role:raw.actor_role||raw.role||'',product_id:str(raw.product_id==null?'':raw.product_id),product_name:raw.product_name||raw.name||'Product',delta_qty:num(raw.delta_qty!=null?raw.delta_qty:raw.delta),new_stock:num(raw.new_stock),method:raw.method||'stock_update',created_at:raw.created_at||new Date().toISOString()};if(!list.some(function(x){return str(x.id)===log.id||(str(x.product_name).toLowerCase()===str(log.product_name).toLowerCase()&&num(x.delta_qty)===log.delta_qty&&num(x.new_stock)===log.new_stock&&Math.abs(Date.parse(x.created_at||0)-Date.parse(log.created_at||0))<180000)})){list.unshift(log);changed=true}});writeJ(key,list.slice(0,400))});return changed}
 function applyCloud(data){if(!data)return false;try{watchDiffs()}catch(e){}applying=true;var changed=false;try{var u=user();if(u){var pending={};queue().forEach(function(op){if(op.kind==='product'&&op.product)pending[str(op.product.id)]=1});var pm=mergeProductsList(u.products,data.products,pending);if(pm.changed){u.products=pm.list;changed=true}var sm=mergeSalesList(u.sales,[].concat(arr(data.sales),arr(data.bills)));if(sm.changed){u.sales=sm.list;changed=true}['customers','expenses','heldBills','kadanCustomers'].forEach(function(k){if(Array.isArray(data[k])){var cur=arr(u[k]),seen=new Set(cur.map(function(x){return str(x&&x.id)}));data[k].forEach(function(x){if(x&&!seen.has(str(x.id))){cur.unshift(x);changed=true}});u[k]=cur}});if(changed)persistUser()}changed=mergeMembers(data.members)||changed;changed=mergeLogs(data.stock_logs||data.stockLogs)||changed;baselineProducts=snapshotProducts();baselineSales=snapshotSales()}finally{applying=false}if(changed)refreshSurfaces();return changed}
 async function pullCloud(force){if(cloudBusy||!navigator.onLine||document.hidden)return false;if(!force&&Date.now()-lastPull<10000)return false;var sb=await sbClient();if(!sb||!sb.rpc)return false;cloudBusy=true;lastPull=Date.now();var changed=false;try{var sess=session();if(sess&&sess.token){var r=await rpc(sb,'vteam_get_workspace_data',{p_session_token:sess.token});if(r&&!r.error&&r.data&&r.data.ok)changed=applyCloud(r.data)}else if(user()){var jobs=[rpc(sb,'vteam_owner_get_analysis',{p_days:365}),rpc(sb,'vteam_owner_list_members')];var res=await Promise.all(jobs);var data={};if(res[0]&&!res[0].error&&res[0].data&&res[0].data.ok)data=res[0].data;if(res[1]&&!res[1].error&&Array.isArray(res[1].data))data.members=res[1].data;if(Object.keys(data).length)changed=applyCloud(data)}}catch(e){}cloudBusy=false;return changed}
-function relevantProduct(p){return JSON.stringify({id:str(p.id),name:p.name,stock:num(p.stock),buy:num(p.buy),sell:num(p.sell),unit:p.unit,category:p.category,barcode:p.barcode,expiry:p.expiry,dealer:p.dealerRate||p.dealer_price,wholesale:p.wholesaleRate||p.wholesale_price,agent:p.agentRate||p.agent_price,vic:p.vicRate||p.vic_price})}
-function snapshotProducts(){var m={};arr(user()&&user().products).forEach(function(p){m[str(p.id)]={json:relevantProduct(p),stock:num(p.stock),product:clone(p)}});return m}
+function relevantProduct(p){return [str(p.id),p.name,num(p.stock),num(p.buy),num(p.sell),p.unit,p.category,p.barcode,p.expiry,p.dealerRate||p.dealer_price,p.wholesaleRate||p.wholesale_price,p.agentRate||p.agent_price,p.vicRate||p.vic_price].join('|')}
+function snapshotProducts(){var m={};arr(user()&&user().products).forEach(function(p){m[str(p.id)]={json:relevantProduct(p),stock:num(p.stock),product:p}});return m}
 function snapshotSales(){var m={};arr(user()&&user().sales).forEach(function(s){m[str(s.id)]=1});return m}
 function identity(){var s=session(),u=user();return str((s&&s.member&&(s.member.vteam_id||s.member.id))||'')+'|'+str(u&&u.uniqueId||'')}
-function watchDiffs(){var u=user();if(!u||applying)return;var id=identity();if(id!==baselineIdentity||!baselineProducts){baselineIdentity=id;baselineProducts=snapshotProducts();baselineSales=snapshotSales();var sess0=session();if(sess0&&sess0.token)arr(u.sales).forEach(function(s){if(s&&s.created_by_vteam&&!s.vteam_cloud_bill_id)window.__v76EnqueueBill(s)});return}var sess=session();arr(u.sales).forEach(function(s){if(!baselineSales[str(s.id)]){baselineSales[str(s.id)]=1;tagSale(s);persistUser();checkoutGuardUntil=Date.now()+3000;if(sess&&sess.token)enqueue({kind:'bill',dedupe:'bill:'+str(s.id),sale:clone(s)});else if(window.vbkSupabaseSync&&window.vbkSupabaseSync.flushUserSync)window.vbkSupabaseSync.flushUserSync()}});var now=snapshotProducts();Object.keys(now).forEach(function(pid){var before=baselineProducts[pid];if(!before||before.json!==now[pid].json){var delta=now[pid].stock-(before?before.stock:0);if(sess&&sess.token&&Date.now()>checkoutGuardUntil)enqueue({kind:'product',dedupe:'product:'+pid+':'+now[pid].json,product:now[pid].product,delta_qty:delta,method:before?'stock_update':'stock_add'});else if(!sess&&window.vbkSupabaseSync&&window.vbkSupabaseSync.scheduleUserSync)window.vbkSupabaseSync.scheduleUserSync()}});baselineProducts=now}
+function watchDiffs(){var u=user();if(!u||applying)return;var id=identity();if(id!==baselineIdentity||!baselineProducts){baselineIdentity=id;baselineProducts=snapshotProducts();baselineSales=snapshotSales();var sess0=session();if(sess0&&sess0.token)arr(u.sales).forEach(function(s){if(s&&s.created_by_vteam&&!s.vteam_cloud_bill_id)window.__v76EnqueueBill(s)});return}var sess=session();arr(u.sales).forEach(function(s){if(!baselineSales[str(s.id)]){baselineSales[str(s.id)]=1;tagSale(s);persistUser();checkoutGuardUntil=Date.now()+3000;if(sess&&sess.token)enqueue({kind:'bill',dedupe:'bill:'+str(s.id),sale:clone(s)});else if(window.vbkSupabaseSync&&window.vbkSupabaseSync.flushUserSync)window.vbkSupabaseSync.flushUserSync()}});var now=snapshotProducts();Object.keys(now).forEach(function(pid){var before=baselineProducts[pid];if(!before||before.json!==now[pid].json){var delta=now[pid].stock-(before?before.stock:0);if(sess&&sess.token&&Date.now()>checkoutGuardUntil)enqueue({kind:'product',dedupe:'product:'+pid+':'+now[pid].json,product:clone(now[pid].product),delta_qty:delta,method:before?'stock_update':'stock_add'});else if(!sess&&window.vbkSupabaseSync&&window.vbkSupabaseSync.scheduleUserSync)window.vbkSupabaseSync.scheduleUserSync()}});baselineProducts=now}
 function refreshSurfaces(){try{renderBoards(true)}catch(e){}try{renderStocksBoard(true)}catch(e){}try{renderAnalysis(true)}catch(e){}try{if(typeof renderCart==='function')renderCart()}catch(e){}try{if(typeof renderBillingHistory==='function')renderBillingHistory()}catch(e){}var active=document.querySelector('#v2RoleNav .v2-rn-btn.active');if(active&&/mybills|overview|teambills|payments|recent/.test(active.getAttribute('data-rtab')||''))active.click()}
 /* Boards */
 function soldToday(u){var day=new Date().setHours(0,0,0,0),sold={},P=arr(u&&u.products);arr(u&&u.sales).forEach(function(s){if(saleTs(s)<day)return;arr(s.items).forEach(function(i){var p=P.find(function(x){return str(x.id)===str(i.productId)||str(x.name).toLowerCase()===str(i.name).toLowerCase()});if(p)sold[p.id]=(sold[p.id]||0)+num(i.qty)})});return sold}
@@ -63246,7 +63274,7 @@ window.v94ApplyStockCategory=function(){renderStocksBoard(true)};
 window.__v76Test={selectTop:selectTop,selectQuick:selectQuick,matchSale:matchSale,mergeSalesList:mergeSalesList,mergeProductsList:mergeProductsList,boardHtml:boardHtml,stockBoardHtml:stockBoardHtml,normalizeSale:normalizeSale};
 function tick(){ensureChrome();watchDiffs();renderBoards(false);var sec=document.getElementById('advSec_stocks');if(sec&&!sec.classList.contains('hidden'))renderStocksBoard(false);renderAnalysis(false)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){tick();pullCloud(true);processQueue()});else{tick();pullCloud(true);processQueue()}
-setInterval(tick,900);setInterval(function(){pullCloud(false);processQueue()},12000);
+setInterval(tick,2400);setInterval(function(){pullCloud(false);processQueue()},12000);
 window.addEventListener('online',function(){processQueue();pullCloud(true)});
 window.addEventListener('storage',function(){baselineIdentity='';pullCloud(false);refreshSurfaces()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){pullCloud(false);processQueue()}});
@@ -63279,7 +63307,7 @@ try{
   var mo=new MutationObserver(function(){removeBtns()});
   mo.observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}
-setInterval(removeBtns,900);
+setInterval(removeBtns,2400);
 window.__v77Test={removeBtns:removeBtns};
 })();
 </script>
@@ -64001,9 +64029,8 @@ function dedupeProducts(list){
   return{list:out,idMap:idMap,removed:items.length-out.length};
 }
 function fullJson(p){
-  p=canonical(clone(p));
-  var img=str(p.image);
-  return JSON.stringify({id:str(p.id),name:p.name,stock:num(p.stock),buy:num(p.buy),sell:num(p.sell),unit:p.unit,category:p.category,barcode:p.barcode,dealer:num(p.dealerRate),wholesale:num(p.wholesaleRate),agent:num(p.agentRate),vic:num(p.vicRate),gst:num(p.gstPct),expiry:p.expiry,ratePerKg:num(p.ratePerKg),serial:p.serialNo,brand:p.brand,grade:p.grade,image:img?img.length+':'+img.slice(0,48)+':'+img.slice(-48):''});
+  p=p||{};var img=str(firstVal(p,['image','image_url','imageUrl','photo','photo_url','photoUrl','_localThumb'])||'');
+  return [str(p.id),str(firstVal(p,['name','product_name','productName'])||''),firstNum(p,['stock','qty','quantity','new_stock']),firstNum(p,['buy','buy_price','buyPrice']),firstNum(p,['normalRate','normal_price','normalPrice','sell','sell_price','sellPrice','price']),str(firstVal(p,['unit','uom'])||''),str(firstVal(p,['category','cat'])||''),str(firstVal(p,['barcode','bar_code','ean'])||''),firstNum(p,['dealerRate','dealer_price','dealerPrice']),firstNum(p,['wholesaleRate','wholesale_price','wholesalePrice']),firstNum(p,['agentRate','agent_price','agentPrice']),firstNum(p,['vicRate','vic_price','vicPrice']),firstNum(p,['gstPct','gst_pct','gst','gstPercent']),str(firstVal(p,['expiry','expiry_date','expiryDate','exp'])||''),firstNum(p,['ratePerKg','price_per_kg','rate_per_kg','kgRate']),str(firstVal(p,['serialNo','serial_no','serial','sku'])||''),str(p.brand||''),str(p.grade||''),img?img.length+':'+img.slice(0,48)+':'+img.slice(-48):''].join('|');
 }
 function persist(u){
   try{if(typeof saveUser==='function')saveUser()}catch(e){}
@@ -64278,13 +64305,13 @@ function watchFullFields(){
   var u=user();if(!u||!Array.isArray(u.products))return;
   applyDedupe(false);
   var now={};
-  arr(u.products).forEach(function(p){now[str(p.id)]={json:fullJson(p),stock:num(p.stock),product:clone(p)}});
+  arr(u.products).forEach(function(p){now[str(p.id)]={json:fullJson(p),stock:num(p.stock),product:p}});
   if(!baseline){baseline=now;return}
   var sess=session();
   Object.keys(now).forEach(function(id){
     var before=baseline[id];
     if(!before||before.json!==now[id].json){
-      if(sess&&sess.token)enqueueFull(now[id].product,now[id].stock-(before?before.stock:0),before?'stock_update':'stock_add',false);
+      if(sess&&sess.token)enqueueFull(clone(now[id].product),now[id].stock-(before?before.stock:0),before?'stock_update':'stock_add',false);
     }
   });
   baseline=now;
@@ -64296,7 +64323,7 @@ function tick(){
   processQueue();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,900);
+setInterval(tick,1800);
 window.addEventListener('online',processQueue);
 window.__v84Test={canonical:canonical,dedupeProducts:dedupeProducts,fullPayload:fullPayload,fullJson:fullJson,enqueueFull:enqueueFull,queue:queue,ensureEditForm:ensureEditForm,sameProduct:sameProduct};
 })();
@@ -64721,8 +64748,7 @@ function tick(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 new MutationObserver(queueApply).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('storage',queueApply);
-setInterval(tick,900);
-window.__v86Test={isAllowed:isAllowed,parseAccess:parseAccess,applyLock:applyLock,gstPrice:gstPrice,gstPctOf:gstPctOf,repriceGstCart:repriceGstCart,ensureGstRate:ensureGstRate,setGstRate:setGstRate,stats:stats};
+setInterval(tick,1800); window.__v86Test={isAllowed:isAllowed,parseAccess:parseAccess,applyLock:applyLock,gstPrice:gstPrice,gstPctOf:gstPctOf,repriceGstCart:repriceGstCart,ensureGstRate:ensureGstRate,setGstRate:setGstRate,stats:stats};
 })();
 </script>
 
@@ -65402,8 +65428,7 @@ function tick(){wrapQty('updateCartQty');wrapQty('setCartItemExactQty');wrapRend
  var m=document.getElementById('vbkAllStocksFsModal');if(m&&!m.classList.contains('hidden'))stableTotals();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,900);
-window.__v90Test={mergeAdd:mergeAdd,totalOf:totalOf,qtyOf:qtyOf,lineSub:lineSub,fsAdd:fsAdd,stableTotals:stableTotals};
+setInterval(tick,1800); window.__v90Test={mergeAdd:mergeAdd,totalOf:totalOf,qtyOf:qtyOf,lineSub:lineSub,fsAdd:fsAdd,stableTotals:stableTotals};
 })();
 </script>
 
@@ -66539,7 +66564,7 @@ function watch(box){
 window.__v98Test={computeTop:computeTop,boardFaceHtml:boardFaceHtml,dayStart:dayStart,dayKey:dayKey};
 function tick(){renderTop()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,600);
+setInterval(tick,1800);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 window.addEventListener('storage',tick);
 })();
@@ -66608,7 +66633,7 @@ function watch(){
 window.__v99Test={fill:fill,links:LINKS};
 function tick(){watch();fill()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,900);
+setInterval(tick,2200);
 })();
 </script>
 
@@ -66715,7 +66740,7 @@ function watch(){
 window.__v100Test={apply:apply,sideLinks:4};
 function tick(){watch();apply()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,900);
+setInterval(tick,2200);
 })();
 </script>
 
@@ -66812,7 +66837,7 @@ function ensure(){
 window.__v101Test={ensure:ensure};
 function tick(){ensure()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,900);
+setInterval(tick,2200);
 })();
 </script>
 
@@ -67038,7 +67063,7 @@ function fix(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 window.addEventListener('resize',fix);
-setInterval(fix,400);
+setInterval(fix,1600);
 })();
 </script>
 
@@ -67271,10 +67296,10 @@ window.openPinTopSalesPicker=openPicker;
 function tick(){ensureAddButton()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 try{
- var mo=new MutationObserver(function(){ensureAddButton()});
+ var moQueued=false;var mo=new MutationObserver(function(){if(moQueued)return;moQueued=true;setTimeout(function(){moQueued=false;ensureAddButton()},140)});
  mo.observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}
-setInterval(tick,600);
+setInterval(tick,1800);
 window.__v106Test={products:products,filtered:filtered,openPicker:openPicker,ensureAddButton:ensureAddButton,rowHtml:rowHtml};
 })();
 </script>
@@ -67649,7 +67674,7 @@ html body #vbkLoadLogo{border-radius:22%!important;object-fit:cover!important}
  window.addEventListener('load',apply);
  [0,300,1000,3000].forEach(function(t){setTimeout(apply,t);});
  var queued=false;
- function queue(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply();});}
+ function queue(){if(queued)return;queued=true;setTimeout(function(){requestAnimationFrame(function(){queued=false;apply();})},320);}
  try{new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});}catch(_){}
  window.__v108Test={src:SRC,apply:apply,stats:stats};
 })();
@@ -68032,7 +68057,7 @@ function hook(name){
 }
 ['checkoutBill','confirmGoToBillPaid','confirmSplitPaymentCheckout','saveUsers','saveUser','addNewProduct','saveEditedStockProduct'].forEach(hook);
 loadQueue();
-setInterval(function(){scan('tick')},1200);
+setInterval(function(){scan('tick')},2200);
 setInterval(function(){pull(false)},8000);
 setInterval(processQueue,5000);
 window.addEventListener('online',function(){scan('online');processQueue();pull(true)});
@@ -68074,8 +68099,7 @@ function tick(){
   var b=document.getElementById('cntStkAll');if(b)b.textContent=txt+' items';
   var c=document.getElementById('v119ProdCount');if(c)c.textContent=txt+' Products on Device';
 }
-setInterval(tick,700);
-addEventListener('vbk:products-updated',function(){setTimeout(tick,30)});
+setInterval(tick,1600); addEventListener('vbk:products-updated',function(){setTimeout(tick,30)});
 addEventListener('vbk:import-complete',function(){knownList=[];setTimeout(tick,30)});
 })();
 </script>
@@ -68089,7 +68113,7 @@ last=id;
 if(window.__vbkStockCache&&window.__vbkStockCache.id!==id)window.__vbkStockCache={id:id,list:[]};
 if(Array.isArray(u.products)){var f=u.products.filter(function(p){return !p||!p._ownerId||String(p._ownerId)===id});if(f.length!==u.products.length){u.products=f;try{if(window.saveUser)saveUser()}catch(_){}try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}if(window.renderAll)renderAll();}}
 }catch(_){}}
-setInterval(guard,800);guard();})();
+setInterval(guard,1400);guard();})();
 </script>
 </body>
 
@@ -68726,7 +68750,7 @@ addEventListener('online',function(){retryDelay=2000;window.__vbkCheckConflict=t
 addEventListener('offline',function(){setStatus('offline','Offline — changes safe on device',0,((window.currentUser||{}).products||[]).length)});
 addEventListener('vbk:products-updated',function(){extras();kick()});
 addEventListener('beforeunload',function(e){if(busy){e.preventDefault();e.returnValue=''}});
-setInterval(function(){restore().catch(function(){})},2000);
+setInterval(function(){restore().catch(function(){})},4500);
 setInterval(kick,30000);
 })();
 </script>
@@ -70049,7 +70073,7 @@ document.addEventListener('click',function(ev){
 },true);
 function boot(){guardStockList();ensureStockStatus()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-setInterval(guardStockList,1500);
+setInterval(guardStockList,3000);
 window.__v118Test={setAdvanceTab:setAdvanceTabSmooth,renderStocks:renderStocksSmooth,stockRowsFast:stockRowsFast,showImported:window.__v118ShowImportedStocks};
 })();
 </script>
@@ -70284,7 +70308,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('vbk:products-updated',function(){setTimeout(boot,60)});
 window.addEventListener('vbk:import-complete',function(){setTimeout(boot,120);setTimeout(boot,900)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)boot()});
-setInterval(boot,900);
+setInterval(boot,2200);
 })();
 </script>
 
@@ -70597,9 +70621,7 @@ setInterval(function(){
  var result=compute(products());
  if(result.sig!==lastSig)refresh({force:true,lists:true});
  else paintCounts(result);
-},700);
-})();
-</script>
+},1600); })(); </script>
 
 <!-- V135 ONLY: Phone login ulla poitu veliya pogadhu + intro apram blank illa smooth. Vera thodala. -->
 <style id="v135-login-intro-smooth">
@@ -70838,11 +70860,10 @@ window.addEventListener('vbk:cloud-status',function(ev){
  enforce();
 });
 try{
- var mo=new MutationObserver(function(){enforce()});
+ var moQueued=false;var mo=new MutationObserver(function(){if(moQueued)return;moQueued=true;setTimeout(function(){moQueued=false;enforce()},90)});
  mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style'],characterData:true});
 }catch(e){}
-setInterval(enforce,400);
-enforce();
+setInterval(enforce,1200); enforce();
 window.__v136UploadBadgeTest={start:start,hide:hideBadge,enforce:enforce,state:function(){return{activeUntil:activeUntil,activeKind:activeKind,ioVisible:ioVisible(),loginVisible:loginVisible()}}};
 })();
 </script>
@@ -70915,8 +70936,7 @@ function tick(){
   paint(list.length);
   window.__v137Total=list.length;
 }
-setInterval(tick,400);
-addEventListener('vbk:products-updated',function(){setTimeout(tick,20)});
+setInterval(tick,1200); addEventListener('vbk:products-updated',function(){setTimeout(tick,20)});
 addEventListener('vbk:import-complete',function(){setTimeout(tick,20);setTimeout(tick,800)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 tick();
@@ -71045,8 +71065,7 @@ function tick(){
  try{if(typeof renderAll==='function')renderAll()}catch(e){}
  lastSig=sig(u.products);
 }
-setInterval(tick,500);
-addEventListener('vbk:products-updated',function(){setTimeout(tick,30)});
+setInterval(tick,1500); addEventListener('vbk:products-updated',function(){setTimeout(tick,30)});
 addEventListener('vbk:import-complete',function(){setTimeout(tick,30);setTimeout(tick,900)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 tick();
@@ -71190,9 +71209,33 @@ function removeIds(ids){
  try{if(typeof renderAll==='function')renderAll()}catch(e){}
  return before-u.products.length;
 }
-setInterval(ensureTools,700);
-try{new MutationObserver(function(){decorate()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+setInterval(ensureTools,1800); try{var v140DecQueued=false;new MutationObserver(function(){if(!selectMode&&!Object.keys(selected).length)return;if(v140DecQueued)return;v140DecQueued=true;setTimeout(function(){v140DecQueued=false;decorate()},120)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 ensureTools();
 window.__v139Test={removeIds:removeIds,setSelectMode:setSelectMode,selected:function(){return Object.keys(selected)}};
+})();
+</script>
+
+<!-- V140 ONLY: website/web app smooth, blank first paint fix, animation keep. Vera function thodala. -->
+<style id="v140-smooth-css">
+html.v140-hidden *,html.v140-hidden *::before,html.v140-hidden *::after{animation-play-state:paused!important}
+.v140-off,.v140-off *, .v140-off *::before,.v140-off *::after{animation-play-state:paused!important;will-change:auto!important}
+#mainApp button,#mainApp [role="button"],#authScreen button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(pointer:fine){[class*="backdrop-blur"]{backdrop-filter:blur(8px) saturate(1.25)!important;-webkit-backdrop-filter:blur(8px) saturate(1.25)!important}}
+#proStockList .v76-stock-tile,#fsStocksGridList>*{content-visibility:auto}
+</style>
+<script id="v140-smooth-js">
+(function(){'use strict';if(window.__v140Smooth)return;window.__v140Smooth=true;
+function hidden(){document.documentElement.classList.toggle('v140-hidden',document.hidden)}
+document.addEventListener('visibilitychange',hidden);hidden();
+var observed=new WeakSet(),io=null;
+function observe(){if(!window.IntersectionObserver)return;if(!io)io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('v140-off',!e.isIntersecting)})},{rootMargin:'240px 0px',threshold:0});
+document.querySelectorAll('#mainApp section,#royalHomeDashboard>* ,#simpleView>*,#advanceView>*,#custView>*').forEach(function(el){if(el&&!observed.has(el)){observed.add(el);io.observe(el)}})}
+function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,500)}
+function polishImages(){document.querySelectorAll('img:not([loading])').forEach(function(img){try{if(!img.closest('#authScreen')&&!img.classList.contains('v108-logo'))img.loading='lazy';img.decoding='async'}catch(e){}})}
+function boot(){observe();idle(polishImages)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',function(){setTimeout(observe,800);setTimeout(observe,2500)});
+document.addEventListener('click',function(){setTimeout(observe,450)},{passive:true});
+window.__v140SmoothTest={observe:observe,polishImages:polishImages};
 })();
 </script>
