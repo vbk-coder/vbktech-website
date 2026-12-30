@@ -67865,7 +67865,7 @@ async function pushProductOwner(op,sb){
   if(!uid)return false;
   var p=op.product||{},c=cleanProd(p);
   var row={user_id:uid,client_product_id:str(p.id),name:p.name||'',category:p.category||'',brand:p.brand||'',
-    serial_no:p.serialNo||p.serial_no||'',barcode:p.barcode||'',grade:p.grade||'',unit:p.unit||'pcs',expiry:p.expiry||'',
+    serial_no:p.serialNo||p.serial_no||'',barcode:p.barcode||'',grade:p.grade||'',unit:p.unit||'pcs',expiry:p.expiry||null,
     image_url:/^data:/.test(str(p.image))?'':(p.image||p.image_url||''),stock:num(p.stock),buy_price:num(p.buy),
     sell_price:num(p.sell||p.normalRate),normal_price:num(p.normalRate||p.sell),dealer_price:num(p.dealerRate||p.dealer_price),
     wholesale_price:num(p.wholesaleRate||p.wholesale_price),agent_price:num(p.agentRate||p.agent_price),
@@ -68506,6 +68506,18 @@ function clean(p){var o=Object.assign({},p);['image','image_url','photo'].forEac
 function sig(p){var o=clean(p);delete o.updatedAt;delete o.updated_at;var s=JSON.stringify(o),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
 function row(p,uid){
   var c=clean(p);
+  /* V139: upload error clear — invalid expiry/number/periya text row fail aagaadhu */
+  var _exp=String(p.expiry||p.expiry_date||'').trim(),_expIso=null;
+  if(_exp){var _d=new Date(_exp);if(isNaN(_d)){var _m=_exp.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);if(_m)_d=new Date(+_m[3],+_m[2]-1,+_m[1])}
+   if(!isNaN(_d))_expIso=_d.toISOString().slice(0,10)}
+  var _num=function(v){var x=Number(String(v==null?'':v).replace(/,/g,''));return isFinite(x)?Math.max(-1e9,Math.min(1e9,x)):0};
+  var _str=function(v,n){return String(v==null?'':v).slice(0,n||300)};
+  Object.keys(c).forEach(function(k){if(typeof c[k]==='string'&&/^data:/.test(c[k]))delete c[k]});
+  p=Object.assign({},p,{name:_str(p.name||'Product',300),category:_str(p.category,120),brand:_str(p.brand,120),
+   serialNo:_str(p.serialNo||p.serial_no,120),barcode:_str(p.barcode,80),grade:_str(p.grade,80),
+   unit:_str(p.unit||'pcs',30),expiry:_expIso||'',stock:_num(p.stock),buy:_num(p.buy),sell:_num(p.sell),
+   normalRate:_num(p.normalRate||p.sell),dealerRate:_num(p.dealerRate),wholesaleRate:_num(p.wholesaleRate),
+   agentRate:_num(p.agentRate),ratePerKg:_num(p.ratePerKg)});
   var upIso=p.updatedAt?new Date(tsMs(p.updatedAt)||Date.now()).toISOString():new Date().toISOString();
   return{user_id:uid,client_product_id:String(p.id),name:p.name||'',category:p.category||'',brand:p.brand||'',serial_no:p.serialNo||'',barcode:p.barcode||'',grade:p.grade||'',unit:p.unit||'pcs',expiry:p.expiry||'',image_url:(/^data:/.test(p.image||'')?'':(p.image||p.image_url||'')),stock:n(p.stock),buy_price:n(p.buy),sell_price:n(p.sell),normal_price:n(p.normalRate||p.sell),dealer_price:n(p.dealerRate),wholesale_price:n(p.wholesaleRate),agent_price:n(p.agentRate),price_per_kg:n(p.ratePerKg),updated_at:upIso,extra:c};
 }
@@ -68671,7 +68683,14 @@ async function push(){
       var res=await c.from('vbk_inventory').upsert(Array.from(m.values()),{onConflict:'user_id,client_product_id'});
       if(res.error){
         if(part.length>1){var mid=Math.ceil(part.length/2);await upsertPart(part.slice(0,mid));await upsertPart(part.slice(mid));return}
-        failedParts++;return;
+        /* V139: ore row fail-na minimal row retry — pending clear aagum */
+        var t0=part[0],r0=row(t0[0],uid);
+        var mini={user_id:uid,client_product_id:r0.client_product_id,name:r0.name,stock:r0.stock,
+          sell_price:r0.sell_price,buy_price:r0.buy_price,unit:r0.unit,category:r0.category,
+          barcode:r0.barcode,updated_at:r0.updated_at};
+        var res2=await c.from('vbk_inventory').upsert([mini],{onConflict:'user_id,client_product_id'});
+        if(res2.error){console.warn('[v139 upload row]',r0.client_product_id,res.error&&res.error.message,res2.error&&res2.error.message);failedParts++;return}
+        marks[String(t0[0].id)]=t0[1];doneParts++;return;
       }
       part.forEach(function(t){marks[String(t[0].id)]=t[1]});doneParts+=part.length;
     }
@@ -68695,7 +68714,7 @@ async function push(){
   }catch(e){
     var msg=(e&&(e.message||e.details))||String(e);
     badge('⚠️ Upload retry soon: '+msg);
-    setStatus('error','Retry scheduled: '+msg,list.length,list.length);
+    setStatus('error','Retry scheduled: '+msg,Math.max(0,parseInt(msg)||0),list.length);
     setTimeout(kick,retryDelay);
     retryDelay=Math.min(60000,retryDelay*2);
   }finally{
@@ -69856,8 +69875,17 @@ function appendStockChunk(token){
     }
   }
 }
+var __v139StockRenderSig='';
 function renderStocksSmooth(force){
   var list=$('proStockList');if(!list||!user())return;
+  /* V139: Stocks again open panna load/re-entry illa — same data-na rendered list appdiye */
+  if(!force&&list.children.length){
+    var _d0=stockRowsFast(),_h=0;
+    _d0.rows.forEach(function(p){var x=String(p.id)+'|'+p.stock+'|'+p.sell+'|'+p.name;for(var i=0;i<x.length;i++)_h=(_h*31+x.charCodeAt(i))|0});
+    var _sig=_d0.mode+'|'+_d0.all.length+'|'+_d0.rows.length+'|'+_h+'|'+str(($('advOwnerSearch')||{}).value)+'|'+str(($('v94StockCategoryFilter')||{}).value)+'|'+str(($('v94StockSort')||{}).value);
+    if(_sig===__v139StockRenderSig)return;
+    __v139StockRenderSig=_sig;
+  }else __v139StockRenderSig='';
   var active=document.activeElement;
   if(!force&&active&&list.contains(active)&&active.tagName==='INPUT')return;
   var token=++stockToken;
@@ -70868,6 +70896,14 @@ function tick(){
   /* current list merge — partial list vandhaalum canonical shrink aagaadhu */
   u.products.forEach(function(p){put(p,del,id,false)});
   var list=order.map(function(k){return canon[k]});
+  if(window.__v138Test&&window.__v138Test.dedupe){
+    var _dd=window.__v138Test.dedupe(list);
+    if(_dd.removed){list=_dd.list;canon={};order=[];
+      list.forEach(function(p){canon[String(p.id)]=p;order.push(String(p.id))});
+      var _u=user();
+      if(_u){_u.pendingDeletedProductIds=Array.isArray(_u.pendingDeletedProductIds)?_u.pendingDeletedProductIds.map(String):[];
+        _dd.removedIds.forEach(function(x){if(_u.pendingDeletedProductIds.indexOf(x)<0)_u.pendingDeletedProductIds.push(x)});}}
+  }
   var sig=list.length+':'+order.join(',');
   if(u.products.length!==list.length||sig!==lastSig){
     /* list-e canonical aakidu: ella count writer-um ore number dhaan paapanga */
@@ -71015,5 +71051,148 @@ addEventListener('vbk:import-complete',function(){setTimeout(tick,30);setTimeout
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 tick();
 window.__v138Test={dedupe:dedupe,same:same,tick:tick,lastRemoved:function(){return lastRemoved}};
+})();
+</script>
+
+<style id="v139-stock-clear-css">
+#v139StockTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#v139StockTools button{border:0;border-radius:12px;padding:10px 14px;font-weight:900;font-size:12.5px;cursor:pointer;min-height:42px}
+#v139SelectBtn{background:#1e293b;color:#fde68a;border:1.5px solid rgba(245,208,118,.5)}
+#v139SelectBtn.on{background:#f5d076;color:#111827}
+#v139RemoveSelBtn{background:#881337;color:#fff;display:none}
+#v139ClearBtn{background:linear-gradient(135deg,#be123c,#881337);color:#fff;margin-left:auto}
+.v139-check{position:absolute;top:8px;left:8px;z-index:5;width:26px;height:26px;accent-color:#e11d48;cursor:pointer}
+#proStockList .v76-stock-tile{position:relative}
+#proStockList .v76-stock-tile.v139-selected{outline:3px solid #e11d48;outline-offset:-3px}
+#v139Confirm{position:fixed;inset:0;z-index:2147483600;background:rgba(2,6,23,.72);display:none;align-items:center;justify-content:center;padding:18px}
+#v139Confirm.open{display:flex}
+#v139Confirm .box{background:#0f172a;color:#f8fafc;border:1.5px solid rgba(245,208,118,.55);border-radius:22px;padding:22px;max-width:420px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+#v139Confirm h3{margin:0 0 8px;font-size:19px}
+#v139Confirm p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cbd5e1}
+#v139Confirm .row{display:flex;gap:10px}
+#v139Confirm button{flex:1;border:0;border-radius:14px;padding:14px;font-weight:900;font-size:14px;cursor:pointer;min-height:50px}
+#v139Cancel{background:#1e293b;color:#f8fafc}
+#v139Yes{background:linear-gradient(135deg,#e11d48,#881337);color:#fff}
+</style>
+<script id="v139-stock-clear-select">
+/* V139 ONLY: Stocks tab Select remove + Clear Full Stocks, confirm oda.
+   Remove panna cloud-layum delete queue, thirumba varaadhu. Vera thodala. */
+(function(){
+'use strict';
+if(window.__v139StockClear)return;window.__v139StockClear=true;
+var selectMode=false,selected={},pendingAction=null;
+function $(id){return document.getElementById(id)}
+function arr(v){return Array.isArray(v)?v:[]}
+function str(v){return v==null?'':String(v)}
+function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function selCount(){return Object.keys(selected).length}
+function ensureTools(){
+ var sec=$('advSec_stocks'),list=$('proStockList');
+ if(!sec||!list)return;
+ if(!$('v139StockTools')){
+  var bar=document.createElement('div');bar.id='v139StockTools';
+  bar.innerHTML='<button type="button" id="v139SelectBtn">☑ Select</button>'
+   +'<button type="button" id="v139RemoveSelBtn">🗑 Remove Selected (0)</button>'
+   +'<button type="button" id="v139ClearBtn">🗑 Clear Full Stocks</button>';
+  list.parentNode.insertBefore(bar,list);
+  $('v139SelectBtn').onclick=function(){setSelectMode(!selectMode)};
+  $('v139RemoveSelBtn').onclick=function(){
+   if(!selCount())return;
+   askConfirm('Remove selected stocks?','<b>'+selCount()+'</b> product(s) stocks-la irundhu remove aagum. Cloud-layum delete aagum, thirumba varaadhu.',
+    'Yes, Remove',function(){removeIds(Object.keys(selected))});
+  };
+  $('v139ClearBtn').onclick=function(){
+   var u=user(),n=u?arr(u.products).length:0;
+   if(!n){alert('Stocks empty dhaan pa.');return}
+   askConfirm('Clear Full Stocks?','Ella <b>'+n.toLocaleString('en-IN')+'</b> product-um stocks-la irundhu clear aagum. Cloud-layum delete aagum, thirumba varaadhu. Bill history pogadhu.',
+    'Yes, Clear All',function(){var uu=user();removeIds(arr(uu&&uu.products).map(function(p){return str(p.id)}))});
+  };
+ }
+ if(!$('v139Confirm')){
+  var m=document.createElement('div');m.id='v139Confirm';
+  m.innerHTML='<div class="box"><h3 id="v139ConfirmTitle"></h3><p id="v139ConfirmText"></p>'
+   +'<div class="row"><button type="button" id="v139Cancel">Cancel</button>'
+   +'<button type="button" id="v139Yes">Yes</button></div></div>';
+  document.body.appendChild(m);
+  $('v139Cancel').onclick=closeConfirm;
+  m.addEventListener('click',function(e){if(e.target===m)closeConfirm()});
+  $('v139Yes').onclick=function(){var fn=pendingAction;closeConfirm();if(fn)fn()};
+ }
+ decorate();
+}
+function askConfirm(title,html,yesLabel,fn){
+ ensureTools();
+ $('v139ConfirmTitle').textContent=title;
+ $('v139ConfirmText').innerHTML=html;
+ $('v139Yes').textContent=yesLabel;
+ pendingAction=fn;
+ $('v139Confirm').classList.add('open');
+}
+function closeConfirm(){pendingAction=null;var m=$('v139Confirm');if(m)m.classList.remove('open')}
+function setSelectMode(on){
+ selectMode=!!on;
+ if(!selectMode)selected={};
+ var b=$('v139SelectBtn');
+ if(b){b.classList.toggle('on',selectMode);b.textContent=selectMode?'✕ Cancel Select':'☑ Select'}
+ paintRemoveBtn();decorate();
+}
+function paintRemoveBtn(){
+ var b=$('v139RemoveSelBtn');if(!b)return;
+ b.style.display=selectMode?'block':'none';
+ b.textContent='🗑 Remove Selected ('+selCount()+')';
+}
+function decorate(){
+ var list=$('proStockList');if(!list)return;
+ list.querySelectorAll('[data-v118-id]').forEach(function(tile){
+  var id=str(tile.getAttribute('data-v118-id'));
+  var chk=tile.querySelector('.v139-check');
+  if(selectMode&&!chk){
+   chk=document.createElement('input');chk.type='checkbox';chk.className='v139-check';
+   chk.setAttribute('aria-label','Select product');
+   chk.addEventListener('click',function(e){e.stopPropagation()});
+   chk.addEventListener('change',function(){toggle(id,chk.checked)});
+   tile.appendChild(chk);
+  }
+  if(chk){chk.style.display=selectMode?'block':'none';chk.checked=!!selected[id]}
+  tile.classList.toggle('v139-selected',!!selected[id]);
+ });
+ paintRemoveBtn();
+}
+function toggle(id,on){
+ if(on)selected[str(id)]=1;else delete selected[str(id)];
+ decorate();
+}
+document.addEventListener('click',function(e){
+ if(!selectMode)return;
+ var tile=e.target&&e.target.closest?e.target.closest('#proStockList [data-v118-id]'):null;
+ if(!tile||e.target.classList.contains('v139-check'))return;
+ e.preventDefault();e.stopPropagation();
+ var id=str(tile.getAttribute('data-v118-id'));
+ toggle(id,!selected[id]);
+},true);
+function removeIds(ids){
+ var u=user();if(!u||!ids.length)return 0;
+ var del={};ids.forEach(function(id){del[str(id)]=1});
+ var before=arr(u.products).length;
+ u.products=arr(u.products).filter(function(p){return !del[str(p.id)]});
+ u.cart=arr(u.cart).filter(function(c){return !del[str(c.productId)]});
+ ['pinnedTopSalesIds','quickBoardIds','pinnedIds'].forEach(function(k){
+  if(Array.isArray(u[k]))u[k]=u[k].filter(function(id){return !del[str(id)]})});
+ u.pendingDeletedProductIds=arr(u.pendingDeletedProductIds).map(String);
+ ids.forEach(function(id){if(u.pendingDeletedProductIds.indexOf(str(id))<0)u.pendingDeletedProductIds.push(str(id))});
+ u.pendingCloudSync=true;
+ if(window.__vbkStockCache&&str(window.__vbkStockCache.id)===str(u.uniqueId))
+  window.__vbkStockCache={id:u.uniqueId,list:u.products.slice()};
+ selected={};setSelectMode(false);
+ try{if(typeof saveUser==='function')saveUser()}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(e){}
+ try{if(typeof window.renderProStocks==='function')window.renderProStocks()}catch(e){}
+ try{if(typeof renderAll==='function')renderAll()}catch(e){}
+ return before-u.products.length;
+}
+setInterval(ensureTools,700);
+try{new MutationObserver(function(){decorate()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+ensureTools();
+window.__v139Test={removeIds:removeIds,setSelectMode:setSelectMode,selected:function(){return Object.keys(selected)}};
 })();
 </script>
