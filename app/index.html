@@ -12547,9 +12547,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             setTimeout(() => {
                 ov.classList.add('vstore-welcome-exit', 'pointer-events-none');
                 setTimeout(() => {
+                    openMainApp();
+                    document.getElementById('authScreen')?.classList.add('hidden');
                     ov.classList.add('hidden');
                     ov.classList.remove('vstore-welcome-exit', 'pointer-events-none', 'is-typing');
-                    openMainApp();
                     if (typeof onDone === 'function') onDone();
                     if (!window._vbkAutoVoiceDone && /[?&]vbk_auto_voice=1\b/.test(location.search || '') && typeof window.openFullBillingAiV62 === 'function') {
                         window._vbkAutoVoiceDone = true;
@@ -12638,7 +12639,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const pwd = (document.getElementById('loginPassInput')?.value || document.getElementById('loginPassword')?.value || '').trim();
 
             if (!uid || !pwd) {
-                return alert('Please enter your User ID and Password.');
+                const _b=document.getElementById('btnMainLoginSubmit');
+                if(_b){_b.disabled=false;_b.classList.remove('is-loading');_b.removeAttribute('aria-busy');_b.innerHTML='<span>Login</span>';}
+                const _e=document.getElementById('v2LoginErrorBanner');
+                if(_e){_e.textContent='Please enter ID and Password';_e.classList.remove('hidden');}
+                document.getElementById(!uid?'loginIdInput':'loginPassInput')?.focus();
+                return;
             }
 
             const submitBtn = document.getElementById('btnMainLoginSubmit');
@@ -12657,11 +12663,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             };
             _isLoginSubmitting = true;
             setLoginBtnLoading(true);
+            const _withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Login timeout. Please try again.')),ms||15000))]);
 
             try {
                 // 1) Server-side Admin verification via Supabase RPC (admin_accounts table)
                 if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.verifyAdminLogin === 'function') {
-                    const adminRes = await window.vbkSupabaseSync.verifyAdminLogin(uid, pwd);
+                    const adminRes = await _withTimeout(window.vbkSupabaseSync.verifyAdminLogin(uid, pwd),12000);
                     if (adminRes && adminRes.valid === true) {
                         const adminId = adminRes.admin_id || uid;
                         const mappedRole = resolvePortalRole({ role: adminRes.role, unique_id: adminId });
@@ -12709,18 +12716,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const localStatus = localMatch ? String(localMatch.status || (localMatch.deactivated ? 'revoked' : 'pending')).toLowerCase() : '';
                 const localCanAutoProv = Boolean(localMatch && knownRole === 'merchant' && localMatch.password === pwd && localStatus === 'active' && !localMatch.deactivated);
 
-                const authRes = await window.vbkSupabaseSync.ensureAuthSession(uid, pwd, {
+                const authRes = await _withTimeout(window.vbkSupabaseSync.ensureAuthSession(uid, pwd, {
                     allowAutoProvision: localCanAutoProv,
                     name: localMatch?.name || uid
-                });
+                }),15000);
 
                 if (authRes.error || !authRes.user) {
                     console.error('[VBK Supabase] Auth error:', authRes.error);
-                    if (!localMatch && authRes.error?.message?.toLowerCase().includes('invalid login')) {
+                    if (/invalid|incorrect|credentials/i.test(String(authRes.error?.message||''))) {
                         window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Incorrect');
                         return;
                     }
-                    return alert('Authentication error: ' + (authRes.error?.message || 'Unable to sign in.'));
+                    window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Login failed. Please try again.');
+                    return;
                 }
 
                 const resolvedUid = localMatch?.uniqueId || uid;
@@ -12743,7 +12751,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 };
 
                 // Fetch ONLY essential fields (id, role, status, access_type, trial_expires_at, session_version...) for instant role routing
-                const essRes = await window.vbkSupabaseSync.fetchEssentialAccessProfile(authRes.user.id);
+                const essRes = await _withTimeout(window.vbkSupabaseSync.fetchEssentialAccessProfile(authRes.user.id),12000);
                 const cloudRow = essRes && essRes.row ? essRes.row : null;
 
                 if (!cloudRow) {
@@ -12902,7 +12910,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 })();
             } catch (err) {
                 console.error('[VBK Supabase] Network or unexpected login error:', err);
-                alert('Network or server error during login: ' + (err?.message || 'Please check your connection and try again.'));
+                window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect(err?.message || 'Login failed. Please try again.');
             } finally {
                 _isLoginSubmitting = false;
                 setLoginBtnLoading(false);
@@ -14655,7 +14663,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (typeof window.vbkSyncHeaderStoreName === 'function') window.vbkSyncHeaderStoreName();
                 else if (sub && currentUser) sub.textContent = (currentUser.storeCategory || 'Retail Shop').toUpperCase();
             }
-            renderAll();
+            window.__v142ScheduleRenderAll && window.__v142ScheduleRenderAll();
         }
         function setAdvanceTab(t) {
             advanceTab = t;
@@ -14674,7 +14682,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
                 }
             });
-            renderAll();
+            window.__v142ScheduleRenderAll && window.__v142ScheduleRenderAll();
         }
         async function attachStockHistoryBill(e) {
             const file = e.target.files && e.target.files[0];
@@ -60676,6 +60684,8 @@ window.vbkCreateLiveMic = function (o) {
   };
   document.addEventListener('submit', function (ev) {
     if (ev.target && ev.target.querySelector && ev.target.querySelector('#btnMainLoginSubmit')) {
+      var _uid=(document.getElementById('loginIdInput')||{}).value||'',_pwd=(document.getElementById('loginPassInput')||{}).value||'';
+      if(!String(_uid).trim()||!String(_pwd).trim())return;
       var btn = document.getElementById('btnMainLoginSubmit');
       if (btn) {
         btn.classList.remove('is-success', 'v2-shake');
@@ -68120,6 +68130,28 @@ if(Array.isArray(u.products)){var f=u.products.filter(function(p){return !p||!p.
 }catch(_){}}
 setInterval(guard,1400);guard();})();
 </script>
+
+<!-- V142 ONLY: login loop/loading + tab smooth. Animation keep. -->
+<script id="v142-login-tab-smooth">
+(function(){'use strict';if(window.__v142)return;window.__v142=true;
+var pending=false;
+window.__v142ScheduleRenderAll=function(){if(pending)return;pending=true;
+ var run=function(){pending=false;try{if(typeof renderAll==='function')renderAll()}catch(e){}};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:350});
+ else requestAnimationFrame(function(){setTimeout(run,0)});};
+/* Loading 20s mela stuck aana button restore (network hang failsafe) */
+document.addEventListener('submit',function(ev){
+ if(!ev.target||!ev.target.querySelector||!ev.target.querySelector('#btnMainLoginSubmit'))return;
+ var uid=(document.getElementById('loginIdInput')||{}).value||'',pwd=(document.getElementById('loginPassInput')||{}).value||'';
+ if(!String(uid).trim()||!String(pwd).trim())return;
+ setTimeout(function(){var b=document.getElementById('btnMainLoginSubmit'),a=document.getElementById('authScreen');
+  if(b&&b.classList.contains('is-loading')&&a&&!a.classList.contains('hidden')){
+   b.disabled=false;b.classList.remove('is-loading');b.removeAttribute('aria-busy');b.innerHTML='<span>Login</span>';
+   var e=document.getElementById('v2LoginErrorBanner');if(e){e.textContent='Login timeout. Please try again.';e.classList.remove('hidden');}
+  }},20000);
+},true);
+})();
+</script>
 </body>
 
 </html>
@@ -70666,7 +70698,7 @@ function ensureScreen(){
    if(visible(main)){if(auth)hideOnce(auth);return}
   }
  }else welcomeSeenAt=0;
- if(portalVisible())return;
+ if(portalVisible()||visible(welcome)||cur())return;
  /* Intro irukkum bodhe keela login ready; intro mudinja blank varadhu. */
  if(auth&&(intro||window.VSMART_INTRO_DONE||document.readyState!=='loading')){
   if(!visible(auth)){
@@ -70698,13 +70730,13 @@ function wrapForceLogout(){
   if(/admin forced/i.test(text))return fn.apply(this,arguments);
   var anotherDevice=/another device|signed in elsewhere|logged in on another/i.test(text)||(reason==='session_replaced'&&!/admin forced/i.test(text));
   /* Phone + PC rendu login irundha phone veliya thalladhu; indha device session reclaim. Admin force logout mattum allow. */
-  if(anotherDevice&&cur()&&visible($('mainApp'))&&!/admin forced/i.test(text)){
+  if(anotherDevice&&cur()&&!/admin forced/i.test(text)){
    reclaim();
    ensureScreen();
    return Promise.resolve(false);
   }
   /* Login aanadhum stale boot/watchdog race veliya thalladhu; grace mudinja apram real check pogum. */
-  if(freshLogin&&cur()&&(visible($('mainApp'))||visible($('vStoreWelcomeOverlay')))&&reason!=='disabled'){
+  if(freshLogin&&cur()&&reason!=='disabled'&&reason!=='expired'){
    setTimeout(function(){try{window.vbkSupabaseSync&&window.vbkSupabaseSync.checkMyAccessNow&&window.vbkSupabaseSync.checkMyAccessNow()}catch(e){}},GRACE_MS-(now-(manualLoginAt||enteredAt))+1500);
    ensureScreen();
    return Promise.resolve(false);
@@ -70771,7 +70803,7 @@ try{
   }
   ensureScreen();
  });
- mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  ['authScreen','mainApp','vStoreWelcomeOverlay'].forEach(function(id){var el=$(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class']})});
 }catch(e){}
 var guardTicks=0;
 var guardIv=setInterval(function(){
@@ -70779,7 +70811,7 @@ var guardIv=setInterval(function(){
  boot();ensureScreen();
  if(guardTicks>90)clearInterval(guardIv);
 },250);
-setInterval(function(){ensureScreen()},1500);
+setInterval(function(){if(!document.hidden)ensureScreen()},5000);
 window.__v135LoginGuardTest={ensureScreen:ensureScreen,state:function(){return{manualLoginAt:manualLoginAt,enteredAt:enteredAt,manualLogoutAt:manualLogoutAt}}};
 })();
 </script>
