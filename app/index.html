@@ -67685,103 +67685,6 @@ window.__v107Test={normalizeBill:normalizeBill,gstBreakup:gstBreakup,billFileNam
 })();
 </script>
 
-<!-- V107: iPhone mic live silent-stuck fallback (only) -->
-<script>
-(function(){
-'use strict';
-if(window.__v107IphoneMicFix)return;window.__v107IphoneMicFix=true;
-if(!/iPhone|iPad|iPod/i.test(navigator.userAgent||''))return;
-if(typeof window.vbkCreateLiveMic!=='function'||typeof window.vbkCreateIosContinuousMic!=='function')return;
-var origLive=window.vbkCreateLiveMic;
-var origRecorder=window.vbkCreateIosContinuousMic;
-window.vbkCreateLiveMic=function(opts){
- opts=opts||{};
- var live=null,recorder=null,active=null,running=false,paused=false,watchdog=null;
- var startedAt=0,lastInterimAt=0,lastTranscriptAt=0,fallbackDone=false,starting=false;
- function clearWatchdog(){if(watchdog){clearInterval(watchdog);watchdog=null}}
- function wrappedOpts(){
-  var o={},k;
-  for(k in opts)o[k]=opts[k];
-  o.onInterim=function(t){lastInterimAt=Date.now();if(opts.onInterim)opts.onInterim(t)};
-  o.onTranscript=function(t){lastTranscriptAt=Date.now();if(opts.onTranscript)opts.onTranscript(t)};
-  o.onRichResult=function(txt,items,reply){lastTranscriptAt=Date.now();if(opts.onRichResult)opts.onRichResult(txt,items,reply)};
-  o.onError=function(msg){
-   if(active===live&&!fallbackDone){fallback('error: '+msg);return}
-   if(opts.onError)opts.onError(msg);
-  };
-  return o;
- }
- async function fallback(reason){
-  if(fallbackDone||!running||paused)return false;
-  fallbackDone=true;clearWatchdog();
-  window._vbkLiveFailed=true;
-  setTimeout(function(){window._vbkLiveFailed=false},20000);
-  try{if(live)live.stop()}catch(_){}
-  /* iPhone mic track release aaga chinna gap, apram motha work aana recorder engine */
-  await new Promise(function(r){setTimeout(r,350)});
-  if(!running||paused)return false;
-  try{
-   if(opts.onStatus)opts.onStatus('🎙️ iPhone Mic ON — speak now');
-   recorder=origRecorder(wrappedOpts());active=recorder;
-   var ok=await recorder.start();
-   if(ok===false)throw new Error('iPhone recorder start failed');
-   return true;
-  }catch(e){
-   if(opts.onError)opts.onError('⚠️ iPhone Mic: '+(e&&e.message?e.message:reason||'start failed'));
-   return false;
-  }
- }
- function checkWatchdog(){
-  if(!running||paused||fallbackDone||active!==live)return;
-  var now=Date.now(),age=now-startedAt;
-  if(lastTranscriptAt)return;
-  /* Live socket connect aagi silent-a stuck / voice gate speech-a discard panna,
-     10 sec-la old recorder-ku automatic switch. Interim vandhutu irundha 15 sec vara wait. */
-  if(age>10000&&!(lastInterimAt&&now-lastInterimAt<3000&&age<15000))fallback('live mic silent');
- }
- return{
-  start:async function(){
-   if(starting)return false;
-   starting=true;running=true;paused=false;fallbackDone=false;
-   startedAt=Date.now();lastInterimAt=0;lastTranscriptAt=0;
-   try{
-    live=origLive(wrappedOpts());active=live;
-    var ok=await live.start();
-    if(!running)return false;
-    if(ok===false)return await fallback('live start failed');
-    clearWatchdog();watchdog=setInterval(checkWatchdog,1000);
-    return true;
-   }catch(e){
-    return await fallback(e&&e.message?e.message:'live start error');
-   }finally{starting=false}
-  },
-  stop:function(){
-   running=false;paused=false;clearWatchdog();
-   try{if(live)live.stop()}catch(_){}
-   try{if(recorder)recorder.stop()}catch(_){}
-   live=recorder=active=null;
-  },
-  pause:function(){
-   paused=true;clearWatchdog();
-   try{if(active&&active.pause)active.pause()}catch(_){}
-  },
-  resume:function(){
-   paused=false;startedAt=Date.now();lastInterimAt=0;
-   try{if(active&&active.resume)active.resume()}catch(_){}
-   if(active===live&&!fallbackDone){clearWatchdog();watchdog=setInterval(checkWatchdog,1000)}
-  },
-  isRunning:function(){return running},
-  isLive:true,
-  setLang:function(l){
-   opts.langHint=l;
-   try{if(active&&active.setLang)active.setLang(l)}catch(_){}
-  },
-  _v107State:function(){return{fallbackDone:fallbackDone,activeIsRecorder:active===recorder,running:running}}
- };
-};
-window.__v107MicTest={wrapped:true};
-})();
-</script>
 
 <!-- V108 ONLY: old logo remove, new classic-modern logo ella edamum (login/main/sub/app icon). Vera thodala. -->
 <style id="v108-new-logo">
@@ -68227,11 +68130,7 @@ window.__v111Test={stats:stats,micPreflight:micPreflight,camPreflight:camPreflig
 (function(){
 'use strict';if(window.__v112)return;window.__v112=true;
 var stats={storageSilent:1,camOptics:0,tapFocus:0,photoWarm:0,iphoneRecorder:0};
-/* iPhone mic: motha work aana recorder engine direct (live socket first illa) */
-if(/iPhone|iPad|iPod/i.test(navigator.userAgent||'')&&typeof window.vbkCreateIosContinuousMic==='function'){
- var recorder=window.vbkCreateIosContinuousMic;
- window.vbkCreateLiveMic=function(opts){stats.iphoneRecorder++;if(opts&&opts.onStatus)opts.onStatus('🎙️ iPhone Mic ON — speak now');return recorder(opts)};
-}
+/* iPhone mic: motha method restore — live mic first, fail-na pazhaya recorder (V115) */
 /* Barcode clarity: stream vandha apram HD + continuous focus/exposure, tap focus */
 function optics(){
  try{
