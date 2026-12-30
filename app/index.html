@@ -68064,3 +68064,82 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.__v110Test={stats:stats,fixEnglish:fixEnglish,checkVTeam:checkVTeam,checkStorage:checkStorage,fly:fly,isEnglish:isEnglish};
 })();
 </script>
+<!-- V111: Windows web app mic + barcode permission/fallback clear. Vera thodala. -->
+<script>
+(function(){
+'use strict';
+var isWin=/Windows/i.test(navigator.userAgent||'');
+var isElectron=/Electron/i.test(navigator.userAgent||'');
+var stats={micProbe:0,micOk:null,camCheck:0,camOk:null};
+function micStatus(msg){var el=document.getElementById('fsAiStatusLine');if(el)el.textContent=msg}
+function camStatus(msg){var el=document.getElementById('barcodeCamStatus');if(el)el.textContent=msg}
+var MIC_DENIED='⚠️ Microphone blocked. Click the lock/tune icon in the address bar → Microphone → Allow. Also check Windows Settings → Privacy & security → Microphone → ON. Then press mic again. You can type items meanwhile.';
+var CAM_DENIED='⚠️ Camera blocked. Click the lock/tune icon in the address bar → Camera → Allow. Also check Windows Settings → Privacy & security → Camera → ON. Then press scan again. Or type / gun-scan the barcode below.';
+function errMsg(kind,e){
+ var n=e&&e.name||'';
+ if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError')return kind==='mic'?MIC_DENIED:CAM_DENIED;
+ if(n==='NotFoundError'||n==='DevicesNotFoundError')return kind==='mic'?'⚠️ No microphone found. Connect a mic/headset, then press mic again. You can type items meanwhile.':'⚠️ No camera found. Connect a webcam, then press scan again. Or type / gun-scan the barcode below.';
+ if(n==='NotReadableError'||n==='TrackStartError')return kind==='mic'?'⚠️ Microphone is busy in another app/tab. Close it, then press mic again.':'⚠️ Camera is busy in another app/tab. Close it, then press scan again. Or type / gun-scan below.';
+ if(n==='OverconstrainedError')return kind==='mic'?'⚠️ Mic setting not supported. Press mic again — a basic mic will be used.':'⚠️ Camera setting not supported. Press scan again — a basic camera will be used.';
+ return kind==='mic'?'⚠️ Mic could not start. Check mic connection + permission, then press mic again. You can type items meanwhile.':'⚠️ Camera could not start. Check webcam + permission, then press scan again. Or type / gun-scan below.';
+}
+async function permState(name){
+ try{if(navigator.permissions&&navigator.permissions.query){var p=await navigator.permissions.query({name:name});return p.state}}catch(_){}
+ return 'unknown';
+}
+/* MIC: Windows browser-la permission prompt clear-a trigger, denied-na SR loop start pannaadhu */
+async function micPreflight(){
+ stats.micProbe++;
+ if(!window.isSecureContext){micStatus('⚠️ Mic needs HTTPS. Open https://vbktech.in/app/ in Chrome/Edge.');stats.micOk=false;return false}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micStatus('⚠️ This browser has no mic access. Use Chrome/Edge on Windows, or type items.');stats.micOk=false;return false}
+ try{
+  var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream.getTracks().forEach(function(t){t.stop()});
+  stats.micOk=true;return true;
+ }catch(e){stats.micOk=false;micStatus(errMsg('mic',e));return false}
+}
+function wrapMic(){
+ if(!isWin||isElectron||typeof window.openFullBillingAiV62!=='function'||window.openFullBillingAiV62._v111)return;
+ var orig=window.openFullBillingAiV62;
+ window.openFullBillingAiV62=async function(){
+  var ok=await micPreflight();
+  if(!ok){var m=document.getElementById('vbkFullBillingAiModal');if(m)m.classList.remove('hidden');micStatus(document.getElementById('fsAiStatusLine')?document.getElementById('fsAiStatusLine').textContent:MIC_DENIED);return}
+  return orig.apply(this,arguments);
+ };
+ window.openFullBillingAiV62._v111=true;
+}
+/* BARCODE: denied state munnaadiye clear, fail-na manual/gun fallback focus */
+async function camPreflight(){
+ stats.camCheck++;
+ if(!window.isSecureContext){camStatus('⚠️ Camera needs HTTPS. Open https://vbktech.in/app/ in Chrome/Edge. Or type barcode below.');stats.camOk=false;return false}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camStatus('⚠️ This browser has no camera access. Use Chrome/Edge, or type / gun-scan below.');stats.camOk=false;return false}
+ var st=await permState('camera');
+ if(st==='denied'){stats.camOk=false;camStatus(CAM_DENIED);focusManual();return false}
+ stats.camOk=true;return true;
+}
+function focusManual(){var el=document.getElementById('manualBarcodeInput');if(el)setTimeout(function(){try{el.focus()}catch(_){}} ,80)}
+function wrapCam(){
+ if(!isWin||typeof window.startVbkBarcodeCamera!=='function'||window.startVbkBarcodeCamera._v111)return;
+ var orig=window.startVbkBarcodeCamera;
+ window.startVbkBarcodeCamera=async function(){
+  if(!(await camPreflight()))return;
+  var r=await orig.apply(this,arguments);
+  var el=document.getElementById('barcodeCamStatus');
+  var txt=el?el.textContent||'':'';
+  if(/permission denied|No camera|already in use|not supported/i.test(txt)){
+   stats.camOk=false;
+   if(/permission denied/i.test(txt))camStatus(CAM_DENIED);
+   else if(/No camera/i.test(txt))camStatus(errMsg('cam',{name:'NotFoundError'}));
+   else if(/already in use/i.test(txt))camStatus(errMsg('cam',{name:'NotReadableError'}));
+   focusManual();
+  }
+  return r;
+ };
+ window.startVbkBarcodeCamera._v111=true;
+}
+function init(){wrapMic();wrapCam()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+setTimeout(init,1500);
+window.__v111Test={stats:stats,micPreflight:micPreflight,camPreflight:camPreflight,errMsg:errMsg,isWin:isWin};
+})();
+</script>
