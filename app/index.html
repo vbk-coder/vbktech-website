@@ -68499,7 +68499,7 @@ function setStatus(st,msg,pending,totalLocal){
   try{window.dispatchEvent(new CustomEvent('vbk:cloud-status',{detail:window.__vbkCloudStatus}))}catch(_){}
 }
 function me(){return window.currentUser&&currentUser.uniqueId}
-function badge(t){var b=document.getElementById('v118b');if(!b){b=document.createElement('div');b.id='v118b';b.style.cssText='position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483500;background:#111c30;color:#f5d076;padding:6px 10px;border-radius:10px;border:1px solid rgba(245,208,118,.35);font:700 12px system-ui;pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.8)';document.body.appendChild(b)}b.textContent=t;b.style.display=t?'block':'none'}
+function badge(t){var b=document.getElementById('v118b');if(!b){b=document.createElement('div');b.id='v118b';b.style.cssText='position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483500;background:#111c30;color:#f5d076;padding:6px 10px;border-radius:10px;border:1px solid rgba(245,208,118,.35);font:700 12px system-ui;pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.8)';document.body.appendChild(b)}b.textContent=t;var _auth=document.getElementById('authScreen'),_main=document.getElementById('mainApp');var _loginVisible=!!(_auth&&!_auth.classList.contains('hidden'));var _mainVisible=!!(_main&&!_main.classList.contains('hidden'));b.style.display=(t&&!_loginVisible&&_mainVisible&&document.body.classList.contains('v136-io-upload-badge'))?'block':'none'}
 function n(v){v=Number(v);return isFinite(v)?v:0}
 function tsMs(v){if(!v)return 0;var t=typeof v==='number'?v:Date.parse(v);return isFinite(t)?t:0}
 function clean(p){var o=Object.assign({},p);['image','image_url','photo'].forEach(function(k){if(/^data:/.test(o[k]||''))delete o[k]});return o}
@@ -68687,7 +68687,7 @@ async function push(){
     if(todo.length){
       badge('✅ Cloud-la save aachu: '+todo.length);
       setStatus('ok','Synced '+todo.length+' product(s) to Supabase',0,list.length);
-      setTimeout(function(){badge('')},4000);
+      setTimeout(function(){badge('');try{window.dispatchEvent(new CustomEvent('vbk:upload-badge-done'))}catch(_){}},900);
     }else{
       badge('');
       setStatus('ok','All '+list.length+' products up to date',0,list.length);
@@ -70725,6 +70725,97 @@ var guardIv=setInterval(function(){
 },250);
 setInterval(function(){ensureScreen()},1500);
 window.__v135LoginGuardTest={ensureScreen:ensureScreen,state:function(){return{manualLoginAt:manualLoginAt,enteredAt:enteredAt,manualLogoutAt:manualLogoutAt}}};
+})();
+</script>
+
+<!-- V136 ONLY: Upload badge login-la varadhu, stock import/export-la mattum, mudinja maraiyum. Vera thodala. -->
+<style id="v136-upload-badge">
+#v118b{display:none!important}
+body.v136-io-upload-badge #v118b{display:block!important}
+</style>
+<script id="v136-upload-badge-guard">
+(function(){
+'use strict';
+if(window.__v136UploadBadgeGuard)return;
+window.__v136UploadBadgeGuard=true;
+var activeUntil=0,activeKind='',lastSyncingAt=0,hideTimer=0,startedAt=0;
+function $(id){return document.getElementById(id)}
+function visible(el){return !!(el&&!el.classList.contains('hidden'))}
+function ioVisible(){
+ var sec=$('advSec_io'),modal=$('v119Modal');
+ return visible(sec)||!!(modal&&modal.classList.contains('open'));
+}
+function loginVisible(){
+ return visible($('authScreen'))||!visible($('mainApp'))||!!$('v9Intro')||visible($('vStoreWelcomeOverlay'));
+}
+function hideBadge(clearActive){
+ clearTimeout(hideTimer);hideTimer=0;
+ document.body.classList.remove('v136-io-upload-badge');
+ var b=$('v118b');if(b)b.style.display='none';
+ if(clearActive){activeUntil=0;activeKind='';startedAt=0;lastSyncingAt=0}
+}
+function start(kind,ms){
+ if(loginVisible()){hideBadge(true);return}
+ activeKind=kind||'io';
+ startedAt=Date.now();
+ activeUntil=Date.now()+(ms||10*60*1000);
+ lastSyncingAt=Date.now();
+ enforce();
+}
+function finishSoon(delay){
+ if(hideTimer)return;
+ hideTimer=setTimeout(function(){hideBadge(true)},delay==null?700:delay);
+}
+function enforce(){
+ var b=$('v118b');
+ if(loginVisible()){hideBadge(true);return}
+ var now=Date.now();
+ var st=window.__vbkCloudStatus||{};
+ if(st.state==='syncing')lastSyncingAt=now;
+ var operationActive=activeUntil>now;
+ var inIo=ioVisible();
+ var badgeText=b?String(b.textContent||''):'';
+ var doneText=/✅|Cloud-la save aachu|Downloaded|Import complete/i.test(badgeText);
+ if(doneText&&(operationActive||inIo)){finishSoon(700);return}
+ if(!operationActive&&!inIo){hideBadge(false);return}
+ if(operationActive&&!inIo&&activeKind==='export'){hideBadge(true);return}
+ if(operationActive&&!inIo&&now-startedAt>15000&&st.state!=='syncing'&&now-lastSyncingAt>6000){hideBadge(true);return}
+ if(b&&badgeText){
+  document.body.classList.add('v136-io-upload-badge');
+  b.style.display='block';
+ }else{
+  document.body.classList.remove('v136-io-upload-badge');
+  if(b)b.style.display='none';
+ }
+}
+document.addEventListener('click',function(ev){
+ var t=ev.target&&ev.target.closest?ev.target.closest('#v119OpenImpBtn,#v119SaveBtn,#v119ExpXlsx,#v119ExpCsv,#v119TplXlsx,#v119TplCsv,#v119SyncNowBtn,#v119ViewStocksBtn'):null;
+ if(!t)return;
+ if(t.id==='v119ExpXlsx'||t.id==='v119ExpCsv'||t.id==='v119TplXlsx'||t.id==='v119TplCsv')start('export',120000);
+ else if(t.id==='v119ViewStocksBtn'){if(activeKind==='import')enforce()}
+ else start('import',10*60*1000);
+},true);
+document.addEventListener('change',function(ev){
+ if(ev.target&&ev.target.id==='v119FileInp')start('import',10*60*1000);
+},true);
+document.addEventListener('drop',function(ev){
+ if(ev.target&&ev.target.closest&&ev.target.closest('#v119DropZone'))start('import',10*60*1000);
+},true);
+window.addEventListener('vbk:import-complete',function(){start('import',10*60*1000);lastSyncingAt=Date.now();enforce()});
+window.addEventListener('vbk:upload-badge-done',function(){finishSoon(100)});
+window.addEventListener('vbk:cloud-status',function(ev){
+ var st=(ev&&ev.detail)||window.__vbkCloudStatus||{};
+ if(st.state==='syncing')lastSyncingAt=Date.now();
+ if(activeUntil&&st.state==='ok'&&!st.pending)finishSoon(700);
+ enforce();
+});
+try{
+ var mo=new MutationObserver(function(){enforce()});
+ mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style'],characterData:true});
+}catch(e){}
+setInterval(enforce,400);
+enforce();
+window.__v136UploadBadgeTest={start:start,hide:hideBadge,enforce:enforce,state:function(){return{activeUntil:activeUntil,activeKind:activeKind,ioVisible:ioVisible(),loginVisible:loginVisible()}}};
 })();
 </script>
 
