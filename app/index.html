@@ -11817,21 +11817,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             target_user_id: String(targetUuid)
                         });
                         if (!fullRes.error) return { ok: true, data: fullRes.data };
+                        return { ok: false, error: fullRes.error };
                     }
                     const { data, error } = await client.rpc('admin_delete_customer', {
                         p_token: token,
                         p_target_unique_id: targetUniqueId
                     });
                     if (!error) return { ok: true, data };
-                    const msg = String(error.message || '').toLowerCase();
-                    if (msg.includes('function') || msg.includes('schema cache')) {
-                        const delRes = await client
-                            .from('vbk_users')
-                            .delete()
-                            .eq('unique_id', String(targetUniqueId).trim());
-                        if (!delRes.error) return { ok: true, data: { deleted: true } };
-                        return { ok: false, error: delRes.error };
-                    }
                     return { ok: false, error };
                 } catch (err) {
                     return { ok: false, error: err };
@@ -14031,17 +14023,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const existing = usersDb[uid];
             if (!existing) return;
             if (!confirm(`DELETE USER ${uid} permanently?\n\nThis wipes their account, inventory, sales, B2B orders, and chat records across every Supabase table in one click.`)) return;
-            const targetUuid = existing.id || '';
+            const targetUuid = existing.id || existing.supabaseUserId || '';
+            const sess = getActiveAdminSession();
+            if (!sess || !sess.token || !window.vbkSupabaseSync || typeof window.vbkSupabaseSync.adminDeleteCustomer !== 'function') {
+                return alert('Delete stopped: Admin Supabase session illa. Data delete aagala.');
+            }
+            const delRes = await window.vbkSupabaseSync.adminDeleteCustomer(sess.token, uid, targetUuid);
+            if (!delRes || !delRes.ok) {
+                return alert('Delete stopped: Supabase complete-delete fail. Data delete aagala. ' + (delRes?.error?.message || 'V130 SQL run pannunga.'));
+            }
             delete usersDb[uid];
             saveUsers();
-            const sess = getActiveAdminSession();
-            if (sess && sess.token && window.vbkSupabaseSync && typeof window.vbkSupabaseSync.adminDeleteCustomer === 'function') {
-                const delRes = await window.vbkSupabaseSync.adminDeleteCustomer(sess.token, uid, targetUuid);
-                if (delRes && !delRes.ok) {
-                    alert('Removed locally, but Supabase delete returned: ' + (delRes.error?.message || 'Check Admin RLS/RPC.'));
-                }
-            }
             renderCustomerAdminDirectory();
+            alert('✅ User + ella Supabase data delete aachu.');
         }
 
         function renderCustomerAdminDirectory() {
