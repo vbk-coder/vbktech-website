@@ -3901,6 +3901,18 @@
 @media(max-width:640px){#authScreen .vbk-login-card{max-height:calc(100dvh - 150px)}}
 </style>
 <link id="v11Manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22VSmart%20Store%22%2C%22short_name%22%3A%22VSmart%20Store%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%230b1220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520120%2520120%2522%253E%253Crect%2520x%253D%25224%2522%2520y%253D%25224%2522%2520width%253D%2522112%2522%2520height%253D%2522112%2522%2520rx%253D%252228%2522%2520fill%253D%2522%2523ffffff%2522%2520stroke%253D%2522%25230b1220%2522%2520stroke-width%253D%25225%2522%252F%253E%253Cpath%2520d%253D%2522M26%252046%2520L60%252022%2520L94%252046%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523d97706%2522%2520stroke-width%253D%25229.5%2522%2520stroke-linecap%253D%2522round%2522%2520stroke-linejoin%253D%2522round%2522%252F%253E%253Cpath%2520d%253D%2522M36%252056%2520L60%252096%2520L84%252056%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%25230b1220%2522%2520stroke-width%253D%252212.5%2522%2520stroke-linecap%253D%2522round%2522%2520stroke-linejoin%253D%2522round%2522%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<style id="vbkSignupVisibilityV133">
+#authTab_login,#authTab_signup{font-size:15px!important;font-weight:900!important;color:#ffffff!important;background:#1e293b!important;border:1.5px solid rgba(245,208,118,.55)!important;padding:13px 0!important;opacity:1!important}
+#authTab_login.bg-emerald-500,#authTab_signup.bg-emerald-500{background:linear-gradient(180deg,#ffe9a8,#f5d076 55%,#d4af37)!important;color:#231a04!important}
+#signupBox h2{color:#ffffff!important;font-size:20px!important}
+#signupBox p{color:#e2e8f0!important}
+#signupBox label{color:#fde68a!important;font-size:13px!important;font-weight:800!important}
+#signupBox input,#signupBox select{color:#ffffff!important;background:#0f172a!important;border:1.5px solid #475569!important;font-size:16px!important;min-height:46px}
+#signupBox input::placeholder{color:#cbd5e1!important;opacity:1!important}
+#signupBox select option{color:#0f172a;background:#ffffff}
+#demoAgreementBox span{color:#ffffff!important;font-size:13px!important}
+#btnSignupCreateAccount{color:#231a04!important}
+</style>
 </head>
 
 <body data-vbk-theme="sovereign_noir" class="min-h-screen flex flex-col">
@@ -5039,7 +5051,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     </div>
                     <div class="rounded-2xl border border-amber-300/50 bg-amber-300/10 px-3.5 py-3">
                         <div class="text-sm font-black text-amber-200">🙋 Request Approval</div>
-                        <p class="mt-1 text-[11px] leading-relaxed text-slate-200">Details fill panni <b class="text-white">Request Approval</b> press pannunga. Apram Unique ID &amp; Password set panni request send pannunga. Admin approve pannina apram login panna mudiyum.</p>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-200">Details fill pannunga, Unique ID &amp; Password set pannunga, <b class="text-white">Agreement tick</b> panni keezha irukura <b class="text-white">Request</b> button press pannunga. Request Admin (<b class="text-white">vbkcustomersupport16</b>) ku pogum. Approve pannina apram login panna mudiyum.</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
@@ -5079,16 +5091,26 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     </div>
                     <div>
                         <label class="block text-[11px] text-slate-300 mb-1">Phone Number (+91) *</label>
-                        <div class="flex gap-2">
-                            <input id="suPhone" type="tel" maxlength="10" placeholder="10-digit number"
-                                class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
-                            <button type="button" id="btnSignupRequestApproval" onclick="sendRealtimeOtp()"
-                                class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#d4af37] hover:brightness-110 text-slate-950 font-black text-xs shrink-0 whitespace-nowrap">
-                                🙋 Request Approval →
-                            </button>
-                        </div>
+                        <input id="suPhone" type="tel" maxlength="10" placeholder="10-digit number"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
                     </div>
 
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Your Unique ID *</label>
+                            <input id="suUniqueId" type="text" placeholder="e.g. MYSHOP123"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/50 text-sm font-mono font-extrabold text-emerald-300" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Password * <span
+                                    class="text-[10px] text-amber-300">(Min 5 • No symbols)</span></label>
+                            <input id="suPassword" type="password" minlength="5"
+                                oninput="sanitizePasswordField(this, 'suPassHint')"
+                                placeholder="Min 5 letters/numbers"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
+                        </div>
+                    </div>
+                    <div id="suPassHint" class="text-[10px] text-slate-400">Minimum 5 characters • Letters &amp; numbers only (symbols not allowed)</div>
                     <div id="otpVerifySection" class="hidden">
                         <div id="otpDispatchNotice"></div>
                         <input id="suOtpInput" type="hidden" value="" />
@@ -5120,30 +5142,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     </label>
                 </div>
 
-                <div id="signupStep2" class="hidden space-y-3">
-                    <div
-                        class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-200 font-semibold">
-                        Phone number confirmed. Set your Unique ID &amp; Password below, then send your access request to VSmart Store Customer Support.
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-slate-300 mb-1">Your Unique ID</label>
-                        <input id="suUniqueId" type="text"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/50 text-sm font-mono font-extrabold text-emerald-300" />
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-slate-300 mb-1">Password * <span
-                                class="text-[10px] text-amber-300">(Min 5 • No symbols)</span></label>
-                        <input id="suPassword" type="password" minlength="5"
-                            oninput="sanitizePasswordField(this, 'suPassHint')"
-                            placeholder="Min 5 letters/numbers (no symbols)"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
-                        <div id="suPassHint" class="text-[10px] text-slate-400 mt-1">Minimum 5 characters • Letters
-                            &amp; numbers only (symbols not allowed)</div>
-                    </div>
+                <div id="signupStep2" class="space-y-3">
                     <button type="button" id="btnSignupCreateAccount" onclick="completeSignupAccount()"
-                        class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition-all">
-                        🙋 Send Request Approval
+                        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#d4af37] hover:brightness-110 text-slate-950 font-black text-base shadow-[0_12px_28px_-8px_rgba(245,208,118,0.55)] transition-all">
+                        🙋 Request
                     </button>
+                    <p class="text-center text-[11px] leading-relaxed text-slate-300">Agreement tick panni <b class="text-white">Request</b> press panna, approval request Supabase vazhiya Admin <b class="text-amber-200">vbkcustomersupport16</b> ku pogum.</p>
                 </div>
             </div>
         </div>
@@ -12688,6 +12692,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     lang: 'en-IN',
                     walletBalance: 0,
                     status: 'pending',
+                approvalStatus: 'pending',
+                approvalAdminId: 'vbkcustomersupport16',
+                approvalRequestedAt: new Date().toISOString(),
                     accessType: 'trial',
                     trialExpiresAt: null,
                     sessionVersion: 1,
@@ -12973,13 +12980,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         async function completeSignupAccount() {
             clearSignupDupError();
             if (!isSignupAgreementChecked()) return;
-            if (!verifiedPhone) return showSignupDupError('Verify OTP first');
             const name = (document.getElementById('suName').value || '').trim();
+            const shopChk = (document.getElementById('suShop').value || '').trim();
+            const stateChk = (document.getElementById('suState') ? document.getElementById('suState').value : 'Tamil Nadu').trim();
+            const distChk = (document.getElementById('suDistrict') ? document.getElementById('suDistrict').value : '').trim();
+            const cityChk = (document.getElementById('suPlace').value || '').trim();
+            if (!name || !shopChk || !stateChk || !distChk || !cityChk) return showSignupDupError('Fill Name, Shop Name, State, District, and City/Ooru');
+            verifiedPhone = normalizePhone10(document.getElementById('suPhone').value || '');
+            if (verifiedPhone.length !== 10) return showSignupDupError('Enter valid 10-digit Phone Number');
             if (isPhoneAlreadyUsed(verifiedPhone)) return showSignupDupError('This phone number is already registered with another account.');
             if (isIdOrNameAlreadyUsed(name)) return showSignupDupError('This Name / ID is already used by another user.');
-            const uid = (document.getElementById('suUniqueId').value || '').trim().toUpperCase();
+            let uid = (document.getElementById('suUniqueId').value || '').trim().toUpperCase();
+            if (!uid) { const base = (name || 'USER').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 6) || 'USER'; uid = base + Math.floor(1000 + Math.random() * 9000); while (isIdOrNameAlreadyUsed(uid)) uid = base + Math.floor(1000 + Math.random() * 9000); document.getElementById('suUniqueId').value = uid; }
             const pwd = (document.getElementById('suPassword').value || '').trim();
-            if (!uid) return showSignupDupError('Enter Unique ID');
             const pwdChk = validateVbkPassword(pwd);
             if (!pwdChk.ok) return showSignupDupError(pwdChk.msg);
             if (isIdOrNameAlreadyUsed(uid)) return showSignupDupError('This Unique ID / Name is already taken. Please choose another.');
@@ -13050,6 +13063,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             showSignupDupError('Could not save access request: ' + (cloudRes.error?.message || 'Database error'));
                             return;
                         }
+                        try { await window.vbkSupabaseSync.sendNotification({ targetUniqueId: 'vbkcustomersupport16', type: 'signup_approval_request', title: '🙋 New Signup Approval Request', body: uid + ' • ' + newRequestUser.shopName + ' • ' + newRequestUser.name + ' • ' + verifiedPhone + ' • ' + suCityVal + ', ' + suDistVal, refId: uid }); } catch (_) { }
                         await window.vbkSupabaseSync.signOut().catch(() => { });
                     }
                 }
@@ -13070,7 +13084,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const agrChk = document.getElementById('demoAgreementChk');
                 if (agrChk) agrChk.checked = false;
 
-                document.getElementById('signupStep2').classList.add('hidden');
                 document.getElementById('signupStep1').classList.remove('hidden');
                 document.getElementById('otpVerifySection').classList.add('hidden');
 
