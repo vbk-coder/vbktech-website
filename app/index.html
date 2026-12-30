@@ -34025,7 +34025,7 @@ Instructions:
                     } catch (_) { }
                 }
                 tries.push(
-                    { video: { facingMode: { ideal: preferredFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+                    { video: { facingMode: { ideal: preferredFacing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24, max: 30 } }, audio: false },
                     { video: { facingMode: { ideal: preferredFacing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
                     { video: { facingMode: preferredFacing }, audio: false },
                     { video: true, audio: false }
@@ -34280,7 +34280,7 @@ Instructions:
                                     }
                                 }
                             } catch (e) { }
-                            if (_v57Running) _v57RafTimer = setTimeout(tickNative, 80);
+                            if (_v57Running) _v57RafTimer = setTimeout(tickNative, 110);
                         };
                         tickNative();
                         return;
@@ -34325,26 +34325,27 @@ Instructions:
                                 tickIdx++;
                                 const vw = video.videoWidth, vh = video.videoHeight;
                                 // Rotate between tight horizontal barcode band & wider center band for crisp iPhone/Windows focus
-                                const cropBand = (tickIdx % 2 === 0);
+                                const cropBand = true; // v113 always center band: less pixels, faster+cooler
                                 const sx = cropBand ? Math.round(vw * 0.08) : 0;
                                 const sy = cropBand ? Math.round(vh * (isIos ? 0.28 : 0.22)) : 0;
                                 const sw = cropBand ? Math.round(vw * 0.84) : vw;
                                 const sh = cropBand ? Math.round(vh * (isIos ? 0.44 : 0.56)) : vh;
-                                const maxW = isIos ? 680 : 960, sc = Math.min(1, maxW / Math.max(sw, 1));
-                                frameCvs.width = Math.max(1, Math.round(sw * sc));
-                                frameCvs.height = Math.max(1, Math.round(sh * sc));
+                                const maxW = isIos ? 760 : 960, sc = Math.min(1, maxW / Math.max(sw, 1));
+                                const _nw=Math.max(1,Math.round(sw*sc)),_nh=Math.max(1,Math.round(sh*sc));
+                                if(frameCvs.width!==_nw)frameCvs.width=_nw;
+                                if(frameCvs.height!==_nh)frameCvs.height=_nh;
                                 try {
-                                    frameCtx.filter = (tickIdx % 3 === 0) ? 'grayscale(1) contrast(1.45) brightness(1.05)' : 'none';
+                                    frameCtx.filter = (tickIdx % 4 === 0) ? 'grayscale(1) contrast(1.45) brightness(1.05)' : 'none';
                                 } catch (_) { }
                                 frameCtx.drawImage(video, sx, sy, sw, sh, 0, 0, frameCvs.width, frameCvs.height);
                                 try { frameCtx.filter = 'none'; } catch (_) { }
 
                                 const hit = await vbkDecodeCanvasAllEngines(frameCvs, frameCtx, {
                                     polyDetector,
-                                    allowQuagga: (isIos ? (tickIdx % 3 === 1) : (tickIdx % 2 === 1)),
-                                    quaggaLocate: (tickIdx % 4 === 1),
-                                    allowSlowZxingImg: (tickIdx % 4 === 0),
-                                    tryMirrored: Boolean(window._vbkBarcodeMirrorMode || (tickIdx % 6 === 0))
+                                    allowQuagga: (isIos ? (tickIdx % 4 === 1) : (tickIdx % 3 === 1)),
+                                    quaggaLocate: (tickIdx % 6 === 1),
+                                    allowSlowZxingImg: (tickIdx % 6 === 0),
+                                    tryMirrored: Boolean(window._vbkBarcodeMirrorMode)
                                 });
                                 if (hit) {
                                     emitScannedCode(hit);
@@ -34357,7 +34358,7 @@ Instructions:
                             }
                         } catch (_) { }
                         finally { imgBusy = false; }
-                        if (_v57Running) _v57RafTimer = setTimeout(tickMultiEngine, hasAnyLocalEngine() ? (isIos ? 90 : 110) : 220);
+                        if (_v57Running) _v57RafTimer = setTimeout(tickMultiEngine, hasAnyLocalEngine() ? (isIos ? 140 : 130) : 240);
                     };
                     tickMultiEngine();
                     return;
@@ -67839,6 +67840,65 @@ html body #vbkLoadLogo{border-radius:22%!important;object-fit:cover!important}
  function queue(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply();});}
  try{new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});}catch(_){}
  window.__v108Test={src:SRC,apply:apply,stats:stats};
+})();
+</script>
+
+<style id="vbkBcV113Styles">
+/* v113 barcode smooth/cool/clear */
+#vbkBarcodeModal .vbk-bc-reticle{width:min(88vw,340px)!important;height:176px!important;animation:none!important;box-shadow:0 0 0 9999px rgba(4,6,10,.48),0 0 22px rgba(229,193,104,.28)!important;will-change:auto}
+#vbkBarcodeModal .vbk-bc-grid-overlay{animation:none!important;opacity:.35!important}
+#vbkBarcodeModal .vbk-bc-corner{animation:none!important;border-color:#ffe9a8!important}
+#vbkBarcodeModal .vbk-bc-laser-beam{top:12%;animation:vbkBcSweep113 2.2s ease-in-out infinite!important;will-change:transform;box-shadow:0 0 10px 2px rgba(52,211,153,.7)!important}
+@keyframes vbkBcSweep113{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(128px);opacity:1}}
+#vbkBarcodeModal .animate-ping{animation:none!important}
+#vbkBarcodeVideo{transform:translateZ(0)}
+#barcodeDetectedBanner{position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:calc(148px + env(safe-area-inset-bottom))!important;transform:none!important;width:auto!important;max-width:520px!important;margin:0 auto!important;z-index:99999!important;text-align:center!important;padding:14px 16px!important;border-radius:18px!important;background:#052e22!important;border:2px solid #34d399!important;color:#ecfdf5!important;font-size:15px!important;font-weight:900!important;line-height:1.35!important;box-shadow:0 16px 44px rgba(0,0,0,.6)!important;backdrop-filter:none!important;animation:vbkBcPop113 .22s ease-out!important;word-break:break-word}
+#barcodeDetectedBanner.vbk-bc-new{bottom:calc(148px + env(safe-area-inset-bottom))!important;background:#3a2403!important;border-color:#fbbf24!important;color:#fff7db!important;font-size:16px!important;padding:18px 16px!important;animation:vbkBcNew113 .45s cubic-bezier(.16,1,.3,1)!important}
+#barcodeDetectedBanner.vbk-bc-new button{display:block!important;width:100%!important;margin:12px 0 0!important;padding:14px!important;font-size:16px!important;border-radius:14px!important;background:linear-gradient(90deg,#fbbf24,#f59e0b)!important;color:#1c1002!important;font-weight:1000!important}
+@keyframes vbkBcPop113{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes vbkBcNew113{0%{opacity:0;transform:translateY(22px) scale(.92)}60%{opacity:1;transform:translateY(-4px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+#vbkBcUploadTop{flex-shrink:0}
+@media(max-width:640px){#barcodeDetectedBanner{bottom:calc(138px + env(safe-area-inset-bottom))!important}}
+</style>
+<script id="vbkBcV113">
+(function(){
+ function setup(){
+  var modal=document.getElementById('vbkBarcodeModal'); if(!modal||modal.dataset.v113)return; modal.dataset.v113='1';
+  // Upload Barcode Photo mela: move label into top controls strip
+  try{
+    var labels=modal.querySelectorAll('label');
+    var up=null; labels.forEach(function(l){if(/Upload Barcode/.test(l.textContent))up=l;});
+    var strip=modal.querySelector('.overflow-x-auto');
+    if(up&&strip&&!document.getElementById('vbkBcUploadTop')){
+      up.id='vbkBcUploadTop';
+      up.className='px-2.5 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 text-[10.5px] font-black whitespace-nowrap shrink-0 active:scale-95 transition cursor-pointer flex items-center gap-1';
+      var sp=up.querySelectorAll('span'); if(sp[1])sp[1].textContent='Upload Barcode Photo';
+      strip.appendChild(up);
+      // bottom grid now one button full width
+      var grid=modal.querySelector('.grid.grid-cols-2'); if(grid)grid.classList.replace('grid-cols-2','grid-cols-1');
+    }
+  }catch(e){}
+  var banner=document.getElementById('barcodeDetectedBanner'); if(!banner)return;
+  var timer=null;
+  function classify(){
+    if(banner.classList.contains('hidden'))return;
+    var txt=banner.textContent||'';
+    var isNew=/not in stock|Stock-la illa|Quick Add|Add Stock/i.test(txt)&&banner.querySelector('button');
+    banner.classList.toggle('vbk-bc-new',!!isNew);
+    if(isNew){
+      if(timer)clearTimeout(timer);
+      var btn=banner.querySelector('button');
+      if(btn&&!/Save/.test(btn.textContent))btn.textContent='🆕 Puthu Barcode — Save Panna / Add Stock →';
+      if(!/Puthu barcode/.test(txt))banner.insertAdjacentHTML('afterbegin','🆕 <b>Puthu barcode!</b> Stock-la illa — save pannunga.<br>');
+    }else{
+      if(timer)clearTimeout(timer);
+      timer=setTimeout(function(){banner.classList.add('hidden');},2400);
+    }
+  }
+  new MutationObserver(classify).observe(banner,{childList:true,attributes:true,attributeFilter:['class']});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+ setTimeout(setup,800);
 })();
 </script>
 </body>
