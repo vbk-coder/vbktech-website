@@ -67952,3 +67952,115 @@ setInterval(function(){stripFiveTap();wrapVoice();backupDb(false)},60000);
 window.__v109Test={stats:stats,splitLong:splitLong,checkVTeamServer:checkVTeamServer,backupDb:backupDb};
 })();
 </script>
+<!-- V110: smooth cart/boards + hang guard + English-full + VTeam/storage check. Functions/animation keep. -->
+<style id="v110-smooth-css">
+#vbkBoards .vb-tile,#proStockList .v76-stock-tile,[data-add]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;contain:layout paint;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease!important}
+#vbkBoards .vb-tile:active,#proStockList .v76-stock-tile:active,[data-add]:active{transform:scale(.96)!important}
+.v110-press{transform:scale(.95)!important}
+.v110-fly{position:fixed;z-index:99999;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#a7f3d0,#10b981 60%,#047857);box-shadow:0 6px 18px rgba(16,185,129,.55);pointer-events:none;will-change:transform,opacity}
+@keyframes v110CartBump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.v110-cart-bump{animation:v110CartBump .38s cubic-bezier(.2,.8,.2,1)!important}
+.v110-offscreen,.v110-offscreen *{animation-play-state:paused!important}
+.hidden,.hidden *{animation-play-state:paused!important}
+@media (max-width:900px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var stats={fly:0,press:0,langFix:0,vteamCheck:0,vteamOk:null,storagePct:null,offscreen:0};
+function idle(fn){if(window.requestIdleCallback)window.requestIdleCallback(fn,{timeout:2000});else setTimeout(fn,300)}
+/* 1 Smooth product -> cart: instant press + transform-only fly, add untouched */
+var flying=0;
+function cartEl(){return document.getElementById('hdrCartBtn')||document.getElementById('billCartHeading')||document.querySelector('[id*="CartBtn"],[id*="cartBtn"]')}
+function fly(el,x,y){
+ var c=cartEl();if(!c||!el||flying>=6||!document.body)return;
+ var a=el.getBoundingClientRect(),z=c.getBoundingClientRect();
+ if(!a.width||!z.width)return;
+ var sx=(x||a.left+a.width/2),sy=(y||a.top+a.height/2);
+ var d=document.createElement('div');d.className='v110-fly';d.style.left=(sx-10)+'px';d.style.top=(sy-10)+'px';
+ document.body.appendChild(d);flying++;stats.fly++;
+ var dx=(z.left+z.width/2)-sx,dy=(z.top+z.height/2)-sy;
+ var done=function(){flying--;d.remove();c.classList.remove('v110-cart-bump');void c.offsetWidth;c.classList.add('v110-cart-bump')};
+ if(d.animate){var an=d.animate([
+   {transform:'translate3d(0,0,0) scale(1)',opacity:1},
+   {transform:'translate3d('+(dx*.55)+'px,'+(dy*.55-46)+'px,0) scale(.82)',opacity:.95,offset:.55},
+   {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(.35)',opacity:.55}
+ ],{duration:500,easing:'cubic-bezier(.25,.8,.25,1)'});an.onfinish=done;an.oncancel=done;setTimeout(function(){if(d.parentNode)done()},700)}
+ else setTimeout(done,60);
+}
+document.addEventListener('pointerdown',function(ev){
+ var t=ev.target&&ev.target.closest?ev.target.closest('[data-add],[onclick*="addToCart"],[onclick*="addLooseToCart"],#vbkBoards .vb-tile,#proStockList .v76-stock-tile'):null;
+ if(!t||t.disabled)return;
+ stats.press++;t.classList.add('v110-press');
+ setTimeout(function(){t.classList.remove('v110-press')},190);
+ /* board/stock tiles only: other add buttons already have fly layers */
+ if(t.closest('#vbkBoards,#proStockList')||t.hasAttribute('data-add'))fly(t,ev.clientX,ev.clientY);
+},true);
+/* 2 Hang guard: offscreen sections animation pause, visible animation full keep */
+function guardOffscreen(){
+ if(!window.IntersectionObserver)return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('v110-offscreen',!e.isIntersecting);if(!e.isIntersecting)stats.offscreen++})},{rootMargin:'160px'});
+ document.querySelectorAll('section,[id^="simSec_"],[id^="advSec_"],[id^="custSec"],#vbkBoards').forEach(function(el){io.observe(el)});
+}
+/* 3 English selected = English only (known Tanglish UI strings) */
+var EN=[
+ ['Ella stock:','All stock:'],['Quick Board-la item add pannunga','Add item to Quick Board'],
+ ['Indha month-la bills illa pa.','No bills this month.'],
+ ['Month select pannunga — taxable, CGST, SGST slab-wise varum. CA-ku Tally XML file download pannalam.','Select a month — taxable, CGST and SGST slab-wise. Download the Tally XML file for your CA.'],
+ ['Bill PDF downloaded — WhatsApp-la document attach pannunga','Bill PDF downloaded — attach the document in WhatsApp'],
+ ['Customer attached. Paid Confirm apram Customer Book-la add aagum.','Customer attached. Added to Customer Book after Paid Confirm.'],
+ ['Excel reader load failed. CSV file use pannunga.','Excel reader load failed. Please use a CSV file.'],
+ ['Blank / Other-na product name vachu automatic select aagum','Blank / Other: auto-selected from the product name'],
+ ['Column illanalum import work aagum; andha option blank/auto/existing value-la irukkum','Import works even if a column is missing; that option stays blank/auto/existing'],
+ [' — Retry press pannunga.',' — press Retry.'],
+ ['% auto (India slab) — change panna mudiyum','% auto (India slab) — you can change it'],
+ ['Storage full — data safe backup-la irukku. Photo kammi pannunga / cloud sync check pannunga.','Storage full — data is in the safe backup. Reduce photos / check cloud sync.']
+];
+function isEnglish(){try{var l=(localStorage.getItem('vbk_language')||(window.currentUser&&currentUser.lang)||'en-IN').toLowerCase();return l.indexOf('en')===0}catch(_){return true}}
+function fixEnglish(root){
+ if(!isEnglish()||!root)return 0;var n=0;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+   var p=node.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT}});
+ var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+ nodes.forEach(function(node){var v=node.nodeValue,o=v;EN.forEach(function(pair){if(v.indexOf(pair[0])>=0)v=v.split(pair[0]).join(pair[1])});if(v!==o){node.nodeValue=v;n++}});
+ document.querySelectorAll('[title]').forEach(function(el){var v=el.title,o=v;EN.forEach(function(pair){v=v.split(pair[0]).join(pair[1])});if(v!==o){el.title=v;n++}});
+ stats.langFix+=n;return n;
+}
+var langTimer=0;
+function scheduleLang(){clearTimeout(langTimer);langTimer=setTimeout(function(){idle(function(){fixEnglish(document.body)})},350)}
+document.addEventListener('click',scheduleLang,false);
+/* 4 VTeam database connection check + safe retry (no popup, no data change) */
+function sb(){return window.supabaseClient||window.vbkSupabase||null}
+async function checkVTeam(tries){
+ tries=tries||0;stats.vteamCheck++;
+ if(!navigator.onLine){stats.vteamOk=false;return false}
+ var c=sb();
+ if(!c||!c.rpc){if(tries<5){setTimeout(function(){checkVTeam(tries+1)},2000)}return null}
+ try{
+  var r=await Promise.race([c.rpc('vteam_access_allowed'),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},6000)})]);
+  /* RPC missing (SQL not run) = connection reached server, entitlement unproven */
+  stats.vteamOk=!(r&&r.error&&/fetch|network|timeout/i.test(String(r.error.message||r.error)));
+  window.__vbkVTeamDbOk=stats.vteamOk;return stats.vteamOk;
+ }catch(e){stats.vteamOk=false;if(tries<2)setTimeout(function(){checkVTeam(tries+1)},3000*(tries+1));return false}
+}
+window.addEventListener('online',function(){checkVTeam(0);scheduleLang()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){checkVTeam(0);scheduleLang()}});
+/* 5 Storage check: estimate + persist + corrupt guard, delete nothing */
+async function checkStorage(){
+ try{
+  var raw=localStorage.getItem('vbk_users_db_v9');
+  if(raw){try{JSON.parse(raw)}catch(_){try{localStorage.setItem('vbk_users_db_corrupt_backup_v110',raw)}catch(__){}}}
+  if(navigator.storage&&navigator.storage.estimate){
+   var e=await navigator.storage.estimate();
+   if(e&&e.quota)stats.storagePct=Math.round((e.usage||0)/e.quota*100);
+  }
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+ }catch(_){}
+ return stats.storagePct;
+}
+function init(){idle(function(){guardOffscreen();fixEnglish(document.body);checkVTeam(0);checkStorage()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.__v110Test={stats:stats,fixEnglish:fixEnglish,checkVTeam:checkVTeam,checkStorage:checkStorage,fly:fly,isEnglish:isEnglish};
+})();
+</script>
