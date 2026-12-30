@@ -3,6 +3,11 @@
 
 <head>
     <meta charset="UTF-8" />
+<script id="v141-noop-class-guard">/* V141: class already irundha/illana DOM-a thodakoodadhu -> MutationObserver loop & veen repaint thadukkum */
+(function(){var P=DOMTokenList.prototype,add=P.add,rem=P.remove;
+P.add=function(){for(var i=0;i<arguments.length;i++)if(!this.contains(arguments[i]))return add.apply(this,arguments)};
+P.remove=function(){for(var i=0;i<arguments.length;i++)if(this.contains(arguments[i]))return rem.apply(this,arguments)};})();
+</script>
 <style id="v140-critical-paint">/* V140 fast first paint: blank screen varadhu, premium loading animation keep */
 html{background:#03130d;color-scheme:dark}html body{background:#03130d}
 html.v140-booting::before{content:"VSmart Store\A Loading...";white-space:pre-line;position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding-top:92px;box-sizing:border-box;text-align:center;font:800 22px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.02em;color:#fde68a;background:radial-gradient(720px 420px at 50% 28%,rgba(16,185,129,.28),transparent 68%),radial-gradient(560px 360px at 82% 82%,rgba(245,158,11,.16),transparent 70%),linear-gradient(160deg,#06231a,#03130d 58%,#020a07);opacity:1;transition:opacity .28s ease;pointer-events:none}
@@ -12814,7 +12819,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
 
                 // 3) Standard Merchant Login Gate (authoritative server access check)
-                const bootUser = Object.assign({}, syncTarget, {
+                const bootUser = Object.assign({ cart: [], heldBills: [], extraCharge: 0 }, syncTarget, {
                     uniqueId: canonicalUid,
                     name: cloudRow.name || syncTarget.name || canonicalUid,
                     password: syncTarget.password || pwd,
@@ -70639,6 +70644,7 @@ window.__v135LoginIntroGuard=true;
 var manualLoginAt=0,enteredAt=0,manualLogoutAt=0,lastReclaimAt=0,welcomeSeenAt=0;
 var GRACE_MS=90000;
 function $(id){return document.getElementById(id)}
+function hideOnce(el){if(el&&!el.classList.contains('hidden'))el.classList.add('hidden')}
 function visible(el){return !!(el&&!el.classList.contains('hidden'))}
 function cur(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
 function portalVisible(){return visible($('officialPortalView'))||visible($('customerAdminPortalView'))||visible($('vbkWebsiteShell'))}
@@ -70646,18 +70652,18 @@ function markEntered(){
  var u=cur();
  if(u&&u.uniqueId&&visible($('mainApp'))){
   if(!enteredAt||Date.now()-enteredAt>GRACE_MS)enteredAt=Date.now();
-  var auth=$('authScreen');if(auth)auth.classList.add('hidden');
+  var auth=$('authScreen');if(auth)hideOnce(auth);
  }
 }
 function ensureScreen(){
  var intro=$('v9Intro'),auth=$('authScreen'),main=$('mainApp'),welcome=$('vStoreWelcomeOverlay');
- if(visible(main)){if(auth)auth.classList.add('hidden');markEntered();return}
+ if(visible(main)){if(auth)hideOnce(auth);markEntered();return}
  if(visible(welcome)){
   if(!welcomeSeenAt)welcomeSeenAt=Date.now();
   if(cur()&&Date.now()-welcomeSeenAt>2600){
    welcome.classList.add('hidden');
    try{if(typeof window.__v135OrigOpenMainApp==='function')window.__v135OrigOpenMainApp()}catch(e){}
-   if(visible(main)){if(auth)auth.classList.add('hidden');return}
+   if(visible(main)){if(auth)hideOnce(auth);return}
   }
  }else welcomeSeenAt=0;
  if(portalVisible())return;
@@ -70726,7 +70732,7 @@ function wrapLogin(){
   var wrappedOpen=function(){
    var r=open.apply(this,arguments);
    enteredAt=Date.now();
-   var auth=$('authScreen');if(auth&&visible($('mainApp')))auth.classList.add('hidden');
+   var auth=$('authScreen');if(auth&&visible($('mainApp')))hideOnce(auth);
    return r;
   };
   wrappedOpen._v135Wrapped=true;
@@ -70756,11 +70762,11 @@ try{
   wrapForceLogout();wrapLogin();
   var main=$('mainApp'),auth=$('authScreen');
   if(visible(main)&&cur()){
-   if(auth)auth.classList.add('hidden');
+   if(auth)hideOnce(auth);
    if(!enteredAt)enteredAt=Date.now();
   }else if(cur()&&enteredAt&&Date.now()-enteredAt<GRACE_MS&&visible(auth)&&!visible($('vStoreWelcomeOverlay'))&&!portalVisible()){
    /* Stale code auth kamichu main maraicha, login session innum irundha ulla veikkum. */
-   auth.classList.add('hidden');
+   hideOnce(auth);
    if(main)main.classList.remove('hidden');
   }
   ensureScreen();
