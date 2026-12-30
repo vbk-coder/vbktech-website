@@ -68744,14 +68744,30 @@ setInterval(kick,30000);
     display: none; flex-direction: column; font-family: 'Plus Jakarta Sans','Inter',system-ui,sans-serif;
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
-  #v119Modal.open { display: flex; }
+  #v119Modal.open { display: flex; animation: v129ModalIn .3s cubic-bezier(.16,1,.3,1); }
+  @keyframes v129ModalIn { from { opacity: 0; transform: translateY(14px) scale(.995); } to { opacity: 1; transform: none; } }
   /* Opening Excel Sheet Animation Overlay */
   #v119Intro {
     position: absolute; inset: 0; z-index: 20; background: radial-gradient(circle at center, #0e1e2b, #060a14 75%);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    transition: opacity .35s ease;
+    transition: opacity .38s ease, transform .38s cubic-bezier(.16,1,.3,1);
+    padding: 24px; text-align: center; overflow: hidden;
   }
-  #v119Intro.hide { opacity: 0; pointer-events: none; }
+  #v119Intro.hide { opacity: 0; pointer-events: none; transform: scale(1.015); }
+  .v129-load-title { font-size: clamp(20px,4vw,28px); font-weight: 950; color: #fff4cc; letter-spacing: .02em; }
+  .v129-load-sub { font-size: 13px; color: #6ee7b7; font-weight: 800; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v129-dots { display: inline-flex; gap: 3px; margin-left: 2px; vertical-align: baseline; }
+  .v129-dots i { width: 6px; height: 6px; border-radius: 50%; background: #f5d076; animation: v129Dot 1s ease-in-out infinite; }
+  .v129-dots i:nth-child(2) { animation-delay: .16s; } .v129-dots i:nth-child(3) { animation-delay: .32s; }
+  @keyframes v129Dot { 0%,100% { opacity: .25; transform: translateY(0); } 45% { opacity: 1; transform: translateY(-5px); } }
+  .v129-load-track { width: min(560px,90vw); height: 10px; border-radius: 999px; background: rgba(148,163,184,.18); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(245,208,118,.22); }
+  .v129-load-bar { height: 100%; width: 8%; border-radius: inherit; background: linear-gradient(90deg,#059669,#34d399,#f5d076); transition: width .45s cubic-bezier(.16,1,.3,1); position: relative; overflow: hidden; }
+  .v129-load-bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%); transform: translateX(-100%); animation: v129Shine 1.15s ease-in-out infinite; }
+  @keyframes v129Shine { to { transform: translateX(100%); } }
+  .v129-load-pct { font-size: 12px; font-weight: 900; color: #cbd5e1; letter-spacing: .08em; }
+  #v119Intro .v119-sheet-anim { position: relative; }
+  #v119Intro .v119-sheet-anim::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 34px; background: linear-gradient(180deg,transparent,rgba(52,211,153,.28),transparent); animation: v129Scan 1.5s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes v129Scan { from { transform: translateY(-34px); } to { transform: translateY(190px); } }
   .v119-sheet-anim {
     width: min(560px, 90vw); border-radius: 14px; overflow: hidden;
     background: #0d1526; border: 2px solid #10b981;
@@ -68759,14 +68775,15 @@ setInterval(kick,30000);
   }
   .v119-sheet-hdr {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #10b981;
-    transform: translateY(-100%); animation: v119SlideDown .45s cubic-bezier(.16,1,.3,1) .1s forwards;
+    transform: translateY(-100%); }
+  #v119Intro.play .v119-sheet-hdr { animation: v119SlideDown .45s cubic-bezier(.16,1,.3,1) .05s forwards;
   }
   .v119-sheet-hdr i { display: block; height: 28px; background: #064e3b; }
   @keyframes v119SlideDown { to { transform: translateY(0); } }
   .v119-sheet-row {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: rgba(148,163,184,.2);
-    opacity: 0; transform: translateX(-14px);
-    animation: v119RowIn .3s ease forwards;
+    opacity: 0; transform: translateX(-14px); }
+  #v119Intro.play .v119-sheet-row { animation: v119RowIn .32s cubic-bezier(.16,1,.3,1) forwards;
   }
   .v119-sheet-row i { display: block; height: 26px; background: #0f172a; }
   .v119-sheet-row:nth-child(2) { animation-delay: .22s; }
@@ -68834,7 +68851,7 @@ setInterval(kick,30000);
     .v119-btn-row { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .v119-sheet-hdr, .v119-sheet-row, .v119-dot.syncing { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .v119-sheet-hdr, .v119-sheet-row, .v119-dot.syncing, .v129-dots i, .v129-load-bar::after, #v119Intro .v119-sheet-anim::after, #v119Modal.open { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 </style>
 
@@ -68938,7 +68955,7 @@ setInterval(kick,30000);
     }
     return best;
   }
-  function nextFrame() { return new Promise(function (r) { setTimeout(r, 0); }); }
+  function nextFrame() { return new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 0); }); }); }
   function csvEscape(v) {
     var s = String(v == null ? '' : v);
     if (/^[=+\-@]/.test(s) && isNaN(s)) s = "'" + s;
@@ -69155,6 +69172,30 @@ setInterval(kick,30000);
     applyFilter();
   }
 
+  async function rebuildRowsChunked(onProgress) {
+    var rows = new Array(wsState.src.length);
+    for (var start = 0; start < wsState.src.length; start += 800) {
+      var end = Math.min(wsState.src.length, start + 800);
+      for (var idx = start; idx < end; idx++) {
+        var srcRow = wsState.src[idx];
+        var v = wsState.map.map(function (j) {
+          if (j < 0) return '';
+          var val = srcRow[j];
+          if (val instanceof Date) return new Date(val.getTime() + 432e5).toISOString().slice(0, 10);
+          return val == null ? '' : String(val);
+        });
+        var r = { _id: idx + 1, v: v, s: 'Valid', msg: '' };
+        validateRow(r);
+        rows[idx] = r;
+      }
+      if (onProgress) onProgress(end, wsState.src.length);
+      if (end < wsState.src.length) await nextFrame();
+    }
+    wsState.rows = rows;
+    wsState.selected.clear();
+    applyFilter();
+  }
+
   function applyFilter() {
     var q = wsState.q.toLowerCase();
     wsState.view = wsState.rows.filter(function (r) {
@@ -69220,13 +69261,60 @@ setInterval(kick,30000);
     if (txt) txt.textContent = msg;
   }
 
+  var sheetLoadTimer = 0;
+  function showSheetLoading(title, sub, pct) {
+    if (!modal) return;
+    clearTimeout(sheetLoadTimer);
+    var intro = modal.querySelector('#v119Intro');
+    if (!intro) return;
+    var t = intro.querySelector('#v129LoadTitle');
+    var st = intro.querySelector('#v129LoadSub');
+    var bar = intro.querySelector('#v129LoadBar');
+    var pc = intro.querySelector('#v129LoadPct');
+    if (t) t.firstChild.nodeValue = title;
+    if (st) st.textContent = sub || '';
+    var p = Math.max(4, Math.min(100, pct == null ? 12 : pct));
+    if (bar) bar.style.width = p + '%';
+    if (pc) pc.textContent = Math.round(p) + '%';
+    intro.style.display = 'flex';
+    intro.classList.remove('hide');
+    intro.classList.remove('play');
+    void intro.offsetWidth;
+    intro.classList.add('play');
+  }
+  function updateSheetLoading(title, sub, pct) {
+    if (!modal) return;
+    var intro = modal.querySelector('#v119Intro');
+    if (!intro || intro.style.display === 'none') { showSheetLoading(title, sub, pct); return; }
+    var t = intro.querySelector('#v129LoadTitle');
+    var st = intro.querySelector('#v129LoadSub');
+    var bar = intro.querySelector('#v129LoadBar');
+    var pc = intro.querySelector('#v129LoadPct');
+    if (t) t.firstChild.nodeValue = title;
+    if (st) st.textContent = sub || '';
+    var p = Math.max(4, Math.min(100, pct == null ? 12 : pct));
+    if (bar) bar.style.width = p + '%';
+    if (pc) pc.textContent = Math.round(p) + '%';
+  }
+  function hideSheetLoading(delay) {
+    if (!modal) return;
+    var intro = modal.querySelector('#v119Intro');
+    if (!intro) return;
+    clearTimeout(sheetLoadTimer);
+    sheetLoadTimer = setTimeout(function () {
+      intro.classList.add('hide');
+      sheetLoadTimer = setTimeout(function () { intro.style.display = 'none'; intro.classList.remove('play'); }, 400);
+    }, delay == null ? 180 : delay);
+  }
+
   // Web Worker with BUILT-IN offline RFC-4180 CSV parser + SheetJS XLSX/XLS parser!
   function parseFileInWorker(file) {
     if (wsState.busy) return;
     wsState.busy = true;
     var sumEl = modal.querySelector('#v119Summary');
     if (sumEl) sumEl.innerHTML = '';
-    setProg(5, 'Collecting Data...');
+    setProg(5, 'Loading...');
+    showSheetLoading('Loading', file.name, 10);
     var isCsv = /\.csv$/i.test(file.name);
     function parseCsvWorker(text) {
       text = String(text || '').replace(/^\ufeff/, '');
@@ -69270,9 +69358,10 @@ setInterval(kick,30000);
     var blobUrl = URL.createObjectURL(new Blob([wkCode], { type: 'text/javascript' }));
     var wk = new Worker(blobUrl);
     var done = function () { try { wk.terminate(); URL.revokeObjectURL(blobUrl); } catch (_) {} wsState.busy = false; };
-    wk.onerror = function (err) { done(); setProg(0, 'Error reading file: ' + (err.message || 'failed')); };
+    wk.onerror = function (err) { done(); hideSheetLoading(0); setProg(0, 'Error reading file: ' + (err.message || 'failed')); };
     wk.onmessage = async function (ev) {
-      if (ev.data.err) { done(); setProg(0, 'Cannot parse file: ' + ev.data.err); return; }
+      if (ev.data.err) { done(); hideSheetLoading(0); setProg(0, 'Cannot parse file: ' + ev.data.err); return; }
+      updateSheetLoading('Opening', 'Sheet open aachu · columns check pandren', 58);
       var a = ev.data.a || [];
       try { wk.terminate(); URL.revokeObjectURL(blobUrl); } catch (_) {}
       // Auto-detect header row in first 8 rows
@@ -69283,21 +69372,27 @@ setInterval(kick,30000);
       }
       wsState.head = (a[hi] || []).map(String);
       wsState.src = a.slice(hi + 1);
-      for (var j = 0; j < wsState.src.length; j += 1000) {
-        setProg(10 + (j / Math.max(1, wsState.src.length)) * 80, 'Collecting Data... ' + j + ' / ' + wsState.src.length);
-        await nextFrame();
-      }
+      await nextFrame();
       autoMap();
       renderMapDropdowns();
-      rebuildRowsFromMap();
+      updateSheetLoading('Loading', 'Rows ready pandren · 0 / ' + wsState.src.length, 66);
+      await rebuildRowsChunked(function (doneRows, totalRows) {
+        var p = 66 + (doneRows / Math.max(1, totalRows)) * 30;
+        setProg(p, 'Loading... ' + doneRows + ' / ' + totalRows);
+        updateSheetLoading('Loading', 'Rows ready pandren · ' + doneRows + ' / ' + totalRows, p);
+      });
       wsState.busy = false;
       var _mc = wsState.map.filter(function (j) { return j >= 0; }).length;
       var _vc = wsState.rows.filter(function (r) { return r.s !== 'Error'; }).length;
+      updateSheetLoading('Opening', wsState.src.length + ' rows ready', 100);
       setProg(100, wsState.src.length + ' rows ready \u00b7 ' + _mc + ' columns auto-mapped \u00b7 ' + _vc + ' ready to import \u2014 review/edit, then click Done');
+      hideSheetLoading(260);
     };
     file.arrayBuffer().then(function (buf) {
+      updateSheetLoading('Opening', 'Excel sheet opening', 34);
+      setProg(34, 'Opening...');
       wk.postMessage({ b: buf, csv: isCsv }, [buf]);
-    }).catch(function (err) { done(); setProg(0, 'File read error: ' + err.message); });
+    }).catch(function (err) { done(); hideSheetLoading(0); setProg(0, 'File read error: ' + err.message); });
   }
 
   // O(1) Duplicate-free matching: 1) Barcode -> 2) Item Code -> 3) Name + Unit
@@ -69408,7 +69503,7 @@ setInterval(kick,30000);
       modal.id = 'v119Modal';
       modal.innerHTML =
         '<div id="v119Intro">' +
-          '<div style="font-size:18px;font-weight:900;color:#fff4cc;letter-spacing:.02em">📊 Opening Excel Sheet...</div>' +
+          '<div class="v129-load-title" id="v129LoadTitle">Opening<span class="v129-dots"><i></i><i></i><i></i></span></div>' +
           '<div class="v119-sheet-anim">' +
             '<div class="v119-sheet-hdr"><i></i><i></i><i></i><i></i><i></i></div>' +
             '<div class="v119-sheet-row"><i></i><i></i><i></i><i></i><i></i></div>' +
@@ -69418,7 +69513,9 @@ setInterval(kick,30000);
             '<div class="v119-sheet-row"><i></i><i></i><i></i><i></i><i></i></div>' +
             '<div class="v119-sheet-row"><i></i><i></i><i></i><i></i><i></i></div>' +
           '</div>' +
-          '<div style="font-size:12px;color:#6ee7b7;font-weight:700">Drawing grid · Preparing 33 columns · Starting Web Worker...</div>' +
+          '<div class="v129-load-sub" id="v129LoadSub">Excel sheet opening</div>' +
+          '<div class="v129-load-track"><div class="v129-load-bar" id="v129LoadBar"></div></div>' +
+          '<div class="v129-load-pct" id="v129LoadPct">8%</div>' +
         '</div>' +
         '<div class="v119-top">' +
           '<div style="min-width:0;flex:1"><div style="font-size:15px;font-weight:900;color:#fde68a">📥 Import Workspace (33 Columns)</div><div id="v119Status" style="font-size:11.5px;color:#94a3b8;font-weight:700">Add a .xlsx, .xls, or .csv file to start</div></div>' +
@@ -69506,11 +69603,15 @@ setInterval(kick,30000);
       };
     }
 
-    var intro = modal.querySelector('#v119Intro');
-    intro.classList.remove('hide');
-    intro.style.display = 'flex';
     modal.classList.add('open');
-    setTimeout(function () { intro.classList.add('hide'); setTimeout(function () { intro.style.display = 'none'; }, 360); }, 950);
+    showSheetLoading('Opening', 'Excel sheet opening', 18);
+    requestAnimationFrame(function () {
+      updateSheetLoading('Loading', '33 columns ready pandren', 62);
+      setTimeout(function () {
+        updateSheetLoading('Opening', 'Import workspace ready', 100);
+        hideSheetLoading(220);
+      }, 430);
+    });
   }
 
   window.__v119 = {
