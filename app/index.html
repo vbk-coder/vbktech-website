@@ -9007,12 +9007,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         }
                         const localTok = window.vbkSupabaseSync.getLocalDeviceToken ? window.vbkSupabaseSync.getLocalDeviceToken() : '';
                         const remoteTok = fresh.row.active_session_token || '';
-                        if (remoteTok && localTok && remoteTok !== localTok) {
-                            if (typeof forceReverifyLogout === 'function') {
-                                await forceReverifyLogout('Logged out because your account was signed into on another device.', 'session_replaced', fresh.row.unique_id || activeId || '');
-                            }
-                            return;
-                        }
+                        /* V143: vera device login pannaalum indha device session continue aagum; token mismatch logout illa. */
                         if (!localTok && typeof window.vbkSupabaseSync.claimDeviceSession === 'function') {
                             await window.vbkSupabaseSync.claimDeviceSession();
                         }
@@ -10841,7 +10836,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const _prevVer = getLocalSessionVer();
                 try {
                     const client = await getClient();
-                    const tok = customToken || getOrCreateLocalDeviceToken(forceNew);
+                    const tok = customToken || getOrCreateLocalDeviceToken(false); /* V143: stable device token; login/reclaim token rotate panna koodadhu */
                     setLocalDeviceToken(tok);
                     if (!client) return { ok: true, token: tok };
                     const devInfo = getDeviceSummary();
@@ -10907,7 +10902,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const localVer = getLocalSessionVer();
                     const remoteTok = data.active_session_token || '';
                     const remoteVer = Number(data.session_version || 1);
-                    const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok);
+                    const replacedByOther = false; /* V143: phone+PC multi-device allow; vera device login indha device-a veliya thalla koodadhu */
                     const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                     if (replacedByOther || forceClearedAll) {
                         if (typeof window.forceReverifyLogout === 'function') {
@@ -11080,7 +11075,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
                             const remoteVer = Number(row.session_version || 1);
-                            const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok);
+                            const replacedByOther = false; /* V143: phone+PC multi-device allow; vera device login indha device-a veliya thalla koodadhu */
                             const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                             if (replacedByOther || forceClearedAll) {
                                 if (typeof window.forceReverifyLogout === 'function') {
@@ -11149,7 +11144,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
                             const remoteVer = Number(row.session_version || 1);
-                            const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok);
+                            const replacedByOther = false; /* V143: phone+PC multi-device allow; vera device login indha device-a veliya thalla koodadhu */
                             const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                             if (replacedByOther || forceClearedAll) {
                                 if (typeof window.forceReverifyLogout === 'function') {
@@ -12796,7 +12791,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     document.getElementById('mainApp')?.classList.add('hidden');
                     openCustomerAdminPortal();
                     // Claim exclusive device session + open realtime in background for zero-lag transition
-                    window.vbkSupabaseSync.claimDeviceSession(undefined, true).catch(() => { });
+                    window.vbkSupabaseSync.claimDeviceSession(undefined, false).catch(() => { });
                     window.vbkSupabaseSync.startB2BRealtime(authRes.user.id).catch(() => { });
                     return;
                 }
@@ -12820,7 +12815,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     document.getElementById('mainApp')?.classList.add('hidden');
                     openOfficialPortal();
                     // Lazy-load wholesale catalog/orders + realtime right after portal opens
-                    window.vbkSupabaseSync.claimDeviceSession(undefined, true).catch(() => { });
+                    window.vbkSupabaseSync.claimDeviceSession(undefined, false).catch(() => { });
                     window.vbkSupabaseSync.hydrateB2BFromSupabase().catch(() => { });
                     window.vbkSupabaseSync.startB2BRealtime(authRes.user.id).catch(() => { });
                     return;
@@ -12888,7 +12883,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 // Lazy-load secondary inventory/sales/B2B tables & claim device token in parallel with the 2s V Store screen
                 window.__vbkBgLoginHydrationPromise = (async () => {
                     try {
-                        await window.vbkSupabaseSync.claimDeviceSession(undefined, true);
+                        await window.vbkSupabaseSync.claimDeviceSession(undefined, false);
                         const hydRes = await window.vbkSupabaseSync.hydrateFromSupabase(authRes.user.id, canonicalUid, pwd);
                         if (hydRes && hydRes.user) {
                             currentUser = hydRes.user;
@@ -68152,6 +68147,42 @@ document.addEventListener('submit',function(ev){
 },true);
 })();
 </script>
+
+<!-- V143 ONLY: Login loop root fix — stable device session, phone+PC multi-device, session_replaced kick illa. Admin force/disabled/expired mattum logout. -->
+<script id="v143-login-loop-guard">
+(function(){
+'use strict';
+if(window.__v143LoginLoopGuard)return;
+window.__v143LoginLoopGuard=true;
+function cur(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function keepInside(){
+ var u=cur(),main=document.getElementById('mainApp'),auth=document.getElementById('authScreen');
+ if(u&&u.uniqueId&&main&&!main.classList.contains('hidden')&&auth)auth.classList.add('hidden');
+}
+function wrap(){
+ var fn=window.forceReverifyLogout;
+ if(typeof fn!=='function'||fn._v143Wrapped)return;
+ var wrapped=function(msg,reason,uid){
+  var text=String(msg||'');
+  var adminForced=/admin forced|admin forced logout/i.test(text);
+  if(!adminForced&&(reason==='session_replaced'||/another device|signed in elsewhere|logged in on another/i.test(text))){
+   keepInside();
+   return Promise.resolve(false);
+  }
+  return fn.apply(this,arguments);
+ };
+ wrapped._v143Wrapped=true;
+ wrapped._v143Orig=fn;
+ window.forceReverifyLogout=wrapped;
+ try{eval('forceReverifyLogout=window.forceReverifyLogout')}catch(e){}
+}
+wrap();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wrap);
+window.addEventListener('load',wrap);
+setInterval(function(){wrap();keepInside()},2000);
+window.__v143LoginLoopTest={wrap:wrap,keepInside:keepInside};
+})();
+</script>
 </body>
 
 </html>
@@ -70714,7 +70745,7 @@ function reclaim(){
  try{
   var sync=window.vbkSupabaseSync;
   if(sync&&typeof sync.claimDeviceSession==='function'){
-   Promise.resolve(sync.claimDeviceSession(undefined,true)).then(function(){
+   Promise.resolve(sync.claimDeviceSession(undefined,false)).then(function(){
     setTimeout(function(){try{sync.checkMyAccessNow&&sync.checkMyAccessNow()}catch(e){}},1200);
    }).catch(function(){});
   }
@@ -70731,7 +70762,7 @@ function wrapForceLogout(){
   var anotherDevice=/another device|signed in elsewhere|logged in on another/i.test(text)||(reason==='session_replaced'&&!/admin forced/i.test(text));
   /* Phone + PC rendu login irundha phone veliya thalladhu; indha device session reclaim. Admin force logout mattum allow. */
   if(anotherDevice&&cur()&&!/admin forced/i.test(text)){
-   reclaim();
+   /* V143: reclaim/token rotate pannaadha; multi-device session appdiye continue. */
    ensureScreen();
    return Promise.resolve(false);
   }
