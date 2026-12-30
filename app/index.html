@@ -9561,7 +9561,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
         }
 
-        function saveUsers() { if (window.vbkIdbSave) window.vbkIdbSave(usersDb); localStorage.setItem(KEYS.usersDb, JSON.stringify(usersDb, (k, v) => k === 'products' && Array.isArray(v) && v.length > 1500 && window.vbkIdbSave ? [] : v)); }
+        function saveUsers() { if (window.vbkIdbSave) window.vbkIdbSave(usersDb); try { localStorage.setItem(KEYS.usersDb, JSON.stringify(usersDb, (k, v) => k === 'products' && Array.isArray(v) && v.length > 6000 && window.vbkIdbSave ? [] : v)); } catch (e) { try { localStorage.setItem(KEYS.usersDb, JSON.stringify(usersDb, (k, v) => k === 'products' && Array.isArray(v) && window.vbkIdbSave ? [] : v)); } catch (_) {} } }
         function saveUser() {
             if (currentUser && currentUser.uniqueId) {
                 const isRemote = window.vbkSupabaseSync && window.vbkSupabaseSync.isApplyingRemote();
@@ -9893,7 +9893,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
             async function upsertInventoryRows(client, invRows) {
                 if (!invRows || !invRows.length) return { error: null };
-                if (invRows.length > 500) { for (let i = 0; i < invRows.length; i += 500) { const r = await upsertInventoryRows(client, invRows.slice(i, i + 500)); if (r.error) return r; } return { error: null }; }
+                if (invRows.length > 200) { let firstErr = null; for (let i = 0; i < invRows.length; i += 200) { const r = await upsertInventoryRows(client, invRows.slice(i, i + 200)); if (r.error && !firstErr) firstErr = r.error; } return { error: firstErr }; }
                 let res = await client
                     .from('vbk_inventory')
                     .upsert(stripMissingInventoryCols(invRows), { onConflict: 'user_id,client_product_id' });
@@ -10654,7 +10654,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
                         if (!(Array.isArray(invRes.data) && invRes.data.length > 0)) {
                             /* V122: cloud empty/error/network — local stocks erase aaga koodadhu */
-                            const _pm=new Map(); [].concat(Array.isArray(appData.products)?appData.products:[], Array.isArray(existingLocal.products)?existingLocal.products:[]).forEach(x=>{if(x&&x.id!=null)_pm.set(String(x.id),x)});
+                            const _pm=new Map(); [].concat(Array.isArray(appData.products)?appData.products:[], Array.isArray(existingLocal.products)?existingLocal.products:[], (window.__vbkStockCache&&window.__vbkStockCache.id===targetUid&&Array.isArray(window.__vbkStockCache.list))?window.__vbkStockCache.list:[], (currentUser&&currentUser.uniqueId===targetUid&&Array.isArray(currentUser.products))?currentUser.products:[]).forEach(x=>{if(x&&x.id!=null)_pm.set(String(x.id),x)});
                             if(_pm.size)mergedUser.products=Array.from(_pm.values());
                         }
                         if (Array.isArray(invRes.data) && invRes.data.length > 0) {
@@ -10691,7 +10691,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             /* V119: cloud-la 500 mattum upload aayirundhaalum local full list (1591) replace aaga koodadhu — union merge, pudhu updatedAt win */
                             {
                                 const byPid = new Map(cloudProducts.map(p => [String(p.id), p]));
-                                const localAll = [].concat(appProducts, Array.isArray(existingLocal.products) ? existingLocal.products : []);
+                                const localAll = [].concat(appProducts, Array.isArray(existingLocal.products) ? existingLocal.products : [], (window.__vbkStockCache && window.__vbkStockCache.id === targetUid && Array.isArray(window.__vbkStockCache.list)) ? window.__vbkStockCache.list : [], (currentUser && currentUser.uniqueId === targetUid && Array.isArray(currentUser.products)) ? currentUser.products : []);
                                 localAll.forEach(lp => {
                                     if (!lp || lp.id == null || pendingDelSet.has(String(lp.id))) return;
                                     const cp = byPid.get(String(lp.id));
@@ -63916,8 +63916,9 @@ function score(p){
   if(p.serialNo)s+=1;if(p.brand)s+=1;if(p.grade)s+=1;if(num(p.buy)>0)s+=1;if(num(p.ratePerKg)>0)s+=1;
   return s;
 }
+function validBc(v){var x=str(v).trim().toLowerCase().replace(/[^a-z0-9]/g,'');return (x.length>=3&&!/^(y|n|yes|no|0+|na|none|null)$/.test(x))?x:''}
 function sameProduct(a,b){
-  var ab=str(a.barcode).trim().toLowerCase(),bb=str(b.barcode).trim().toLowerCase();
+  var ab=validBc(a.barcode),bb=validBc(b.barcode);
   if(ab&&bb)return ab===bb;
   return normName(a.name)===normName(b.name)&&normUnit(a.unit)===normUnit(b.unit);
 }
@@ -63948,7 +63949,7 @@ function dedupeProducts(list){
   var parent=items.map(function(_,i){return i});
   function find(x){while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x]}return x}
   function union(a,b){a=find(a);b=find(b);if(a!==b)parent[b]=a}
-  var groupBarcodes=items.map(function(p){var b=str(p.barcode).trim().toLowerCase();return b?[b]:[]});
+  var groupBarcodes=items.map(function(p){var b=validBc(p.barcode);return b?[b]:[]});
   /* V114: indexed dedupe — 1591+ products-la O(n^2) hang aaga koodadhu, logic same */
   var byBc={},byNameUnit={};
   function tryUnion(i,j){
@@ -63959,7 +63960,7 @@ function dedupeProducts(list){
     union(i,j);groupBarcodes[find(i)]=mergedBc;
   }
   items.forEach(function(p,i){
-    var bc=str(p.barcode).trim().toLowerCase();
+    var bc=validBc(p.barcode);
     if(bc){if(byBc[bc]!=null)tryUnion(byBc[bc],i);else byBc[bc]=i}
     var nk=normName(p.name)+'|'+normUnit(p.unit);
     var lst=byNameUnit[nk]||(byNameUnit[nk]=[]);
@@ -68023,6 +68024,59 @@ window.__v124Test={extract:extract,mergePulled:mergePulled,scan:scan,queue:funct
 })();
 </script>
 
+
+<style id="v125-auth-css">
+#authScreen{justify-content:flex-start!important;gap:14px!important}
+#authScreen .vbk-login-hero,#authScreen .vbk-auth-card{width:100%;max-width:460px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+#authScreen .vbk-login-hero-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#authScreen .vbk-login-brand{min-width:0;flex:1}
+#authBrandHeader{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:clamp(22px,6vw,28px)!important;line-height:1.1!important}
+#authScreen .vbk-auth-card{background:linear-gradient(160deg,rgba(13,27,42,.97),rgba(6,12,22,.98))!important;border:1.5px solid rgba(245,208,118,.45)!important;box-shadow:0 28px 60px -22px rgba(0,0,0,.9),0 0 0 1px rgba(20,184,166,.12)!important;padding:22px!important}
+#authTab_login,#authTab_signup{min-height:52px;font-size:15px!important;font-weight:900!important;border-radius:14px!important}
+#authScreen label{font-size:13px!important;font-weight:800!important;color:#fde68a!important;letter-spacing:.02em}
+#authScreen input,#authScreen select{min-height:54px!important;font-size:16px!important;font-weight:700!important;color:#0f172a!important;background:#f8fafc!important;border:2px solid rgba(245,208,118,.55)!important;border-radius:14px!important;padding:13px 15px!important;box-sizing:border-box;width:100%}
+#authScreen input::placeholder{color:#64748b!important;opacity:1!important;font-weight:600}
+#authScreen input:focus,#authScreen select:focus{outline:none!important;border-color:#14b8a6!important;box-shadow:0 0 0 4px rgba(20,184,166,.28)!important;background:#fff!important}
+#authScreen form button[type="submit"],#btnMainLoginSubmit,#btnSignupCreateAccount{min-height:56px!important;font-size:16px!important;font-weight:900!important;border-radius:15px!important;width:100%}
+#btnAreYouVTeam{min-height:50px!important;font-size:14px!important;font-weight:900!important}
+#authScreen .vbk-login-help button{min-height:44px!important;font-size:13px!important;padding:10px 16px!important}
+@media(max-width:420px){#authScreen{padding-left:14px!important;padding-right:14px!important}#authScreen .vbk-auth-card{padding:18px 16px!important;border-radius:24px!important}#authScreen .vbk-login-logo-wrap{width:56px!important;height:56px!important}}
+</style>
+<script id="v125-count-stable">
+(function(){
+'use strict';if(window.__v125CountStable)return;window.__v125CountStable=true;
+var knownId='',knownList=[];
+function user(){return window.currentUser||null}
+function delSet(u){var d={};((u&&u.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1});return d}
+function tick(){
+  var u=user();if(!u||!u.uniqueId||!Array.isArray(u.products))return;
+  var id=String(u.uniqueId),del=delSet(u);
+  if(knownId!==id){knownId=id;knownList=u.products.slice();return}
+  if(u.products.length>=knownList.length){knownList=u.products.slice()}
+  else if(knownList.length-u.products.length>3){
+    var by={},order=[];
+    knownList.concat(u.products).forEach(function(p){
+      if(!p||p.id==null||del[String(p.id)])return;
+      var k=String(p.id);
+      if(!by[k]){by[k]=p;order.push(k)}else by[k]=Object.assign({},by[k],p);
+    });
+    var merged=order.map(function(k){return by[k]});
+    if(merged.length>u.products.length){
+      u.products=merged;knownList=merged.slice();
+      try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}
+      try{if(window.renderAll)renderAll()}catch(_){}
+    }
+  }else knownList=u.products.slice();
+  var n=u.products.length,txt=n.toLocaleString('en-IN');
+  var a=document.getElementById('vbkStockCount');if(a)a.textContent='📦 Total Stocks: '+txt+' items';
+  var b=document.getElementById('cntStkAll');if(b)b.textContent=txt+' items';
+  var c=document.getElementById('v119ProdCount');if(c)c.textContent=txt+' Products on Device';
+}
+setInterval(tick,700);
+addEventListener('vbk:products-updated',function(){setTimeout(tick,30)});
+addEventListener('vbk:import-complete',function(){knownList=[];setTimeout(tick,30)});
+})();
+</script>
 </body>
 
 </html>
@@ -68459,7 +68513,7 @@ window.vbkAllInv=async function(c,uid){
    Root cause: realtime/hydrate appData chinna list overwrite + restore oru-time mattum + save race. */
 var saveChain=Promise.resolve(),cacheList=null,cacheId='',restoreTick=0,tomb={};
 function deletedSet(){var d={};try{((window.currentUser&&currentUser.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1})}catch(_){}Object.keys(tomb).forEach(function(k){d[k]=1});return d}
-function dupKey(p){var bc=String(p.barcode||'').trim().toLowerCase();if(bc)return 'bc:'+bc;return 'nm:'+String(p.name||'').trim().toLowerCase()+'|'+String(p.unit||'pc').trim().toLowerCase()}
+function dupKey(p){var bc=String(p.barcode||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(bc.length>=3&&!/^(y|n|yes|no|0+|na|none|null)$/.test(bc))return 'bc:'+bc;return 'nm:'+String(p.name||'').trim().toLowerCase()+'|'+String(p.unit||'pc').trim().toLowerCase()}
 function unionLists(base,incoming){
   var del=deletedSet(),by={},order=[],dup={};
   (incoming||[]).forEach(function(p){if(p&&p.id!=null)dup[dupKey(p)]=String(p.id)});
@@ -68597,17 +68651,23 @@ async function push(){
       todo.push([p,h]);
     });
     if(skippedOlder){kv('p:'+id,list).catch(function(){});try{if(window.renderAll)renderAll()}catch(_){}}
-    for(var i=0;i<todo.length;i+=500){
-      var part=todo.slice(i,i+500),m=new Map();
-      part.forEach(function(t){m.set(String(t[0].id),row(t[0],uid))});
-      var left=todo.length-i;
-      badge('☁️ Upload '+i+' / '+todo.length);
-      setStatus('syncing','Uploading '+i+' / '+todo.length+'...',left,list.length);
+    var failedParts=0,doneParts=0;
+    async function upsertPart(part){
+      var m=new Map();part.forEach(function(t){m.set(String(t[0].id),row(t[0],uid))});
       var res=await c.from('vbk_inventory').upsert(Array.from(m.values()),{onConflict:'user_id,client_product_id'});
-      if(res.error)throw res.error;
-      part.forEach(function(t){marks[String(t[0].id)]=t[1]});
+      if(res.error){
+        if(part.length>1){var mid=Math.ceil(part.length/2);await upsertPart(part.slice(0,mid));await upsertPart(part.slice(mid));return}
+        failedParts++;return;
+      }
+      part.forEach(function(t){marks[String(t[0].id)]=t[1]});doneParts+=part.length;
+    }
+    for(var i=0;i<todo.length;i+=200){
+      badge('☁️ Upload '+Math.min(i+200,todo.length)+' / '+todo.length);
+      setStatus('syncing','Uploading '+Math.min(i+200,todo.length)+' / '+todo.length+'...',todo.length-i,list.length);
+      await upsertPart(todo.slice(i,i+200));
       await kv('m:'+id,marks);
     }
+    if(failedParts)throw new Error(failedParts+' product(s) upload pending, retry soon');
     await kv('m:'+id,marks);
     retryDelay=2000;
     if(todo.length){
@@ -69248,16 +69308,17 @@ setInterval(kick,30000);
   // O(1) Duplicate-free matching: 1) Barcode -> 2) Item Code -> 3) Name + Unit
   function buildProdIndex(list) {
     var byBarcode = new Map(), byCode = new Map(), byNameUnit = new Map();
+    function validId(v) { var x = nk(v); return (x.length >= 3 && !/^(y|n|yes|no|0+|na|none|null)$/.test(x)) ? x : ''; }
     function add(p) {
-      var bc = nk(p.barcode); if (bc) byBarcode.set(bc, p);
-      var ic = nk(p.itemCode || p.sku); if (ic) byCode.set(ic, p);
+      var bc = validId(p.barcode); if (bc) byBarcode.set(bc, p);
+      var ic = validId(p.itemCode || p.sku); if (ic) byCode.set(ic, p);
       var nm = nk(p.name) + '||' + nk(p.unit || 'pcs'); if (nk(p.name)) byNameUnit.set(nm, p);
     }
     list.forEach(add);
     return {
       find: function (obj) {
-        var bc = nk(obj.barcode); if (bc && byBarcode.has(bc)) return byBarcode.get(bc);
-        var ic = nk(obj.itemCode); if (ic && byCode.has(ic)) return byCode.get(ic);
+        var bc = validId(obj.barcode); if (bc && byBarcode.has(bc)) return byBarcode.get(bc);
+        var ic = validId(obj.itemCode); if (ic && byCode.has(ic)) return byCode.get(ic);
         var nm = nk(obj.name) + '||' + nk(obj.unit || 'pcs'); if (nk(obj.name) && byNameUnit.has(nm)) return byNameUnit.get(nm);
         return null;
       },
@@ -69328,7 +69389,7 @@ setInterval(kick,30000);
       if (sumEl) {
         sumEl.innerHTML =
           '<div class="v119-summary">' +
-            '<div style="font-size:13px;font-weight:900;color:#6ee7b7">✅ Import Complete — Total: ' + wsState.rows.length + ' · Added: ' + added + ' · Updated: ' + updated + ' · Skipped: ' + errs.length + '</div>' +
+            '<div style="font-size:13px;font-weight:900;color:#6ee7b7">✅ Import Complete — Sheet Rows: ' + wsState.rows.length + ' · Added: ' + added + ' · Updated: ' + updated + ' · Skipped: ' + errs.length + ' · 📦 Total Stocks Now: ' + list.length.toLocaleString('en-IN') + '</div>' +
             '<button type="button" class="v119-btn v119-btn-green" id="v119ViewStocksBtn" style="padding:7px 12px;font-size:12px">📦 View Stocks</button>' +
             (errs.length ? '<button type="button" class="v119-btn v119-btn-red" id="v119ErrCsvBtn" style="padding:7px 12px;font-size:12px">⬇ Download Error CSV (' + errs.length + ')</button>' : '') +
           '</div>';
