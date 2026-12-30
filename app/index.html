@@ -59547,7 +59547,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 <script>
 try { VBK_VOICE_LANG_META['te-IN'] = Object.assign({}, VBK_VOICE_LANG_META['ta-IN'], { shortLbl: 'TE' }); } catch (_) { }
 // iPhone live speech-to-text (Gemini Live Transcription)
-if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) Promise.resolve().catch(() => { });
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) ['https://zcwzdwnwxnpimqpcggxn.supabase.co','https://generativelanguage.googleapis.com'].forEach(h=>{const l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l)});
 // Opens a Gemini Live socket and resolves once it is ready for audio
 window.vbkOpenLiveSocket = async function (lang) {
     const j = await (await fetch('https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token', { method: 'POST' })).json();
@@ -59575,7 +59575,7 @@ setInterval(() => {
     if (!open) return;
     const p = window.vbkOpenLiveSocket(lang); p.catch(() => { });
     window._vbkWarm = { lang, at: Date.now(), p };
-}, 1000);
+}, 300);
 // Shows speech in the selected language; 'auto' keeps it as spoken
 window.vbkToSelectedLang = async function (text) {
     const lang = (typeof billingMicLang !== 'undefined' && billingMicLang) || 'auto';
@@ -59588,7 +59588,7 @@ window.vbkToSelectedLang = async function (text) {
 };
 window.vbkCreateLiveMic = function (o) {
     const BASE = 'https://zcwzdwnwxnpimqpcggxn.supabase.co/functions/v1/vbk-live-token';
-    let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], wake = null, lastAudio = 0, pending = 0, healing = false, voiceAt = 0, loud = 0, pre = [];
+    let ws = null, stream = null, ctx = null, node = null, src = null, on = false, paused = false, ready = false, gen = 0, fails = 0, queue = [], wake = null, lastAudio = 0, pending = 0, healing = false, voiceAt = 0, loud = 0, pre = [], floor = 0.004;
     const fail = (m) => { stop(); o.onError && o.onError('⚠️ Live mic: ' + m); };
     async function connect() {
         const my = ++gen; ready = false;
@@ -59605,7 +59605,7 @@ window.vbkCreateLiveMic = function (o) {
                 const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
                 if (my !== gen) return;
                 const c = m.serverContent || {};
-                const spoke = Date.now() - voiceAt < 6000;
+                const spoke = Date.now() - voiceAt < 20000;
                 if (c.interimInputTranscription || c.inputTranscription) pending = 0;
                 if (spoke && c.interimInputTranscription) o.onInterim && o.onInterim(c.interimInputTranscription.text || '');
                 if (spoke && c.inputTranscription && c.inputTranscription.text) o.onTranscript && o.onTranscript(c.inputTranscription.text.trim());
@@ -59615,7 +59615,7 @@ window.vbkCreateLiveMic = function (o) {
                 if (++fails > 8) return fail(e.reason || ('closed ' + e.code));
                 setTimeout(() => { if (on && my === gen) connect(); }, 500);
             };
-            queue.splice(0).forEach(x => ws.send(x)); ready = true; fails = 0; o.onStatus && o.onStatus('🟢 Live');
+            queue.splice(0).forEach(x => ws.send(x)); ready = true; fails = 0; o.onStatus && o.onStatus('🟢 Live — pesunga');
         } catch (err) { if (on && my === gen) fail(err.message); }
     }
     function stop() {
@@ -59638,19 +59638,22 @@ window.vbkCreateLiveMic = function (o) {
                 const out = new Int16Array(Math.floor(d.length / r));
                 // Voice gate: only near, clear speech is sent; background becomes silence
                 let sq = 0; for (let i = 0; i < d.length; i++) sq += d[i] * d[i];
-                loud = Math.sqrt(sq / d.length) > 0.018 ? loud + 1 : 0;
+                const rms = Math.sqrt(sq / d.length);
+                const gate = Math.max(0.010, floor * 2.8);
+                if (rms <= gate) floor = floor * 0.97 + rms * 0.03; // background level learn
+                loud = rms > gate ? loud + 1 : 0;
                 if (loud >= 2) { voiceAt = Date.now(); if (!pending) pending = voiceAt; }
-                const open = Date.now() - voiceAt < 900;
+                const open = Date.now() - voiceAt < 800;
                 for (let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, d[Math.floor(i * r)])) * 32767;
                 let chunks = [out];
-                if (!open) { pre.push(out.slice()); if (pre.length > 3) pre.shift(); chunks = [new Int16Array(out.length)]; }
+                if (!open) { pre.push(out.slice()); if (pre.length > 6) pre.shift(); chunks = [new Int16Array(out.length)]; }
                 else if (pre.length) chunks = pre.splice(0).concat(chunks);
                 for (const c of chunks) {
                 const b = new Uint8Array(c.buffer); let t = '';
                 for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]);
                 const msg = JSON.stringify({ realtimeInput: { audio: { data: btoa(t), mimeType: 'audio/pcm;rate=16000' } } });
                 if (ready && ws && ws.readyState === 1) ws.send(msg);
-                else { queue.push(msg); if (queue.length > 200) queue.shift(); } // keep words spoken while connecting
+                else if (open) { queue.push(msg); if (queue.length > 300) queue.shift(); } // spoken words only while connecting
                 }
             };
             src.connect(node); node.connect(ctx.destination);
@@ -59667,7 +59670,7 @@ window.vbkCreateLiveMic = function (o) {
                 await openMic();
             } catch (err) { fail(err.message); }
             healing = false;
-        } else if (ready && ws && (ws.readyState !== 1 || (pending && Date.now() - pending > 8000))) {
+        } else if (ready && ws && (ws.readyState !== 1 || (pending && Date.now() - pending > 14000))) {
             pending = 0; connect();
         }
     }
@@ -59691,7 +59694,7 @@ window.vbkCreateLiveMic = function (o) {
     document.addEventListener('visibilitychange', () => { if (on && !paused && !document.hidden) reopen(); });
     async function start() {
         on = true; paused = false; window._vbkLiveOn = true;
-        o.onStatus && o.onStatus('⏳ Connecting...');
+        o.onStatus && o.onStatus('🎙️ Mic ON — pesunga');
         try {
             // a fresh audio engine on every Start: the old one can stay dead after an app switch
             if (window._vbkBeepCtx && window._vbkBeepCtx.state !== 'running') { window._vbkBeepCtx.close().catch(() => { }); window._vbkBeepCtx = null; }
