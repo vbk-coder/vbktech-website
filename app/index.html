@@ -68077,6 +68077,46 @@ addEventListener('vbk:products-updated',function(){setTimeout(tick,30)});
 addEventListener('vbk:import-complete',function(){knownList=[];setTimeout(tick,30)});
 })();
 </script>
+
+<style id="vbk-v126-login-signup">
+/* v126 Login/Signup visibility + order */
+html body #authScreen{justify-content:flex-start!important;gap:14px!important;padding:18px 16px 28px!important;overflow-y:auto!important}
+html body #authScreen .vbk-login-hero{width:min(460px,100%)!important;margin:0 auto!important}
+html body #authScreen .vbk-login-hero-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:0 2px!important}
+html body #authScreen .vbk-login-brand{flex-direction:row!important;align-items:center!important;gap:12px!important;text-align:left!important;min-width:0!important}
+html body #authScreen .vbk-login-logo-wrap{width:64px!important;height:64px!important;flex:0 0 64px!important}
+html body #authScreen #authBrandHeader{font-size:1.55rem!important;line-height:1.1!important;white-space:nowrap!important}
+html body #authScreen .vbk-login-brand>div:last-child>div:last-child{font-size:10px!important;letter-spacing:.22em!important;white-space:nowrap!important}
+html body #authScreen .vbk-login-help{position:static!important;flex:0 0 auto!important;min-height:44px!important;padding:10px 14px!important;font-size:14px!important;font-weight:800!important}
+html body #authScreen .vbk-login-card{width:min(460px,100%)!important;max-width:460px!important;max-height:none!important;overflow:visible!important;margin:0 auto!important;padding:22px!important;border-radius:24px!important}
+html body #authScreen .vbk-login-card .grid-cols-2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;padding:6px!important}
+html body #authTab_login,html body #authTab_signup{min-height:52px!important;font-size:16px!important;font-weight:900!important;color:#e7fff4!important}
+html body #authScreen .vbk-login-title{font-size:1.8rem!important;margin-top:4px!important}
+html body #authScreen .vbk-login-subtitle{font-size:14px!important;color:#c9f7e3!important}
+html body #authScreen label{font-size:13px!important;font-weight:800!important;color:#f5d076!important;margin-bottom:7px!important;letter-spacing:.01em!important}
+html body #authScreen input:not([type=checkbox]):not([type=hidden]),html body #authScreen select{height:54px!important;font-size:16px!important;color:#fff!important;background:rgba(2,24,17,.78)!important;border:1.5px solid rgba(94,234,212,.42)!important;border-radius:14px!important;padding:0 16px!important}
+html body #authScreen .vbk-login-field input{padding:0 48px 0 46px!important}
+html body #authScreen input::placeholder{color:rgba(226,246,238,.62)!important;font-size:15px!important}
+html body #authScreen input:focus,html body #authScreen select:focus{border-color:#f5d076!important;box-shadow:0 0 0 3px rgba(245,208,118,.22)!important;outline:none!important}
+html body #authScreen #loginBox,html body #authScreen #signupBox,html body #authScreen #signupStep1,html body #authScreen #signupStep2{display:flex;flex-direction:column;gap:14px!important}
+html body #authScreen #signupStep1 .grid-cols-2,html body #authScreen #signupStep2 .grid-cols-2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;background:none!important;border:0!important;padding:0!important}
+html body #btnMainLoginSubmit,html body #btnSignupCreateAccount,html body #authScreen button[onclick*="continueSignup"],html body #authScreen #signupStep1>button{min-height:56px!important;height:56px!important;font-size:16px!important;font-weight:900!important;border-radius:16px!important;background:linear-gradient(180deg,#ffe9a8,#f5d076 52%,#c99a2e)!important;color:#231a04!important}
+html body #authScreen #loginBox button[onclick*="openForgotPasswordBox"]{align-self:flex-end!important;font-size:14px!important;min-height:40px!important;padding:6px 2px!important}
+html body #authScreen button[onclick*="Staff"],html body #authScreen #btnStaffLogin{min-height:52px!important;font-size:15px!important;font-weight:800!important}
+html body #authScreen .v126-note{order:99!important;font-size:11px!important;opacity:.85!important}
+@media(max-width:640px){
+ html body #authScreen{padding:14px 12px 24px!important}
+ html body #authScreen .vbk-login-logo-wrap{width:56px!important;height:56px!important;flex-basis:56px!important}
+ html body #authScreen #authBrandHeader{font-size:1.35rem!important}
+ html body #authScreen .vbk-login-card{padding:18px 16px!important}
+ html body #authScreen #signupStep1 .grid-cols-2{grid-template-columns:1fr!important}
+ html body #authScreen .vbk-login-title{font-size:1.55rem!important}
+}
+</style>
+<script id="vbk-v126-login-order">
+(function(){function fix(){var f=document.getElementById('loginBox');if(f){var n=f.querySelector('.border-amber-300\\/20')||f.querySelector('[lang="ta"]');if(n){var box=n.closest('div');if(box&&box!==f){box.classList.add('v126-note');f.appendChild(box);}}}var t=document.getElementById('authTab_login');if(t)t.setAttribute('aria-label','Login');var s=document.getElementById('authTab_signup');if(s)s.setAttribute('aria-label','Sign Up');}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,600);})();
+</script>
 </body>
 
 </html>
