@@ -70033,3 +70033,213 @@ html body #authTab_login:not(.bg-emerald-500){color:#ffffff!important;opacity:1!
   html body #authScreen .vbk-auth-card{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
 }
 </style>
+
+<!-- V134 ONLY: Low stock car detect correct. Empty/low count ella car surface-layum ore count, 0 wrong kamikadhu. Vera thodala. -->
+<script id="v134-low-stock-car">
+(function(){
+'use strict';
+function arr(v){return Array.isArray(v)?v:[]}
+function str(v){return String(v==null?'':v)}
+function esc(v){return str(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+/* Stock qty ella field name-layum irukalam (import/update/cloud vera vera
+   name use pannum). stock mattum paatha qty-la iruka stock 0-nu wrong-a
+   empty kamikum. Ella field-um check panni first valid number edu. */
+var QTY_FIELDS=['stock','qty','quantity','stockQty','stock_qty','currentStock','availableStock','balanceStock','openingStock','stockCount','inventory'];
+function parseQty(v){
+ if(v==null||v==='')return null;
+ if(typeof v==='number')return Number.isFinite(v)?v:null;
+ var s=str(v).replace(/,/g,'').trim();
+ var m=s.match(/-?\d+(?:\.\d+)?/);
+ if(!m)return null;
+ var n=Number(m[0]);
+ return Number.isFinite(n)?n:null;
+}
+function qtyOf(p){
+ if(!p)return 0;
+ for(var i=0;i<QTY_FIELDS.length;i++){
+  var q=parseQty(p[QTY_FIELDS[i]]);
+  if(q!=null)return q;
+ }
+ return 0;
+}
+function thresholdOf(p){
+ var t=parseQty(p&&(p.minStock!=null?p.minStock:(p.reorderLevel!=null?p.reorderLevel:p.lowStockLimit)));
+ return Math.max(10,t||0);
+}
+function user(){
+ try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}
+ return window.currentUser||null;
+}
+function ownerIds(u){
+ var ids=[];
+ if(u)[u.uniqueId,u.supabaseUserId,u.id].forEach(function(x){if(x)ids.push(str(x))});
+ try{
+  var s=JSON.parse(localStorage.getItem('vbk_v2_team_session_v1')||'null');
+  var m=s&&(s.member||s);
+  var oid=s&&(s.owner_uid||(m&&(m.owner_uid||m.owner_id)));
+  if(oid)ids.push(str(oid));
+ }catch(e){}
+ return ids;
+}
+function ownProducts(list,u){
+ var ids=ownerIds(u);
+ return arr(list).filter(function(p){
+  if(!p||!p.name)return false;
+  if(p._ownerId&&ids.length&&ids.indexOf(str(p._ownerId))<0)return false;
+  return true;
+ });
+}
+function dedupe(list){
+ var seen={},out=[];
+ list.forEach(function(p){
+  var key=p.id!=null&&str(p.id)!==''?'id:'+str(p.id)
+   :'nm:'+str(p.name).trim().toLowerCase()+'|'+str(p.barcode||'').trim().toLowerCase();
+  if(seen[key])return;
+  seen[key]=1;out.push(p);
+ });
+ return out;
+}
+function products(){
+ var u=user();
+ var best=ownProducts(u&&u.products,u);
+ /* currentUser object stale/empty-a irundha, same owner-oda saved record-la
+    irundhu edu. Vera owner products edukaadhu (isolation). */
+ try{
+  var db=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'{}')||{};
+  var ids=ownerIds(u);
+  Object.keys(db).forEach(function(k){
+   var rec=db[k];
+   if(!rec||!Array.isArray(rec.products))return;
+   var recIds=[k,rec.uniqueId,rec.supabaseUserId,rec.id].filter(Boolean).map(str);
+   var same=ids.some(function(id){return recIds.indexOf(id)>=0});
+   if(!same)return;
+   var cand=ownProducts(rec.products,u);
+   if(cand.length>best.length)best=cand;
+  });
+ }catch(e){}
+ return dedupe(best);
+}
+function counts(list){
+ var empty=[],low=[];
+ arr(list).forEach(function(p){
+  var q=qtyOf(p);
+  /* Memory-la stock field-a correct number-a sync pannu, pazhaya car/
+     buckets-um appdiye correct-a padikum. Save pannaadhu, loop varadhu. */
+  try{if(p.stock!==q)p.stock=q}catch(e){}
+  if(q<=0)empty.push(p);
+  else if(q<thresholdOf(p))low.push(p);
+ });
+ empty.sort(function(a,b){return str(a.name).localeCompare(str(b.name))});
+ low.sort(function(a,b){return qtyOf(a)-qtyOf(b)||str(a.name).localeCompare(str(b.name))});
+ return{total:arr(list).length,empty:empty,low:low,items:empty.concat(low)};
+}
+function fmtQ(q){return String(Math.round(q*100)/100)}
+function rowHtml(p){
+ var q=qtyOf(p);
+ return '<div class="vbk-nt-item"><span class="nm">'+esc(str(p.name).slice(0,24))+'</span>'
+  +'<span class="qt '+(q<=0?'':'low')+'">'+(q<=0?'EMPTY':fmtQ(q)+' left')+'</span></div>';
+}
+var lastSig='';
+function refresh(){
+ var list=products();
+ var c=counts(list);
+ var pill=c.items.length
+  ?(c.low.length+' low · '+c.empty.length+' empty')
+  :'All healthy · 0 low · 0 empty';
+ var sig=pill+'|'+c.total+'|'+c.items.slice(0,24).map(function(p){return str(p.name)+':'+qtyOf(p)}).join('|');
+ /* Car lane head pill + train carriages */
+ var lane=document.getElementById('vbkCarNoticeLane');
+ if(lane){
+  var head=lane.querySelector('.vbk-car-head');
+  if(head){
+   var pillEl=head.querySelector('.vbk-car-count-pill');
+   if(!pillEl){
+    head.innerHTML='<div class="vbk-car-title-grp"><span>🚗 Low Stock Tow Car</span>'
+     +'<span class="vbk-car-count-pill"></span></div>'
+     +'<button type="button" class="vbk-car-low-btn">⚠️ Low Stocks →</button>';
+    pillEl=head.querySelector('.vbk-car-count-pill');
+   }
+   if(pillEl&&pillEl.textContent!==pill)pillEl.textContent=pill;
+   if(pillEl)pillEl.classList.toggle('ok',!c.items.length);
+   /* Pazhaya 1-sec tick overwrite pannaama iruka, adhu expect panra sig set pannu */
+   var oldItems=arr(list).filter(function(p){return Number(p.stock||0)<=0})
+    .concat(arr(list).filter(function(p){var q=Number(p.stock||0);return q>0&&q<10}));
+   var oldEmpty=oldItems.filter(function(p){return Number(p.stock||0)<=0}).length;
+   var oldPill=oldItems.length?((oldItems.length-oldEmpty)+' low'+(oldEmpty?' · '+oldEmpty+' empty':'')):'All healthy';
+   head.setAttribute('data-v2-hsig',oldPill+'|'+oldItems.length);
+  }
+  if(sig!==lastSig){
+   var track=lane.querySelector('.vbk-nt-track');
+   if(track){
+    var show=c.items.slice(0,24);
+    var pages=[];
+    if(!show.length)pages.push([]);
+    else for(var i=0;i<show.length;i+=2)pages.push(show.slice(i,i+2));
+    var html='<div class="vbk-nt-engine" title="Tap to open Low Stocks">🚗</div>';
+    pages.forEach(function(pg,pi){
+     html+='<span class="vbk-nt-coupler"></span>';
+     if(!pg.length){
+      html+='<div class="vbk-nt-car ok"><div class="vbk-nt-pg"><span>✅ STOCK STATUS</span><span>1/1</span></div>'
+       +'<div class="vbk-nt-item"><span class="nm">All stocks healthy!</span></div>'
+       +'<div class="vbk-nt-item" style="font-size:10px;opacity:.85"><span class="nm">0 low · 0 empty · '+c.total+' items</span></div></div>';
+     }else{
+      html+='<div class="vbk-nt-car"><div class="vbk-nt-pg"><span>⚠️ '+esc(pill.toUpperCase())+'</span><span>'+(pi+1)+'/'+pages.length+'</span></div>'
+       +pg.map(rowHtml).join('')+'</div>';
+     }
+    });
+    if(c.items.length>show.length){
+     html+='<span class="vbk-nt-coupler"></span><div class="vbk-nt-car"><div class="vbk-nt-pg"><span>⚠️ MORE</span><span>+'+(c.items.length-show.length)+'</span></div>'
+      +'<div class="vbk-nt-item"><span class="nm">Tap to see all</span><span class="qt">'+c.items.length+' items</span></div></div>';
+    }
+    var set='<div class="vbk-nt-set">'+html+'</div>';
+    track.innerHTML=set+set;
+    track.setAttribute('data-v2-sig',oldItems.map(function(p){return p.name+':'+p.stock}).join('|')||'EMPTY');
+   }
+   /* Tow trailer board rows */
+   var tbHead=lane.querySelector('.v4-tb-head span:first-child');
+   if(tbHead)tbHead.textContent='⚠️ LOW STOCK NOTICE · '+pill;
+   var host=lane.querySelector('.v4-tow-host');
+   if(host&&c.items.length){
+    var rows=host.querySelectorAll('.v4-tb-row');
+    c.items.slice(0,2).forEach(function(p,i){
+     if(!rows[i])return;
+     var q=qtyOf(p);
+     rows[i].innerHTML='<span>• '+esc(str(p.name).slice(0,18))+'</span><span class="v4-tb-badge">'+(q<=0?'EMPTY':fmtQ(q)+' left')+'</span>';
+    });
+   }
+  }
+ }
+ /* Advance Stocks car bar */
+ var bar=document.getElementById('v2LowStockCarBar');
+ if(bar){
+  var banner=bar.querySelector('.v2-car-banner');
+  if(banner){
+   var txt=c.items.length
+    ?(c.low.length+' Low · '+c.empty.length+' Empty: '+c.items.slice(0,6).map(function(p){return str(p.name)+' ('+fmtQ(qtyOf(p))+')'}).join(' · '))
+    :('All stocks healthy! ('+c.total+' items · 0 low · 0 empty)');
+   var full=(c.items.length?'⚠️ ':'✅ ')+txt;
+   if(banner.textContent!==full)banner.textContent=full;
+   banner.classList.toggle('ok',!c.items.length);
+  }
+ }
+ /* Count chips ella edamum ore count */
+ [['simStkCnt_all',c.total],['simStkCnt_low',c.low.length],['simStkCnt_empty',c.empty.length],
+  ['cntStkAll',c.total],['cntStkLow',c.low.length+' Low'],['cntStkEmpty',c.empty.length+' Empty']]
+ .forEach(function(pair){
+  var el=document.getElementById(pair[0]);
+  if(el&&el.textContent!==str(pair[1]))el.textContent=str(pair[1]);
+ });
+ lastSig=sig;
+ return c;
+}
+window.vbkLowStockCounts=function(){var c=counts(products());return{total:c.total,low:c.low.length,empty:c.empty.length}};
+window.vbkRefreshLowStockCar=refresh;
+window.__v134Test={qtyOf:qtyOf,counts:counts,parseQty:parseQty};
+function boot(){try{refresh()}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('vbk:products-updated',function(){setTimeout(boot,60)});
+window.addEventListener('vbk:import-complete',function(){setTimeout(boot,120);setTimeout(boot,900)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)boot()});
+setInterval(boot,900);
+})();
+</script>
