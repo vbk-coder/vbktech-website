@@ -70818,4 +70818,72 @@ enforce();
 window.__v136UploadBadgeTest={start:start,hide:hideBadge,enforce:enforce,state:function(){return{activeUntil:activeUntil,activeKind:activeKind,ioVisible:ioVisible(),loginVisible:loginVisible()}}};
 })();
 </script>
-
+<script id="v137-stable-total">
+/* V137 ONLY: Total Stocks stable — current stocks mattum, ore count ella edamum.
+   Partial cloud/hydrate list count-a mathi mathi kamikaadhu; duplicate count aagaadhu;
+   delete panna product thirumba varaadhu; vera owner stock varadhu. Vera thodala. */
+(function(){
+'use strict';
+if(window.__v137StableTotal)return;window.__v137StableTotal=true;
+var ownerId='',canon={},order=[],lastN=-1,lastSig='';
+function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function ts(p){var v=p&&(p.updatedAt||p.updated_at);var t=typeof v==='number'?v:Date.parse(v||'');return isFinite(t)?t:0}
+function deleted(u){var d={};((u&&u.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1});return d}
+function put(p,del,id,force){
+  if(!p||p.id==null)return;
+  var k=String(p.id);
+  if(del[k])return;
+  if(p._ownerId&&String(p._ownerId)!==id)return;
+  var ex=canon[k];
+  if(!ex){canon[k]=p;order.push(k);return}
+  if(force||ts(p)>=ts(ex))canon[k]=Object.assign({},ex,p);
+}
+function paint(n){
+  var txt=n.toLocaleString('en-IN');
+  var set=function(el,v){if(el&&el.textContent!==v)el.textContent=v};
+  set(document.getElementById('vbkStockCount'),'📦 Total Stocks: '+txt+' items');
+  set(document.getElementById('cntStkAll'),txt+' items');
+  set(document.getElementById('v119ProdCount'),txt+' Products on Device');
+  set(document.getElementById('simStkCnt_all'),txt);
+  set(document.querySelector('[data-v135-count="all"]'),txt);
+  var sc=document.getElementById('v118StockStatusCount');
+  if(sc&&/Total/.test(sc.textContent)){
+    var nv=sc.textContent.replace(/Total\s+[\d,]+\s+items/,'Total '+txt+' items');
+    if(nv!==sc.textContent)sc.textContent=nv;
+  }
+}
+function tick(){
+  var u=user();if(!u||!u.uniqueId||!Array.isArray(u.products))return;
+  var id=String(u.uniqueId),del=deleted(u);
+  if(ownerId!==id){ownerId=id;canon={};order=[];lastN=-1;lastSig='';
+    var c=window.__vbkStockCache;
+    if(c&&String(c.id)===id&&Array.isArray(c.list))c.list.forEach(function(p){put(p,del,id,false)});
+  }
+  /* delete aana / vera owner canonical-la irundha remove */
+  order=order.filter(function(k){
+    var p=canon[k];
+    if(del[k]||(p&&p._ownerId&&String(p._ownerId)!==id)){delete canon[k];return false}
+    return true;
+  });
+  /* current list merge — partial list vandhaalum canonical shrink aagaadhu */
+  u.products.forEach(function(p){put(p,del,id,false)});
+  var list=order.map(function(k){return canon[k]});
+  var sig=list.length+':'+order.join(',');
+  if(u.products.length!==list.length||sig!==lastSig){
+    /* list-e canonical aakidu: ella count writer-um ore number dhaan paapanga */
+    var rawIds=u.products.map(function(p){return p&&p.id!=null?String(p.id):''}).join(',');
+    if(rawIds!==order.join(','))u.products=list;
+    lastSig=sig;
+  }
+  if(list.length!==lastN){lastN=list.length}
+  paint(list.length);
+  window.__v137Total=list.length;
+}
+setInterval(tick,400);
+addEventListener('vbk:products-updated',function(){setTimeout(tick,20)});
+addEventListener('vbk:import-complete',function(){setTimeout(tick,20);setTimeout(tick,800)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+tick();
+window.__v137Test={tick:tick,total:function(){return lastN}};
+})();
+</script>
