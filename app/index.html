@@ -10677,18 +10677,23 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                         stock: Number(r.stock ?? (localMatch && localMatch.stock) ?? 0),
                                         unit: r.unit || (localMatch && localMatch.unit) || 'pc',
                                         expiry: r.expiry || (localMatch && localMatch.expiry) || '',
-                                        image: r.image_url || (localMatch && localMatch.image) || ''
+                                        image: r.image_url || (localMatch && localMatch.image) || '',
+                                        updatedAt: r.updated_at || (localMatch && localMatch.updatedAt) || ''
                                     });
                                 });
-                            if (existingLocal.pendingCloudSync && Array.isArray(existingLocal.products)) {
+                            /* V119: cloud-la 500 mattum upload aayirundhaalum local full list (1591) replace aaga koodadhu — union merge, pudhu updatedAt win */
+                            {
                                 const byPid = new Map(cloudProducts.map(p => [String(p.id), p]));
-                                existingLocal.products.forEach(lp => {
-                                    if (!lp || pendingDelSet.has(String(lp.id))) return;
-                                    byPid.set(String(lp.id), lp);
+                                const localAll = [].concat(Array.isArray(existingLocal.products) ? existingLocal.products : [], appProducts);
+                                localAll.forEach(lp => {
+                                    if (!lp || lp.id == null || pendingDelSet.has(String(lp.id))) return;
+                                    const cp = byPid.get(String(lp.id));
+                                    if (!cp) { byPid.set(String(lp.id), lp); return; }
+                                    const lt = Date.parse(lp.updatedAt || lp.updated_at || 0) || 0;
+                                    const ct = Date.parse(cp.updatedAt || cp.updated_at || 0) || 0;
+                                    if (existingLocal.pendingCloudSync || lt >= ct) byPid.set(String(lp.id), Object.assign({}, cp, lp));
                                 });
                                 mergedUser.products = Array.from(byPid.values());
-                            } else {
-                                mergedUser.products = cloudProducts;
                             }
                         }
 
@@ -68123,7 +68128,15 @@ async function restore(){
   marks=(await kv('m:'+id))||{};
   if(me()!==id)return;
   var cur=currentUser.products||[];
-  if(!cur.length&&list.length){currentUser.products=list;if(window.renderAll)renderAll()}
+  if(list.length){
+    var byId={};cur.forEach(function(p){if(p&&p.id!=null)byId[String(p.id)]=p});
+    var merged=cur.slice(),addedAny=false;
+    list.forEach(function(p){if(!p||p.id==null)return;var ex=byId[String(p.id)];
+      if(!ex){merged.push(p);byId[String(p.id)]=p;addedAny=true}
+      else{var lt=Date.parse(p.updatedAt||p.updated_at||0)||0,ct=Date.parse(ex.updatedAt||ex.updated_at||0)||0;
+        if(lt>ct){merged[merged.indexOf(ex)]=Object.assign({},ex,p);addedAny=true}}});
+    if(addedAny||merged.length!==cur.length){currentUser.products=merged;try{if(window.saveUser)saveUser()}catch(_){}if(window.renderAll)renderAll()}
+  }
   loadedFor=id;
   setStatus(navigator.onLine?'idle':'offline',navigator.onLine?'Ready':'Offline — will sync when online',0,(currentUser.products||[]).length);
   kick();
@@ -68901,7 +68914,7 @@ setInterval(kick,30000);
       }
 
       setProg(92, 'Saving to device (IndexedDB)...');
-      u.products = list;
+      u.products = list; u.pendingCloudSync = true;
       if (window.__vbkIdbKv) await window.__vbkIdbKv('p:' + u.uniqueId, list).catch(function () {});
       try { if (typeof window.saveUser === 'function') window.saveUser(); } catch (_) {}
       try { window.dispatchEvent(new CustomEvent('vbk:products-updated')); } catch (_) {}
