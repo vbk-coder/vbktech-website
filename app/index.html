@@ -38656,7 +38656,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 window._lastPhotoAiErr75 = '';
                 try {
                     const isIosCam = typeof isVbkIosDevice === 'function' && isVbkIosDevice();
-                    const liveB64 = v83ImageBase64(source, w, h, isIosCam ? 1280 : 1600, isIosCam ? 0.82 : 0.85);
+                    const liveB64 = v83ImageBase64(source, w, h, 1280, 0.80);
                     let _compactB64Cache = null;
                     const getCompactB64 = () => (_compactB64Cache || (_compactB64Cache = v83ImageBase64(source, w, h, 600, 0.66)));
                     let refB64 = null;
@@ -38677,7 +38677,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                             mimeType: 'image/jpeg',
                             referenceSheetBase64: refB64 || undefined,
                             inventory: window._vbkBuildCompactEdgeInventory(products, 1000)
-                        }, 16000);
+                        }, 9000);
                         // If full photo + refSheet timed out or failed network upload, retry Edge once with compact single frame
                         if (!edgeRes.ok && refB64 && /timeout|network|fetch/i.test(String(edgeRes.reason || ''))) {
                             edgeRes = await window._vbkInvokeEdgeAiBilling({
@@ -38685,7 +38685,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                                 imageBase64: getCompactB64(),
                                 mimeType: 'image/jpeg',
                                 inventory: window._vbkBuildCompactEdgeInventory(products, 1000)
-                            }, 14000);
+                            }, 8000);
                         }
                         if (!edgeRes.ok) {
                             v83PhotoEdgeCooldownUntil = Date.now() + 60000;
@@ -38727,7 +38727,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         for (const plan of attemptPlans) {
                             const ctrl = new AbortController();
                             v83ActivePhotoControllers.push(ctrl);
-                            const timer = setTimeout(() => ctrl.abort(), 12000);
+                            const timer = setTimeout(() => ctrl.abort(), 9000);
                             try {
                                 const parts = [{ text: makePrompt(Boolean(plan.ref)) }, { inlineData: { mimeType: 'image/jpeg', data: plan.getB64() } }];
                                 if (plan.ref) parts.push({ inlineData: { mimeType: 'image/jpeg', data: plan.ref } });
@@ -67924,7 +67924,7 @@ async function restoreIfMissing(){
 var origSet=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){
  try{return origSet.apply(this,arguments)}catch(e){
-  if(k==='vbk_users_db_v9'){stats.quotaWarn++;backupDb(true);toast('⚠️ Storage full — data safe backup-la irukku. Photo kammi pannunga / cloud sync check pannunga.')}
+  if(k==='vbk_users_db_v9'){stats.quotaWarn++;backupDb(true)}
   throw e;
  }
 };
@@ -68141,5 +68141,71 @@ function init(){wrapMic();wrapCam()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 setTimeout(init,1500);
 window.__v111Test={stats:stats,micPreflight:micPreflight,camPreflight:camPreflight,errMsg:errMsg,isWin:isWin};
+})();
+</script>
+
+<!-- V112: storage silent + camera clarity/design + stock clear + photo fast warm + iPhone mic motha recorder -->
+<style id="v112-css">
+.vbk-cart-stock-red-mark{display:flex!important;width:fit-content;max-width:100%;margin-top:6px!important;padding:6px 10px!important;border-radius:10px!important;border:2px solid #fda4af!important;background:#be123c!important;color:#fff!important;font-size:12.5px!important;font-weight:900!important;line-height:1.25!important;box-shadow:0 4px 14px rgba(190,18,60,.45)}
+.vbk-badge{font-size:11.5px!important;font-weight:900!important;padding:3px 8px!important;border-radius:999px!important}
+#vbkBarcodeVideo{object-fit:cover!important;filter:contrast(1.08) saturate(1.06) brightness(1.03)}
+#vbkBarcodeModal .vbk-bc-reticle{width:min(88vw,430px)!important;height:min(34vh,230px)!important;border-width:2px!important;box-shadow:0 0 0 9999px rgba(0,0,0,.28),0 18px 50px rgba(0,0,0,.45)}
+#barcodeCamStatus{font-size:13px!important;white-space:normal!important;line-height:1.35}
+#vbkBarcodeModal .vbk-bc-corner{width:34px!important;height:34px!important}
+</style>
+<script>
+(function(){
+'use strict';if(window.__v112)return;window.__v112=true;
+var stats={storageSilent:1,camOptics:0,tapFocus:0,photoWarm:0,iphoneRecorder:0};
+/* iPhone mic: motha work aana recorder engine direct (live socket first illa) */
+if(/iPhone|iPad|iPod/i.test(navigator.userAgent||'')&&typeof window.vbkCreateIosContinuousMic==='function'){
+ var recorder=window.vbkCreateIosContinuousMic;
+ window.vbkCreateLiveMic=function(opts){stats.iphoneRecorder++;if(opts&&opts.onStatus)opts.onStatus('🎙️ iPhone Mic ON — speak now');return recorder(opts)};
+}
+/* Barcode clarity: stream vandha apram HD + continuous focus/exposure, tap focus */
+function optics(){
+ try{
+  var v=document.getElementById('vbkBarcodeVideo');var tr=v&&v.srcObject&&v.srcObject.getVideoTracks?v.srcObject.getVideoTracks()[0]:null;
+  if(!tr||!tr.applyConstraints)return false;
+  var caps=tr.getCapabilities?tr.getCapabilities():{};var adv={};
+  if(caps.focusMode&&caps.focusMode.indexOf('continuous')>=0)adv.focusMode='continuous';
+  if(caps.exposureMode&&caps.exposureMode.indexOf('continuous')>=0)adv.exposureMode='continuous';
+  if(caps.whiteBalanceMode&&caps.whiteBalanceMode.indexOf('continuous')>=0)adv.whiteBalanceMode='continuous';
+  var c={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+  if(Object.keys(adv).length)c.advanced=[adv];
+  tr.applyConstraints(c).then(function(){stats.camOptics++}).catch(function(){});
+  return true;
+ }catch(_){return false}
+}
+function wrapCam(){
+ if(typeof window.startVbkBarcodeCamera!=='function'||window.startVbkBarcodeCamera._v112)return;
+ var orig=window.startVbkBarcodeCamera;
+ window.startVbkBarcodeCamera=async function(){var r=await orig.apply(this,arguments);setTimeout(optics,250);setTimeout(optics,900);return r};
+ window.startVbkBarcodeCamera._v112=true;
+}
+document.addEventListener('click',function(ev){
+ var v=ev.target&&ev.target.id==='vbkBarcodeVideo'?ev.target:null;if(!v)return;
+ try{var tr=v.srcObject&&v.srcObject.getVideoTracks?v.srcObject.getVideoTracks()[0]:null;if(!tr)return;
+  var caps=tr.getCapabilities?tr.getCapabilities():{};var adv={};
+  if(caps.focusMode&&caps.focusMode.indexOf('single-shot')>=0)adv.focusMode='single-shot';
+  if(caps.pointsOfInterest){var r=v.getBoundingClientRect();adv.pointsOfInterest=[{x:Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))}]}
+  if(Object.keys(adv).length){tr.applyConstraints({advanced:[adv]}).then(function(){stats.tapFocus++;setTimeout(optics,700)}).catch(function(){})}
+ }catch(_){}
+},true);
+/* Photo AI fast: connection warm (function same) */
+function warm(){
+ if(stats.photoWarm)return;stats.photoWarm++;
+ ['https://generativelanguage.googleapis.com'].forEach(function(h){var l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l)});
+}
+function wrapPhoto(){
+ if(typeof window.openPhotoBillingModal!=='function'||window.openPhotoBillingModal._v112)return;
+ var orig=window.openPhotoBillingModal;
+ window.openPhotoBillingModal=function(){warm();return orig.apply(this,arguments)};
+ window.openPhotoBillingModal._v112=true;
+}
+function init(){wrapCam();wrapPhoto()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+setTimeout(init,1200);
+window.__v112Test={stats:stats,optics:optics};
 })();
 </script>
