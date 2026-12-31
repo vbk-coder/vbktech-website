@@ -12527,11 +12527,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
         let _isLoginSubmitting = false;
 
-        window.__v146Welcome = window.__v146Welcome || { playing: false, doneUid: '', t1: 0, t2: 0, safety: 0, shownAt: 0, count: 0 };
+        window.__v146Welcome = { playing: false, doneUid: '', t1: 0, t2: 0, safety: 0, shownAt: 0, count: 0 };
         window.__v146HideWelcomeHard = function () {
-            const ws = window.__v146Welcome;
-            clearTimeout(ws.t1); clearTimeout(ws.t2); clearTimeout(ws.safety);
-            ws.t1 = 0; ws.t2 = 0; ws.safety = 0; ws.playing = false; ws.shownAt = 0;
             const ov = document.getElementById('vStoreWelcomeOverlay');
             if (ov) {
                 ov.classList.add('hidden', 'vstore-welcome-exit', 'pointer-events-none');
@@ -12543,68 +12540,25 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 ov.style.zIndex = '-1';
             }
         };
-
+        /* v147: 2nd post-login intro REMOVED per user request (keep ONLY original #v9Intro!) */
         function playVStoreWelcomeAndOpenMainApp(onDone) {
-            const ws = window.__v146Welcome;
-            const ov = document.getElementById('vStoreWelcomeOverlay');
-            const mainEl = document.getElementById('mainApp');
-            const curUid = (window.currentUser && window.currentUser.uniqueId) ? String(window.currentUser.uniqueId) : '';
-            const mainAlreadyOpen = !!(mainEl && !mainEl.classList.contains('hidden'));
-
             document.getElementById('loginOverlay')?.classList.add('hidden');
             document.getElementById('authScreen')?.classList.add('hidden');
-
-            // One-shot guard: NEVER replay Welcome if already playing, already shown for this login, or mainApp is already open!
-            if (!ov || ws.playing || mainAlreadyOpen || (curUid && ws.doneUid === curUid)) {
-                if (!ws.playing) {
-                    window.__v146HideWelcomeHard();
-                    try { openMainApp(); } catch (e) { console.error('[v146 openMainApp]', e); }
-                    document.getElementById('authScreen')?.classList.add('hidden');
-                    if (mainEl && window.currentUser) mainEl.classList.remove('hidden');
-                    if (typeof onDone === 'function') { try { onDone(); } catch (_) {} }
-                }
-                return;
+            window.__v146HideWelcomeHard();
+            try {
+                openMainApp();
+            } catch (e) {
+                console.error('[v147 openMainApp error]', e);
+                try { const m = document.getElementById('mainApp'); if (m && window.currentUser) m.classList.remove('hidden'); } catch (_) {}
+            } finally {
+                document.getElementById('authScreen')?.classList.add('hidden');
+                window.__v146HideWelcomeHard();
             }
-
-            const finishWelcome = () => {
-                if (curUid) ws.doneUid = curUid;
-                try {
-                    openMainApp();
-                } catch (e) {
-                    console.error('[v146 openMainApp error]', e);
-                    try { if (mainEl && window.currentUser) mainEl.classList.remove('hidden'); } catch (_) {}
-                } finally {
-                    document.getElementById('authScreen')?.classList.add('hidden');
-                    window.__v146HideWelcomeHard();
-                }
-                if (typeof onDone === 'function') { try { onDone(); } catch (_) {} }
-                if (!window._vbkAutoVoiceDone && /[?&]vbk_auto_voice=1\b/.test(location.search || '') && typeof window.openFullBillingAiV62 === 'function') {
-                    window._vbkAutoVoiceDone = true;
-                    setTimeout(() => { try { window.openFullBillingAiV62(); } catch (_) { } }, 250);
-                }
-            };
-
-            clearTimeout(ws.t1); clearTimeout(ws.t2); clearTimeout(ws.safety);
-            ws.playing = true;
-            ws.shownAt = Date.now();
-            ws.doneUid = curUid;
-            ws.count = (ws.count || 0) + 1;
-
-            ov.style.display = '';
-            ov.style.opacity = '';
-            ov.style.visibility = '';
-            ov.style.pointerEvents = '';
-            ov.style.zIndex = '';
-            ov.classList.remove('hidden', 'vstore-welcome-exit', 'pointer-events-none', 'is-typing');
-            void ov.offsetWidth;
-            ov.classList.add('is-typing');
-
-            // Absolute failsafe: even if mobile tab throttles timers or openMainApp stalls, force-close Welcome!
-            ws.safety = setTimeout(finishWelcome, 2200);
-            ws.t1 = setTimeout(() => {
-                ov.classList.add('vstore-welcome-exit', 'pointer-events-none');
-                ws.t2 = setTimeout(finishWelcome, 220);
-            }, 1250);
+            if (typeof onDone === 'function') { try { onDone(); } catch (_) {} }
+            if (!window._vbkAutoVoiceDone && /[?&]vbk_auto_voice=1\b/.test(location.search || '') && typeof window.openFullBillingAiV62 === 'function') {
+                window._vbkAutoVoiceDone = true;
+                setTimeout(() => { try { window.openFullBillingAiV62(); } catch (_) { } }, 250);
+            }
         }
 
         function openPortalAfterAuth(uid, pwd) {
@@ -16602,7 +16556,16 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             { keys: ['pen', 'pencil', 'note', 'book', 'battery', 'bulb', 'பேனா'], icon: '✏️', bg1: '#e0f2fe', bg2: '#93c5fd', tag: 'STORE' }
         ];
 
+        window.__v147AutoImgCache = window.__v147AutoImgCache || new Map();
         function generateProductAutoImage(name) {
+            const _ck = String(name || 'Item').trim().toLowerCase();
+            if (window.__v147AutoImgCache.has(_ck)) return window.__v147AutoImgCache.get(_ck);
+            const _res = _generateProductAutoImageInner(name);
+            if (window.__v147AutoImgCache.size > 3000) window.__v147AutoImgCache.clear();
+            window.__v147AutoImgCache.set(_ck, _res);
+            return _res;
+        }
+        function _generateProductAutoImageInner(name) {
             const clean = tamilToLatin((name || '').toLowerCase());
             let rule = { icon: '📦', bg1: '#ecfdf5', bg2: '#a7f3d0', tag: 'ITEM' };
             for (const r of VBK_PRODUCT_VISUAL_RULES) {
@@ -53653,7 +53616,7 @@ html body #mainApp{padding-bottom:84px!important}
   if(lane.getAttribute('data-throw-init')==='1')return;
   lane.setAttribute('data-throw-init','1');
   throwChip(lane);
-  setInterval(function(){throwChip(lane)},680);
+  setInterval(function(){if(document.hidden||!lane.offsetParent)return;throwChip(lane)},900);
  }
  function scan(){setHeaderH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
@@ -56094,7 +56057,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', v3Tick);
   else v3Tick();
-  setInterval(v3Tick, 1800);
+  setInterval(function(){if(!document.hidden)v3Tick()}, 6000);
 })();
 </script>
 <!-- VBK_ULTRA3D_V3_END -->
@@ -57648,7 +57611,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', v6Tick);
   else v6Tick();
-  setInterval(v6Tick, 1800);
+  setInterval(function(){if(!document.hidden)v6Tick()}, 6000);
 })();
 </script>
 <!-- VBK_V6_GRAND_END -->
@@ -63190,7 +63153,7 @@ document.addEventListener('click',function(ev){
   fly(t);
   if(t.dataset.add){window.v2QuickBoardAdd(t.dataset.add,t);setTimeout(boards,100)}
 },true);
-setInterval(help,1000);
+setInterval(function(){if(!document.hidden)help()},8000);
 })();
 </script>
 
@@ -63337,7 +63300,7 @@ window.v94ApplyStockCategory=function(){renderStocksBoard(true)};
 window.__v76Test={selectTop:selectTop,selectQuick:selectQuick,matchSale:matchSale,mergeSalesList:mergeSalesList,mergeProductsList:mergeProductsList,boardHtml:boardHtml,stockBoardHtml:stockBoardHtml,normalizeSale:normalizeSale};
 function tick(){ensureChrome();watchDiffs();renderBoards(false);var sec=document.getElementById('advSec_stocks');if(sec&&!sec.classList.contains('hidden'))renderStocksBoard(false);renderAnalysis(false)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){tick();pullCloud(true);processQueue()});else{tick();pullCloud(true);processQueue()}
-setInterval(tick,2400);setInterval(function(){pullCloud(false);processQueue()},12000);
+setInterval(function(){if(!document.hidden&&window.currentUser)tick()},8000);setInterval(function(){if(!document.hidden&&window.currentUser&&navigator.onLine){pullCloud(false);processQueue()}},45000);
 window.addEventListener('online',function(){processQueue();pullCloud(true)});
 window.addEventListener('storage',function(){baselineIdentity='';pullCloud(false);refreshSurfaces()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){pullCloud(false);processQueue()}});
@@ -63366,11 +63329,8 @@ function removeBtns(){
 }
 removeBtns();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeBtns);
-try{
-  var mo=new MutationObserver(function(){removeBtns()});
-  mo.observe(document.documentElement,{childList:true,subtree:true});
-}catch(e){}
-setInterval(removeBtns,2400);
+/* v147: CSS already hides #v6BtnGuide,#v6BtnBackup,#vbkHelpBtn; dropped heavy subtree observer */
+setInterval(function(){if(!document.hidden)removeBtns()},15000);
 window.__v77Test={removeBtns:removeBtns};
 })();
 </script>
@@ -64386,7 +64346,7 @@ function tick(){
   processQueue();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,1800);
+setInterval(function(){if(!document.hidden)tick()},9000);
 window.addEventListener('online',processQueue);
 window.__v84Test={canonical:canonical,dedupeProducts:dedupeProducts,fullPayload:fullPayload,fullJson:fullJson,enqueueFull:enqueueFull,queue:queue,ensureEditForm:ensureEditForm,sameProduct:sameProduct};
 })();
@@ -64811,7 +64771,7 @@ function tick(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 new MutationObserver(queueApply).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('storage',queueApply);
-setInterval(tick,1800); window.__v86Test={isAllowed:isAllowed,parseAccess:parseAccess,applyLock:applyLock,gstPrice:gstPrice,gstPctOf:gstPctOf,repriceGstCart:repriceGstCart,ensureGstRate:ensureGstRate,setGstRate:setGstRate,stats:stats};
+setInterval(function(){if(!document.hidden)tick()},9000); window.__v86Test={isAllowed:isAllowed,parseAccess:parseAccess,applyLock:applyLock,gstPrice:gstPrice,gstPctOf:gstPctOf,repriceGstCart:repriceGstCart,ensureGstRate:ensureGstRate,setGstRate:setGstRate,stats:stats};
 })();
 </script>
 
@@ -65315,7 +65275,7 @@ function tick(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 var qt=null;
 new MutationObserver(function(){clearTimeout(qt);qt=setTimeout(tick,300)}).observe(document.documentElement,{childList:true,subtree:true});
-setInterval(tick,1500);
+setInterval(function(){if(!document.hidden)tick()},9000);
 window.__v88Test={billGst:billGst,billGstHtml:billGstHtml,monthlyReport:monthlyReport,monthlyCsv:monthlyCsv,tallyXml:tallyXml,itemPct:itemPct};
 })();
 </script>
@@ -65507,7 +65467,7 @@ function tick(){wrapQty('updateCartQty');wrapQty('setCartItemExactQty');wrapRend
  var m=document.getElementById('vbkAllStocksFsModal');if(m&&!m.classList.contains('hidden'))stableTotals();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,1800); window.__v90Test={mergeAdd:mergeAdd,totalOf:totalOf,qtyOf:qtyOf,lineSub:lineSub,fsAdd:fsAdd,stableTotals:stableTotals};
+setInterval(function(){if(!document.hidden)tick()},9000); window.__v90Test={mergeAdd:mergeAdd,totalOf:totalOf,qtyOf:qtyOf,lineSub:lineSub,fsAdd:fsAdd,stableTotals:stableTotals};
 })();
 </script>
 
@@ -66643,7 +66603,7 @@ function watch(box){
 window.__v98Test={computeTop:computeTop,boardFaceHtml:boardFaceHtml,dayStart:dayStart,dayKey:dayKey};
 function tick(){renderTop()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,1800);
+setInterval(function(){if(!document.hidden)tick()},9000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 window.addEventListener('storage',tick);
 })();
@@ -66712,7 +66672,7 @@ function watch(){
 window.__v99Test={fill:fill,links:LINKS};
 function tick(){watch();fill()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,2200);
+setInterval(function(){if(!document.hidden)tick()},9000);
 })();
 </script>
 
@@ -66819,7 +66779,7 @@ function watch(){
 window.__v100Test={apply:apply,sideLinks:4};
 function tick(){watch();apply()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,2200);
+setInterval(function(){if(!document.hidden)tick()},9000);
 })();
 </script>
 
@@ -66916,7 +66876,7 @@ function ensure(){
 window.__v101Test={ensure:ensure};
 function tick(){ensure()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,2200);
+setInterval(function(){if(!document.hidden)tick()},9000);
 })();
 </script>
 
@@ -67142,7 +67102,7 @@ function fix(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 window.addEventListener('resize',fix);
-setInterval(fix,1600);
+setInterval(function(){if(!document.hidden)fix()},8000);
 })();
 </script>
 
@@ -67378,7 +67338,7 @@ try{
  var moQueued=false;var mo=new MutationObserver(function(){if(moQueued)return;moQueued=true;setTimeout(function(){moQueued=false;ensureAddButton()},140)});
  mo.observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}
-setInterval(tick,1800);
+setInterval(function(){if(!document.hidden)tick()},9000);
 window.__v106Test={products:products,filtered:filtered,openPicker:openPicker,ensureAddButton:ensureAddButton,rowHtml:rowHtml};
 })();
 </script>
@@ -67670,7 +67630,7 @@ function wrapDigitalBill(){
  window.v2OpenDigitalBill=function(billId){digitalBillId=billId;return orig.apply(this,arguments)};
  window.v2OpenDigitalBill._v107=true;
 }
-wrapDigitalBill();setTimeout(wrapDigitalBill,500);setInterval(wrapDigitalBill,2000);
+wrapDigitalBill();setTimeout(wrapDigitalBill,500);setInterval(function(){if(!document.hidden)wrapDigitalBill()},10000);
 window.addEventListener('click',function(ev){
  var btn=ev.target&&ev.target.closest?ev.target.closest('[data-db-wa]'):null;
  if(!btn)return;
@@ -68257,7 +68217,7 @@ window.__v143LoginLoopTest={wrap:wrap,keepInside:keepInside};
 
 <style id="v145-smooth-polish">
   #authScreen, #mainApp { transform: translateZ(0); }
-  #vStoreWelcomeOverlay.hidden { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; z-index: -1 !important; }
+  #vStoreWelcomeOverlay { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; z-index: -1 !important; }
   #proStockList .v76-stock-tile, #fsStocksGridList > * { contain: layout style; content-visibility: auto; contain-intrinsic-size: 0 118px; }
   .v119-dash, #advSec_io { contain: layout style; }
   #vStoreWelcomeOverlay.vstore-welcome-exit { opacity: 0 !important; transition: opacity .22s ease !important; pointer-events: none !important; }
@@ -70479,7 +70439,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('vbk:products-updated',function(){setTimeout(boot,60)});
 window.addEventListener('vbk:import-complete',function(){setTimeout(boot,120);setTimeout(boot,900)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)boot()});
-setInterval(boot,2200);
+setInterval(function(){if(!document.hidden)boot()},10000);
 })();
 </script>
 
@@ -71385,7 +71345,7 @@ function removeIds(ids){
  try{if(typeof renderAll==='function')renderAll()}catch(e){}
  return before-u.products.length;
 }
-setInterval(ensureTools,1800); try{var v140DecQueued=false;new MutationObserver(function(){if(!selectMode&&!Object.keys(selected).length)return;if(v140DecQueued)return;v140DecQueued=true;setTimeout(function(){v140DecQueued=false;decorate()},120)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+setInterval(function(){if(!document.hidden)ensureTools()},8000); try{var v140DecQueued=false;new MutationObserver(function(){if(!selectMode&&!Object.keys(selected).length)return;if(v140DecQueued)return;v140DecQueued=true;setTimeout(function(){v140DecQueued=false;decorate()},120)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 ensureTools();
 window.__v139Test={removeIds:removeIds,setSelectMode:setSelectMode,selected:function(){return Object.keys(selected)}};
 })();
@@ -71554,6 +71514,43 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
       document.getElementById('mainApp')?.classList.remove('hidden');
     }
   },true);
-  setInterval(check,800);
+  setInterval(function(){if(!document.hidden)check()},2500);
 })();
 </script>
+
+
+<style id="v147-ultra-smooth-css">
+  /* Disable 2nd post-login welcome intro completely (original #v9Intro stays untouched!) */
+  #vStoreWelcomeOverlay { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; z-index: -1 !important; }
+  /* Mobile & touch GPU smoothness boost: eliminate heavy 99x backdrop-blur & decorative blur orb lag */
+  @media (max-width: 900px), (pointer: coarse) {
+    #mainApp [class*="backdrop-blur"],
+    #authScreen [class*="backdrop-blur"],
+    #v119Modal [class*="backdrop-blur"] {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .vbk-login-orb, .vbk-aurora-ribbon {
+      filter: none !important;
+      animation: none !important;
+      opacity: .22 !important;
+    }
+    #mainApp [class*="animate-pulse"],
+    #mainApp [class*="animate-ping"] {
+      animation-duration: 3s !important;
+    }
+  }
+  /* Offscreen rendering virtualization for buttery scrolling */
+  #proStockList .v76-stock-tile,
+  #fsStocksGridList > *,
+  #advSec_history .v2-bill-card,
+  #b2bProductsGrid > * {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 96px;
+  }
+  /* Instant crisp taps (zero 300ms delay) */
+  button, a, [role="button"], .tab-pill-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
