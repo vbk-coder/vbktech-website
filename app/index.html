@@ -28,8 +28,7 @@ function loadOne(src){if(loaded[src])return Promise.resolve();if(loading[src])re
 function loadSeq(i){i=i||0;if(i>=libs.length)return;loadOne(libs[i]).then(function(){setTimeout(function(){loadSeq(i+1)},60)})}
 function loadAll(){libs.forEach(loadOne)}
 window.__v140LoadScanLibs=loadAll;
-function idleLoad(){if(window.requestIdleCallback)requestIdleCallback(function(){loadSeq(0)},{timeout:3500});else setTimeout(function(){loadSeq(0)},1800)}
-if(document.readyState==='complete')idleLoad();else window.addEventListener('load',idleLoad,{once:true});
+/* v149: strictly on-demand — do NOT auto-download scanner/OCR libs until user opens scanner/OCR */
 document.addEventListener('pointerdown',function(ev){try{var t=ev.target&&ev.target.closest?ev.target.closest('[onclick*="Barcode"],[onclick*="barcode"],[onclick*="Photo"],[onclick*="photo"],[onclick*="Scan"],[onclick*="scan"],[onclick*="OCR"],[id*="barcode"],[id*="Barcode"],[id*="photo"],[id*="Photo"]'):null;if(t)loadAll()}catch(e){}},{capture:true,passive:true});
 window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
 })();
@@ -39,9 +38,7 @@ window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#03130d" />
-    <script>/* No saved login on web: always ask password on entry; account data kept */
-    try{['vbk_active_id_v9','vbk_logged_in_user','vbk_admin_session_v1'].forEach(k=>localStorage.removeItem(k));
-    Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}</script>
+    <!-- v149: removed startup auth-clearing script so login persists cleanly without reload loops -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="VSmart Store" />
@@ -7206,14 +7203,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     </div>
                 </div>
 
-                <!-- 6 Owner Godown Tools (Zero duplicate pills!) -->
-                <div id="advOwnerToolTabs" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[10px] sm:text-[10.5px] font-black">
-                    <button type="button" data-advtool="all" onclick="setAdvOwnerTool('all')" class="px-2 py-2 rounded-xl bg-slate-900 text-white border border-slate-900 shadow-sm">📋 All Table</button>
-                    <button type="button" data-advtool="expiry" onclick="setAdvOwnerTool('expiry')" class="px-2 py-2 rounded-xl bg-purple-100 text-purple-900 border border-purple-200">⏳ Expiry Rescue</button>
-                    <button type="button" data-advtool="dead" onclick="setAdvOwnerTool('dead')" class="px-2 py-2 rounded-xl bg-slate-200 text-slate-800 border border-slate-300">🕸 Dead Stock</button>
-                    <button type="button" data-advtool="lowmargin" onclick="setAdvOwnerTool('lowmargin')" class="px-2 py-2 rounded-xl bg-rose-100 text-rose-900 border border-rose-200">📉 Low Margin</button>
-                    <button type="button" data-advtool="reorder" onclick="setAdvOwnerTool('reorder')" class="px-2 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-200">🚚 Auto Order</button>
-                    <button type="button" data-advtool="audit" onclick="setAdvOwnerTool('audit')" class="px-2 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-200">✅ Stock Audit</button>
+                <!-- 5 Owner Godown Tools (Auto Order removed) -->
+                <div id="advOwnerToolTabs" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[10px] sm:text-[10.5px] font-black">
+                    <button type="button" data-advtool="all" onclick="setAdvOwnerTool('all')" class="px-2 py-2 rounded-xl bg-slate-900 text-white border border-slate-700 shadow-sm">📋 All Table</button>
+                    <button type="button" data-advtool="expiry" onclick="setAdvOwnerTool('expiry')" class="px-2 py-2 rounded-xl bg-purple-100 text-purple-950 border border-purple-300">⏳ Expiry Rescue</button>
+                    <button type="button" data-advtool="dead" onclick="setAdvOwnerTool('dead')" class="px-2 py-2 rounded-xl bg-slate-200 text-slate-900 border border-slate-400">🕸 Dead Stock</button>
+                    <button type="button" data-advtool="lowmargin" onclick="setAdvOwnerTool('lowmargin')" class="px-2 py-2 rounded-xl bg-rose-100 text-rose-950 border border-rose-300">📉 Low Margin</button>
+                    <button type="button" data-advtool="audit" onclick="setAdvOwnerTool('audit')" class="px-2 py-2 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300">✅ Stock Audit</button>
                 </div>
 
                 <!-- Search / Category / Tool Action Strip -->
@@ -35378,7 +35374,7 @@ Instructions:
                     catCounts[c] = (catCounts[c] || 0) + 1;
                 });
 
-                const cats = ['All', ...Object.keys(catCounts).filter(k => k !== 'All').sort((a, b) => a.localeCompare(b))];
+                const cats = ['All', ...Object.keys(catCounts).filter(k => k !== 'All').sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))];
                 if (!cats.includes(_fsActiveCat)) _fsActiveCat = 'All';
                 pillsEl.innerHTML = cats.map(c => {
                     const active = c === _fsActiveCat;
@@ -35395,8 +35391,8 @@ Instructions:
                 const levelFilter = document.getElementById('fsStockFilterV95')?.value || 'all';
                 if (levelFilter !== 'all') filtered = filtered.filter(p => window.vbkStockInCategory ? window.vbkStockInCategory(p, levelFilter) : true);
                 const sortMode = document.getElementById('fsStockSortV95')?.value || 'nameAsc';
-                if (sortMode === 'nameAsc') filtered.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-                if (sortMode === 'nameDesc') filtered.sort((a, b) => String(b.name || '').localeCompare(String(a.name || '')));
+                if (sortMode === 'nameAsc') filtered.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }));
+                if (sortMode === 'nameDesc') filtered.sort((a, b) => String(b.name || '').localeCompare(String(a.name || ''), undefined, { numeric: true, sensitivity: 'base' }));
                 if (sortMode === 'stockHigh') filtered.sort((a, b) => Number(b.stock || 0) - Number(a.stock || 0));
                 if (sortMode === 'stockLow') filtered.sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
                 if (sortMode === 'priceLow') filtered.sort((a, b) => Number(a.sell || 0) - Number(b.sell || 0));
@@ -58836,6 +58832,13 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 
   // 2. Mount user's exact 3.0s Dark+White+Gold Intro -> Smooth Reveal into Login!
   function runV9Intro() {
+    try {
+      if (window.VSMART_INTRO_DONE || sessionStorage.getItem('vbk_v9_intro_shown') === '1' || localStorage.getItem('vbk_active_id_v9')) {
+        window.VSMART_INTRO_DONE = true;
+        return;
+      }
+      sessionStorage.setItem('vbk_v9_intro_shown', '1');
+    } catch (_) {}
     if (document.getElementById('v9Intro')) return;
     // Always respect OFF (level 0)
     if (document.documentElement.getAttribute('data-v8-lvl') === '0') {
@@ -68759,8 +68762,9 @@ async function restore(force){
   var known=(cacheId===id&&cacheList)?cacheList.length:0;
   /* watchdog: full stocks irundha cheap skip; shrink aana odane IDB-la irundhu restore */
   if(!force&&loadedFor===id&&known&&cur.length>=known&&restoreTick%15!==0)return;
-  var list=(cacheId===id&&cacheList&&restoreTick%15!==0)?cacheList:((await kv('p:'+id))||[]);
+  var list=((cacheId===id&&cacheList&&restoreTick%15!==0)?cacheList:((await kv('p:'+id))||[])).filter(function(p){return !p||!p._ownerId||String(p._ownerId)===String(id)});
   if(cacheId!==id||list.length>known)setCache(id,list);
+  window.__v149ClearStockCache=function(uid){if(!uid||cacheId===uid){cacheId=uid||'';cacheList=[];marks={};}};
   marks=(await kv('m:'+id))||marks||{};
   var delSaved=(await kv('del:'+id))||{};Object.keys(delSaved).forEach(function(k){tomb[k]=1});
   if(me()!==id)return;
@@ -69650,13 +69654,19 @@ setInterval(kick,30000);
         data.updatedAt = nowIso; data._ownerId = u.uniqueId;
 
         var existing = idx.find(data);
+        data._ownerId = String(u.uniqueId || '');
         if (existing) {
+          var prevStk = Number(existing.stock || 0);
+          var addStk = (data.stock != null && data.stock !== '') ? Number(data.stock || 0) : null;
           Object.assign(existing, data);
+          if (addStk !== null && prevStk > 0 && wsState.mergeQty !== false) {
+            existing.stock = prevStk + addStk;
+          }
           updated++;
         } else {
           var np = Object.assign({
             id: 'imp-' + Date.now() + '-' + i,
-            category: 'General', unit: 'pcs', stock: 0, buy: 0, sell: 0, normalRate: 0
+            category: '', unit: 'pcs', stock: 0, buy: 0, sell: 0, normalRate: 0, _ownerId: String(u.uniqueId || '')
           }, data);
           list.push(np);
           idx.add(np);
@@ -69943,7 +69953,7 @@ function populateCategories(all){
   var sel=$('v94StockCategoryFilter');if(!sel)return;
   var keep=sel.value,counts={};
   all.forEach(function(p){var c=window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General');counts[c]=(counts[c]||0)+1});
-  var cats=Object.keys(counts).sort(function(a,b){return a.localeCompare(b)});
+  var cats=Object.keys(counts).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'})});
   var sig=cats.map(function(c){return c+':'+counts[c]}).join('|')+'#'+all.length;
   if(sel.dataset.v135CatSig===sig)return;
   sel.innerHTML='<option value="">All Categories ('+all.length+')</option>'+cats.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+' ('+counts[c]+')</option>'}).join('');
@@ -69983,8 +69993,8 @@ function stockRowsFast(){
     if(sort==='stockLow')return num(a.stock)-num(b.stock);
     if(sort==='rateHigh')return num(b.sell)-num(a.sell);
     if(sort==='rateLow')return num(a.sell)-num(b.sell);
-    if(sort==='serial')return str(a.serialNo).localeCompare(str(b.serialNo));
-    return str(a.name).localeCompare(str(b.name));
+    if(sort==='serial')return str(a.serialNo).localeCompare(str(b.serialNo),undefined,{numeric:true,sensitivity:'base'});
+    return str(a.name).localeCompare(str(b.name),undefined,{numeric:true,sensitivity:'base'});
   });
   return{all:all,rows:rows,mode:mode};
 }
@@ -70648,7 +70658,7 @@ function paintCounts(result){
  setText('cntStkEmpty',c.empty);
  setText('cntStkExp',c.expiring+c.expired);
  /* Owner tools counts */
- var toolLabels={all:'📋 All Table ('+c.all+')',expiry:'⏳ Expiry Rescue ('+(c.expiring+c.expired)+')',reorder:'🚚 Auto Order ('+(c.low+c.empty)+')'};
+ var toolLabels={all:'📋 All Table ('+c.all+')',expiry:'⏳ Expiry Rescue ('+(c.expiring+c.expired)+')'};
  Object.keys(toolLabels).forEach(function(k){
   var b=document.querySelector('#advOwnerToolTabs [data-advtool="'+k+'"]');
   if(b&&b.textContent!==toolLabels[k])b.textContent=toolLabels[k];
@@ -71085,7 +71095,7 @@ function tick(){
   window.__v137Total=list.length;
 }
 setInterval(function(){if(!document.hidden)tick()},8000); addEventListener('vbk:products-updated',function(){setTimeout(tick,60)});
-addEventListener('vbk:import-complete',function(){setTimeout(tick,20);setTimeout(tick,800)});
+addEventListener('vbk:import-complete',function(){canon={};order=[];lastN=-1;lastSig='';setTimeout(tick,20);setTimeout(tick,400)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 tick();
 window.__v137Test={tick:tick,total:function(){return lastN}};
@@ -71259,6 +71269,7 @@ function ensureTools(){
  if(!$('v139StockTools')){
   var bar=document.createElement('div');bar.id='v139StockTools';
   bar.innerHTML='<button type="button" id="v139SelectBtn">☑ Select</button>'
+   +'<button type="button" id="v149BatchUpBtn" data-batchup="1" onclick="if(window.v2OpenBatchUpModal)window.v2OpenBatchUpModal();else alert(\'Batch Up ready after login\')">📦 Batch Up</button>'
    +'<button type="button" id="v139RemoveSelBtn">🗑 Remove Selected (0)</button>'
    +'<button type="button" id="v139ClearBtn">🗑 Clear Full Stocks</button>';
   list.parentNode.insertBefore(bar,list);
@@ -71339,8 +71350,10 @@ document.addEventListener('click',function(e){
 },true);
 function removeIds(ids){
  var u=user();if(!u||!ids.length)return 0;
+ var acctId=str(u.uniqueId||'');
  var del={};ids.forEach(function(id){del[str(id)]=1});
  var before=arr(u.products).length;
+ var isClearAll=(ids.length>=before&&before>0);
  u.products=arr(u.products).filter(function(p){return !del[str(p.id)]});
  u.cart=arr(u.cart).filter(function(c){return !del[str(c.productId)]});
  ['pinnedTopSalesIds','quickBoardIds','pinnedIds'].forEach(function(k){
@@ -71348,10 +71361,43 @@ function removeIds(ids){
  u.pendingDeletedProductIds=arr(u.pendingDeletedProductIds).map(String);
  ids.forEach(function(id){if(u.pendingDeletedProductIds.indexOf(str(id))<0)u.pendingDeletedProductIds.push(str(id))});
  u.pendingCloudSync=true;
- if(window.__vbkStockCache&&str(window.__vbkStockCache.id)===str(u.uniqueId))
-  window.__vbkStockCache={id:u.uniqueId,list:u.products.slice()};
+ if(window.__vbkStockCache&&str(window.__vbkStockCache.id)===acctId)
+  window.__vbkStockCache={id:acctId,list:u.products.slice()};
+ /* v149: Persist immediately to IndexedDB p:<acctId> and clear stale marks m:<acctId> */
+ if(window.__vbkIdbKv&&acctId){
+  window.__vbkIdbKv('p:'+acctId,u.products.slice()).catch(function(){});
+  if(isClearAll){
+   window.__vbkIdbKv('m:'+acctId,{}).catch(function(){});
+   var delObj={};ids.forEach(function(id){delObj[str(id)]=1});
+   window.__vbkIdbKv('del:'+acctId,delObj).catch(function(){});
+   if(window.__v149ClearStockCache)window.__v149ClearStockCache(acctId);
+  }
+ }
+ /* v149: Permanently DELETE from Supabase strictly scoped to THIS account's user_id */
+ (async function(){
+  try{
+   var s=window.vbkSupabaseSync;
+   if(!s||typeof s.getClient!=='function')return;
+   var c=await s.getClient();if(!c)return;
+   var authUid=null;
+   if(typeof s.getAuthUid==='function')authUid=await Promise.resolve(s.getAuthUid());
+   if(!authUid&&c.auth&&typeof c.auth.getUser==='function'){var au=await c.auth.getUser();authUid=au&&au.data&&au.data.user&&au.data.user.id}
+   if(!authUid)return;
+   if(isClearAll){
+    await c.from('vbk_inventory').delete().eq('user_id',authUid);
+    u.pendingDeletedProductIds=[];
+   }else{
+    for(var i=0;i<ids.length;i+=200){
+     var part=ids.slice(i,i+200).map(String);
+     await c.from('vbk_inventory').delete().eq('user_id',authUid).in('client_product_id',part);
+    }
+   }
+   try{if(typeof saveUser==='function')saveUser()}catch(_){}
+  }catch(e){console.warn('[v149 cloud delete queued]',e)}
+ })();
  selected={};setSelectMode(false);
  try{if(typeof saveUser==='function')saveUser()}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('vbk:import-complete',{detail:{added:0,updated:0,total:u.products.length,cleared:isClearAll}}))}catch(e){}
  try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(e){}
  try{if(typeof window.renderProStocks==='function')window.renderProStocks()}catch(e){}
  try{if(typeof renderAll==='function')renderAll()}catch(e){}
@@ -71719,5 +71765,94 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   window.addEventListener('load', function () { setTimeout(boot, 400); });
   setInterval(function () { if (!document.hidden) ensureSomeTabVisible(); }, 6000);
   window.__v148Test = { ensureB2bTrain: ensureB2bTrain, ensureSomeTabVisible: ensureSomeTabVisible, attachFsMore: attachFsMore };
+})();
+</script>
+
+
+<style id="v149-contrast-sort-mobile">
+  /* #9 Safety: hide any leftover Auto Order control */
+  #advOwnerToolTabs [data-advtool="reorder"] { display: none !important; }
+
+  /* #8 Batch Up button styling */
+  #v149BatchUpBtn {
+    padding: 8px 13px; border-radius: 11px; border: 1.5px solid #f59e0b !important;
+    background: linear-gradient(135deg, #92400e, #b45309) !important;
+    color: #fffbeb !important; font-size: 12px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245,158,11,.25);
+  }
+  #v149BatchUpBtn:hover { filter: brightness(1.08); }
+
+  /* #10 Crystal-clear high-contrast Stocks top toolbars, filters & category chips (never white-on-white!) */
+  #advOwnerToolTabs button {
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 800 !important;
+    min-height: 36px;
+  }
+  #advOwnerToolTabs button[data-advtool="all"] { background: #0f172a !important; color: #fde68a !important; border-color: #f59e0b !important; }
+  #advOwnerToolTabs button[data-advtool="expiry"] { background: #f3e8ff !important; color: #581c87 !important; border-color: #a855f7 !important; }
+  #advOwnerToolTabs button[data-advtool="dead"] { background: #e2e8f0 !important; color: #0f172a !important; border-color: #64748b !important; }
+  #advOwnerToolTabs button[data-advtool="lowmargin"] { background: #ffe4e6 !important; color: #881337 !important; border-color: #f43f5e !important; }
+  #advOwnerToolTabs button[data-advtool="audit"] { background: #d1fae5 !important; color: #064e3b !important; border-color: #10b981 !important; }
+
+  #v135StockStatusBar .v135-chip {
+    background: #1e293b !important; color: #f8fafc !important; border: 1.5px solid #475569 !important;
+  }
+  #v135StockStatusBar .v135-chip b {
+    background: rgba(255,255,255,.16) !important; color: #fde68a !important;
+  }
+  #v135StockStatusBar .v135-chip.on {
+    background: linear-gradient(135deg,#059669,#0f172a) !important; color: #fef08a !important; border-color: #f59e0b !important;
+  }
+  #v139StockTools button { opacity: 1 !important; font-weight: 800 !important; }
+  #v139SelectBtn { background: #1e293b !important; color: #f8fafc !important; border: 1.5px solid #64748b !important; }
+  #v139RemoveSelBtn { background: #7f1d1d !important; color: #fee2e2 !important; border: 1.5px solid #f87171 !important; }
+  #v139ClearBtn { background: #991b1b !important; color: #fef2f2 !important; border: 1.5px solid #ef4444 !important; }
+
+  #advSec_stocks input#advOwnerSearch,
+  #advSec_stocks select,
+  #vbkAllStocksFsModal select {
+    background: #0f172a !important; color: #f8fafc !important; border: 1.5px solid #475569 !important;
+  }
+  #advSec_stocks input#advOwnerSearch::placeholder { color: #94a3b8 !important; }
+
+  /* #2 Kill heavy conic-gradient spins & SVG wave animations on mobile viewports */
+  @media (max-width: 900px), (pointer: coarse) {
+    .vbk-login-logo-wrap::before,
+    [style*="conic-gradient"],
+    .vsmart-train-smoke {
+      animation: none !important;
+    }
+    svg.animate-spin,
+    #mainApp svg [animateTransform] {
+      animation-duration: 2.5s !important;
+    }
+    #mainApp::before, #mainApp::after,
+    #authScreen::before, #authScreen::after {
+      background-image: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+<script id="v149-helpers">
+(function(){
+  'use strict';
+  window.__v149NatSort = function (a, b) {
+    return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+  };
+  /* #6 Reinforce strict explicit category assignment (never auto-guess by product name) */
+  if (typeof window.inferStockCategoryV59 === 'function') {
+    window.inferStockCategoryV59 = function (p) {
+      var c = (p && (p.category || p.cat)) ? String(p.category || p.cat).trim() : '';
+      return c || 'Uncategorized';
+    };
+  }
+  /* #7 Trigger immediate stock status bucket refresh on import / save */
+  addEventListener('vbk:import-complete', function () {
+    setTimeout(function () {
+      try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
+      try { if (window.__v137Test && window.__v137Test.tick) window.__v137Test.tick(); } catch (_) {}
+    }, 100);
+  });
 })();
 </script>
