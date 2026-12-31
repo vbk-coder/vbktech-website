@@ -3,69 +3,6 @@
 
 <head>
     <meta charset="UTF-8" />
-<script id="v171-perf-governor">/* v171: hang fix. Stacked guard loops (112 intervals/37 observers/27 rAF loops/306 infinite animations) Firefox+mobile main thread saturate pannuchu. Heavy loop auto-throttle, observer coalesce, rAF loop cap, hidden-tab pause. Function edhuvum remove illa. */
-(function(){'use strict';
-var EXEMPT=/scan|mic|voice|record|camera|barcode/i;
-function fname(f){try{return (f&&f.name)||''}catch(e){return ''}}
-/* --- setInterval adaptive governor --- */
-var _si=window.setInterval.bind(window);
-window.setInterval=function(cb,delay){
-  if(typeof cb!=='function'||EXEMPT.test(fname(cb)))return _si.apply(null,arguments);
-  var d=+delay||0,args=[].slice.call(arguments,2),nextAllowed=0;
-  return _si(function(){
-    var now=performance.now();
-    if(now<nextAllowed)return;
-    if(document.hidden&&d>=2000)return;
-    var t0=performance.now();
-    try{cb.apply(null,args)}finally{
-      var cost=performance.now()-t0;
-      if(cost>30)nextAllowed=performance.now()+Math.min(30000,Math.max(d*3,cost*25));
-    }
-  },delay);
-};
-/* --- MutationObserver coalesce: mutation storm break --- */
-var _MO=window.MutationObserver;
-if(_MO){
-  window.MutationObserver=function(cb){
-    var pending=[],timer=0,wait=200,dead=false;
-    var obs=new _MO(function(records){
-      for(var i=0;i<records.length;i++)pending.push(records[i]);
-      if(timer||dead)return;
-      timer=setTimeout(function(){
-        timer=0;if(dead){pending=[];return}
-        var batch=pending;pending=[];
-        var t0=performance.now();
-        try{cb(batch,obs)}finally{if(performance.now()-t0>30)wait=1000}
-      },wait);
-    });
-    var _disc=obs.disconnect.bind(obs);
-    obs.disconnect=function(){dead=true;pending=[];if(timer){clearTimeout(timer);timer=0}_disc()};
-    return obs;
-  };
-  window.MutationObserver.prototype=_MO.prototype;
-}
-/* --- rAF loop cap: repeated loop fn 20fps, one-shot immediate --- */
-var _raf=window.requestAnimationFrame.bind(window),seen=new WeakMap();
-window.requestAnimationFrame=function(cb){
-  if(typeof cb!=='function'||EXEMPT.test(fname(cb)))return _raf(cb);
-  var st=seen.get(cb);if(!st){st={last:0,count:0};seen.set(cb,st)}
-  function exec(ts){st.last=performance.now();st.count++;cb(ts)}
-  var gap=performance.now()-st.last;
-  if(st.count>=4&&gap<50)return setTimeout(function(){_raf(exec)},50-gap);
-  return _raf(exec);
-};
-/* --- hidden tab: animations pause --- */
-document.addEventListener('visibilitychange',function(){
-  document.documentElement.classList.toggle('v171-hidden',document.hidden);
-});
-})();
-</script>
-<style id="v171-perf-css">
-html.v171-hidden *,html.v171-hidden *::before,html.v171-hidden *::after{animation-play-state:paused!important}
-@supports (-moz-appearance:none){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
-@media (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
-</style>
-
 <script id="v167-friendly-errors">/* v167: clients-ku technical Supabase/SQL/RLS error kaata kudathu. Ella error-um friendly English. Raw details console-la mattum. */
 (function(){'use strict';
 var GENERIC='Something went wrong. Please try again. If it continues, please contact support.';
@@ -10070,6 +10007,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             function buildAppDataSnapshot(userObj) {
                 const copy = Object.assign({}, userObj);
                 delete copy.password;
+                if (userObj && 'password' in userObj) { try { delete userObj.password; } catch (_) {} }
                 delete copy.role;
                 delete copy.status;
                 delete copy.accessType;
@@ -10498,6 +10436,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const { error } = await client
                         .from('vbk_b2b_posts')
                         .delete()
+                        .eq('user_id', authUser.id)
                         .eq('client_post_id', String(postId));
                     if (error) console.error('[VBK Supabase] deleteB2BPost error:', error);
                 } catch (err) {
@@ -10675,7 +10614,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const authUser = await getAuthUser();
                     if (!client || !authUser) return;
                     await client.storage.from('vbk-media').remove([storagePath]);
-                    await client.from('vbk_files').delete().eq('storage_path', storagePath);
+                    await client.from('vbk_files').delete().eq('user_id', authUser.id).eq('storage_path', storagePath);
                 } catch (err) {
                     console.error('[VBK Supabase] deleteStorageFile error:', err);
                 }
@@ -11085,6 +11024,25 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         currentUser.activeSessionToken = finalTok;
                         currentUser.lastDeviceInfo = data?.last_device_info || devInfo;
                     }
+                    /* v171: Broadcast instant session claim so ANY older device logs out in <1 second! */
+                    try {
+                        const bcUid = _authUid || ((await getAuthUser(false)) || {}).id || '';
+                        if (bcUid && client && typeof client.channel === 'function') {
+                            const sendCh = _sessionBroadcastCh || client.channel('vbk-session-' + bcUid, { config: { broadcast: { self: false, ack: false } } });
+                            const sendPayload = () => {
+                                Promise.resolve(sendCh.send({
+                                    type: 'broadcast',
+                                    event: 'session_claimed',
+                                    payload: { token: finalTok, ver: finalVer, ts: Date.now() }
+                                })).catch(() => {});
+                                if (sendCh !== _sessionBroadcastCh) {
+                                    setTimeout(() => { try { client.removeChannel(sendCh); } catch (_) {} }, 1500);
+                                }
+                            };
+                            if (sendCh === _sessionBroadcastCh) sendPayload();
+                            else sendCh.subscribe((st) => { if (st === 'SUBSCRIBED') sendPayload(); });
+                        }
+                    } catch (_) {}
                     return { ok: true, token: finalTok, sessionVersion: finalVer };
                 } catch (err) {
                     if (_prevTok) { setLocalDeviceToken(_prevTok); setLocalSessionVer(_prevVer); }
@@ -11321,6 +11279,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
             }
 
+            let _sessionBroadcastCh = null;
             async function stopRealtime() {
                 clearInterval(_accessWatchTimer);
                 _accessWatchTimer = null;
@@ -11332,9 +11291,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     if (client && _b2bAdminChannel) {
                         await client.removeChannel(_b2bAdminChannel);
                     }
+                    if (client && _sessionBroadcastCh) {
+                        await client.removeChannel(_sessionBroadcastCh);
+                    }
                 } catch (e) { }
                 _activeChannel = null;
                 _b2bAdminChannel = null;
+                _sessionBroadcastCh = null;
             }
 
             async function startRealtime(authUid, uid) {
@@ -11343,6 +11306,29 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 await stopRealtime();
 
                 try {
+                    /* v171: Instant <1s eviction channel for session_claimed broadcasts */
+                    _sessionBroadcastCh = client
+                        .channel('vbk-session-' + authUid, { config: { broadcast: { self: false, ack: false } } })
+                        .on('broadcast', { event: 'session_claimed' }, async (msg) => {
+                            try {
+                                const p = (msg && msg.payload) || {};
+                                const localTok = getLocalDeviceToken();
+                                const localVer = getLocalSessionVer();
+                                const remoteTok = String(p.token || '');
+                                const remoteVer = Number(p.ver || 0);
+                                if (remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer) {
+                                    window.__v156LoginGraceUntil = 0;
+                                    if (typeof window.forceReverifyLogout === 'function') {
+                                        await window.forceReverifyLogout(
+                                            'Logged out: Your account was logged in on another device.',
+                                            'session_replaced',
+                                            (currentUser && currentUser.uniqueId) || uid
+                                        );
+                                    }
+                                }
+                            } catch (_) {}
+                        })
+                        .subscribe();
                     _activeChannel = client
                         .channel(`vbk-realtime-${authUid}`)
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_users', filter: `id=eq.${authUid}` }, async (payload) => {
@@ -11850,7 +11836,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     restoredAppData.shopName = restoredShopName;
                     restoredAppData.lang = restoredLang;
 
-                    Object.assign(currentUser, restoredAppData, { uniqueId: uid, password: currentUser.password });
+                    Object.assign(currentUser, restoredAppData, { uniqueId: uid });
+                    delete currentUser.password;
                     usersDb[uid] = currentUser;
                     saveUsers();
 
@@ -11884,13 +11871,16 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
             }
 
-            async function signOut() {
+            async function signOut(localOnly) {
                 clearTimeout(_syncTimer);
                 await stopRealtime();
                 _authUid = null;
                 try {
                     const client = await getClient();
-                    if (client) await client.auth.signOut();
+                    if (client) {
+                        if (localOnly) await client.auth.signOut({ scope: 'local' });
+                        else await client.auth.signOut();
+                    }
                 } catch (err) {
                     console.error('[VBK Supabase] signOut error:', err);
                 }
@@ -12601,8 +12591,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
                 currentUser = null;
 
+                if (window.__v155WipeAccountLocalData) {
+                    try { window.__v155WipeAccountLocalData(); } catch (_) { }
+                }
                 if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.signOut === 'function') {
-                    await window.vbkSupabaseSync.signOut().catch(() => { });
+                    await window.vbkSupabaseSync.signOut(reasonState === 'session_replaced').catch(() => { });
                 }
 
                 [
@@ -12963,13 +12956,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     u => u.uniqueId && u.uniqueId.toLowerCase() === uid.toLowerCase()
                 );
                 const knownRole = localMatch ? resolvePortalRole(localMatch) : 'merchant';
-                if (localMatch && localMatch.password && localMatch.password !== pwd) {
-                    window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Incorrect');
-                    return;
-                }
-
-                const localStatus = localMatch ? String(localMatch.status || (localMatch.deactivated ? 'revoked' : 'pending')).toLowerCase() : '';
-                const localCanAutoProv = Boolean(localMatch && knownRole === 'merchant' && localMatch.password === pwd && localStatus === 'active' && !localMatch.deactivated);
+                /* v171: Always verify credentials strictly via Supabase Auth; never trust/store local plaintext passwords! */
+                if (localMatch && 'password' in localMatch) { try { delete localMatch.password; } catch (_) {} }
+                const localCanAutoProv = false;
 
                 const authRes = await _withTimeout(window.vbkSupabaseSync.ensureAuthSession(uid, pwd, {
                     allowAutoProvision: localCanAutoProv,
@@ -14443,7 +14432,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     return alert('Could not update the password. Please try again.');
                 }
             }
-            u.password = chk.val;
+            delete u.password;
             saveUsers();
             renderCustomerAdminDirectory();
             alert(`Password updated for ${u.uniqueId}.`);
@@ -14602,7 +14591,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 <span class="text-xs text-slate-400">(${admEscHtml(u.shopName || 'Store')})</span>
                 <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${badgeCls}">${badgeLabel}</span>
               </div>
-              <div class="font-mono text-emerald-400 font-bold text-xs">ID: ${safeUidAttr}${u.gmail ? ` • Email: ${admEscHtml(u.gmail)}` : ''}${u.password ? ` • Pass: ${admEscHtml(u.password)}` : ''} • Login v${Number(u.sessionVersion || 1)}</div>
+              <div class="font-mono text-emerald-400 font-bold text-xs">ID: ${safeUidAttr}${u.gmail ? ` • Email: ${admEscHtml(u.gmail)}` : ''} • Login v${Number(u.sessionVersion || 1)}</div>
               <div class="text-[11px] text-slate-400">${admEscHtml(u.place || '-')}, ${admEscHtml(u.state || '-')} • Phone: ${admEscHtml(u.phone || '-')}</div>
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">
                 <span class="px-2 py-0.5 rounded-full font-bold ${u.activeSessionToken ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${u.activeSessionToken ? '🟢 Device Connected' : '⚪ Offline'}</span>
@@ -14709,9 +14698,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
           <div class="flex justify-between gap-2">
             <div>
-              <div class="font-extrabold text-sm text-white">${u.name} <span class="text-xs text-slate-400">(${u.shopName})</span></div>
-              <div class="font-mono text-emerald-400 font-bold">ID: ${u.uniqueId}${u.password ? ` • Current Pass: ${u.password}` : ''}</div>
-              <div class="text-slate-400">Place: ${u.place} • State: ${u.state || 'Tamil Nadu'} • Phone: ${u.phone || '-'}${u.gmail ? ` • Email: ${u.gmail}` : ''}</div>
+              <div class="font-extrabold text-sm text-white">${admEscHtml(u.name)} <span class="text-xs text-slate-400">(${admEscHtml(u.shopName)})</span></div>
+              <div class="font-mono text-emerald-400 font-bold">ID: ${admEscHtml(u.uniqueId)}</div>
+              <div class="text-slate-400">Place: ${admEscHtml(u.place)} • State: ${admEscHtml(u.state || 'Tamil Nadu')} • Phone: ${admEscHtml(u.phone || '-')}${u.gmail ? ` • Email: ${admEscHtml(u.gmail)}` : ''}</div>
             </div>
             <div class="text-right">
               <div class="text-xs font-bold text-amber-300">Ledger: ₹${u.ledgerBalance || 0}</div>
@@ -57142,14 +57131,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   async function enrollBiometric() {
     var ok = await checkBioSupport();
     if (!ok) {
-      alert('Fingerprint / Face / Windows Hello is not ready on this browser or device.
-
-Please check:
-• Open https://vbktech.in/app/ (HTTPS)
-• Phone: Settings → Security → Fingerprint / Face ID ON
-• Windows: Settings → Accounts → Sign-in options → Windows Hello ON
-
-You can set an App PIN / Password Lock instead.');
+      alert('Fingerprint / Face / Windows Hello is not ready on this browser or device.\n\nPlease check:\n• Open https://vbktech.in/app/ (HTTPS)\n• Phone: Settings → Security → Fingerprint / Face ID ON\n• Windows: Settings → Accounts → Sign-in options → Windows Hello ON\n\nYou can set an App PIN / Password Lock instead.');
       return false;
     }
     try {
@@ -73569,7 +73551,7 @@ function exceptionActive(){
   try{
     if(document.body&&document.body.classList.contains('v2-role-mode'))return true; /* VTeam staff workspace */
     if(sessionStorage.getItem('vbk_emp_temp_session_v46')||sessionStorage.getItem('vbk_emp_temp_session_v1'))return true;
-    if(new URLSearchParams(location.search).get('emp_access'))return true;
+    if(new URLSearchParams(location.search).get('emp_access')&&(sessionStorage.getItem('vbk_emp_temp_session_v46')||sessionStorage.getItem('vbk_emp_temp_session_v1')))return true;
   }catch(e){}
   return false;
 }
@@ -73589,6 +73571,7 @@ function block(state,uid){
     var el=$(id);if(el)el.classList.add('hidden');
   });
   var auth=$('authScreen');if(auth)auth.classList.remove('hidden');
+  try{if(window.__v155WipeAccountLocalData)window.__v155WipeAccountLocalData()}catch(e){}
   try{localStorage.removeItem('vbk_active_id')}catch(e){}
   try{if(window.KEYS&&KEYS.activeId)localStorage.removeItem(KEYS.activeId)}catch(e){}
   try{localStorage.removeItem('vbk_logged_in_user')}catch(e){}
@@ -73854,6 +73837,9 @@ function hardLogout(){
     }
   }catch(e){}
   try{if(typeof window.setActiveAdminSession==='function')window.setActiveAdminSession(null)}catch(e){}
+  try{
+    if(window.__v155WipeAccountLocalData)window.__v155WipeAccountLocalData();
+  }catch(e){}
   try{
     localStorage.removeItem('vbk_active_id');
     if(window.KEYS&&KEYS.activeId)localStorage.removeItem(KEYS.activeId);
