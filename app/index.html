@@ -5071,105 +5071,106 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 <div id="signupStep1" class="space-y-3">
                     <div>
                         <h2 class="text-lg font-extrabold">Sign Up</h2>
-                        <p class="text-xs text-slate-400">Name, Shop, State, District, City (Ooru) &amp; 10-digit Phone.</p>
+                        <p class="text-xs text-slate-400">Name, Number, Email, State &amp; District fill pannunga.</p>
                     </div>
                     <div class="rounded-2xl border border-amber-300/50 bg-amber-300/10 px-3.5 py-3">
                         <div class="text-sm font-black text-amber-200">🙋 Request Approval</div>
-                        <p class="mt-1 text-[11px] leading-relaxed text-slate-200">Details fill pannunga, Unique ID &amp; Password set pannunga, <b class="text-white">Agreement tick</b> panni keezha irukura <b class="text-white">Request</b> button press pannunga. Request Admin (<b class="text-white">vbkcustomersupport16</b>) ku pogum. Approve pannina apram login panna mudiyum.</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">Name *</label>
-                            <input id="suName" type="text" placeholder="Your Name"
-                                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">Shop Name *</label>
-                            <input id="suShop" type="text" placeholder="Shop Name"
-                                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">State *</label>
-                            <select id="suState" onchange="populateDistrictDropdown('suState', 'suDistrict')"
-                                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:border-emerald-400 focus:outline-none"></select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">District *</label>
-                            <select id="suDistrict"
-                                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:border-emerald-400 focus:outline-none"></select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">City / Town (Ooru) *</label>
-                            <input id="suPlace" type="text" placeholder="e.g. Pollachi / Anna Nagar"
-                                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">Gmail (Optional)</label>
-                            <input id="suGmail" type="email" placeholder="you@gmail.com"
-                                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
-                        </div>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-200">Details fill panni <b class="text-white">Proceed</b> press pannunga. Apram Unique ID &amp; Password choose panni <b class="text-white">Request</b> anuppunga. Request Supabase vazhiya Admin (<b class="text-white">vbkcustomersupport16</b>) ku pogum. Approve pannina apram login panna mudiyum.</p>
                     </div>
                     <div>
-                        <label class="block text-[11px] text-slate-300 mb-1">Phone Number (+91) *</label>
-                        <input id="suPhone" type="tel" maxlength="10" placeholder="10-digit number"
+                        <label class="block text-[11px] text-slate-300 mb-1">NAME *</label>
+                        <input id="suName" type="text" placeholder="Your Name" autocomplete="name"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
                     </div>
-
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">NUMBER *</label>
+                        <input id="suPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">EMAIL *</label>
+                        <input id="suGmail" type="email" placeholder="you@gmail.com" autocomplete="email"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
+                    </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">Your Unique ID *</label>
-                            <input id="suUniqueId" type="text" placeholder="e.g. MYSHOP123"
-                                class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/50 text-sm font-mono font-extrabold text-emerald-300" />
+                            <label class="block text-[11px] text-slate-300 mb-1">STATE *</label>
+                            <select id="suState" onchange="populateDistrictDropdown('suState', 'suDistrict')"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:border-emerald-400 focus:outline-none"></select>
                         </div>
                         <div>
-                            <label class="block text-[11px] text-slate-300 mb-1">Password * <span
-                                    class="text-[10px] text-amber-300">(Min 5 • No symbols)</span></label>
-                            <input id="suPassword" type="password" minlength="5"
-                                oninput="sanitizePasswordField(this, 'suPassHint')"
-                                placeholder="Min 5 letters/numbers"
-                                class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
+                            <label class="block text-[11px] text-slate-300 mb-1">DISTRICT *</label>
+                            <select id="suDistrict"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:border-emerald-400 focus:outline-none"></select>
                         </div>
                     </div>
-                    <div id="suPassHint" class="text-[10px] text-slate-400">Minimum 5 characters • Letters &amp; numbers only (symbols not allowed)</div>
+                    <button type="button" id="btnSignupProceed" onclick="proceedSignupStep2()"
+                        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#d4af37] hover:brightness-110 text-slate-950 font-black text-base shadow-[0_12px_28px_-8px_rgba(245,208,118,0.55)] transition-all">
+                        Proceed →
+                    </button>
+                </div>
+
+                <div id="signupStep2" class="hidden space-y-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold">Choose Your Unique ID</h2>
+                        <p class="text-xs text-slate-400">Unique ID &amp; Password conditions ellaam complete pannanum.</p>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Your Unique ID *</label>
+                        <input id="suUniqueId" type="text" placeholder="e.g. RAMESH@123" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                            oninput="updateSignupCredentialHints()"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/50 text-sm font-mono font-extrabold text-emerald-300" />
+                        <div id="suIdHint" class="text-[10px] text-slate-400 mt-1">Minimum 5 letters • 1 CAPS • 1 Number • 1 Symbol (e.g. @ # $)</div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Password *</label>
+                        <div class="flex gap-2">
+                            <input id="suPassword" type="password" minlength="8" placeholder="Minimum 8 letters" autocomplete="new-password"
+                                oninput="updateSignupCredentialHints()"
+                                class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
+                            <button type="button" onclick="toggleSignupPasswordView(this)"
+                                class="shrink-0 px-3 rounded-xl bg-slate-800 border border-slate-600 text-[11px] font-black text-amber-200">Show</button>
+                        </div>
+                        <div id="suPassHint" class="text-[10px] text-slate-400 mt-1">Minimum 8 letters • 1 CAPS • 1 Number • 1 Symbol (e.g. @ # $)</div>
+                    </div>
                     <div id="otpVerifySection" class="hidden">
                         <div id="otpDispatchNotice"></div>
                         <input id="suOtpInput" type="hidden" value="" />
                     </div>
-                </div>
-
-                <!-- GOLDEN TERMS AGREEMENT BOX (SIGN UP ONLY) -->
-                <div id="demoAgreementBox"
-                    class="p-3 rounded-2xl bg-gradient-to-r from-[#1a150b] via-[#141824] to-[#0d181a] border border-[#f5d076]/55 shadow-[0_8px_22px_-8px_rgba(245,208,118,0.35)] transition-all">
-                    <label for="demoAgreementChk" class="flex items-start gap-3 cursor-pointer select-none">
-                        <span class="relative flex items-center justify-center mt-0.5 shrink-0">
-                            <input id="demoAgreementChk" type="checkbox" onchange="onDemoAgreementToggle(this)"
-                                class="peer sr-only" />
-                            <span id="demoGoldenCheckVisual"
-                                class="w-5 h-5 rounded-lg bg-[#05070d] border-2 border-[#f5d076] flex items-center justify-center transition-all duration-300 peer-checked:bg-gradient-to-br peer-checked:from-[#fff4cc] peer-checked:via-[#f5d076] peer-checked:to-[#c99b38] peer-checked:scale-110 peer-checked:shadow-[0_0_16px_rgba(245,208,118,0.85)]">
-                                <svg id="demoGoldenTickSvg"
-                                    class="w-3.5 h-3.5 text-[#050609] opacity-0 scale-50 transition-all duration-300"
-                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
+                    <button type="button" id="btnSignupGenerate" onclick="generateSignupIdPassword()"
+                        class="w-full py-3 rounded-xl bg-slate-800 border border-amber-300/60 text-amber-200 font-black text-sm transition-all hover:brightness-125">
+                        ✨ Generate Unique ID &amp; Password
+                    </button>
+                    <div id="demoAgreementBox"
+                        class="p-3 rounded-2xl bg-gradient-to-r from-[#1a150b] via-[#141824] to-[#0d181a] border border-[#f5d076]/55 shadow-[0_8px_22px_-8px_rgba(245,208,118,0.35)] transition-all">
+                        <label for="demoAgreementChk" class="flex items-start gap-3 cursor-pointer select-none">
+                            <span class="relative flex items-center justify-center mt-0.5 shrink-0">
+                                <input id="demoAgreementChk" type="checkbox" onchange="onDemoAgreementToggle(this)"
+                                    class="peer sr-only" />
+                                <span id="demoGoldenCheckVisual"
+                                    class="w-5 h-5 rounded-lg bg-[#05070d] border-2 border-[#f5d076] flex items-center justify-center transition-all duration-300 peer-checked:bg-gradient-to-br peer-checked:from-[#fff4cc] peer-checked:via-[#f5d076] peer-checked:to-[#c99b38] peer-checked:scale-110 peer-checked:shadow-[0_0_16px_rgba(245,208,118,0.85)]">
+                                    <svg id="demoGoldenTickSvg"
+                                        class="w-3.5 h-3.5 text-[#050609] opacity-0 scale-50 transition-all duration-300"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
                             </span>
-                        </span>
-                        <span class="text-[11.5px] leading-snug text-white font-bold">
-                            I agree to <button type="button" onclick="event.preventDefault(); openDemoTermsModal();"
-                                class="text-[#f5d076] underline font-black hover:text-[#fff4cc]">VSmart Store TERMS AND
-                                CONDITIONS</button> &amp; App Usage Agreement
-                        </span>
-                    </label>
-                </div>
-
-                <div id="signupStep2" class="space-y-3">
+                            <span class="text-[11.5px] leading-snug text-white font-bold">
+                                I agree to <button type="button" onclick="event.preventDefault(); openDemoTermsModal();"
+                                    class="text-[#f5d076] underline font-black hover:text-[#fff4cc]">VSmart Store TERMS AND
+                                    CONDITIONS</button> &amp; App Usage Agreement
+                            </span>
+                        </label>
+                    </div>
                     <button type="button" id="btnSignupCreateAccount" onclick="completeSignupAccount()"
                         class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#d4af37] hover:brightness-110 text-slate-950 font-black text-base shadow-[0_12px_28px_-8px_rgba(245,208,118,0.55)] transition-all">
                         🙋 Request
+                    </button>
+                    <button type="button" onclick="backSignupStep1()"
+                        class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-black text-xs transition-all hover:brightness-125">
+                        ← Back
                     </button>
                     <p class="text-center text-[11px] leading-relaxed text-slate-300">Agreement tick panni <b class="text-white">Request</b> press panna, approval request Supabase vazhiya Admin <b class="text-amber-200">vbkcustomersupport16</b> ku pogum.</p>
                 </div>
@@ -9688,7 +9689,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             };
 
             const toAuthEmail = (uid) => {
-                const slug = String(uid || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '_') || 'user';
+                const raw = String(uid || '').trim().toLowerCase();
+                const slug = raw.replace(/[^a-z0-9._-]/g, (ch) => '_x' + ch.charCodeAt(0).toString(16) + '_') || 'user';
                 return `${slug}@users.vbk.app`;
             };
 
@@ -10363,11 +10365,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
 
             async function sendNotification(notif) {
-                if (!notif || !notif.title) return;
+                if (!notif || !notif.title) return { ok: false, error: new Error('Notification details missing') };
                 try {
                     const client = await getClient();
                     const authUser = await getAuthUser();
-                    if (!client || !authUser) return;
+                    if (!client || !authUser) return { ok: false, error: new Error('Supabase session illa') };
                     const { error } = await client
                         .from('vbk_notifications')
                         .insert({
@@ -10379,9 +10381,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             body: notif.body || '',
                             ref_id: notif.refId || ''
                         });
-                    if (error) console.error('[VBK Supabase] sendNotification error:', error);
+                    if (error) { console.error('[VBK Supabase] sendNotification error:', error); return { ok: false, error }; }
+                    return { ok: true };
                 } catch (err) {
                     console.error('[VBK Supabase] sendNotification exception:', err);
+                    return { ok: false, error: err };
                 }
             }
 
@@ -12448,6 +12452,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             document.getElementById('forgotPasswordBox').classList.add('hidden');
             document.getElementById('loginBox').classList.toggle('hidden', tab !== 'login');
             document.getElementById('signupBox').classList.toggle('hidden', tab !== 'signup');
+            if (tab === 'signup' && !window.__v165SignupSaved) {
+                const s1 = document.getElementById('signupStep1');
+                const s2 = document.getElementById('signupStep2');
+                if (s1 && s2) { s1.classList.remove('hidden'); s2.classList.add('hidden'); }
+            }
         }
 
         function openForgotPasswordBox() {
@@ -13015,91 +13024,154 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             return true;
         }
 
-        function sendRealtimeOtp() {
-            clearSignupDupError();
-            if (!isSignupAgreementChecked()) return;
+
+        function isEmailAlreadyUsed(email, excludeUid = null) {
+            loadStores();
+            const target = (email || '').trim().toLowerCase();
+            if (!target) return false;
+            return Object.values(usersDb).some(u =>
+                (!excludeUid || u.uniqueId !== excludeUid) &&
+                String(u.gmail || u.email || '').trim().toLowerCase() === target
+            );
+        }
+
+        function validateSignupDetails() {
             const name = (document.getElementById('suName').value || '').trim();
-            const shop = (document.getElementById('suShop').value || '').trim();
-            const stateVal = (document.getElementById('suState') ? document.getElementById('suState').value : 'Tamil Nadu').trim();
+            const phone = normalizePhone10(document.getElementById('suPhone').value || '');
+            const email = (document.getElementById('suGmail').value || '').trim();
+            const stateVal = (document.getElementById('suState') ? document.getElementById('suState').value : '').trim();
             const distVal = (document.getElementById('suDistrict') ? document.getElementById('suDistrict').value : '').trim();
-            const cityVal = (document.getElementById('suPlace').value || '').trim();
-            const phone = normalizePhone10(document.getElementById('suPhone').value || '');
-            if (!name || !shop || !stateVal || !distVal || !cityVal) return showSignupDupError('Fill Name, Shop Name, State, District, and City/Ooru');
-            if (phone.length !== 10) return showSignupDupError('Enter valid 10-digit Phone Number');
-            if (isPhoneAlreadyUsed(phone)) return showSignupDupError('This phone number is already registered with another account.');
-            if (isIdOrNameAlreadyUsed(name)) return showSignupDupError('This Name / ID is already used by another user.');
-
-            pendingOtp = null;
-            verifiedPhone = phone;
-            const base = (name || 'USER').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 6) || 'USER';
-            let candidate = `${base}${Math.floor(1000 + Math.random() * 9000)}`;
-            while (isIdOrNameAlreadyUsed(candidate)) {
-                candidate = `${base}${Math.floor(1000 + Math.random() * 9000)}`;
-            }
-            document.getElementById('suUniqueId').value = candidate;
-            document.getElementById('signupStep1').classList.add('hidden');
-            document.getElementById('signupStep2').classList.remove('hidden');
-            document.getElementById('signupStep2').classList.add('tab-slide-in');
+            if (!name) return { ok: false, msg: 'NAME enter pannunga' };
+            if (phone.length !== 10) return { ok: false, msg: 'Valid 10-digit NUMBER enter pannunga' };
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Valid EMAIL enter pannunga' };
+            if (!stateVal) return { ok: false, msg: 'STATE select pannunga' };
+            if (!distVal) return { ok: false, msg: 'DISTRICT select pannunga' };
+            if (isPhoneAlreadyUsed(phone)) return { ok: false, msg: 'This NUMBER is already registered with another account.' };
+            if (isEmailAlreadyUsed(email)) return { ok: false, msg: 'This EMAIL is already registered with another account.' };
+            return { ok: true, name, phone, email, stateVal, distVal };
         }
 
-        function verifyOtpCode() {
+        function signupCredentialChecks(val, minLen) {
+            const v = String(val || '');
+            return [
+                { ok: v.length >= minLen, label: 'Minimum ' + minLen + ' letters' },
+                { ok: /[A-Z]/.test(v), label: '1 CAPS' },
+                { ok: /[0-9]/.test(v), label: '1 Number' },
+                { ok: /[^A-Za-z0-9\s]/.test(v), label: '1 Symbol (@ # $)' },
+                { ok: !/\s/.test(v), label: 'No space' }
+            ];
+        }
+
+        function validateSignupCredential(val, minLen, label) {
+            const v = String(val || '').trim();
+            const checks = signupCredentialChecks(v, minLen);
+            const failed = checks.filter(c => !c.ok).map(c => c.label);
+            if (!v || failed.length) return { ok: false, msg: label + ' condition complete pannunga: ' + failed.join(' • ') };
+            return { ok: true, val: v };
+        }
+
+        function updateSignupCredentialHints() {
+            const paint = (inputId, hintId, minLen) => {
+                const inp = document.getElementById(inputId);
+                const hint = document.getElementById(hintId);
+                if (!inp || !hint) return;
+                const checks = signupCredentialChecks(inp.value || '', minLen);
+                hint.innerHTML = checks.map(c =>
+                    '<span style="color:' + (c.ok ? '#34d399' : '#fbbf24') + ';font-weight:800">' + (c.ok ? '✓ ' : '○ ') + c.label + '</span>'
+                ).join(' &nbsp;•&nbsp; ');
+            };
+            paint('suUniqueId', 'suIdHint', 5);
+            paint('suPassword', 'suPassHint', 8);
+        }
+
+        function proceedSignupStep2() {
             clearSignupDupError();
-            const val = (document.getElementById('suOtpInput').value || '').trim();
-            if (!pendingOtp) return showSignupDupError('Tap Send OTP first');
-            if (val !== pendingOtp) return showSignupDupError('Incorrect OTP');
-
-            const phone = normalizePhone10(document.getElementById('suPhone').value || '');
-            const name = (document.getElementById('suName').value || '').trim();
-            if (isPhoneAlreadyUsed(phone)) return showSignupDupError('This phone number is already registered with another account.');
-            if (isIdOrNameAlreadyUsed(name)) return showSignupDupError('This Name / ID is already used by another user.');
-
-            verifiedPhone = phone;
-            const base = (name || 'USER').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 6) || 'USER';
-            let candidate = `${base}${Math.floor(1000 + Math.random() * 9000)}`;
-            while (isIdOrNameAlreadyUsed(candidate)) {
-                candidate = `${base}${Math.floor(1000 + Math.random() * 9000)}`;
-            }
-            document.getElementById('suUniqueId').value = candidate;
+            const d = validateSignupDetails();
+            if (!d.ok) return showSignupDupError(d.msg);
+            verifiedPhone = d.phone;
             document.getElementById('signupStep1').classList.add('hidden');
-            document.getElementById('signupStep2').classList.remove('hidden');
-            document.getElementById('signupStep2').classList.add('tab-slide-in');
+            const step2 = document.getElementById('signupStep2');
+            step2.classList.remove('hidden');
+            step2.classList.add('tab-slide-in');
+            updateSignupCredentialHints();
+            const idEl = document.getElementById('suUniqueId');
+            if (idEl) setTimeout(() => idEl.focus(), 60);
         }
+
+        function backSignupStep1() {
+            clearSignupDupError();
+            document.getElementById('signupStep2').classList.add('hidden');
+            const step1 = document.getElementById('signupStep1');
+            step1.classList.remove('hidden');
+            step1.classList.add('tab-slide-in');
+        }
+
+        function toggleSignupPasswordView(btn) {
+            const inp = document.getElementById('suPassword');
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) btn.textContent = show ? 'Hide' : 'Show';
+        }
+
+        function generateSignupIdPassword() {
+            clearSignupDupError();
+            const name = (document.getElementById('suName').value || '').trim();
+            let base = name.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 6);
+            if (base.length < 2) base = 'VBK' + base;
+            const symbols = ['@', '#', '$', '*', '!'];
+            let candidate = '';
+            for (let i = 0; i < 200; i++) {
+                candidate = base + symbols[Math.floor(Math.random() * symbols.length)] + Math.floor(100 + Math.random() * 900);
+                if (!isIdOrNameAlreadyUsed(candidate)) break;
+            }
+            const pwdBase = base.length >= 3 ? base : base + 'VBK';
+            const generatedPwd = pwdBase + symbols[Math.floor(Math.random() * symbols.length)] + Math.floor(1000 + Math.random() * 9000);
+            const idEl = document.getElementById('suUniqueId');
+            const pwdEl = document.getElementById('suPassword');
+            if (idEl) idEl.value = candidate;
+            if (pwdEl) { pwdEl.value = generatedPwd; pwdEl.type = 'text'; }
+            updateSignupCredentialHints();
+            const hint = document.getElementById('suPassHint');
+            if (hint) hint.innerHTML += '<br><span style="color:#fde68a;font-weight:900">Generated Password note pannikonga. Request-ku apram idhe Password dhaan login-ku venum.</span>';
+        }
+
+        function sendRealtimeOtp() { proceedSignupStep2(); }
+
+        function verifyOtpCode() { proceedSignupStep2(); }
 
         async function completeSignupAccount() {
             clearSignupDupError();
             if (!isSignupAgreementChecked()) return;
-            const name = (document.getElementById('suName').value || '').trim();
-            const shopChk = (document.getElementById('suShop').value || '').trim();
-            const stateChk = (document.getElementById('suState') ? document.getElementById('suState').value : 'Tamil Nadu').trim();
-            const distChk = (document.getElementById('suDistrict') ? document.getElementById('suDistrict').value : '').trim();
-            const cityChk = (document.getElementById('suPlace').value || '').trim();
-            if (!name || !shopChk || !stateChk || !distChk || !cityChk) return showSignupDupError('Fill Name, Shop Name, State, District, and City/Ooru');
-            verifiedPhone = normalizePhone10(document.getElementById('suPhone').value || '');
-            if (verifiedPhone.length !== 10) return showSignupDupError('Enter valid 10-digit Phone Number');
-            if (isPhoneAlreadyUsed(verifiedPhone)) return showSignupDupError('This phone number is already registered with another account.');
-            if (isIdOrNameAlreadyUsed(name)) return showSignupDupError('This Name / ID is already used by another user.');
-            let uid = (document.getElementById('suUniqueId').value || '').trim().toUpperCase();
-            if (!uid) { const base = (name || 'USER').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 6) || 'USER'; uid = base + Math.floor(1000 + Math.random() * 9000); while (isIdOrNameAlreadyUsed(uid)) uid = base + Math.floor(1000 + Math.random() * 9000); document.getElementById('suUniqueId').value = uid; }
+            const details = validateSignupDetails();
+            if (!details.ok) { backSignupStep1(); return showSignupDupError(details.msg); }
+            const name = details.name;
+            verifiedPhone = details.phone;
+            const uidChk = validateSignupCredential(document.getElementById('suUniqueId').value || '', 5, 'Unique ID');
+            if (!uidChk.ok) return showSignupDupError(uidChk.msg);
+            const uid = uidChk.val;
             const pwd = (document.getElementById('suPassword').value || '').trim();
-            const pwdChk = validateVbkPassword(pwd);
+            const pwdChk = validateSignupCredential(pwd, 8, 'Password');
             if (!pwdChk.ok) return showSignupDupError(pwdChk.msg);
-            if (isIdOrNameAlreadyUsed(uid)) return showSignupDupError('This Unique ID / Name is already taken. Please choose another.');
-            if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.isReservedAdminId === 'function' && await window.vbkSupabaseSync.isReservedAdminId(uid)) {
+            const alreadySaved = window.__v165SignupSaved && window.__v165SignupSaved.uid === uid;
+            if (!alreadySaved && isIdOrNameAlreadyUsed(uid)) return showSignupDupError('This Unique ID is already taken. Please choose another.');
+            if (!alreadySaved && window.vbkSupabaseSync && typeof window.vbkSupabaseSync.isReservedAdminId === 'function' && await window.vbkSupabaseSync.isReservedAdminId(uid)) {
                 return showSignupDupError('This Unique ID / Name is already taken. Please choose another.');
             }
 
             const suStateVal = (document.getElementById('suState') ? document.getElementById('suState').value : 'Tamil Nadu').trim();
             const suDistVal = (document.getElementById('suDistrict') ? document.getElementById('suDistrict').value : '').trim();
-            const suCityVal = (document.getElementById('suPlace').value || '').trim();
+            const suCityVal = suDistVal;
             const newRequestUser = {
                 name: (document.getElementById('suName').value || '').trim(),
-                shopName: (document.getElementById('suShop').value || '').trim(),
+                shopName: name,
                 city: suCityVal,
                 district: suDistVal,
                 place: suCityVal ? `${suCityVal}, ${suDistVal}` : suDistVal,
                 state: suStateVal,
                 phone: verifiedPhone,
-                gmail: (document.getElementById('suGmail').value || '').trim(),
+                gmail: details.email,
+                email: details.email,
                 uniqueId: uid,
                 password: pwd,
                 lang: 'en-IN',
@@ -13129,8 +13201,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const signupBtn = document.getElementById('btnSignupCreateAccount');
             if (signupBtn) signupBtn.disabled = true;
 
+            let keepSessionForRetry = false;
             try {
-                if (window.vbkSupabaseSync) {
+                if (!window.vbkSupabaseSync) {
+                    showSignupDupError('Request failed: Supabase connect aagala. Internet check panni Request again press pannunga.');
+                    return;
+                }
+                let authUserId = alreadySaved ? window.__v165SignupSaved.authUserId : null;
+                if (!alreadySaved) {
                     const authRes = await window.vbkSupabaseSync.ensureAuthSession(uid, pwd, {
                         isSignup: true,
                         allowAutoProvision: true,
@@ -13141,20 +13219,45 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         showSignupDupError('Request failed: ' + (authRes.error.message || 'Unable to register request in Supabase Auth.'));
                         return;
                     }
-                    if (authRes.user) {
-                        const cloudRes = await window.vbkSupabaseSync.syncUserToCloud(newRequestUser, {
-                            authUser: authRes.user,
-                            isSignup: true
-                        });
-                        if (!cloudRes.ok) {
-                            console.error('[VBK Supabase] Signup vbk_users insert error:', cloudRes.error);
-                            showSignupDupError('Could not save access request: ' + (cloudRes.error?.message || 'Database error'));
-                            return;
-                        }
-                        try { await window.vbkSupabaseSync.sendNotification({ targetUniqueId: 'vbkcustomersupport16', type: 'signup_approval_request', title: '🙋 New Signup Approval Request', body: uid + ' • ' + newRequestUser.shopName + ' • ' + newRequestUser.name + ' • ' + verifiedPhone + ' • ' + suCityVal + ', ' + suDistVal, refId: uid }); } catch (_) { }
-                        await window.vbkSupabaseSync.signOut().catch(() => { });
+                    if (!authRes.user) {
+                        showSignupDupError('Request failed: Supabase account create aagala. Request again press pannunga.');
+                        return;
                     }
+                    authUserId = authRes.user.id;
+                    const cloudRes = await window.vbkSupabaseSync.syncUserToCloud(newRequestUser, {
+                        authUser: authRes.user,
+                        isSignup: true
+                    });
+                    if (!cloudRes.ok) {
+                        console.error('[VBK Supabase] Signup vbk_users insert error:', cloudRes.error);
+                        await window.vbkSupabaseSync.signOut().catch(() => { });
+                        const dupMsg = String(cloudRes.error?.message || '').toLowerCase();
+                        showSignupDupError(dupMsg.includes('duplicate') || dupMsg.includes('unique')
+                            ? 'This Unique ID / NUMBER / EMAIL is already taken. Please choose another Unique ID.'
+                            : 'Could not save access request in Supabase: ' + (cloudRes.error?.message || 'Database error'));
+                        return;
+                    }
+                    window.__v165SignupSaved = { uid, authUserId };
                 }
+                const notifBody = uid + ' • ' + newRequestUser.name + ' • ' + verifiedPhone + ' • ' + details.email + ' • ' + suDistVal + ', ' + suStateVal;
+                let notifRes = null;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    notifRes = await window.vbkSupabaseSync.sendNotification({
+                        targetUniqueId: 'vbkcustomersupport16',
+                        type: 'signup_approval_request',
+                        title: '🙋 New Signup Approval Request',
+                        body: notifBody,
+                        refId: uid
+                    });
+                    if (notifRes && notifRes.ok) break;
+                }
+                if (!notifRes || !notifRes.ok) {
+                    keepSessionForRetry = true;
+                    showSignupDupError('Request Supabase-la save aachu, aana Admin vbkcustomersupport16 notification pogala. Request button again press panna notification retry aagum.');
+                    return;
+                }
+                window.__v165SignupSaved = null;
+                await window.vbkSupabaseSync.signOut().catch(() => { });
 
                 // Store request record locally for Admin offline cache, but do NOT set active session or enter dashboard
                 usersDb[uid] = newRequestUser;
@@ -13165,13 +13268,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
                 pendingOtp = null;
                 verifiedPhone = null;
-                ['suName', 'suShop', 'suPlace', 'suGmail', 'suPhone', 'suOtpInput', 'suPassword'].forEach(id => {
+                ['suName', 'suGmail', 'suPhone', 'suOtpInput', 'suUniqueId', 'suPassword'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.value = '';
                 });
                 const agrChk = document.getElementById('demoAgreementChk');
                 if (agrChk) agrChk.checked = false;
 
+                document.getElementById('signupStep2').classList.add('hidden');
                 document.getElementById('signupStep1').classList.remove('hidden');
                 document.getElementById('otpVerifySection').classList.add('hidden');
 
