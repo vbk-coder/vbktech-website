@@ -9223,8 +9223,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
                 }
 
-                // 3) Offline-only fallback for non-admin merchants if network unavailable
-                if (!navigator.onLine && activeId && usersDb[activeId]) {
+                // 3) v173 SECURITY: Strict Supabase-only authentication (no offline localStorage login bypass!)
+                if (false && !navigator.onLine && activeId && usersDb[activeId]) {
                     const candidate = usersDb[activeId];
                     const offlineRole = resolvePortalRole(candidate);
                     if (offlineRole === 'admin' || offlineRole === 'wholesale_admin') {
@@ -9716,7 +9716,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         }
 
         function loadStores() {
-            try { usersDb = JSON.parse(localStorage.getItem(KEYS.usersDb) || '{}'); } catch (e) { usersDb = {}; }
+            try {
+                usersDb = JSON.parse(localStorage.getItem(KEYS.usersDb) || '{}') || {};
+                Object.keys(usersDb).forEach(k => { if (usersDb[k] && 'password' in usersDb[k]) delete usersDb[k].password; });
+            } catch (e) { usersDb = {}; }
             try { b2bStore = JSON.parse(localStorage.getItem(KEYS.b2bStore) || 'null'); } catch (e) { b2bStore = null; }
             if (!b2bStore) {
                 b2bStore = JSON.parse(JSON.stringify(INITIAL_B2B));
@@ -9724,7 +9727,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
         }
 
-        function saveUsers() { if (window.vbkIdbSave) window.vbkIdbSave(usersDb); try { localStorage.setItem(KEYS.usersDb, JSON.stringify(usersDb, (k, v) => k === 'products' && Array.isArray(v) && v.length > 6000 && window.vbkIdbSave ? [] : v)); } catch (e) { try { localStorage.setItem(KEYS.usersDb, JSON.stringify(usersDb, (k, v) => k === 'products' && Array.isArray(v) && window.vbkIdbSave ? [] : v)); } catch (_) {} } }
+        function saveUsers() { if (window.vbkIdbSave) window.vbkIdbSave(usersDb); const safeSnap = (k, v) => k === 'password' ? undefined : (k === 'products' && Array.isArray(v) && v.length > 6000 && window.vbkIdbSave ? [] : v); try { localStorage.setItem(KEYS.usersDb, JSON.stringify(usersDb, safeSnap)); } catch (e) { try { localStorage.setItem(KEYS.usersDb, JSON.stringify(usersDb, (k, v) => k === 'password' ? undefined : (k === 'products' && Array.isArray(v) && window.vbkIdbSave ? [] : v))); } catch (_) {} } }
         function saveUser() {
             if (currentUser && currentUser.uniqueId) {
                 const isRemote = window.vbkSupabaseSync && window.vbkSupabaseSync.isApplyingRemote();
@@ -9867,25 +9870,40 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const authPwd = toAuthPassword(pwd);
 
                 try {
+                    let accountExistsInSupabase = null;
                     if (!opts.isSignup && uid) {
                         try {
-                            const { data: resolvedEmail, error: resErr } = await client.rpc('resolve_login_auth_email', {
+                            const verRes = await client.rpc('verify_login_account', {
                                 p_login_id: String(uid).trim()
                             });
-                            if (!resErr && resolvedEmail && String(resolvedEmail).includes('@')) {
-                                email = String(resolvedEmail).trim();
+                            if (!verRes.error && verRes.data && typeof verRes.data === 'object') {
+                                accountExistsInSupabase = Boolean(verRes.data.exists && verRes.data.has_auth);
+                                if (!accountExistsInSupabase) {
+                                    await client.auth.signOut({ scope: 'local' }).catch(() => { });
+                                    return { noMatch: true, error: new Error('No matches in data') };
+                                }
+                                if (verRes.data.auth_email && String(verRes.data.auth_email).includes('@')) {
+                                    email = String(verRes.data.auth_email).trim();
+                                }
+                            } else {
+                                const { data: resolvedEmail, error: resErr } = await client.rpc('resolve_login_auth_email', {
+                                    p_login_id: String(uid).trim()
+                                });
+                                if (!resErr && resolvedEmail && String(resolvedEmail).includes('@')) {
+                                    accountExistsInSupabase = true;
+                                    email = String(resolvedEmail).trim();
+                                } else if (!resErr && (resolvedEmail === null || resolvedEmail === '')) {
+                                    accountExistsInSupabase = false;
+                                }
                             }
                         } catch (_) { }
                     }
 
+                    /* v173 SECURITY: On manual Login, NEVER reuse a cached session without verifying password! */
                     const { data: sessData } = await client.auth.getSession();
                     const existingUser = sessData?.session?.user;
-                    if (existingUser && existingUser.email && existingUser.email.toLowerCase() === email.toLowerCase()) {
-                        _authUid = existingUser.id;
-                        return { user: existingUser, session: sessData.session };
-                    }
-                    if (existingUser && existingUser.email && existingUser.email.toLowerCase() !== email.toLowerCase()) {
-                        await client.auth.signOut().catch(() => { });
+                    if (existingUser) {
+                        await client.auth.signOut({ scope: 'local' }).catch(() => { });
                     }
 
                     if (!opts.isSignup) {
@@ -9925,6 +9943,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             };
                         }
                         if (signInErr && !opts.allowAutoProvision) {
+                            if (accountExistsInSupabase === false) {
+                                return { noMatch: true, error: new Error('No matches in data') };
+                            }
                             return { error: signInErr };
                         }
                     }
@@ -12908,6 +12929,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             _isLoginSubmitting = true;
             setLoginBtnLoading(true);
             const _withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Login timeout. Please try again.')),ms||15000))]);
+            window.__v173LoginInFlight = true;
+            if (!navigator.onLine) {
+                window.__v173LoginInFlight = false;
+                setLoginBtnLoading(false);
+                _isLoginSubmitting = false;
+                window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Internet connection required to verify your account.');
+                return;
+            }
 
             try {
                 // 1) Server-side Admin verification via Supabase RPC (admin_accounts table)
@@ -12947,23 +12976,22 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
                 }
 
-                // 2) Authenticate against Supabase Auth & ALWAYS fetch fresh role/status from vbk_users
-                const localMatch = usersDb[uid] || Object.values(usersDb).find(
-                    u => u.uniqueId && u.uniqueId.toLowerCase() === uid.toLowerCase()
-                );
-                const knownRole = localMatch ? resolvePortalRole(localMatch) : 'merchant';
-                /* v171: Always verify credentials strictly via Supabase Auth; never trust/store local plaintext passwords! */
-                if (localMatch && 'password' in localMatch) { try { delete localMatch.password; } catch (_) {} }
-                const localCanAutoProv = false;
-
+                // 2) v173: Authenticate STRICTLY against Supabase (never read/store login IDs or passwords in localStorage!)
                 const authRes = await _withTimeout(window.vbkSupabaseSync.ensureAuthSession(uid, pwd, {
-                    allowAutoProvision: localCanAutoProv,
-                    name: localMatch?.name || uid
+                    allowAutoProvision: false,
+                    name: uid
                 }),15000);
 
                 if (authRes.error || !authRes.user) {
                     console.error('[VBK Supabase] Auth error:', authRes.error);
-                    if (/invalid|incorrect|credentials/i.test(String(authRes.error?.message||''))) {
+                    if (window.__v155WipeAccountLocalData) { try { window.__v155WipeAccountLocalData(); } catch (_) { } }
+                    const em = String(authRes.error?.message || '');
+                    if (authRes.noMatch || /no matches in data/i.test(em)) {
+                        showAuthStatusBanner('revoked', '🔍 No Matches Found', 'No matches in data. Please check your ID or register a new account.');
+                        window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('No matches in data');
+                        return;
+                    }
+                    if (/invalid|incorrect|credentials/i.test(em)) {
                         window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Incorrect');
                         return;
                     }
@@ -12971,8 +12999,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     return;
                 }
 
-                const resolvedUid = localMatch?.uniqueId || uid;
-                const syncTarget = localMatch || {
+                const resolvedUid = uid;
+                const syncTarget = {
                     uniqueId: resolvedUid,
                     name: resolvedUid,
                     shopName: 'VBK Store',
@@ -12980,9 +13008,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     lang: 'en-IN',
                     walletBalance: 0,
                     status: 'pending',
-                approvalStatus: 'pending',
-                approvalAdminId: 'vbkcustomersupport16',
-                approvalRequestedAt: new Date().toISOString(),
+                    approvalStatus: 'pending',
+                    approvalAdminId: 'vbkcustomersupport16',
+                    approvalRequestedAt: new Date().toISOString(),
                     accessType: 'trial',
                     trialExpiresAt: null,
                     sessionVersion: 1,
@@ -13005,9 +13033,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     currentUser = null;
                     const msg = (essRes && essRes.error)
                         ? 'Could not verify your account right now. Please check your connection and try again.'
-                        : 'This account has been removed or is not registered. Please contact Admin.';
-                    showAuthStatusBanner('revoked', '🚫 Account Unavailable', msg);
-                    window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Removed / Not found');
+                        : 'No matches in data. This ID is not registered or has been removed.';
+                    showAuthStatusBanner('revoked', '🔍 No Matches in Data', msg);
+                    window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('No matches in data');
                     return alert(msg);
                 }
 
@@ -13127,10 +13155,15 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     return alert(msg);
                 }
 
-                // Store active merchant session & start 2-second "V Store" welcome animation immediately
+                // Approved & verified active account -> claim session first, clear any logout locks, then open cleanly!
+                if (window.__v173ClearLoggedOut) window.__v173ClearLoggedOut();
+                if (window.__v164Unblock) window.__v164Unblock();
+                window.__v156LoginGraceUntil = Date.now() + 12000;
+                await _withTimeout(window.vbkSupabaseSync.claimDeviceSession(undefined, true), 8000).catch(() => {});
+
+                usersDb = {};
                 usersDb[canonicalUid] = bootUser;
                 currentUser = bootUser;
-                saveUsers();
                 localStorage.setItem(KEYS.activeId, canonicalUid);
                 localStorage.setItem('vbk_logged_in_user', canonicalUid);
 
@@ -13144,11 +13177,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
                 playVStoreWelcomeAndOpenMainApp();
 
-                // Lazy-load secondary inventory/sales/B2B tables & claim device token in parallel with the 2s V Store screen
+                // Background hydrate inventory/sales & realtime (never blocks approved entry!)
                 window.__vbkBgLoginHydrationPromise = (async () => {
                     try {
-                        await window.vbkSupabaseSync.claimDeviceSession(undefined, true);
-                        const hydRes = await window.vbkSupabaseSync.hydrateFromSupabase(authRes.user.id, canonicalUid, pwd);
+                        const hydRes = await window.vbkSupabaseSync.hydrateFromSupabase(authRes.user.id, canonicalUid);
                         if (hydRes && hydRes.user) {
                             currentUser = hydRes.user;
                             if (!document.getElementById('mainApp')?.classList.contains('hidden')) {
@@ -13161,7 +13193,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             skipInventory: true
                         });
                         await window.vbkSupabaseSync.startRealtime(authRes.user.id, canonicalUid);
-                        console.log('[VBK Supabase] Fast login & background real-time sync active for:', canonicalUid);
+                        console.log('[VBK Supabase] Verified active login & real-time sync ready for:', canonicalUid);
                     } catch (bgErr) {
                         console.warn('[VBK Supabase] Background login hydration warning:', bgErr);
                     }
@@ -13170,6 +13202,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 console.error('[VBK Supabase] Network or unexpected login error:', err);
                 window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect(window.__vbkFriendlyError ? window.__vbkFriendlyError(err, 'Login failed. Please check your connection and try again.') : 'Login failed. Please try again.');
             } finally {
+                window.__v173LoginInFlight = false;
                 _isLoginSubmitting = false;
                 setLoginBtnLoading(false);
             }
@@ -71415,7 +71448,7 @@ function ensureScreen(){
   }
  }
 }
-function reclaim(){
+function reclaim(){return;
  var now=Date.now();
  if(now-lastReclaimAt<8000)return;
  lastReclaimAt=now;
@@ -71428,7 +71461,7 @@ function reclaim(){
   }
  }catch(e){}
 }
-function wrapForceLogout(){
+function wrapForceLogout(){return;
  var fn=window.forceReverifyLogout;
  if(typeof fn!=='function'||fn._v135Wrapped)return;
  var wrapped=function(msg,reason,uid){
@@ -72061,7 +72094,11 @@ window.__v140SmoothTest={observe:observe,polishImages:polishImages};
 <!-- V144 ONLY: post-login Welcome intro apram login-ku veliya pogadhu. Boot/cloud stale check session-a thalladhu; manual/admin/disabled mattum logout. -->
 <script id="v144-post-login-stay-guard">
 (function(){
-'use strict';if(window.__v144StayGuard)return;window.__v144StayGuard=true;
+'use strict';
+/* v173 SECURITY: Disabled v144 forced stay-inside guard — stopped rejected/deleted logins & ping-pong loops! */
+window.__v144StayGuard=true;
+window.__v144StayTest={restore:function(){return false},capture:function(){},state:function(){return{disabledByV173:true}}};
+return;
 var manualOut=0,loginAt=0,enteredAt=0,snap=null,snapUid='',restoring=false;
 function $(id){return document.getElementById(id)}
 function vis(el){return !!(el&&!el.classList.contains('hidden'))}
@@ -73556,6 +73593,7 @@ function unblock(){
   blocked=false;blockedUid='';
   try{document.body.classList.remove('v164-permission-blocked')}catch(e){}
 }
+window.__v164Unblock=unblock;
 function enforce(){
   try{
     if(exceptionActive())return true;
@@ -73575,6 +73613,7 @@ function enforce(){
 }
 async function serverCheck(force){
   try{
+    if(window.__v173LoginInFlight)return;
     if(serverChecking||exceptionActive())return;
     if(!vis($('mainApp'))&&!vis($('officialPortalView'))&&!vis($('customerAdminPortalView')))return;
     if(!navigator.onLine)return; /* offline active local gate enforce() paakkum */
@@ -73825,6 +73864,7 @@ function clearLoggedOutForExplicitLogin(){
   clearInterval(enforceTimer);
   try{document.body.classList.remove('v168-logged-out')}catch(e){}
 }
+window.__v173ClearLoggedOut=clearLoggedOutForExplicitLogin;
 window.__v168HardLogout=hardLogout;
 window.logoutToAuth=hardLogout;
 try{eval('logoutToAuth=window.logoutToAuth')}catch(e){}
