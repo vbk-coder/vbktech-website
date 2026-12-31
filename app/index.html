@@ -10823,6 +10823,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             let _visibilityAccessBound = false;
 
             async function claimDeviceSession(customToken, forceNew = false) {
+                window.__v156LoginGraceUntil = Date.now() + 12000;
                 const _prevTok = getLocalDeviceToken();
                 const _prevVer = getLocalSessionVer();
                 try {
@@ -10893,7 +10894,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const localVer = getLocalSessionVer();
                     const remoteTok = data.active_session_token || '';
                     const remoteVer = Number(data.session_version || 1);
-                    const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok && remoteVer >= localVer);
+                    const replacedByOther = Boolean((!window.__v156LoginGraceUntil || Date.now() > window.__v156LoginGraceUntil) && remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
                     const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                     if (replacedByOther || forceClearedAll) {
                         if (typeof window.forceReverifyLogout === 'function') {
@@ -11066,7 +11067,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
                             const remoteVer = Number(row.session_version || 1);
-                            const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok && remoteVer >= localVer);
+                            const replacedByOther = Boolean((!window.__v156LoginGraceUntil || Date.now() > window.__v156LoginGraceUntil) && remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
                             const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                             if (replacedByOther || forceClearedAll) {
                                 if (typeof window.forceReverifyLogout === 'function') {
@@ -11135,7 +11136,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
                             const remoteVer = Number(row.session_version || 1);
-                            const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok && remoteVer >= localVer);
+                            const replacedByOther = Boolean((!window.__v156LoginGraceUntil || Date.now() > window.__v156LoginGraceUntil) && remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
                             const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                             if (replacedByOther || forceClearedAll) {
                                 if (typeof window.forceReverifyLogout === 'function') {
@@ -13233,6 +13234,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         }
 
         function openMainApp() {
+            window.__v156LoginGraceUntil = Date.now() + 12000;
             document.getElementById('vbkWebsiteShell')?.classList.add('hidden');
             if (currentUser) {
                 const role = resolvePortalRole(currentUser);
@@ -16197,13 +16199,22 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (!confirm(`Remove "${p.name}" from stocks?`)) return;
             currentUser.products = currentUser.products.filter(x => String(x.id) !== String(pid));
             currentUser.cart = (currentUser.cart || []).filter(c => String(c.productId) !== String(pid));
-            if (!navigator.onLine) {
-                currentUser.pendingDeletedProductIds = Array.isArray(currentUser.pendingDeletedProductIds) ? currentUser.pendingDeletedProductIds : [];
-                if (!currentUser.pendingDeletedProductIds.includes(String(pid))) currentUser.pendingDeletedProductIds.push(String(pid));
-                currentUser.pendingCloudSync = true;
+            window.__v156Tomb = window.__v156Tomb || {};
+            window.__v156Tomb[String(pid)] = 1;
+            currentUser.pendingDeletedProductIds = Array.isArray(currentUser.pendingDeletedProductIds) ? currentUser.pendingDeletedProductIds : [];
+            if (!currentUser.pendingDeletedProductIds.includes(String(pid))) currentUser.pendingDeletedProductIds.push(String(pid));
+            if (window.__vbkIdbKv && currentUser.uniqueId) {
+                window.__vbkIdbKv('del:' + currentUser.uniqueId, Object.assign({}, window.__v156Tomb)).catch(function(){});
             }
+            if (!navigator.onLine) currentUser.pendingCloudSync = true;
             saveUser();
-            if (window.vbkSupabaseSync) window.vbkSupabaseSync.deleteInventoryItem(pid);
+            if (window.vbkSupabaseSync) {
+                Promise.resolve(window.vbkSupabaseSync.deleteInventoryItem(pid)).then(function(res){
+                    if (res && res.ok && window.currentUser && Array.isArray(currentUser.pendingDeletedProductIds)) {
+                        currentUser.pendingDeletedProductIds = currentUser.pendingDeletedProductIds.filter(function(x){ return String(x) !== String(pid); });
+                    }
+                }).catch(function(){});
+            }
             try { window.dispatchEvent(new Event('vbk:products-updated')); } catch (_) { }
             renderAll();
         }
@@ -58864,7 +58875,12 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   // 2. Mount user's exact 3.0s Dark+White+Gold Intro -> Smooth Reveal into Login!
   function runV9Intro() {
     try {
-      if (window.VSMART_INTRO_DONE) return;
+      if (window.VSMART_INTRO_DONE || sessionStorage.getItem('vbk_intro_played_once') === '1') {
+        window.VSMART_INTRO_DONE = true;
+        decorateLogin();
+        return;
+      }
+      sessionStorage.setItem('vbk_intro_played_once', '1');
     } catch (_) {}
     if (document.getElementById('v9Intro')) return;
     // Always respect OFF (level 0)
@@ -68090,16 +68106,41 @@ function mergePulled(data){
       if(!hit[k]&&s[k]){hit[k]=s[k];changed=true}});
       if(!arr(hit.items).length&&arr(s.items).length){hit.items=s.items;changed=true}}
   });
+  /* v156: O(N) Map index (fixes O(N^2) freeze on 1,000-10,000+ stocks!) + strict deletion/clear filter */
+  var _delMap=window.__v156DeletedSet?window.__v156DeletedSet():{};
+  arr(u.pendingDeletedProductIds).forEach(function(x){_delMap[str(x)]=1});
+  var _clrAt=0;try{_clrAt=Number(localStorage.getItem('vbk_stocks_cleared_at_'+str(u.uniqueId||''))||0)}catch(_){}
+  if(window.__v156ClearInProgress)ex.products=[];
+  var _prods=arr(u.products),_byId=new Map(),_byBc=new Map(),_byNm=new Map();
+  for(var _i=0;_i<_prods.length;_i++){
+    var _p=_prods[_i];if(!_p)continue;
+    _byId.set(str(_p.id),_i);
+    var _bc=str(_p.barcode||'').toLowerCase();if(_bc)_byBc.set(_bc,_i);
+    var _nm=str(_p.name||'').toLowerCase();if(_nm)_byNm.set(_nm,_i);
+  }
   ex.products.forEach(function(raw){
-    var id=str(raw.id!=null?raw.id:(raw.client_product_id!=null?raw.client_product_id:raw.product_id||''));
-    var idx=arr(u.products).findIndex(function(p){return (id&&str(p.id)===id)||(raw.barcode&&p.barcode&&str(p.barcode)===str(raw.barcode))||str(p.name).toLowerCase()===str(raw.name||raw.product_name).toLowerCase()});
-    if(idx<0){var np=normProd(raw);u.products.push(np);pulledProd[str(np.id)]=prodSig(np);changed=true}
-    else if(!pending[str(u.products[idx].id)]){
-      var merged=normProd(raw,u.products[idx]);
-      if(prodSig(merged)!==prodSig(u.products[idx])){u.products[idx]=merged;changed=true}
+    if(!raw)return;
+    var id=str(raw.client_product_id!=null?raw.client_product_id:(raw.id!=null?raw.id:(raw.product_id||'')));
+    var rawId2=str(raw.id||'');
+    if((id&&_delMap[id])||(rawId2&&_delMap[rawId2]))return;
+    if(_clrAt){var rt=Date.parse(raw.updated_at||raw.updatedAt||raw.created_at||'')||0;if(rt>0&&rt<=_clrAt)return}
+    var idx=_byId.has(id)?_byId.get(id):-1;
+    var rbc=str(raw.barcode||'').toLowerCase();
+    var rnm=str(raw.name||raw.product_name||'').toLowerCase();
+    if(idx<0&&rbc&&_byBc.has(rbc))idx=_byBc.get(rbc);
+    if(idx<0&&rnm&&_byNm.has(rnm))idx=_byNm.get(rnm);
+    if(idx<0){
+      var np=normProd(raw);
+      var ni=_prods.length;_prods.push(np);
+      _byId.set(str(np.id),ni);if(np.barcode)_byBc.set(str(np.barcode).toLowerCase(),ni);if(np.name)_byNm.set(str(np.name).toLowerCase(),ni);
+      pulledProd[str(np.id)]=prodSig(np);changed=true;
+    }else if(!pending[str(_prods[idx].id)]){
+      var merged=normProd(raw,_prods[idx]);
+      if(prodSig(merged)!==prodSig(_prods[idx])){_prods[idx]=merged;changed=true}
       pulledProd[str(merged.id)]=prodSig(merged);
     }
   });
+  u.products=_prods;
   if(changed){
     u.sales.sort(function(a,b){return saleTs(b)-saleTs(a)});
     snapshot(u);persist();
@@ -68150,9 +68191,9 @@ function hook(name){
 }
 ['checkoutBill','confirmGoToBillPaid','confirmSplitPaymentCheckout','saveUsers','saveUser','addNewProduct','saveEditedStockProduct'].forEach(hook);
 loadQueue();
-setInterval(function(){if(!document.hidden&&window.currentUser)scan('tick')},15000);
-setInterval(function(){if(!document.hidden&&window.currentUser&&navigator.onLine)pull(false)},60000);
-setInterval(function(){if(!document.hidden&&queue.length&&navigator.onLine)processQueue()},15000);
+setInterval(function(){if(!document.hidden&&window.currentUser&&!window.__v156ClearInProgress)scan('tick')},60000);
+setInterval(function(){if(!document.hidden&&window.currentUser&&navigator.onLine&&!window.__v156ClearInProgress)pull(false)},120000);
+setInterval(function(){if(!document.hidden&&queue.length&&navigator.onLine&&!window.__v156ClearInProgress)processQueue()},30000);
 window.addEventListener('online',function(){scan('online');processQueue();pull(true)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){scan('vis');processQueue();pull(false)}});
 window.addEventListener('beforeunload',function(){scan('unload');saveQueue()});
@@ -68396,7 +68437,8 @@ function wrapVoice(){
  };
  window.processBillingUtteranceOnce._v109=true;
 }
-function init(){stripFiveTap();wrapVoice();restoreIfMissing().then(function(){backupDb(true)});checkVTeamServer()}
+try{localStorage.setItem('vbk_disable_v109_restore','1')}catch(_){}
+function init(){stripFiveTap();wrapVoice();checkVTeamServer()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 setInterval(function(){stripFiveTap();wrapVoice();backupDb(false)},60000);
 window.__v109Test={stats:stats,splitLong:splitLong,checkVTeamServer:checkVTeamServer,backupDb:backupDb};
@@ -68738,7 +68780,11 @@ window.vbkAllInv=async function(c,uid){
 /* V123 PERMANENT STOCK GUARD: network/cloud/local chinna list full stocks-a erase pannaadhu.
    Root cause: realtime/hydrate appData chinna list overwrite + restore oru-time mattum + save race. */
 var saveChain=Promise.resolve(),cacheList=null,cacheId='',restoreTick=0,tomb={};
-function deletedSet(){var d={};try{((window.currentUser&&currentUser.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1})}catch(_){}Object.keys(tomb).forEach(function(k){d[k]=1});return d}
+function clearedMs(id){try{return Number(localStorage.getItem('vbk_stocks_cleared_at_'+String(id||me()||''))||0)}catch(_){return 0}}
+function isBeforeClear(p,clr){if(!clr||!p)return false;var pt=tsMs(p.updatedAt||p.updated_at||p.createdAt||p.created_at);return pt>0&&pt<=clr}
+function deletedSet(){var d={};try{((window.currentUser&&currentUser.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1})}catch(_){}try{Object.keys(window.__v156Tomb||{}).forEach(function(k){d[k]=1})}catch(_){}Object.keys(tomb).forEach(function(k){d[k]=1});return d}
+window.__v156DeletedSet=deletedSet;
+window.__v156CancelV118=function(uid){try{clearTimeout(timer);timer=0;cacheId=String(uid||'');cacheList=[];marks={};tomb={};window.__vbkStockCache={id:String(uid||''),list:[]}}catch(_){}};
 function dupKey(p){var bc=String(p.barcode||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(bc.length>=3&&!/^(y|n|yes|no|0+|na|none|null)$/.test(bc))return 'bc:'+bc;return 'nm:'+String(p.name||'').trim().toLowerCase()+'|'+String(p.unit||'pc').trim().toLowerCase()}
 function unionLists(base,incoming){
   var del=deletedSet(),by={},order=[],dup={};
@@ -68769,16 +68815,11 @@ window.vbkIdbSave=function(users){
       try{
         var old=(cacheId===id&&cacheList)?cacheList:((await kv('p:'+id))||[]);
         var list;
-        /* 1-3 item kammi = intentional delete, accept. Periya drop = overwrite accident, union restore. */
-        if(old.length>10&&snap.length<old.length-3)list=unionLists(old,snap);
-        else list=unionLists([],snap);
+        /* v156: ALWAYS respect intentional deletions & Clear Full Stock — NEVER resurrect old items! */
+        var _delNow=deletedSet(),_clrNow=clearedMs(id);
+        list=unionLists([],snap.filter(function(p){return p&&p.id!=null&&!_delNow[String(p.id)]&&!isBeforeClear(p,_clrNow)}));
         setCache(id,list);
         await kv('p:'+id,list);
-        if(window.currentUser&&currentUser.uniqueId===id&&(currentUser.products||[]).length<list.length){
-          currentUser.products=list;
-          try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}
-          if(window.renderAll)renderAll();
-        }
       }catch(e){badge('⚠️ Device storage full')}
     });
     setStatus(window.__vbkCloudStatus.state,window.__vbkCloudStatus.message,window.__vbkCloudStatus.pending,u.products.length);
@@ -68786,40 +68827,46 @@ window.vbkIdbSave=function(users){
   kick();
 };
 window.vbkForceCloudPush=function(){retryDelay=2000;kick(true)};
+window.__v149ClearStockCache=function(uid){if(!uid||cacheId===uid){clearTimeout(timer);timer=0;cacheId=String(uid||'');cacheList=[];marks={};tomb={};window.__vbkStockCache={id:String(uid||''),list:[]}}};
 async function restore(force){
   var id=me();if(!id)return;
+  /* v156: Already loaded for this account? NEVER resurrect deleted items from IDB cache! */
+  if(!force&&loadedFor===id)return;
+  if(window.__v156ClearInProgress)return;
   restoreTick++;
-  var cur=(window.currentUser&&currentUser.products)||[];
-  var known=(cacheId===id&&cacheList)?cacheList.length:0;
-  /* watchdog: full stocks irundha cheap skip; shrink aana odane IDB-la irundhu restore */
-  if(!force&&loadedFor===id&&known&&cur.length>=known&&restoreTick%15!==0)return;
-  var list=((cacheId===id&&cacheList&&restoreTick%15!==0)?cacheList:((await kv('p:'+id))||[])).filter(function(p){return !p||!p._ownerId||String(p._ownerId)===String(id)});
-  if(cacheId!==id||list.length>known)setCache(id,list);
-  window.__v149ClearStockCache=function(uid){if(!uid||cacheId===uid){cacheId=uid||'';cacheList=[];marks={};}};
+  var delSaved=(await kv('del:'+id))||{};
+  Object.keys(delSaved).forEach(function(k){tomb[k]=1});
   marks=(await kv('m:'+id))||marks||{};
-  var delSaved=(await kv('del:'+id))||{};Object.keys(delSaved).forEach(function(k){tomb[k]=1});
+  var clrIdb=Number((await kv('cleared_at:'+id))||0);
+  var clr=Math.max(clearedMs(id),clrIdb);
+  if(clrIdb&&clrIdb>clearedMs(id)){try{localStorage.setItem('vbk_stocks_cleared_at_'+id,String(clrIdb))}catch(_){}}
+  var cur=(window.currentUser&&currentUser.products)||[];
+  var del=deletedSet();
+  var list=((await kv('p:'+id))||[]).filter(function(p){
+    return p&&p.id!=null&&(!p._ownerId||String(p._ownerId)===String(id))&&!del[String(p.id)]&&!isBeforeClear(p,clr);
+  });
   if(me()!==id)return;
-  cur=(window.currentUser&&currentUser.products)||[];
-  if(list.length&&cur.length<list.length){
-    var merged=unionLists(list,cur);
-    if(merged.length>cur.length){
-      currentUser.products=merged;setCache(id,merged);
+  /* v156: ONLY hydrate from IndexedDB once on initial boot when in-memory products is EMPTY and not cleared */
+  if(loadedFor!==id&&!cur.length&&list.length&&!clr){
+    currentUser.products=list;
+    setCache(id,list);
+    try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}
+    if(window.renderAll)renderAll();
+  }else{
+    var cleanCur=cur.filter(function(p){return p&&p.id!=null&&!del[String(p.id)]&&!isBeforeClear(p,clr)});
+    if(cleanCur.length!==cur.length){
+      currentUser.products=cleanCur;
       try{if(window.saveUser)saveUser()}catch(_){}
       try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}
       if(window.renderAll)renderAll();
     }
-  }else if(cur.length){
-    var m2=unionLists(list,cur);
-    if(m2.length>list.length){setCache(id,m2);kv('p:'+id,m2).catch(function(){})}
+    setCache(id,cleanCur.slice());
+    if(clr&&!cleanCur.length)kv('p:'+id,[]).catch(function(){});
   }
   loadedFor=id;
   setStatus(navigator.onLine?'idle':'offline',navigator.onLine?'Ready':'Offline — will sync when online',0,((window.currentUser&&currentUser.products)||[]).length);
-  kick();
 }
-addEventListener('online',function(){restore(true).catch(function(){})});
-addEventListener('offline',function(){restore(true).catch(function(){})});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)restore(true).catch(function(){})});
-addEventListener('focus',function(){restore(true).catch(function(){})});
+addEventListener('online',function(){if(loadedFor!==me())restore(false).catch(function(){})});
 /* intentional delete tombstone: delete panna product guard thirumba kondu varaadhu */
 (function(){var tries=0;var iv=setInterval(function(){tries++;if(typeof window.deleteStockProduct==='function'&&!window.deleteStockProduct.__v123){var orig=window.deleteStockProduct;var wrapped=function(pid){tomb[String(pid)]=1;var id=me();if(id)kv('del:'+id,tomb).catch(function(){});return orig.apply(this,arguments)};wrapped.__v123=1;window.deleteStockProduct=wrapped;clearInterval(iv)}else if(tries>30)clearInterval(iv)},1000)})();
 function extras(){
@@ -68832,9 +68879,11 @@ function extras(){
 function kick(now){clearTimeout(timer);timer=setTimeout(push,now?30:400)}
 async function push(){
   if(busy){again=true;return}
+  if(window.__v156ClearInProgress)return;
   var id=me(),s=window.vbkSupabaseSync;
   if(!id||loadedFor!==id||!s)return;
-  var list=(currentUser.products||[]).slice();
+  var _delP=deletedSet(),_clrP=clearedMs(id);
+  var list=(currentUser.products||[]).filter(function(p){return p&&p.id!=null&&!_delP[String(p.id)]&&!isBeforeClear(p,_clrP)});
   if(!list.length){setStatus('ok','No products yet',0,0);return}
   if(!navigator.onLine){
     badge('Offline: saved on device ('+list.length.toLocaleString('en-IN')+' items) — will upload when online');
@@ -68946,8 +68995,9 @@ addEventListener('online',function(){retryDelay=2000;window.__vbkCheckConflict=t
 addEventListener('offline',function(){setStatus('offline','Offline — changes safe on device',0,((window.currentUser||{}).products||[]).length)});
 addEventListener('vbk:products-updated',function(){extras();kick()});
 addEventListener('beforeunload',function(e){if(busy){e.preventDefault();e.returnValue=''}});
-setInterval(function(){restore().catch(function(){})},4500);
-setInterval(kick,30000);
+/* v156: removed 4500ms restore loop that resurrected deleted stock & lagged app */
+setTimeout(function(){restore(false).catch(function(){})},400);
+setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156ClearInProgress)kick()},60000);
 })();
 </script>
 
@@ -70921,8 +70971,8 @@ function ensureScreen(){
   }
  }else welcomeSeenAt=0;
  if(portalVisible()||visible(welcome)||cur())return;
- /* Intro irukkum bodhe keela login ready; intro mudinja blank varadhu. */
- if(auth&&(intro||window.VSMART_INTRO_DONE||document.readyState!=='loading')){
+ /* v156: Keep login hidden while #v9Intro plays; reveal cleanly once intro finishes (no double login flash!) */
+ if(auth&&!intro&&(window.VSMART_INTRO_DONE||document.readyState==='complete')){
   if(!visible(auth)){
    auth.classList.add('v135-auth-ready');
    auth.classList.remove('hidden');
@@ -71472,7 +71522,10 @@ function removeIds(ids){
  /* v149: Persist immediately to IndexedDB p:<acctId> and clear stale marks m:<acctId> */
  if(window.__vbkIdbKv&&acctId){
   window.__vbkIdbKv('p:'+acctId,u.products.slice()).catch(function(){});
+  window.__v156Tomb=window.__v156Tomb||{};ids.forEach(function(id){window.__v156Tomb[str(id)]=1});
   if(isClearAll){
+   window.__v156ClearInProgress=true;
+   if(window.__v156CancelV118)window.__v156CancelV118(acctId);
    window.__vbkIdbKv('m:'+acctId,{}).catch(function(){});
    var delObj={};ids.forEach(function(id){delObj[str(id)]=1});
    window.__vbkIdbKv('del:'+acctId,delObj).catch(function(){});
@@ -71505,19 +71558,22 @@ function removeIds(ids){
    if(!authUid&&c.auth&&typeof c.auth.getUser==='function'){var au=await c.auth.getUser();authUid=au&&au.data&&au.data.user&&au.data.user.id}
    if(!authUid)return;
    if(isClearAll){
-    var clearedViaRpc=false;
     try{
-     var rpcRes=await c.rpc('clear_all_my_stocks');
-     if(!rpcRes.error&&rpcRes.data&&rpcRes.data.ok)clearedViaRpc=true;
-    }catch(_){}
-    if(!clearedViaRpc){
-     var delRes=await c.from('vbk_inventory').delete().eq('user_id',authUid);
-     if(delRes&&delRes.error)throw delRes.error;
-     try{await c.from('vbk_users').update({stocks_cleared_at:new Date().toISOString()}).eq('id',authUid)}catch(_){}
-    }
-    try{localStorage.setItem('vbk_disable_v109_restore','1')}catch(_){}
-    if(window.__v155WipeStockBackups)await window.__v155WipeStockBackups(acctId);
-    u.pendingDeletedProductIds=[];
+     var clearedViaRpc=false;
+     try{
+      var rpcRes=await c.rpc('clear_all_my_stocks');
+      if(!rpcRes.error&&rpcRes.data&&rpcRes.data.ok)clearedViaRpc=true;
+     }catch(_){}
+     if(!clearedViaRpc){
+      var delRes=await c.from('vbk_inventory').delete().eq('user_id',authUid);
+      if(delRes&&delRes.error)throw delRes.error;
+      try{await c.from('vbk_users').update({stocks_cleared_at:new Date().toISOString()}).eq('id',authUid)}catch(_){}
+     }
+     try{localStorage.setItem('vbk_disable_v109_restore','1')}catch(_){}
+     if(window.__v155WipeStockBackups)await window.__v155WipeStockBackups(acctId);
+     if(window.__v156CancelV118)window.__v156CancelV118(acctId);
+     u.products=[];u.pendingDeletedProductIds=[];
+    }finally{window.__v156ClearInProgress=false;}
    }else{
     for(var i=0;i<ids.length;i+=200){
      var part=ids.slice(i,i+200).map(String);
@@ -72761,6 +72817,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
        'vbk_stock_cache_' + (acctId || '')].forEach(function (k) { localStorage.removeItem(k); });
     } catch (_) {}
     if (window.__vbkQueueCacheMap) window.__vbkQueueCacheMap = {};
+    if (window.__v156CancelV118) window.__v156CancelV118(acctId);
     await wipeIdb('vsmart-v109');
     await wipeIdb('vbk_queues');
     if (window.__vbkIdbKv && acctId) {
@@ -72783,6 +72840,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
     } catch (_) {}
     try {
       Object.keys(sessionStorage).forEach(function (k) {
+        if (k === 'vbk_intro_played_once') return;
         if (/^(vbk_|vsmart_|sb-)/.test(k)) sessionStorage.removeItem(k);
       });
     } catch (_) {}
@@ -72948,7 +73006,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
     if (prefixed) f.vteam_id.value = prefixed;
   }, true);
 
-  setInterval(function () { if (!document.hidden && document.getElementById('v2CreateMemForm')) renderCodeBar(); }, 2500);
+  setInterval(function () { if (!document.hidden) { var f = document.getElementById('v2CreateMemForm'); if (f && f.offsetParent !== null) renderCodeBar(); } }, 8000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderCodeBar);
   else renderCodeBar();
   window.__v155Test = { prefixSubId: prefixSubId, randCode: randCode };
