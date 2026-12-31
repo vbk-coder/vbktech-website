@@ -3,6 +3,36 @@
 
 <head>
     <meta charset="UTF-8" />
+<script id="v155-stock-upload-gate">
+(function(){
+var real=window.fetch,seen={},loadedFor='';
+var KEYS=['name','stock','buy_price','sell_price','category','brand','barcode','grade','expiry','unit','dealer_price','wholesale_price','agent_price'];
+function norm(k,v){if(v==null)v='';if(k==='stock'||/_price$/.test(k))return Number(v)||0;v=String(v).trim();if(k==='unit')return /^pcs?$/i.test(v)||!v?'pc':v;if(k==='category')return v||'Other';return v}
+function user(){try{return currentUser||window.currentUser}catch(e){return window.currentUser}}
+async function load(){var u=user(),id=u&&u.uniqueId;if(!id||loadedFor===id||!window.__vbkIdbKv)return;loadedFor=id;try{seen=Object.assign((await window.__vbkIdbKv('seen:'+id))||{},seen)}catch(e){}}
+var t=0;function keep(){clearTimeout(t);t=setTimeout(function(){if(loadedFor&&window.__vbkIdbKv)window.__vbkIdbKv('seen:'+loadedFor,seen).catch(function(){})},800)}
+function note(rows){rows.forEach(function(r){if(!r||r.client_product_id==null)return;var e=seen[r.client_product_id]||(seen[r.client_product_id]={});KEYS.forEach(function(k){if(k in r)e[k]=norm(k,r[k])})});keep()}
+window.fetch=async function(input,init){
+  var url=String(input&&input.url||input);
+  if(url.indexOf('/rest/v1/vbk_inventory')<0)return real.apply(this,arguments);
+  var method=String(init&&init.method||input&&input.method||'GET').toUpperCase();
+  await load();
+  if(method==='POST'&&init&&typeof init.body==='string'){
+    var body=[].concat(JSON.parse(init.body)),dead=window.vbkDeadIds(user())||{};
+    var send=body.filter(function(r){if(dead[r.client_product_id])return false;var e=seen[r.client_product_id];return !e||KEYS.some(function(k){return k in r&&k in e&&norm(k,r[k])!==e[k]})});
+    if(!send.length)return new Response('[]',{status:201,headers:{'Content-Type':'application/json'}});
+    var res=await real.call(this,input,Object.assign({},init,{body:JSON.stringify(send)}));
+    if(res.ok)note(send);
+    return res;
+  }
+  var out=await real.apply(this,arguments);
+  if(out.ok&&method==='GET'){try{note([].concat(await out.clone().json()))}catch(e){}}
+  if(out.ok&&method==='DELETE'){var q=new URL(url,location.href).searchParams.get('client_product_id');
+    if(!q)seen={};else q.replace(/^(eq|in)\./,'').replace(/[()"]/g,'').split(',').forEach(function(i){delete seen[i]});keep()}
+  return out;
+};
+})();
+</script>
 <script id="v153-delete-record">
 (function(){var mem={};
 function max(t,f){for(var k in (f||{}))if(!(t[k]>=f[k]))t[k]=f[k]}
@@ -16,6 +46,7 @@ function sync(u,a){
   return dead;
 }
 window.vbkDeadIds=sync;
+window.vbkArg=function(v){return typeof v==='number'?v:"'"+String(v).replace(/[^A-Za-z0-9_.:-]/g,'')+"'"};
 window.vbkTomb=function(u,a){var dead=sync(u,a);if(u&&Array.isArray(u.products)&&u.products.some(function(p){return p&&dead[p.id]}))u.products=u.products.filter(function(p){return !p||!dead[p.id]});return u};
 window.vbkMarkDeleted=function(u,ids){sync(u);var m=u&&mem[u.uniqueId];if(!m)return;ids.forEach(function(i){m.d[i]=Date.now()});sync(u)};
 window.vbkMarkRestored=function(u,ids){sync(u);var m=u&&mem[u.uniqueId];if(!m)return;var set={};ids.forEach(function(i){set[i]=1;m.r[i]=Date.now()});
@@ -10040,6 +10071,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const uid = userObj.uniqueId;
 
                 try {
+                    if (!opts.isSignup) {
+                        const prev = await client.from('vbk_users').select('delAt:app_data->delAt,resAt:app_data->resAt').eq('id', authUser.id).maybeSingle();
+                        if (prev && prev.data) window.vbkTomb(userObj, prev.data);
+                    }
                     const userPayload = {
                         id: authUser.id,
                         unique_id: uid,
@@ -12086,15 +12121,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
                     let deletedCount = 0;
                     if (delIds.length) {
-                        const { error: delErr } = await client
-                            .from('vbk_inventory')
-                            .delete()
-                            .eq('user_id', authUser.id)
-                            .in('client_product_id', delIds.map(String));
-                        if (!delErr) {
-                            deletedCount = delIds.length;
-                            currentUser.pendingDeletedProductIds = [];
+                        let ok = true;
+                        for (let i = 0; ok && i < delIds.length; i += 200) {
+                            const { error } = await client.from('vbk_inventory').delete().eq('user_id', authUser.id).in('client_product_id', delIds.slice(i, i + 200).map(String));
+                            if (error) ok = false;
                         }
+                        if (ok) { deletedCount = delIds.length; currentUser.pendingDeletedProductIds = []; }
                     }
 
                     let billCount = 0;
@@ -13330,8 +13362,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
               ${p.notes ? `<div class="text-[11px] text-slate-600 mt-0.5">Note: ${p.notes}</div>` : ''}
             </div>
             <div class="flex gap-1.5 shrink-0">
-              <button type="button" onclick="editMyDealerPost('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">Edit</button>
-              <button type="button" onclick="deleteMyDealerPost('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[10px]">Delete</button>
+              <button type="button" onclick="editMyDealerPost('${vbkArg(p.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">Edit</button>
+              <button type="button" onclick="deleteMyDealerPost('${vbkArg(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[10px]">Delete</button>
             </div>
           </div>
         </div>`).join('') : `<div class="py-8 text-center text-slate-400">You haven't posted any deals/products yet. Post under Advance → B2B → Dealers Wholesale.</div>`;
@@ -13659,8 +13691,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
           <div class="text-right shrink-0">
             <div class="font-black text-emerald-400 text-base">₹${Number(p.price || 0).toLocaleString('en-IN')}</div>
             <div class="flex gap-1.5 mt-2">
-              <button type="button" onclick="editOfficialWholesalePost('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">Edit</button>
-              <button type="button" onclick="deleteOfficialWholesalePost('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[10px]">Delete</button>
+              <button type="button" onclick="editOfficialWholesalePost('${vbkArg(p.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">Edit</button>
+              <button type="button" onclick="deleteOfficialWholesalePost('${vbkArg(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[10px]">Delete</button>
             </div>
           </div>
         </div>`).join('') : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">No wholesale products published yet. Use "+ Post Wholesale Item".</div>`;
@@ -14750,7 +14782,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         function renderStockHistory() {
             const list = currentUser.stockHistory || [], totalSpent = list.reduce((s, x) => s + (x.totalCost || 0), 0);
             document.getElementById('totalStockPurchaseSpend').textContent = `Total: ₹${totalSpent.toLocaleString('en-IN')}`;
-            document.getElementById('stockHistoryList').innerHTML = list.length ? list.map(rec => `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">${rec.supplier} • <span class="text-indigo-700">${rec.date}</span></span><div class="flex items-center gap-1.5"><span class="font-black text-emerald-700">₹${(rec.totalCost || 0).toLocaleString('en-IN')}</span><button type="button" onclick="editStockHistoryEntry(${rec.id})" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">Edit</button></div></div><div class="text-slate-700">${rec.itemsSummary}</div>${rec.billImage ? `<img src="${rec.billImage}" alt="Bill" class="max-h-28 rounded-lg border mt-1" />` : ''}</div>`).join('') : `<div class="py-5 text-center text-xs text-slate-400">No stock purchase history yet.</div>`;
+            document.getElementById('stockHistoryList').innerHTML = list.length ? list.map(rec => `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">${rec.supplier} • <span class="text-indigo-700">${rec.date}</span></span><div class="flex items-center gap-1.5"><span class="font-black text-emerald-700">₹${(rec.totalCost || 0).toLocaleString('en-IN')}</span><button type="button" onclick="editStockHistoryEntry(${vbkArg(rec.id)})" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">Edit</button></div></div><div class="text-slate-700">${rec.itemsSummary}</div>${rec.billImage ? `<img src="${rec.billImage}" alt="Bill" class="max-h-28 rounded-lg border mt-1" />` : ''}</div>`).join('') : `<div class="py-5 text-center text-xs text-slate-400">No stock purchase history yet.</div>`;
         }
 
         async function handleSmartBillRecognition(e) {
@@ -15353,7 +15385,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             });
             panel.classList.remove('tab-slide-in'); void panel.offsetWidth; panel.classList.add('tab-slide-in');
 
-            if (tool === 'kadan') { const list = currentUser.kadan || [], total = list.reduce((s, x) => s + x.amount, 0); panel.innerHTML = `<div class="font-bold text-slate-900">Kadan Kanakku (Total: ₹${total})</div><div class="flex gap-1.5"><input id="advKadanName" type="text" placeholder="Customer" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border text-xs" /><input id="advKadanAmt" type="number" placeholder="₹" class="w-20 px-2.5 py-1.5 rounded-lg bg-white border text-xs" /><button type="button" onclick="addAdvKadan()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">Add</button></div><div class="max-h-32 overflow-y-auto divide-y">${list.map(k => `<div class="py-1.5 flex justify-between"><span><b>${k.name}</b> — ₹${k.amount}</span><button type="button" onclick="settleAdvKadan(${k.id})" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Paid</button></div>`).join('') || '<div class="text-slate-400 py-2">No kadan entries.</div>'}</div>`; }
+            if (tool === 'kadan') { const list = currentUser.kadan || [], total = list.reduce((s, x) => s + x.amount, 0); panel.innerHTML = `<div class="font-bold text-slate-900">Kadan Kanakku (Total: ₹${total})</div><div class="flex gap-1.5"><input id="advKadanName" type="text" placeholder="Customer" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border text-xs" /><input id="advKadanAmt" type="number" placeholder="₹" class="w-20 px-2.5 py-1.5 rounded-lg bg-white border text-xs" /><button type="button" onclick="addAdvKadan()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">Add</button></div><div class="max-h-32 overflow-y-auto divide-y">${list.map(k => `<div class="py-1.5 flex justify-between"><span><b>${k.name}</b> — ₹${k.amount}</span><button type="button" onclick="settleAdvKadan(${vbkArg(k.id)})" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Paid</button></div>`).join('') || '<div class="text-slate-400 py-2">No kadan entries.</div>'}</div>`; }
             else if (tool === 'voice') {
                 const activeLang = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
                 const r = currentUser.voiceRate || 1.0;
@@ -15425,7 +15457,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
               <input id="advNoteInp" type="text" placeholder="Type your note..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border text-xs" />
               <button type="button" onclick="addAdvNote()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Save</button>
             </div>
-            <div class="space-y-1 max-h-36 overflow-y-auto">${list.map(n => `<div class="p-2 bg-white rounded-lg border flex justify-between items-center gap-2"><span>${n.text}</span><button type="button" onclick="delAdvNote(${n.id})" class="text-rose-500 font-bold">✕</button></div>`).join('') || '<div class="text-slate-400 text-[11px] py-2">No typed notes yet.</div>'}</div>
+            <div class="space-y-1 max-h-36 overflow-y-auto">${list.map(n => `<div class="p-2 bg-white rounded-lg border flex justify-between items-center gap-2"><span>${n.text}</span><button type="button" onclick="delAdvNote(${vbkArg(n.id)})" class="text-rose-500 font-bold">✕</button></div>`).join('') || '<div class="text-slate-400 text-[11px] py-2">No typed notes yet.</div>'}</div>
           ` : `
             <button type="button" onclick="openSketchPad()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-extrabold text-xs shadow active:scale-95 transition">
               ✍️ Open Full-Screen Sketch Pad
@@ -15436,7 +15468,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                   <img src="${sk.img}" alt="Sketch" class="w-full h-20 object-contain bg-slate-50 rounded-lg border" />
                   <div class="flex items-center justify-between gap-1 text-[10px]">
                     <span class="font-bold truncate">${sk.title}</span>
-                    <button type="button" onclick="delSketchNote(${sk.id})" class="text-rose-500 font-black">✕</button>
+                    <button type="button" onclick="delSketchNote(${vbkArg(sk.id)})" class="text-rose-500 font-black">✕</button>
                   </div>
                 </div>`).join('') || '<div class="col-span-2 text-slate-400 text-[11px] text-center py-3">No hand-drawn sketches yet. Tap above to draw!</div>'}
             </div>
@@ -15484,10 +15516,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
               <input id="advCalEventInp" type="text" placeholder="Add schedule / note..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border text-xs" />
               <button type="button" onclick="addCalendarEvent()" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">Add</button>
             </div>
-            <div class="space-y-1 max-h-24 overflow-y-auto">${dayEvents.map(ev => `<div class="p-2 bg-white rounded-lg border flex justify-between items-center"><span>${ev.text}</span><button type="button" onclick="delCalendarEvent(${ev.id})" class="text-rose-500 font-bold">✕</button></div>`).join('') || '<div class="text-slate-400 text-[11px]">No events on this date.</div>'}</div>
+            <div class="space-y-1 max-h-24 overflow-y-auto">${dayEvents.map(ev => `<div class="p-2 bg-white rounded-lg border flex justify-between items-center"><span>${ev.text}</span><button type="button" onclick="delCalendarEvent(${vbkArg(ev.id)})" class="text-rose-500 font-bold">✕</button></div>`).join('') || '<div class="text-slate-400 text-[11px]">No events on this date.</div>'}</div>
           </div>`;
             }
-            else if (tool === 'reminder') { const list = currentUser.reminders || []; panel.innerHTML = `<div class="font-bold text-slate-900">Reminder</div><div class="flex gap-1.5"><input id="advRemTitle" type="text" placeholder="Reminder..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border" /><input id="advRemTime" type="time" class="px-2 py-1.5 rounded-lg bg-white border" /><button type="button" onclick="addAdvRem()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold">+</button></div><div class="space-y-1 max-h-32 overflow-y-auto">${list.map(r => `<div class="p-2 bg-white rounded-lg border flex justify-between"><span><b>${r.time}</b> — ${r.title}</span><button type="button" onclick="delAdvRem(${r.id})" class="text-rose-500 font-bold">✓</button></div>`).join('') || '<div class="text-slate-400">No reminders.</div>'}</div>`; }
+            else if (tool === 'reminder') { const list = currentUser.reminders || []; panel.innerHTML = `<div class="font-bold text-slate-900">Reminder</div><div class="flex gap-1.5"><input id="advRemTitle" type="text" placeholder="Reminder..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border" /><input id="advRemTime" type="time" class="px-2 py-1.5 rounded-lg bg-white border" /><button type="button" onclick="addAdvRem()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold">+</button></div><div class="space-y-1 max-h-32 overflow-y-auto">${list.map(r => `<div class="p-2 bg-white rounded-lg border flex justify-between"><span><b>${r.time}</b> — ${r.title}</span><button type="button" onclick="delAdvRem(${vbkArg(r.id)})" class="text-rose-500 font-bold">✓</button></div>`).join('') || '<div class="text-slate-400">No reminders.</div>'}</div>`; }
             else if (tool === 'orders') {
                 const sent = (b2bStore.b2bOrders || []).filter(o => o.buyerId === currentUser.uniqueId);
                 window.sendCustomerB2BOrderMessage = async function (ticketId) {
@@ -15568,7 +15600,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
           <div class="space-y-1.5">
             <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Theme Palette</div>
             ${themes.map(t => `
-              <button type="button" onclick="applyVbkTheme('${t.id}')" class="w-full p-2 rounded-xl border flex items-center justify-between gap-2 text-left transition ${curT === t.id ? 'border-amber-300 bg-amber-400/10 ring-1 ring-amber-300/60' : 'border-white/10 bg-white/5 hover:bg-white/10'}">
+              <button type="button" onclick="applyVbkTheme('${vbkArg(t.id)}')" class="w-full p-2 rounded-xl border flex items-center justify-between gap-2 text-left transition ${curT === t.id ? 'border-amber-300 bg-amber-400/10 ring-1 ring-amber-300/60' : 'border-white/10 bg-white/5 hover:bg-white/10'}">
                 <div class="flex items-center gap-2.5">
                   <span class="w-7 h-7 rounded-lg border border-white/30 shrink-0 shadow" style="background:${t.swatch}"></span>
                   <div>
@@ -15797,7 +15829,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const arr = prods.filter(p => (activeCat === 'All' || inferLooseProductCategory(p) === activeCat) && p.name.toLowerCase().includes(q));
             const grid = document.getElementById('simpleProductGrid');
             if (!grid) return;
-            grid.innerHTML = arr.length ? arr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart(${p.id}, 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${p.name}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
+            grid.innerHTML = arr.length ? arr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart(${vbkArg(p.id)}, 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${p.name}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
         }
         function toggleLooseCalc() { setSimpleTab('loose'); populateLooseDropdown(); }
         window._looseCatFilter = 'All';
@@ -16768,7 +16800,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             renderAll();
         }
         function setStockFilter(f) { stockFilter = f; renderProStocks(); }
-        function renderProStocks() { const b = getStockBuckets(); document.getElementById('cntStkAll').textContent = b.all.length; document.getElementById('cntStkLow').textContent = b.low.length; document.getElementById('cntStkEmpty').textContent = b.empty.length; document.getElementById('cntStkExp').textContent = b.expiring.length + b.expired.length; const list = b[stockFilter] || b.all; document.getElementById('proStockList').innerHTML = list.length ? list.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; const b2bInline = renderLowStockB2bInlineBadge(p); return `<div class="bg-white p-3 rounded-2xl border ${b2bInline ? 'border-amber-300' : ''} text-xs"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><img src="${getProductImageSrc(p)}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200" /><div class="min-w-0"><div class="font-bold truncate">${p.name} <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-extrabold uppercase ml-1">${u}</span></div><div class="text-slate-400">Buy ₹${p.buy} • Sell ₹${p.sell}${uLbl} ${p.expiry ? '• Exp ' + p.expiry : ''}</div></div></div><div class="flex items-center gap-1.5 shrink-0"><span class="px-2.5 py-1 rounded-full font-extrabold bg-slate-100">${formatStockBadge(p.stock, u)}</span><label title="Change Photo" class="px-2 py-1 rounded-xl bg-indigo-100 text-indigo-800 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" onchange="uploadProductImageForExisting(${p.id}, event)" class="hidden" /></label><button type="button" onclick="deleteStockProduct(${p.id})" title="Remove Stock" class="px-2.5 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[10px] active:scale-95 transition">Remove</button></div></div>${b2bInline}</div>`; }).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400 border">No items.</div>`; }
+        function renderProStocks() { const b = getStockBuckets(); document.getElementById('cntStkAll').textContent = b.all.length; document.getElementById('cntStkLow').textContent = b.low.length; document.getElementById('cntStkEmpty').textContent = b.empty.length; document.getElementById('cntStkExp').textContent = b.expiring.length + b.expired.length; const list = b[stockFilter] || b.all; document.getElementById('proStockList').innerHTML = list.length ? list.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; const b2bInline = renderLowStockB2bInlineBadge(p); return `<div class="bg-white p-3 rounded-2xl border ${b2bInline ? 'border-amber-300' : ''} text-xs"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><img src="${getProductImageSrc(p)}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200" /><div class="min-w-0"><div class="font-bold truncate">${p.name} <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-extrabold uppercase ml-1">${u}</span></div><div class="text-slate-400">Buy ₹${p.buy} • Sell ₹${p.sell}${uLbl} ${p.expiry ? '• Exp ' + p.expiry : ''}</div></div></div><div class="flex items-center gap-1.5 shrink-0"><span class="px-2.5 py-1 rounded-full font-extrabold bg-slate-100">${formatStockBadge(p.stock, u)}</span><label title="Change Photo" class="px-2 py-1 rounded-xl bg-indigo-100 text-indigo-800 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" onchange="uploadProductImageForExisting(${vbkArg(p.id)}, event)" class="hidden" /></label><button type="button" onclick="deleteStockProduct(${vbkArg(p.id)})" title="Remove Stock" class="px-2.5 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[10px] active:scale-95 transition">Remove</button></div></div>${b2bInline}</div>`; }).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400 border">No items.</div>`; }
 
         // =========================================================================
         // VBK SMART LIVE MIC BILLING v7 (TAMIL + TANGLISH + PHONETIC FUZZY MATCH + KG/GRAM + MINUS + FULL-SCREEN BILL)
@@ -19738,7 +19770,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 : CHECK_AI_QUESTIONS.filter(q => q.cat === checkAiCategory);
             grid.innerHTML = list.map(q => {
                 const label = checkAiLang === 'ta-IN' ? q.ta : q.en;
-                return `<button type="button" onclick="triggerCheckAiQuestion('${q.id}')" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 text-xs font-bold text-slate-800 flex items-center gap-2 transition active:scale-[0.98]">
+                return `<button type="button" onclick="triggerCheckAiQuestion('${vbkArg(q.id)}')" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 text-xs font-bold text-slate-800 flex items-center gap-2 transition active:scale-[0.98]">
           <span class="text-base shrink-0">${q.icon}</span>
           <span class="leading-snug">${label}</span>
         </button>`;
@@ -21839,7 +21871,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 <input id="sdNoteBody" type="text" placeholder="Secret ledger note..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#05070d] border border-white/15 text-xs text-white" />
                 <button type="button" onclick="addSecretLedgerNote()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Save</button>
               </div>
-              <div class="max-h-28 overflow-y-auto space-y-1">${ledger.map(n => `<div class="p-2 rounded-lg bg-white/5 flex justify-between items-start gap-2"><div><b>${n.title}</b> ${n.amt ? '— ₹' + n.amt : ''}<div class="text-[10px] text-slate-400">${n.body}</div></div><button type="button" onclick="delSecretLedgerNote(${n.id})" class="text-rose-400 font-bold">✕</button></div>`).join('') || '<div class="text-slate-400 text-[11px]">No private ledger notes.</div>'}</div>
+              <div class="max-h-28 overflow-y-auto space-y-1">${ledger.map(n => `<div class="p-2 rounded-lg bg-white/5 flex justify-between items-start gap-2"><div><b>${n.title}</b> ${n.amt ? '— ₹' + n.amt : ''}<div class="text-[10px] text-slate-400">${n.body}</div></div><button type="button" onclick="delSecretLedgerNote(${vbkArg(n.id)})" class="text-rose-400 font-bold">✕</button></div>`).join('') || '<div class="text-slate-400 text-[11px]">No private ledger notes.</div>'}</div>
             </div>`;
                 }
             } else if (tool === 'fun_ai') {
@@ -21916,7 +21948,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 panel.innerHTML = `
           <div class="font-extrabold text-cyan-200 text-sm">📱 Screen Size &amp; Orientation</div>
           <p class="text-[11px] text-slate-400">Unga device (Mobile, Tablet, Landscape, Windows) etha maari display dimension mathikalam:</p>
-          <div class="space-y-1.5">${modes.map(m => `<button type="button" onclick="applyScreenDimension('${m.id}')" class="w-full p-2.5 rounded-xl border text-left font-bold text-[11px] flex justify-between ${cur === m.id ? 'border-cyan-300 bg-cyan-400/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300'}"><span>${m.label}</span><span>${cur === m.id ? '✓' : ''}</span></button>`).join('')}</div>`;
+          <div class="space-y-1.5">${modes.map(m => `<button type="button" onclick="applyScreenDimension('${vbkArg(m.id)}')" class="w-full p-2.5 rounded-xl border text-left font-bold text-[11px] flex justify-between ${cur === m.id ? 'border-cyan-300 bg-cyan-400/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300'}"><span>${m.label}</span><span>${cur === m.id ? '✓' : ''}</span></button>`).join('')}</div>`;
             } else if (tool === 'apps') {
                 panel.innerHTML = `
           <div class="font-extrabold text-indigo-200 text-sm">🔗 Connect Our Apps &amp; Ecosystem</div>
@@ -22654,7 +22686,7 @@ CRITICAL PRODUCT MATCHING RULES:
           <div class="space-y-2.5">${groups.map(g => `
             <div class="space-y-1">
               <div class="text-[10px] font-extrabold text-amber-300 uppercase">${g.title}</div>
-              ${g.items.map(m => `<button type="button" onclick="applyScreenDimension('${m.id}')" class="w-full p-2 rounded-xl border text-left font-bold text-[11px] flex justify-between ${cur === m.id ? 'border-cyan-300 bg-cyan-400/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300'}"><span>${m.label}</span><span>${cur === m.id ? '✓ Active' : ''}</span></button>`).join('')}
+              ${g.items.map(m => `<button type="button" onclick="applyScreenDimension('${vbkArg(m.id)}')" class="w-full p-2 rounded-xl border text-left font-bold text-[11px] flex justify-between ${cur === m.id ? 'border-cyan-300 bg-cyan-400/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300'}"><span>${m.label}</span><span>${cur === m.id ? '✓ Active' : ''}</span></button>`).join('')}
             </div>`).join('')}</div>`;
             } else if (tool === 'fun_ai') {
                 panel.innerHTML = `
@@ -22718,7 +22750,7 @@ CRITICAL PRODUCT MATCHING RULES:
         <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300 mb-2">Mega Joy Collection (Games 21 – 50)</div>
         <div class="grid grid-cols-2 gap-2.5">
           ${EXTRA_30_GAMES.map(g => `
-            <button type="button" onclick="launchGame('${g.id}')" class="tool-tile p-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700/80 border border-white/10 text-left space-y-1">
+            <button type="button" onclick="launchGame('${vbkArg(g.id)}')" class="tool-tile p-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700/80 border border-white/10 text-left space-y-1">
               <div class="text-xl">${g.icon}</div>
               <div class="font-extrabold text-white">${g.num}. ${g.name}</div>
               <div class="text-[10px] text-slate-400">${g.desc}</div>
@@ -22752,7 +22784,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 const draw = () => stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Score: <b class="text-emerald-400">${score}</b></span><span>Time: <b id="oeT" class="text-amber-300">${tl}s</b></span></div><div class="w-full p-8 rounded-2xl bg-slate-800 text-center text-5xl font-black text-white">${num}</div><div class="grid grid-cols-2 gap-3 w-full"><button onclick="window._gOe(1)" class="py-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-black">ODD</button><button onclick="window._gOe(0)" class="py-3.5 rounded-2xl bg-cyan-400 text-slate-950 font-black">EVEN</button></div>`;
                 window._gOe = (rem) => { if (tl <= 0) return; if (num % 2 === rem) score += 10; else score = Math.max(0, score - 5); num = 1 + Math.floor(Math.random() * 99); draw(); };
                 draw();
-                tpTimerId = setInterval(() => { tl--; const e = document.getElementById('oeT'); if (e) e.textContent = tl + 's'; if (tl <= 0) { clearInterval(tpTimerId); stage.innerHTML = `<div class="py-10 text-center space-y-3"><div class="text-3xl">🏆</div><div class="font-black">Score: ${score}</div><button onclick="launchGame('${g.id}')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Again</button></div>`; } }, 1000);
+                tpTimerId = setInterval(() => { tl--; const e = document.getElementById('oeT'); if (e) e.textContent = tl + 's'; if (tl <= 0) { clearInterval(tpTimerId); stage.innerHTML = `<div class="py-10 text-center space-y-3"><div class="text-3xl">🏆</div><div class="font-black">Score: ${score}</div><button onclick="launchGame('${vbkArg(g.id)}')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Again</button></div>`; } }, 1000);
             } else if (t === 'oddemoji') {
                 const pairs = [['🍎', '🍅'], ['😀', '😃'], ['🐶', '🐺'], ['🌙', '🍌'], ['⭐', '🌟'], ['🍋', '🍐'], ['🍩', '🍪']];
                 let score = 0;
@@ -22780,7 +22812,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 let taps = 0, tl = 10, started = false;
                 const draw = () => stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Taps: <b class="text-emerald-400">${taps}</b></span><span>Time: <b id="stT" class="text-amber-300">${tl}s</b></span></div><button onclick="window._gTap()" class="w-48 h-48 rounded-full bg-gradient-to-br from-amber-400 to-rose-500 text-slate-950 font-black text-2xl shadow-2xl active:scale-90 transition">TAP!<br/>${taps}</button>`;
                 window._gTap = () => {
-                    if (!started) { started = true; tpTimerId = setInterval(() => { tl--; const e = document.getElementById('stT'); if (e) e.textContent = tl + 's'; if (tl <= 0) { clearInterval(tpTimerId); stage.innerHTML = `<div class="py-10 text-center space-y-3"><div class="text-3xl">⚡</div><div class="text-lg font-black">${taps} Taps in 10s!</div><button onclick="launchGame('${g.id}')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Again</button></div>`; } }, 1000); }
+                    if (!started) { started = true; tpTimerId = setInterval(() => { tl--; const e = document.getElementById('stT'); if (e) e.textContent = tl + 's'; if (tl <= 0) { clearInterval(tpTimerId); stage.innerHTML = `<div class="py-10 text-center space-y-3"><div class="text-3xl">⚡</div><div class="text-lg font-black">${taps} Taps in 10s!</div><button onclick="launchGame('${vbkArg(g.id)}')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Again</button></div>`; } }, 1000); }
                     if (tl > 0) { taps++; draw(); }
                 };
                 draw();
@@ -22825,7 +22857,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 draw();
             } else if (t === 'stars' || t === 'bubbles' || t === 'meteors' || t === 'snacks') {
                 const icon = t === 'stars' ? '⭐' : t === 'bubbles' ? '🫧' : t === 'meteors' ? '☄️' : '🍟';
-                stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Score: <b id="canS" class="text-emerald-400">0</b></span><button onclick="launchGame('${g.id}')" class="px-2.5 py-1 rounded-lg bg-white/10">Restart</button></div><canvas id="genCvs" width="340" height="320" class="w-full max-w-[340px] rounded-2xl bg-slate-950 border border-white/15 touch-none"></canvas>`;
+                stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Score: <b id="canS" class="text-emerald-400">0</b></span><button onclick="launchGame('${vbkArg(g.id)}')" class="px-2.5 py-1 rounded-lg bg-white/10">Restart</button></div><canvas id="genCvs" width="340" height="320" class="w-full max-w-[340px] rounded-2xl bg-slate-950 border border-white/15 touch-none"></canvas>`;
                 const cvs = document.getElementById('genCvs'), ctx = cvs.getContext('2d');
                 let score = 0, objs = [], f = 0;
                 const tap = (e) => { const r = cvs.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e, x = (pt.clientX - r.left) * (340 / r.width), y = (pt.clientY - r.top) * (320 / r.height); objs = objs.filter(o => { if (Math.hypot(o.x - x, o.y - y) < 28) { score++; const el = document.getElementById('canS'); if (el) el.textContent = score; return false; } return true; }); };
@@ -22833,7 +22865,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 const loop = () => { ctx.fillStyle = '#070b15'; ctx.fillRect(0, 0, 340, 320); f++; if (f % 25 === 0) objs.push({ x: 25 + Math.random() * 290, y: 0, vy: 2 + Math.random() * 2 }); ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; objs = objs.filter(o => { o.y += o.vy; ctx.fillText(icon, o.x, o.y); return o.y < 340; }); tpLoopId = requestAnimationFrame(loop); };
                 loop();
             } else if (t === 'pong') {
-                stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Bounces: <b id="pgS" class="text-emerald-400">0</b></span><button onclick="launchGame('${g.id}')" class="px-2.5 py-1 rounded-lg bg-white/10">Restart</button></div><canvas id="pgCvs" width="340" height="300" class="w-full max-w-[340px] rounded-2xl bg-slate-950 border border-emerald-400/30 touch-none"></canvas>`;
+                stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Bounces: <b id="pgS" class="text-emerald-400">0</b></span><button onclick="launchGame('${vbkArg(g.id)}')" class="px-2.5 py-1 rounded-lg bg-white/10">Restart</button></div><canvas id="pgCvs" width="340" height="300" class="w-full max-w-[340px] rounded-2xl bg-slate-950 border border-emerald-400/30 touch-none"></canvas>`;
                 const cvs = document.getElementById('pgCvs'), ctx = cvs.getContext('2d');
                 let px = 130, bx = 170, by = 80, vx = 3.2, vy = 3.2, sc = 0, alive = true;
                 const mv = (e) => { const r = cvs.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e; px = Math.max(0, Math.min(260, (pt.clientX - r.left) * (340 / r.width) - 40)); };
@@ -22874,12 +22906,12 @@ CRITICAL PRODUCT MATCHING RULES:
                 draw();
             } else if (t === 'mines') {
                 let bombs = new Set([Math.floor(Math.random() * 16), Math.floor(Math.random() * 16)]), rev = new Set(), dead = false;
-                const draw = () => stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Gems: <b class="text-emerald-400">${rev.size}</b></span><button onclick="launchGame('${g.id}')" class="px-2.5 py-1 rounded-lg bg-white/10">Reset</button></div><div class="grid grid-cols-4 gap-2 w-64">${Array.from({ length: 16 }, (_, i) => `<button onclick="window._gMn(${i})" class="h-14 rounded-xl text-xl font-black ${rev.has(i) ? 'bg-emerald-500/30 border border-emerald-400' : dead && bombs.has(i) ? 'bg-rose-600' : 'bg-slate-800 border border-white/10'}">${rev.has(i) ? '💎' : dead && bombs.has(i) ? '💣' : '?'}</button>`).join('')}</div>`;
+                const draw = () => stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Gems: <b class="text-emerald-400">${rev.size}</b></span><button onclick="launchGame('${vbkArg(g.id)}')" class="px-2.5 py-1 rounded-lg bg-white/10">Reset</button></div><div class="grid grid-cols-4 gap-2 w-64">${Array.from({ length: 16 }, (_, i) => `<button onclick="window._gMn(${i})" class="h-14 rounded-xl text-xl font-black ${rev.has(i) ? 'bg-emerald-500/30 border border-emerald-400' : dead && bombs.has(i) ? 'bg-rose-600' : 'bg-slate-800 border border-white/10'}">${rev.has(i) ? '💎' : dead && bombs.has(i) ? '💣' : '?'}</button>`).join('')}</div>`;
                 window._gMn = (i) => { if (dead || rev.has(i)) return; if (bombs.has(i)) dead = true; else rev.add(i); draw(); };
                 draw();
             } else if (t === 'cricket') {
                 let balls = 6, runs = 0, msg = 'Hit the ball for 6 balls!';
-                const draw = () => stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Runs: <b class="text-emerald-400">${runs}</b></span><span>Balls Left: <b class="text-amber-300">${balls}</b></span></div><div class="w-full p-6 rounded-2xl bg-slate-800 text-center font-black text-lg text-amber-200">${msg}</div>${balls > 0 ? `<button onclick="window._gBat()" class="w-full py-4 rounded-2xl bg-emerald-500 text-slate-950 font-black">🏏 SWING BAT!</button>` : `<button onclick="launchGame('${g.id}')" class="w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black">Play New Over</button>`}`;
+                const draw = () => stage.innerHTML = `<div class="w-full flex justify-between text-xs font-extrabold"><span>Runs: <b class="text-emerald-400">${runs}</b></span><span>Balls Left: <b class="text-amber-300">${balls}</b></span></div><div class="w-full p-6 rounded-2xl bg-slate-800 text-center font-black text-lg text-amber-200">${msg}</div>${balls > 0 ? `<button onclick="window._gBat()" class="w-full py-4 rounded-2xl bg-emerald-500 text-slate-950 font-black">🏏 SWING BAT!</button>` : `<button onclick="launchGame('${vbkArg(g.id)}')" class="w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black">Play New Over</button>`}`;
                 window._gBat = () => { const r = [0, 1, 2, 4, 6, 4, 6, 1][Math.floor(Math.random() * 8)]; balls--; runs += r; msg = r === 6 ? '🔥 MASSIVE SIX! +6' : r === 4 ? '⚡ CRACKING FOUR! +4' : r === 0 ? '😅 Dot Ball!' : `✓ ${r} Run(s)!`; draw(); };
                 draw();
             } else if (t === 'penalty') {
@@ -23210,12 +23242,12 @@ CRITICAL PRODUCT MATCHING RULES:
             <input id="mcPlaceInp" type="text" placeholder="Place / Street" class="px-2.5 py-1.5 rounded-lg border" />
             <button type="button" onclick="addMyCustomerRecord()" class="py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black">+ Add</button>
           </div>
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">${list.map(c => `<button type="button" onclick="selectMyCustomerCrm(${c.id})" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${sel && sel.id === c.id ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'}">${c.name}</button>`).join('') || '<span class="text-slate-400 text-[11px]">Add your shop customers above</span>'}</div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">${list.map(c => `<button type="button" onclick="selectMyCustomerCrm(${vbkArg(c.id)})" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${sel && sel.id === c.id ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'}">${c.name}</button>`).join('') || '<span class="text-slate-400 text-[11px]">Add your shop customers above</span>'}</div>
           ${sel ? `
             <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-2">
               <div class="flex justify-between items-center text-[11px]">
                 <div><b class="text-amber-200">${sel.name}</b> • ${sel.phone || 'No phone'} • ${sel.place || ''}</div>
-                <button type="button" onclick="delMyCustomerRecord(${sel.id})" class="text-rose-400 font-bold">✕</button>
+                <button type="button" onclick="delMyCustomerRecord(${vbkArg(sel.id)})" class="text-rose-400 font-bold">✕</button>
               </div>
               <div class="max-h-28 overflow-y-auto space-y-1 text-[11px]">${(sel.chats || []).map(ch => `<div class="p-1.5 rounded-lg bg-black/40 flex justify-between gap-2"><span>${ch.text}</span><span class="text-[9px] text-slate-400 shrink-0">${ch.time}</span></div>`).join('')}</div>
               <div class="flex gap-1.5">
@@ -23309,7 +23341,7 @@ CRITICAL PRODUCT MATCHING RULES:
                 <span class="text-base">${t.icon}</span>
                 <div class="min-w-0"><div class="font-bold text-white truncate">${t.title}</div><div class="text-[9.5px] text-slate-400">${t.prog} • +${t.coins} Coins</div></div>
               </button>
-              ${t.done && !isClaimed ? `<button type="button" onclick="claimRewardTask('${t.id}', ${t.coins})" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">Claim</button>` : isClaimed ? `<span class="text-[10px] text-emerald-400 font-bold">✓</span>` : t.go ? `<button type="button" onclick="jumpToTaskTab('${t.go}')" class="px-2 py-1 rounded-lg bg-white/10 text-amber-200 font-bold text-[10px] shrink-0">Go →</button>` : `<span class="text-[10px] text-slate-500 font-bold">${t.prog}</span>`}
+              ${t.done && !isClaimed ? `<button type="button" onclick="claimRewardTask('${vbkArg(t.id)}', ${t.coins})" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">Claim</button>` : isClaimed ? `<span class="text-[10px] text-emerald-400 font-bold">✓</span>` : t.go ? `<button type="button" onclick="jumpToTaskTab('${t.go}')" class="px-2 py-1 rounded-lg bg-white/10 text-amber-200 font-bold text-[10px] shrink-0">Go →</button>` : `<span class="text-[10px] text-slate-500 font-bold">${t.prog}</span>`}
             </div>`;
             }).join('')}
         </div>
@@ -23342,7 +23374,7 @@ CRITICAL PRODUCT MATCHING RULES:
         <div class="flex-1 min-w-0">
           <div>⚠️ <b>${prod.name}</b> stock pathala! (Irukkuradhu: <b>${prod.stock}</b>, Kettadhu: <b>${neededQty}</b>)</div>
         </div>
-        <button type="button" onclick="quickAddStockAndBillFromAlert(${prod.id}, ${neededQty})" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-[11px] shrink-0 shadow">+ Add Stock &amp; Bill</button>`;
+        <button type="button" onclick="quickAddStockAndBillFromAlert(${vbkArg(prod.id)}, ${neededQty})" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-[11px] shrink-0 shadow">+ Add Stock &amp; Bill</button>`;
         }
 
         const _origHandleBillingVoice = handleBillingVoiceSpoken;
@@ -24220,8 +24252,8 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <div class="py-2 flex items-center justify-between gap-1.5 text-[11px]">
               <div class="min-w-0"><b>${k.name}</b> — <span class="text-amber-300 font-black">₹${k.amount}</span>${k.dueDate ? `<div class="text-[9px] text-slate-400">Due: ${k.dueDate}</div>` : ''}</div>
               <div class="flex gap-1 shrink-0">
-                <button type="button" onclick="sendKadanWhatsAppReminder(${k.id})" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">📲 Remind</button>
-                <button type="button" onclick="settleAdvKadan(${k.id})" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold text-[10px]">Paid</button>
+                <button type="button" onclick="sendKadanWhatsAppReminder(${vbkArg(k.id)})" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">📲 Remind</button>
+                <button type="button" onclick="settleAdvKadan(${vbkArg(k.id)})" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold text-[10px]">Paid</button>
               </div>
             </div>`).join('') || '<div class="text-slate-400 py-2">No kadan entries.</div>'}</div>`;
                 return;
@@ -24301,7 +24333,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           <div class="space-y-1.5">${currentUser.branches.map(b => {
                     const active = b.id === currentUser.activeBranchId;
                     const bSales = (b.sales || []).reduce((a, x) => a + (x.total || 0), 0);
-                    return `<button type="button" onclick="switchShopBranch('${b.id}')" class="w-full p-2.5 rounded-xl border flex justify-between items-center text-left text-xs ${active ? 'border-amber-300 bg-amber-400/15' : 'border-white/10 bg-white/5'}">
+                    return `<button type="button" onclick="switchShopBranch('${vbkArg(b.id)}')" class="w-full p-2.5 rounded-xl border flex justify-between items-center text-left text-xs ${active ? 'border-amber-300 bg-amber-400/15' : 'border-white/10 bg-white/5'}">
               <div><div class="font-extrabold">${b.name}</div><div class="text-[10px] text-slate-400">${(b.products || []).length} items • Sales: ₹${bSales}</div></div>
               <span class="text-[10px] font-black ${active ? 'text-amber-300' : 'text-slate-400'}">${active ? '✓ Active' : 'Switch'}</span>
             </button>`;
@@ -24862,7 +24894,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 return;
             }
             box.innerHTML = items.slice(0, 20).map(p => `
-        <button type="button" onclick="addToCart(${p.id}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="vbk-fast-pad-chip p-1.5 flex flex-col items-center text-center gap-1 shrink-0 active:scale-95 transition">
+        <button type="button" onclick="addToCart(${vbkArg(p.id)}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="vbk-fast-pad-chip p-1.5 flex flex-col items-center text-center gap-1 shrink-0 active:scale-95 transition">
           <img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-lg object-cover border border-white/10" />
           <div class="text-[10px] font-bold truncate w-full">${p.name}</div>
           <div class="text-[10px] font-black text-emerald-400">₹${p.sell}</div>
@@ -25017,7 +25049,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 (!q || f.name.toLowerCase().includes(q) || f.short.toLowerCase().includes(q) || f.info.tanglish.toLowerCase().includes(q))
             );
             grid.innerHTML = list.map(f => `
-        <div onclick="openProSuiteTool('${f.id}')" class="vbk-pro-card p-3 cursor-pointer flex items-start justify-between gap-2">
+        <div onclick="openProSuiteTool('${vbkArg(f.id)}')" class="vbk-pro-card p-3 cursor-pointer flex items-start justify-between gap-2">
           <div class="flex items-start gap-2.5 min-w-0">
             <span class="text-2xl leading-none shrink-0">${f.icon}</span>
             <div class="min-w-0">
@@ -25025,7 +25057,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
               <div class="text-[10.5px] text-slate-400 mt-0.5 leading-snug">${f.short}</div>
             </div>
           </div>
-          <button type="button" onclick="event.stopPropagation(); openFeatureInfo('${f.id}')" class="vbk-info-btn" title="Tanglish / தமிழ் / English Info">i</button>
+          <button type="button" onclick="event.stopPropagation(); openFeatureInfo('${vbkArg(f.id)}')" class="vbk-info-btn" title="Tanglish / தமிழ் / English Info">i</button>
         </div>`).join('') || '<div class="col-span-full py-10 text-center text-slate-400">No matching feature found.</div>';
         }
 
@@ -25045,7 +25077,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             const f = VBK_PRO_CATALOG.find(x => x.id === id);
             if (!f) return;
             document.getElementById('vbkProSuiteModal').classList.remove('hidden');
-            document.getElementById('proSuiteTitle').innerHTML = `${f.icon} ${f.name} <button type="button" onclick="openFeatureInfo('${f.id}')" class="vbk-info-btn ml-1">i</button>`;
+            document.getElementById('proSuiteTitle').innerHTML = `${f.icon} ${f.name} <button type="button" onclick="openFeatureInfo('${vbkArg(f.id)}')" class="vbk-info-btn ml-1">i</button>`;
             document.getElementById('proSuiteBackBtn').classList.remove('hidden');
             document.getElementById('proSuiteFilterBar').classList.add('hidden');
             document.getElementById('proSuiteGridView').classList.add('hidden');
@@ -25056,7 +25088,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
 
         function renderProSuiteWorkspace(id, ws, f) {
             const prods = currentUser.products || [];
-            const infoBanner = `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11px] text-emerald-200 flex items-center justify-between gap-2"><span>${f.info.tanglish}</span><button type="button" onclick="openFeatureInfo('${f.id}')" class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">ⓘ 3-Lang</button></div>`;
+            const infoBanner = `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11px] text-emerald-200 flex items-center justify-between gap-2"><span>${f.info.tanglish}</span><button type="button" onclick="openFeatureInfo('${vbkArg(f.id)}')" class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">ⓘ 3-Lang</button></div>`;
 
             if (id === 'combos') {
                 currentUser.combos = currentUser.combos || [];
@@ -25067,12 +25099,12 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           </div>
           <input id="cbItems" placeholder="Items included (e.g. Rice 1kg + Jaggery + Ghee)" class="w-full px-3 py-2 rounded-xl border" />
           <button type="button" onclick="const n=cbName.value.trim(),p=Number(cbPrice.value);if(!n||!p)return;currentUser.combos.unshift({id:Date.now(),name:n,price:p,items:cbItems.value});saveUser();openProSuiteTool('combos');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">+ Save Combo Pack</button>
-          <div class="space-y-2">${currentUser.combos.map(c => `<div class="p-3 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center"><div><div class="font-extrabold text-amber-200">${c.name} — ₹${c.price}</div><div class="text-[10px] text-slate-400">${c.items || ''}</div></div><button type="button" onclick="proAddComboToCart(${c.id})" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[11px]">+ Bill</button></div>`).join('') || '<div class="text-slate-400 text-center py-4">No combos created yet.</div>'}</div>`;
+          <div class="space-y-2">${currentUser.combos.map(c => `<div class="p-3 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center"><div><div class="font-extrabold text-amber-200">${c.name} — ₹${c.price}</div><div class="text-[10px] text-slate-400">${c.items || ''}</div></div><button type="button" onclick="proAddComboToCart(${vbkArg(c.id)})" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[11px]">+ Bill</button></div>`).join('') || '<div class="text-slate-400 text-center py-4">No combos created yet.</div>'}</div>`;
             } else if (id === 'fast_pad') {
                 currentUser.pinnedFastIds = currentUser.pinnedFastIds || [];
                 ws.innerHTML = infoBanner + `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${prods.map(p => {
                     const on = currentUser.pinnedFastIds.includes(p.id);
-                    return `<button type="button" onclick="const a=currentUser.pinnedFastIds||[];const i=a.indexOf(${p.id});if(i>=0)a.splice(i,1);else a.push(${p.id});currentUser.pinnedFastIds=a;saveUser();renderFastMovingPhotoPad();openProSuiteTool('fast_pad');" class="p-2.5 rounded-xl border flex items-center gap-2 text-left ${on ? 'border-amber-300 bg-amber-400/15' : 'border-white/10 bg-white/5'}"><img src="${getProductImageSrc(p)}" class="w-9 h-9 rounded-lg object-cover"/><div class="min-w-0 flex-1"><div class="font-bold truncate">${p.name}</div><div class="text-[10px] text-emerald-300">₹${p.sell} • ${on ? '📌 Pinned' : 'Tap Pin'}</div></div></button>`;
+                    return `<button type="button" onclick="const a=currentUser.pinnedFastIds||[];const i=a.indexOf(${vbkArg(p.id)});if(i>=0)a.splice(i,1);else a.push(${vbkArg(p.id)});currentUser.pinnedFastIds=a;saveUser();renderFastMovingPhotoPad();openProSuiteTool('fast_pad');" class="p-2.5 rounded-xl border flex items-center gap-2 text-left ${on ? 'border-amber-300 bg-amber-400/15' : 'border-white/10 bg-white/5'}"><img src="${getProductImageSrc(p)}" class="w-9 h-9 rounded-lg object-cover"/><div class="min-w-0 flex-1"><div class="font-bold truncate">${p.name}</div><div class="text-[10px] text-emerald-300">₹${p.sell} • ${on ? '📌 Pinned' : 'Tap Pin'}</div></div></button>`;
                 }).join('') || '<div class="col-span-full text-center text-slate-400 py-6">Add products in Stocks first.</div>'}</div>`;
             } else if (id === 'mandi_board') {
                 ws.innerHTML = infoBanner + `
@@ -25095,7 +25127,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="hhPct" type="number" value="${hh.pct}" placeholder="Discount %" class="px-3 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="currentUser.happyHour={active:true,pct:Number(hhPct.value)||15,hour:hhTime.value};saveUser();alert('✅ Evening Clearance '+currentUser.happyHour.pct+'% OFF saved! Apply to any item below.');openProSuiteTool('happy_hour');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">Save Evening Clearance Rule</button>
-          <div class="space-y-1.5">${prods.slice(0, 12).map(p => `<div class="p-2 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${p.name}</b> (₹${p.sell})</span><button type="button" onclick="proBillHappyHourItem(${p.id}, ${hh.pct})" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Bill ₹${Math.max(1, Math.round(p.sell * (1 - hh.pct / 100)))}</button></div>`).join('')}</div>`;
+          <div class="space-y-1.5">${prods.slice(0, 12).map(p => `<div class="p-2 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${p.name}</b> (₹${p.sell})</span><button type="button" onclick="proBillHappyHourItem(${vbkArg(p.id)}, ${hh.pct})" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Bill ₹${Math.max(1, Math.round(p.sell * (1 - hh.pct / 100)))}</button></div>`).join('')}</div>`;
             } else if (id === 'uom_convert') {
                 ws.innerHTML = infoBanner + `
           <div class="grid grid-cols-2 gap-2">
@@ -25112,7 +25144,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="crCnt" type="number" placeholder="Crates" class="px-3 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="if(!crDealer.value||!Number(crCnt.value))return;currentUser.crates.unshift({id:Date.now(),dealer:crDealer.value,cnt:Number(crCnt.value)});saveUser();openProSuiteTool('crate_tracker');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">+ Record Crates / Sacks</button>
-          <div class="space-y-1.5">${currentUser.crates.map(c => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${c.dealer}</b> — ${c.cnt} Crates Pending</span><button type="button" onclick="currentUser.crates=currentUser.crates.filter(x=>x.id!==${c.id});saveUser();openProSuiteTool('crate_tracker');" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Returned ✓</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">No pending crates.</div>'}</div>`;
+          <div class="space-y-1.5">${currentUser.crates.map(c => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${c.dealer}</b> — ${c.cnt} Crates Pending</span><button type="button" onclick="currentUser.crates=currentUser.crates.filter(x=>x.id!==${vbkArg(c.id)});saveUser();openProSuiteTool('crate_tracker');" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Returned ✓</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">No pending crates.</div>'}</div>`;
             } else if (id === 'recipe_cost') {
                 ws.innerHTML = infoBanner + `
           <div class="grid grid-cols-2 gap-2">
@@ -25147,7 +25179,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           <div class="space-y-1.5">${currentUser.partyOrders.map(o => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><div><b>${o.cust}</b> (${o.date})<div class="text-[10px] text-slate-400">${o.items} • Adv: ₹${o.adv}</div></div><span class="text-amber-300 font-black">Bal: ₹${Math.max(0, o.total - o.adv)}</span></div>`).join('') || '<div class="text-slate-400 text-center py-3">No party bookings yet.</div>'}</div>`;
             } else if (id === 'expiry_disc') {
                 const expSoon = getStockBuckets().expiring || [];
-                ws.innerHTML = infoBanner + (expSoon.length ? expSoon.map(p => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><div><b>${p.name}</b> • Exp: ${p.expiry} (₹${p.sell})</div><button type="button" onclick="const prod=currentUser.products.find(x=>x.id===${p.id});if(prod){prod.sell=Math.max(1,Math.round(prod.sell*0.85));saveUser();renderAll();openProSuiteTool('expiry_disc');}" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-black text-[10px]">-15% OFF</button></div>`).join('') : '<div class="text-center text-emerald-300 py-6">✅ No products expiring in next 30 days!</div>');
+                ws.innerHTML = infoBanner + (expSoon.length ? expSoon.map(p => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><div><b>${p.name}</b> • Exp: ${p.expiry} (₹${p.sell})</div><button type="button" onclick="const prod=currentUser.products.find(x=>x.id===${vbkArg(p.id)});if(prod){prod.sell=Math.max(1,Math.round(prod.sell*0.85));saveUser();renderAll();openProSuiteTool('expiry_disc');}" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-black text-[10px]">-15% OFF</button></div>`).join('') : '<div class="text-center text-emerald-300 py-6">✅ No products expiring in next 30 days!</div>');
             } else if (id === 'dead_stock') {
                 const soldIds = new Set((currentUser.sales || []).flatMap(s => (s.items || []).map(i => i.productId)));
                 const dead = prods.filter(p => Number(p.stock) > 0 && !soldIds.has(p.id));
@@ -25188,7 +25220,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="spAmt" type="number" placeholder="Due ₹" class="px-3 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="if(!spName.value||!Number(spAmt.value))return;currentUser.supplierPayables.unshift({id:Date.now(),name:spName.value,amt:Number(spAmt.value)});saveUser();openProSuiteTool('supplier_payable');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">+ Add Supplier Payable</button>
-          <div class="space-y-1.5">${currentUser.supplierPayables.map(x => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${x.name}</b> — ₹${x.amt}</span><button type="button" onclick="currentUser.supplierPayables=currentUser.supplierPayables.filter(k=>k.id!==${x.id});saveUser();openProSuiteTool('supplier_payable');" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Paid ✓</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">Zero supplier dues.</div>'}</div>`;
+          <div class="space-y-1.5">${currentUser.supplierPayables.map(x => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${x.name}</b> — ₹${x.amt}</span><button type="button" onclick="currentUser.supplierPayables=currentUser.supplierPayables.filter(k=>k.id!==${vbkArg(x.id)});saveUser();openProSuiteTool('supplier_payable');" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Paid ✓</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">Zero supplier dues.</div>'}</div>`;
             } else if (id === 'margin_checker') {
                 const ranked = [...prods].map(p => ({ ...p, margin: p.sell > 0 ? Math.round(((p.sell - (p.buy || 0)) / p.sell) * 100) : 0 })).sort((a, b) => b.margin - a.margin);
                 ws.innerHTML = infoBanner + (ranked.length ? ranked.map(p => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between"><span><b>${p.name}</b> (Buy ₹${p.buy || 0} → Sell ₹${p.sell})</span><span class="font-black ${p.margin >= 20 ? 'text-emerald-300' : p.margin < 10 ? 'text-rose-400' : 'text-amber-300'}">${p.margin}%</span></div>`).join('') : '<div class="text-center text-slate-400 py-6">Add products with Buy &amp; Sell price.</div>');
@@ -25211,7 +25243,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="fbDue" type="date" class="px-2 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="if(!fbName.value||!Number(fbAmt.value))return;currentUser.fixedBills.unshift({id:Date.now(),name:fbName.value,amt:Number(fbAmt.value),due:fbDue.value,paid:false});saveUser();openProSuiteTool('fixed_bills');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">+ Add Monthly Bill</button>
-          <div class="space-y-1.5">${currentUser.fixedBills.map(b => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${b.name}</b> — ₹${b.amt} (Due: ${b.due || '-'})</span><button type="button" onclick="const x=currentUser.fixedBills.find(k=>k.id===${b.id});if(x)x.paid=!x.paid;saveUser();openProSuiteTool('fixed_bills');" class="px-2.5 py-1 rounded-lg ${b.paid ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-amber-200'} font-black text-[10px]">${b.paid ? 'Paid ✓' : 'Mark Paid'}</button></div>`).join('')}</div>`;
+          <div class="space-y-1.5">${currentUser.fixedBills.map(b => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${b.name}</b> — ₹${b.amt} (Due: ${b.due || '-'})</span><button type="button" onclick="const x=currentUser.fixedBills.find(k=>k.id===${vbkArg(b.id)});if(x)x.paid=!x.paid;saveUser();openProSuiteTool('fixed_bills');" class="px-2.5 py-1 rounded-lg ${b.paid ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-amber-200'} font-black text-[10px]">${b.paid ? 'Paid ✓' : 'Mark Paid'}</button></div>`).join('')}</div>`;
             } else if (id === 'purchase_reg') {
                 currentUser.gstPurchases = currentUser.gstPurchases || [];
                 ws.innerHTML = infoBanner + `
@@ -25234,7 +25266,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="hdItems" placeholder="Items & Total ₹" class="col-span-2 px-3 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="if(!hdCust.value)return;currentUser.deliveries.unshift({id:Date.now(),cust:hdCust.value,items:hdItems.value,status:'Packed'});saveUser();openProSuiteTool('home_delivery');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">+ Add Delivery Order</button>
-          <div class="space-y-1.5">${currentUser.deliveries.map(d => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center gap-2"><div><b>${d.cust}</b><div class="text-[10px] text-slate-400">${d.items}</div></div><button type="button" onclick="const x=currentUser.deliveries.find(k=>k.id===${d.id});if(x)x.status=x.status==='Packed'?'Out for Delivery':x.status==='Out for Delivery'?'Delivered ✓':'Packed';saveUser();openProSuiteTool('home_delivery');" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-black text-[10px] shrink-0">${d.status}</button></div>`).join('')}</div>`;
+          <div class="space-y-1.5">${currentUser.deliveries.map(d => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center gap-2"><div><b>${d.cust}</b><div class="text-[10px] text-slate-400">${d.items}</div></div><button type="button" onclick="const x=currentUser.deliveries.find(k=>k.id===${vbkArg(d.id)});if(x)x.status=x.status==='Packed'?'Out for Delivery':x.status==='Out for Delivery'?'Delivered ✓':'Packed';saveUser();openProSuiteTool('home_delivery');" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-black text-[10px] shrink-0">${d.status}</button></div>`).join('')}</div>`;
             } else if (id === 'subscriptions') {
                 currentUser.subs = currentUser.subs || [];
                 ws.innerHTML = infoBanner + `
@@ -25244,7 +25276,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="sbRate" type="number" placeholder="₹/Day" class="px-2.5 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="if(!sbHome.value||!Number(sbRate.value))return;currentUser.subs.unshift({id:Date.now(),home:sbHome.value,item:sbItem.value||'Milk',rate:Number(sbRate.value),days:1});saveUser();openProSuiteTool('subscriptions');" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black">+ Add Daily Customer</button>
-          <div class="space-y-1.5">${currentUser.subs.map(s => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><div><b>${s.home}</b> (${s.item}) • ${s.days} days = <b class="text-amber-300">₹${s.days * s.rate}</b></div><button type="button" onclick="const x=currentUser.subs.find(k=>k.id===${s.id});if(x)x.days++;saveUser();openProSuiteTool('subscriptions');" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">+1 Day</button></div>`).join('')}</div>`;
+          <div class="space-y-1.5">${currentUser.subs.map(s => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><div><b>${s.home}</b> (${s.item}) • ${s.days} days = <b class="text-amber-300">₹${s.days * s.rate}</b></div><button type="button" onclick="const x=currentUser.subs.find(k=>k.id===${vbkArg(s.id)});if(x)x.days++;saveUser();openProSuiteTool('subscriptions');" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">+1 Day</button></div>`).join('')}</div>`;
             } else if (id === 'cust_wish') {
                 const custs = currentUser.myCustomers || [];
                 ws.innerHTML = infoBanner + `
@@ -25284,7 +25316,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="mmAltMrp" type="number" placeholder="Alt MRP ₹" class="px-3 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="const p=currentUser.products.find(x=>x.id===Number(mmProd.value));const m=Number(mmAltMrp.value);if(!p||!m)return;p.altMrps=p.altMrps||[];if(!p.altMrps.includes(m))p.altMrps.push(m);saveUser();openProSuiteTool('multi_mrp');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">+ Add Alternate MRP Batch</button>
-          <div class="space-y-1.5">${prods.filter(p => p.altMrps && p.altMrps.length).map(p => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${p.name}</b>: ₹${p.sell}, ${p.altMrps.map(x => '₹' + x).join(', ')}</span><button type="button" onclick="proBillMultiMrpItem(${p.id})" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Bill MRP</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">No alternate MRP batches added yet.</div>'}</div>`;
+          <div class="space-y-1.5">${prods.filter(p => p.altMrps && p.altMrps.length).map(p => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between items-center"><span><b>${p.name}</b>: ₹${p.sell}, ${p.altMrps.map(x => '₹' + x).join(', ')}</span><button type="button" onclick="proBillMultiMrpItem(${vbkArg(p.id)})" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Bill MRP</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">No alternate MRP batches added yet.</div>'}</div>`;
             }
         }
     </script>
@@ -25749,7 +25781,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           </div>
           ${sub === 'notes' ? `
             <button type="button" onclick="openSecretFullNote(null)" class="w-full py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+ New Full-Screen Secret Note</button>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto">${notes.map(n => `<div onclick="openSecretFullNote(${n.id})" class="p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer"><div class="font-bold text-amber-200">${n.title} <span class="text-[9px] text-slate-400">${n.date}</span></div><div class="text-[11px] text-slate-300 truncate">${n.body}</div></div>`).join('') || '<div class="text-slate-400 text-center py-3">No private notes yet.</div>'}</div>
+            <div class="space-y-1.5 max-h-44 overflow-y-auto">${notes.map(n => `<div onclick="openSecretFullNote(${vbkArg(n.id)})" class="p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer"><div class="font-bold text-amber-200">${n.title} <span class="text-[9px] text-slate-400">${n.date}</span></div><div class="text-[11px] text-slate-300 truncate">${n.body}</div></div>`).join('') || '<div class="text-slate-400 text-center py-3">No private notes yet.</div>'}</div>
           ` : sub === 'docs' ? `
             <label class="block w-full py-2.5 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black text-xs text-center cursor-pointer">+ Upload Private Bill / Document<input type="file" accept="image/*,.pdf" onchange="uploadSecretVaultDoc(event)" class="hidden" /></label>
             <div class="space-y-1.5 max-h-44 overflow-y-auto">${docs.map(d => `<div class="p-2 rounded-xl bg-white/5 flex justify-between items-center text-[11px]"><span class="truncate">${d.name} (${d.date})</span><a href="${d.data}" download="${d.name}" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">Open</a></div>`).join('') || '<div class="text-slate-400 text-center py-3">No documents stored.</div>'}</div>
@@ -25940,7 +25972,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           </div>
           <div class="space-y-1.5">
             <div class="text-[11px] font-extrabold text-amber-200">📦 Incoming Online Orders (${currentUser.onlineShopOrders.length})</div>
-            ${currentUser.onlineShopOrders.map(o => `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center gap-2"><div><b>${o.name}</b> • 📞 ${o.phone}<div class="text-[10px] text-slate-300">${o.items} • 📍 ${o.addr || '-'}</div></div><button type="button" onclick="const x=currentUser.onlineShopOrders.find(k=>k.id===${o.id});if(x)x.status=x.status==='New Order'?'Out for Delivery':'Delivered ✓';saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">${o.status}</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">No online orders received yet.</div>'}
+            ${currentUser.onlineShopOrders.map(o => `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center gap-2"><div><b>${o.name}</b> • 📞 ${o.phone}<div class="text-[10px] text-slate-300">${o.items} • 📍 ${o.addr || '-'}</div></div><button type="button" onclick="const x=currentUser.onlineShopOrders.find(k=>k.id===${vbkArg(o.id)});if(x)x.status=x.status==='New Order'?'Out for Delivery':'Delivered ✓';saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">${o.status}</button></div>`).join('') || '<div class="text-slate-400 text-center py-3">No online orders received yet.</div>'}
           </div>`;
                 return;
             }
@@ -26131,7 +26163,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           </div>
           <div class="flex gap-1 shrink-0">
             <button type="button" onclick="openTransactionModal('${s.postId}','${s.src}');closeB2bScheduleModal();" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Order Now</button>
-            <button type="button" onclick="currentUser.scheduledB2BOrders=currentUser.scheduledB2BOrders.filter(x=>x.id!==${s.id});saveUser();renderB2bScheduledList();" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[10px]">✕</button>
+            <button type="button" onclick="currentUser.scheduledB2BOrders=currentUser.scheduledB2BOrders.filter(x=>x.id!==${vbkArg(s.id)});saveUser();renderB2bScheduledList();" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[10px]">✕</button>
           </div>
         </div>`).join('') : '<div class="text-center text-slate-400 py-6">No scheduled B2B orders yet. Tap above to pick from B2B Market!</div>';
         }
@@ -26292,7 +26324,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="text-emerald-300 font-black">${p.soldQty} sold (₹${p.soldRev})</span>
-                  <button type="button" onclick="pinItemToFast20(${p.id})" class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 font-bold text-[9.5px]">📌 Fast-20</button>
+                  <button type="button" onclick="pinItemToFast20(${vbkArg(p.id)})" class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 font-bold text-[9.5px]">📌 Fast-20</button>
                 </div>
               </div>
               <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300" style="width:${pct}%"></div></div>
@@ -26343,7 +26375,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             box.innerHTML = final20.map(p => {
                 const sQty = soldMap[p.id] || 0;
                 return `
-          <button type="button" onclick="addToCart(${p.id}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="vbk-fast-pad-chip p-2 flex flex-col items-center text-center gap-1 shrink-0 active:scale-95 transition relative">
+          <button type="button" onclick="addToCart(${vbkArg(p.id)}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="vbk-fast-pad-chip p-2 flex flex-col items-center text-center gap-1 shrink-0 active:scale-95 transition relative">
             ${sQty > 0 ? `<span class="absolute top-1 right-1 px-1 rounded bg-emerald-500/90 text-[#03110c] font-black text-[8.5px]">🔥${sQty}</span>` : ''}
             <img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-lg object-cover border border-white/10" />
             <div class="text-[10px] font-bold truncate w-full">${p.name}</div>
@@ -26396,7 +26428,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               ${items.map(f => `
-                <div onclick="openProSuiteTool('${f.id}')" class="vbk-pro-card p-3.5 cursor-pointer flex items-center justify-between gap-2.5">
+                <div onclick="openProSuiteTool('${vbkArg(f.id)}')" class="vbk-pro-card p-3.5 cursor-pointer flex items-center justify-between gap-2.5">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-xl shrink-0">${f.icon}</span>
                     <div class="min-w-0">
@@ -26404,7 +26436,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                       <div class="text-[10.5px] text-slate-400 mt-0.5 truncate">${f.short}</div>
                     </div>
                   </div>
-                  <button type="button" onclick="event.stopPropagation(); openFeatureInfo('${f.id}')" class="vbk-info-btn" title="Tanglish / தமிழ் / English Info">i</button>
+                  <button type="button" onclick="event.stopPropagation(); openFeatureInfo('${vbkArg(f.id)}')" class="vbk-info-btn" title="Tanglish / தமிழ் / English Info">i</button>
                 </div>`).join('')}
             </div>
           </div>`;
@@ -26434,7 +26466,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
               ${prods.map(p => {
                     const on = currentUser.onlineShopItemIds.includes(p.id);
-                    return `<button type="button" onclick="const a=currentUser.onlineShopItemIds||[];const i=a.indexOf(${p.id});if(i>=0)a.splice(i,1);else a.push(${p.id});currentUser.onlineShopItemIds=a;saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1 rounded-xl border text-[10.5px] font-bold ${on ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/10 text-slate-400'}">${on ? '✓ ' : '+ '}${p.name} (₹${p.sell})</button>`;
+                    return `<button type="button" onclick="const a=currentUser.onlineShopItemIds||[];const i=a.indexOf(${vbkArg(p.id)});if(i>=0)a.splice(i,1);else a.push(${vbkArg(p.id)});currentUser.onlineShopItemIds=a;saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1 rounded-xl border text-[10.5px] font-bold ${on ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/10 text-slate-400'}">${on ? '✓ ' : '+ '}${p.name} (₹${p.sell})</button>`;
                 }).join('') || '<span class="text-slate-400 text-[11px]">Add stock items first under Advance → Stock Update.</span>'}
             </div>
           </div>
@@ -26468,7 +26500,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                   <div class="text-[10.5px] text-emerald-200 mt-0.5">${o.items || '-'}</div>
                   <div class="text-[10px] text-slate-400">📍 ${o.addr || '-'} • ${o.time || ''}</div>
                 </div>
-                <button type="button" onclick="const x=currentUser.onlineShopOrders.find(k=>k.id===${o.id});if(x)x.status=x.status==='New Order'?'Out for Delivery':x.status==='Out for Delivery'?'Delivered ✓':'New Order';saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">${o.status}</button>
+                <button type="button" onclick="const x=currentUser.onlineShopOrders.find(k=>k.id===${vbkArg(o.id)});if(x)x.status=x.status==='New Order'?'Out for Delivery':x.status==='Out for Delivery'?'Delivered ✓':'New Order';saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">${o.status}</button>
               </div>`).join('') || '<div class="text-slate-400 text-center py-4">No online link orders yet.</div>'}
           </div>`;
                 return;
@@ -26649,7 +26681,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           </div>
           ${sub === 'notes' ? `
             <button type="button" onclick="openSecretFullNote(null)" class="w-full py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+ New Full-Screen Secret Note</button>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto">${notes.map(n => `<div onclick="openSecretFullNote(${n.id})" class="p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer"><div class="font-bold text-amber-200">${n.title} <span class="text-[9px] text-slate-400">${n.date}</span></div><div class="text-[11px] text-slate-300 truncate">${n.body}</div></div>`).join('') || '<div class="text-slate-400 text-center py-3">No private notes yet.</div>'}</div>
+            <div class="space-y-1.5 max-h-44 overflow-y-auto">${notes.map(n => `<div onclick="openSecretFullNote(${vbkArg(n.id)})" class="p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer"><div class="font-bold text-amber-200">${n.title} <span class="text-[9px] text-slate-400">${n.date}</span></div><div class="text-[11px] text-slate-300 truncate">${n.body}</div></div>`).join('') || '<div class="text-slate-400 text-center py-3">No private notes yet.</div>'}</div>
           ` : sub === 'docs' ? `
             <label class="block w-full py-2.5 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black text-xs text-center cursor-pointer">+ Upload Private Bill / Document<input type="file" accept="image/*,.pdf" onchange="uploadSecretVaultDoc(event)" class="hidden" /></label>
             <div class="space-y-1.5 max-h-44 overflow-y-auto">${docs.map(d => `<div class="p-2 rounded-xl bg-white/5 flex justify-between items-center text-[11px]"><span class="truncate">${d.name} (${d.date})</span><a href="${d.data}" download="${d.name}" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">Open</a></div>`).join('') || '<div class="text-slate-400 text-center py-3">No documents stored.</div>'}</div>
@@ -27128,8 +27160,8 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     </div>
                   </div>
                   ${isConn
-                            ? `<button type="button" onclick="disconnectHardwareDevice('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/35 text-rose-200 font-black text-[10px] shrink-0">Disconnect</button>`
-                            : `<button type="button" onclick="requestConnectHardware('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">Connect</button>`
+                            ? `<button type="button" onclick="disconnectHardwareDevice('${vbkArg(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/35 text-rose-200 font-black text-[10px] shrink-0">Disconnect</button>`
+                            : `<button type="button" onclick="requestConnectHardware('${vbkArg(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">Connect</button>`
                         }
                 </div>`;
                 }).join('')}
@@ -27300,7 +27332,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             const active = (window.currentUser && currentUser.logoColorTheme) || localStorage.getItem('vbk_logo_theme') || 'royal_gold';
             g.innerHTML = VBK_LOGO_THEMES.map(t => {
                 const isOn = t.id === active;
-                return `<button type="button" onclick="applyVsmartLogoTheme('${t.id}')" class="p-1.5 rounded-xl border ${isOn ? 'border-amber-500 ring-2 ring-amber-400 bg-slate-900 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'} flex flex-col items-center gap-1 transition active:scale-95">
+                return `<button type="button" onclick="applyVsmartLogoTheme('${vbkArg(t.id)}')" class="p-1.5 rounded-xl border ${isOn ? 'border-amber-500 ring-2 ring-amber-400 bg-slate-900 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'} flex flex-col items-center gap-1 transition active:scale-95">
                     <span class="w-7 h-7 rounded-lg shadow-inner border border-black/15" style="background:linear-gradient(135deg,${t.c1},${t.c2},${t.c3});"></span>
                     <span class="text-[8.5px] font-black leading-tight truncate w-full text-center">${t.name}</span>
                 </button>`;
@@ -27603,7 +27635,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                         ${!isConn ? `<div class="text-[9.5px] text-slate-400">${reqTxt}</div>` : ''}
                       </div>
                     </div>
-                    ${isConn ? `<button type="button" onclick="disconnectHardwareDevice('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/35 text-rose-200 font-black text-[10px] shrink-0">${T.disconnect}</button>` : ''}
+                    ${isConn ? `<button type="button" onclick="disconnectHardwareDevice('${vbkArg(d.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/35 text-rose-200 font-black text-[10px] shrink-0">${T.disconnect}</button>` : ''}
                   </div>
                     ${!isConn ? `
                     <div class="grid grid-cols-2 gap-1.5 text-[10px] font-black">
@@ -27615,13 +27647,13 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                                <button type="button" onclick="triggerRealWireInputCheck('ext_mic')" class="py-1.5 px-2 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200">🎙️ ${T.detectMic}</button>`
                             : `<div class="col-span-2 grid grid-cols-3 gap-1">
                                  <button type="button" onclick="openDeviceBluetoothSettings()" class="py-1.5 px-1.5 rounded-lg bg-slate-700/70 hover:bg-slate-600/80 border border-white/20 text-white">⚙️ BT Settings</button>
-                                 <button type="button" onclick="triggerRealBluetoothPair('${d.id}')" class="py-1.5 px-1.5 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200">📡 ${T.btPair}</button>
-                                 <button type="button" onclick="triggerRealWireInputCheck('${d.id}')" class="py-1.5 px-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200">🔌 ${T.usbCheck}</button>
+                                 <button type="button" onclick="triggerRealBluetoothPair('${vbkArg(d.id)}')" class="py-1.5 px-1.5 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200">📡 ${T.btPair}</button>
+                                 <button type="button" onclick="triggerRealWireInputCheck('${vbkArg(d.id)}')" class="py-1.5 px-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200">🔌 ${T.usbCheck}</button>
                                </div>`)}
                     </div>
                   ` : (Array.isArray(info?.availableDevices) && info.availableDevices.length > 1 ? `
                     <div class="flex flex-wrap gap-1 pt-1">
-                      ${info.availableDevices.map(av => `<button type="button" onclick="connectRealMediaPeripheral('${d.id}', '${d.id === 'ext_camera' ? 'videoinput' : 'audioinput'}', '${admEscHtml(av.deviceId)}')" class="px-2 py-0.5 rounded-lg text-[9.5px] font-bold border ${av.deviceId === info.deviceId ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">${admEscHtml(av.label)}</button>`).join('')}
+                      ${info.availableDevices.map(av => `<button type="button" onclick="connectRealMediaPeripheral('${vbkArg(d.id)}', '${d.id === 'ext_camera' ? 'videoinput' : 'audioinput'}', '${admEscHtml(av.deviceId)}')" class="px-2 py-0.5 rounded-lg text-[9.5px] font-bold border ${av.deviceId === info.deviceId ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">${admEscHtml(av.label)}</button>`).join('')}
                     </div>
                   ` : '')}
                   ${guideTxt ? `<details class="pt-1 border-t border-white/5"><summary class="cursor-pointer text-[9.5px] font-bold text-cyan-300">📖 How to connect (Mobile &amp; Laptop)</summary><div class="text-[10px] text-slate-300 leading-relaxed pt-1">${guideTxt}</div></details>` : ''}
@@ -33740,7 +33772,7 @@ Instructions:
                     }
                     if (listBox && candidates.length) {
                         listBox.innerHTML = candidates.map(p => `
-            <button type="button" onclick="v56QuickPickPhotoProduct(${p.id})" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
+            <button type="button" onclick="v56QuickPickPhotoProduct(${vbkArg(p.id)})" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : ''}" class="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0" />
                 <div class="min-w-0">
@@ -34883,7 +34915,7 @@ Instructions:
                     }
                     if (listBox) {
                         listBox.innerHTML = photoProds.slice(0, 8).map(p => `
-            <button type="button" onclick="v56QuickPickPhotoProduct(${p.id})" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
+            <button type="button" onclick="v56QuickPickPhotoProduct(${vbkArg(p.id)})" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0" />
                 <div class="min-w-0">
@@ -34987,7 +35019,7 @@ Instructions:
                     const isPinned = pinnedIds.includes(p.id);
                     const imgSrc = typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : '';
                     return `
-          <button type="button" onclick="addToCart(${p.id}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();"
+          <button type="button" onclick="addToCart(${vbkArg(p.id)}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();"
             class="relative p-2 rounded-2xl bg-gradient-to-b from-[#161e35] to-[#0b101e] border ${isPinned ? 'border-amber-300/50' : 'border-white/10'} hover:border-emerald-400/60 flex flex-col items-center text-center gap-1 shadow active:scale-95 transition">
             ${isPinned ? '<span class="absolute top-1.5 right-1.5 text-[9px]">📌</span>' : ''}
             <img src="${imgSrc}" alt="" class="w-11 h-11 rounded-xl object-cover border border-white/15 bg-black/30" />
@@ -35047,7 +35079,7 @@ Instructions:
                     const isPinned = pinned.includes(p.id);
                     const imgSrc = typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : '';
                     return `
-          <button type="button" onclick="togglePinProductTop30(${p.id})"
+          <button type="button" onclick="togglePinProductTop30(${vbkArg(p.id)})"
             class="w-full p-2.5 rounded-2xl border flex items-center justify-between gap-2.5 text-left transition ${isPinned ? 'bg-amber-400/15 border-amber-300/60' : 'bg-white/[0.04] border-white/10'}">
             <div class="flex items-center gap-2.5 min-w-0">
               <img src="${imgSrc}" alt="" class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0" />
@@ -36213,7 +36245,7 @@ Instructions:
                     }
                     if (listBox) {
                         listBox.innerHTML = showList.map(p => `
-            <button type="button" onclick="addToCart(${p.id}, 1); closePhotoBillingModal(); setAppMode('simple'); setSimpleTab('billing'); document.getElementById('billCartHeading')?.scrollIntoView({behavior:'auto',block:'center'});" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
+            <button type="button" onclick="addToCart(${vbkArg(p.id)}, 1); closePhotoBillingModal(); setAppMode('simple'); setSimpleTab('billing'); document.getElementById('billCartHeading')?.scrollIntoView({behavior:'auto',block:'center'});" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : ''}" class="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0" />
                 <div class="min-w-0">
@@ -37591,7 +37623,7 @@ Instructions:
             <div class="text-[10px] text-emerald-300 font-bold">₹${p.sell} ${p.barcode ? '• ' + p.barcode : ''}</div>
             <label class="block w-full py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black text-center cursor-pointer">
               📷 Save Front Photo
-              <input type="file" accept="image/*" capture="environment" onchange="uploadProductImageForExisting(${p.id}, event); setTimeout(renderPicturesVaultV72, 350);" class="hidden" />
+              <input type="file" accept="image/*" capture="environment" onchange="uploadProductImageForExisting(${vbkArg(p.id)}, event); setTimeout(renderPicturesVaultV72, 350);" class="hidden" />
             </label>
           </div>`;
                 }).join('') : `<div class="col-span-full py-8 text-center text-slate-400">No products in stock yet.</div>`;
@@ -51398,13 +51430,13 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     grid.innerHTML = pinned.map((id, i) => {
                         const s = ALL_SHORTCUTS.find(x => x.id === id);
                         if (!s) return '';
-                        return `<button type="button" style="animation-delay:${Math.min(i * 32, 320)}ms" onclick="triggerVbkRopeShortcut('${s.id}')" class="vbk-rope-tile ${s.id === 'logout' ? 'border-rose-400/45 text-rose-200' : (s.id === 'show_qr' ? 'border-emerald-400/50 text-emerald-200' : '')}"><span class="text-xl">${s.icon}</span><span class="truncate w-full">${s.label}</span></button>`;
+                        return `<button type="button" style="animation-delay:${Math.min(i * 32, 320)}ms" onclick="triggerVbkRopeShortcut('${vbkArg(s.id)}')" class="vbk-rope-tile ${s.id === 'logout' ? 'border-rose-400/45 text-rose-200' : (s.id === 'show_qr' ? 'border-emerald-400/50 text-emerald-200' : '')}"><span class="text-xl">${s.icon}</span><span class="truncate w-full">${s.label}</span></button>`;
                     }).join('');
                 }
                 if (picker) {
                     picker.innerHTML = ALL_SHORTCUTS.map(s => {
                         const on = pinned.includes(s.id);
-                        return `<button type="button" onclick="toggleVbkShortcutPin('${s.id}')" class="px-2.5 py-2 rounded-xl border font-bold text-left flex items-center justify-between gap-1 ${on ? 'bg-amber-300/20 border-amber-300/60 text-amber-100' : 'bg-white/[0.04] border-white/15 text-slate-300'}"><span class="truncate">${s.icon} ${s.label}</span><span>${on ? '✓' : '＋'}</span></button>`;
+                        return `<button type="button" onclick="toggleVbkShortcutPin('${vbkArg(s.id)}')" class="px-2.5 py-2 rounded-xl border font-bold text-left flex items-center justify-between gap-1 ${on ? 'bg-amber-300/20 border-amber-300/60 text-amber-100' : 'bg-white/[0.04] border-white/15 text-slate-300'}"><span class="truncate">${s.icon} ${s.label}</span><span>${on ? '✓' : '＋'}</span></button>`;
                     }).join('');
                 }
             }
@@ -52146,7 +52178,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const strip = document.getElementById('vsmartOpsTabStrip');
                 const body = document.getElementById('vsmartOpsBody');
                 if (!strip || !body || !window.currentUser) return;
-                strip.innerHTML = OPS_TABS.map(t => `<button type="button" data-ops-tab="${t.id}" onclick="openVsmartOpsSuite('${t.id}')" class="w-full px-2 py-2 rounded-xl text-center leading-tight transition ${t.id === activeOpsTab ? 'bg-amber-300 text-slate-950 shadow font-black' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">${t.label}</button>`).join('');
+                strip.innerHTML = OPS_TABS.map(t => `<button type="button" data-ops-tab="${t.id}" onclick="openVsmartOpsSuite('${vbkArg(t.id)}')" class="w-full px-2 py-2 rounded-xl text-center leading-tight transition ${t.id === activeOpsTab ? 'bg-amber-300 text-slate-950 shadow font-black' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">${t.label}</button>`).join('');
                 const fn = TAB_RENDERERS[activeOpsTab];
                 body.innerHTML = fn ? fn() : '';
             };
@@ -58534,7 +58566,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   #v9FxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 
   #v9Constellation {
-    position: absolute; width: min(980px, 96vw); height: min(600px, 84vh);
+    position: absolute; inset: 0; width: 100%; height: 100%;
     z-index: 4; pointer-events: none; opacity: 0;
     animation: v9iConstSeq 2.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
@@ -58576,17 +58608,17 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   #v9Intro .v9i-cwhite .v9i-ctitle { color: #0f172a; }
   #v9Intro .v9i-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
 
-  #v9Intro .vc-bill  { --tx:-315px; --ty:-140px; --rx:6deg;  --ry:16deg;  --rz:-4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.34s forwards; }
-  #v9Intro .vc-anal  { --tx: 315px; --ty:-136px; --rx:6deg;  --ry:-16deg; --rz: 4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.40s forwards; }
-  #v9Intro .vc-sales { --tx:   0px; --ty:-214px; --rx:10deg; --ry:0deg;   --rz: 0deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.46s forwards; }
-  #v9Intro .vc-sop   { --tx:-292px; --ty: 116px; --rx:-5deg; --ry:14deg;  --rz: 3deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.52s forwards; }
+  #v9Intro .vc-bill  { --tx:-310px; --ty:-150px; --rx:6deg;  --ry:16deg;  --rz:-4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.34s forwards; }
+  #v9Intro .vc-anal  { --tx: 310px; --ty:-150px; --rx:6deg;  --ry:-16deg; --rz: 4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.40s forwards; }
+  #v9Intro .vc-sales { --tx:-310px; --ty: 130px; --rx:10deg; --ry:0deg;   --rz: 0deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.46s forwards; }
+  #v9Intro .vc-sop   { --tx: 310px; --ty: 130px; --rx:-5deg; --ry:14deg;  --rz: 3deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.52s forwards; }
   #v9Intro .vc-imp   { --tx: 292px; --ty: 116px; --rx:-5deg; --ry:-14deg; --rz:-3deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.58s forwards; }
   @media (max-width: 740px) {
     #v9Intro .v9i-card { width: 126px; padding: 10px 11px; border-radius: 14px; }
     #v9Intro .vc-bill  { --tx:-112px; --ty:-160px; --rx:4deg; --ry:10deg; --rz:-3deg; }
     #v9Intro .vc-anal  { --tx: 112px; --ty:-160px; --rx:4deg; --ry:-10deg; --rz:3deg; }
-    #v9Intro .vc-sales { --tx:   0px; --ty:-242px; --rx:6deg; --ry:0deg; --rz:0deg; }
-    #v9Intro .vc-sop   { --tx:-112px; --ty: 162px; --rx:-4deg; --ry:10deg; --rz:2deg; }
+    #v9Intro .vc-sales { --tx:-112px; --ty: 162px; --rx:6deg; --ry:0deg; --rz:0deg; }
+    #v9Intro .vc-sop   { --tx: 112px; --ty: 162px; --rx:-4deg; --ry:10deg; --rz:2deg; }
     #v9Intro .vc-imp   { --tx: 112px; --ty: 162px; --rx:-4deg; --ry:-10deg; --rz:-2deg; }
   }
   @keyframes v9iOrbit {
@@ -58877,7 +58909,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   // 2. Mount user's exact 3.0s Dark+White+Gold Intro -> Smooth Reveal into Login!
   function runV9Intro() {
     try {
-      if (window.VSMART_INTRO_DONE || localStorage.getItem('vbk_active_id_v9')) {
+      if (window.VSMART_INTRO_DONE || sessionStorage.getItem('vbk_intro_seen')) {
         window.VSMART_INTRO_DONE = true;
         return;
       }
@@ -58888,6 +58920,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       decorateLogin();
       return;
     }
+    try { sessionStorage.setItem('vbk_intro_seen', '1'); } catch (_) {}
     var ov = document.createElement('div');
     ov.id = 'v9Intro';
     ov.innerHTML =
@@ -58897,44 +58930,41 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       '<div class="v9i-rib-top"></div>' +
       '<div class="v9i-rib-bot"></div>' +
       '<canvas id="v9FxCanvas"></canvas>' +
-      '<svg id="v9Constellation" viewBox="0 0 980 600" fill="none" aria-hidden="true">' +
-        '<defs>' +
-          '<linearGradient id="v9lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
-          '<linearGradient id="v9lg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
-          '<linearGradient id="v9lg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
-          '<linearGradient id="v9lg4" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
-          '<linearGradient id="v9lg5" x1="1" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
-        '</defs>' +
-        '<path id="v9p1" class="v9i-cpath" d="M490 288 Q320 265 175 148" stroke="url(#v9lg1)" stroke-width="1.8"/>' +
-        '<path id="v9p2" class="v9i-cpath" d="M490 288 Q660 265 805 152" stroke="url(#v9lg2)" stroke-width="1.8"/>' +
-        '<path id="v9p3" class="v9i-cpath" d="M490 288 L490 74" stroke="url(#v9lg3)" stroke-width="1.8"/>' +
-        '<path id="v9p4" class="v9i-cpath" d="M490 288 Q340 360 198 404" stroke="url(#v9lg4)" stroke-width="1.8"/>' +
-        '<path id="v9p5" class="v9i-cpath" d="M490 288 Q640 360 782 404" stroke="url(#v9lg5)" stroke-width="1.8"/>' +
-        '<circle r="4" fill="#ffd166"><animateMotion dur="0.9s" begin="0.55s" repeatCount="2"><mpath href="#v9p1"/></animateMotion></circle>' +
-        '<circle r="4" fill="#38bdf8"><animateMotion dur="0.9s" begin="0.60s" repeatCount="2"><mpath href="#v9p2"/></animateMotion></circle>' +
-        '<circle r="4" fill="#34d399"><animateMotion dur="0.85s" begin="0.65s" repeatCount="2"><mpath href="#v9p3"/></animateMotion></circle>' +
-        '<circle r="4" fill="#a78bfa"><animateMotion dur="0.9s" begin="0.70s" repeatCount="2"><mpath href="#v9p4"/></animateMotion></circle>' +
-        '<circle r="4" fill="#fbbf24"><animateMotion dur="0.9s" begin="0.75s" repeatCount="2"><mpath href="#v9p5"/></animateMotion></circle>' +
-      '</svg>' +
+      '<svg id="v9Constellation" fill="none" aria-hidden="true"></svg>' +
       '<div class="v9i-orbit">' +
         '<div class="v9i-card vc-bill v9i-cwhite"><div class="v9i-chead"><span class="v9i-ctitle">Billing</span><span class="v9i-dot" style="background:#f59e0b;color:#f59e0b"></span></div><div class="v9i-brow"><div class="v9i-bbar"><i style="max-width:95%"></i></div></div><div class="v9i-brow"><div class="v9i-bbar"><i style="max-width:74%"></i></div></div><div class="v9i-brow"><div class="v9i-bbar"><i style="max-width:58%"></i></div></div><div class="v9i-bok">✓ VERIFIED</div></div>' +
         '<div class="v9i-card vc-anal"><div class="v9i-chead"><span class="v9i-ctitle">Analysis</span><span class="v9i-dot" style="background:#38bdf8;color:#38bdf8"></span></div><div class="v9i-abars"><i></i><i></i><i></i><i></i><i></i></div></div>' +
         '<div class="v9i-card vc-sales v9i-cwhite"><div class="v9i-chead"><span class="v9i-ctitle">Sales</span><span class="v9i-dot" style="background:#10b981;color:#10b981"></span></div><div class="v9i-sval" id="v9SalesKpi">+0%</div><svg viewBox="0 0 120 28" width="100%" height="24" fill="none"><path class="v9i-sline" d="M2 24 L26 19 L52 21 L82 10 L116 3" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
         '<div class="v9i-card vc-sop v9i-cwhite"><div class="v9i-chead"><span class="v9i-ctitle">SOP</span><span class="v9i-dot" style="background:#7c3aed;color:#7c3aed"></span></div><div class="v9i-sop"><span class="v9i-chk">✓</span>Plan</div><div class="v9i-sop"><span class="v9i-chk">✓</span>Track</div><div class="v9i-sop"><span class="v9i-chk">✓</span>Execute</div></div>' +
-        '<div class="v9i-card vc-imp"><div class="v9i-chead"><span class="v9i-ctitle">Improvement</span><span class="v9i-dot" style="background:#fbbf24;color:#fbbf24"></span></div><div class="v9i-imp"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.18)" stroke-width="4" fill="none"/><circle class="v9i-iring" cx="22" cy="22" r="18" stroke="#fbbf24" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(-90 22 22)"/></svg><div><div style="font-size:15px;font-weight:900;color:#fde68a">▲ 98%</div><div style="font-size:9px;color:rgba(255,255,255,0.68);letter-spacing:0.08em">GROWTH</div></div></div></div>' +
-      '</div>' +
+        '</div>' +
       '<div class="v9i-hub">' +
         '<div class="v9i-ring v9i-r1"></div><div class="v9i-ring v9i-r2"></div>' +
         '<div class="v9i-emb"><svg width="56" height="56" viewBox="0 0 54 54" fill="none"><path class="v9i-estroke" d="M11 20 L27 9 L43 20" stroke="#ffd166" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path class="v9i-estroke" d="M16 25 L27 44 L38 25" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
         '<div class="v9i-title">VSMART STORE</div>' +
         '<div class="v9i-div"></div>' +
         '<div class="v9i-quote">Welcome to our Platform</div>' +
-        '<div class="v9i-chips"><span class="v9i-chip v9i-cd">Billing</span><span class="v9i-chip v9i-cl">Analysis</span><span class="v9i-chip v9i-cd">Sales</span><span class="v9i-chip v9i-cl">SOP</span><span class="v9i-chip v9i-cd">Improvement</span></div>' +
+        '<div class="v9i-chips"><span class="v9i-chip v9i-cd">Billing</span><span class="v9i-chip v9i-cl">Analysis</span><span class="v9i-chip v9i-cd">Sales</span><span class="v9i-chip v9i-cl">SOP</span></div>' +
       '</div>' +
       '<div class="v9i-prog"></div>';
 
     document.body.appendChild(ov);
     decorateLogin();
+
+    // 4 connectors: logo centre to each card
+    (function () {
+      var svg = document.getElementById('v9Constellation');
+      var logo = ov.querySelector('.v9i-emb').getBoundingClientRect();
+      var W = window.innerWidth, H = window.innerHeight, x = logo.left + logo.width / 2, y = logo.top + logo.height / 2, html = '';
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var colors = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
+      ov.querySelectorAll('.v9i-card').forEach(function (card, i) {
+        var cs = getComputedStyle(card), o = card.parentNode.getBoundingClientRect();
+        var ex = o.left + o.width / 2 + parseFloat(cs.getPropertyValue('--tx')), ey = o.top + o.height / 2 + parseFloat(cs.getPropertyValue('--ty'));
+        html += '<path id="v9p' + i + '" class="v9i-cpath" pathLength="420" d="M' + x + ' ' + y + ' C' + ((x + ex) / 2) + ' ' + y + ' ' + ((x + ex) / 2) + ' ' + ey + ' ' + ex + ' ' + ey + '" stroke="' + colors[i] + '" stroke-width="2.5"/>' +
+          '<circle r="5" fill="' + colors[i] + '"><animateMotion dur="0.9s" begin="0.55s" repeatCount="2"><mpath href="#v9p' + i + '"/></animateMotion></circle>';
+      });
+      svg.innerHTML = html;
+    })();
 
     // Particle canvas loop (stops automatically after intro exits!)
     var cvs = document.getElementById('v9FxCanvas');
@@ -58983,7 +59013,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.VSMART_INTRO_DONE = true;
-      ov.classList.add('v9i-exit'); try{var _a=document.getElementById('authScreen');if(_a&&!(window.currentUser&&window.currentUser.uniqueId))_a.classList.remove('hidden');}catch(e){}
+      ov.classList.add('v9i-exit'); try{var _a=document.getElementById('authScreen');if(_a&&!(window.currentUser&&window.currentUser.uniqueId)&&!localStorage.getItem('vbk_active_id_v9'))_a.classList.remove('hidden');}catch(e){}
       setTimeout(function () { ov.remove(); }, 580);
       window.dispatchEvent(new CustomEvent('vsmart-intro-complete', { detail: { duration: 3.0 } }));
     }
@@ -67938,6 +67968,7 @@ function scan(reason){
       var delta=num(p.stock)-(before?before.stock:0);
       baseProds[k]={sig:sig,stock:num(p.stock)};
       if(pulledProd[k]===sig)return; /* cloud-la irundhu vandhadhu thirumba push vendaam */
+      if(!(sess&&sess.token))return; /* owner: bulk sync handles stocks */
       var checkoutLinked=Date.now()-lastSaleAt<6000;
       enqueue({kind:'product',dedupe:'prod:'+k+':'+sig,product:cleanProd(p),delta_qty:delta,
         method:before?'stock_update':'stock_add',record:!checkoutLinked,
@@ -69274,6 +69305,7 @@ setInterval(kick,30000);
   function productToRowArray(p) {
     return HEADERS.map(function (h) {
       var prop = COL_TO_PROP[h];
+      if (h === 'Item Code') return p.itemCode || p.serialNo || '';
       if (h === 'Sale') return p.sell != null ? p.sell : (p.normalRate != null ? p.normalRate : '');
       if (h === 'Dealer Rate') return p.dealerRate != null ? p.dealerRate : (p.dealer_price || '');
       if (h === 'Wholesale Rate') return p.wholesaleRate != null ? p.wholesaleRate : (p.wholesale_price || '');
@@ -69681,20 +69713,28 @@ setInterval(kick,30000);
 
   // O(1) Duplicate-free matching: 1) Barcode -> 2) Item Code -> 3) Name + Unit
   function buildProdIndex(list) {
-    var byBarcode = new Map(), byCode = new Map(), byNameUnit = new Map();
-    function validId(v) { var x = nk(v); return (x.length >= 3 && !/^(y|n|yes|no|0+|na|none|null)$/.test(x)) ? x : ''; }
+    var byBarcode = new Map(), byCode = new Map(), byName = new Map();
+    function validId(v) { var x = nk(v); return (x.length >= 3 && !/^(y|n|yes|no|0+|na|none|null|general)$/.test(x)) ? x : ''; }
+    function word(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+    function unit(v) { var u = word(v).replace(/\./g, ''); return /^(pc|pcs|piece|pieces|nos|no|unit|units|pkt|packet|packets|pack)$/.test(u) ? 'pcs' : /^(kg|kgs)$/.test(u) ? 'kg' : u; }
+    function code(p) { return validId(p.itemCode || p.sku || p.serialNo); }
+    function differ(a, b) { return !!(a && b && a !== b); }
     function add(p) {
       var bc = validId(p.barcode); if (bc) byBarcode.set(bc, p);
-      var ic = validId(p.itemCode || p.sku); if (ic) byCode.set(ic, p);
-      var nm = nk(p.name) + '||' + nk(p.unit || 'pcs'); if (nk(p.name)) byNameUnit.set(nm, p);
+      var ic = code(p); if (ic) byCode.set(ic, p);
+      var nm = word(p.name); if (!nm) return;
+      var l = byName.get(nm) || []; if (l.indexOf(p) < 0) l.push(p); byName.set(nm, l);
     }
     list.forEach(add);
     return {
       find: function (obj) {
         var bc = validId(obj.barcode); if (bc && byBarcode.has(bc)) return byBarcode.get(bc);
-        var ic = validId(obj.itemCode); if (ic && byCode.has(ic)) return byCode.get(ic);
-        var nm = nk(obj.name) + '||' + nk(obj.unit || 'pcs'); if (nk(obj.name) && byNameUnit.has(nm)) return byNameUnit.get(nm);
-        return null;
+        var ic = code(obj), hit = ic && byCode.get(ic);
+        if (hit && !differ(bc, validId(hit.barcode))) return hit;
+        return (byName.get(word(obj.name)) || []).find(function (p) {
+          return !differ(bc, validId(p.barcode)) && !differ(ic, code(p)) && !differ(unit(obj.unit), unit(p.unit)) &&
+            !differ(word(obj.brand), word(p.brand)) && !differ(word(obj.grade), word(p.grade));
+        }) || null;
       },
       add: add
     };
@@ -69715,6 +69755,9 @@ setInterval(kick,30000);
 
     // Snapshot rows & immediately close Import Workspace so user is NEVER stuck inside Excel!
     var batchRows = wsState.rows.slice();
+    var modeEl = modal && modal.querySelector('#v119StockMode');
+    var stockMode = modeEl ? modeEl.value : 'replace';
+    var touched = new Set();
     var totalBatch = batchRows.length;
     var tenantId = String(u.uniqueId || '');
     wsState.busy = false;
@@ -69775,28 +69818,31 @@ setInterval(kick,30000);
           data[prop] = NUM_IDX[j] ? cleanNum(val).val : String(val).trim();
         });
         if (!data.name) { job.skipped++; continue; }
-        if (!data.unit) data.unit = 'pcs';
         if (data.sell != null) data.normalRate = data.sell;
         data.updatedAt = nowIso;
         data._ownerId = tenantId;
         data._tenantNs = 'shop_' + tenantId.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
 
-        var existing = idx.find(data);
+var existing = idx.find(data);
+        var sheetStk = data.stock != null ? Number(data.stock) : null;
         if (existing) {
           var prevStk = Number(existing.stock || 0);
-          var addStk = (data.stock != null && data.stock !== '') ? Number(data.stock || 0) : null;
+          if (!String(r.v[HEADERS.indexOf('Unit')] || '').trim()) delete data.unit;
           Object.assign(existing, data);
-          if (addStk !== null && prevStk > 0) existing.stock = prevStk + addStk;
+          if (sheetStk !== null) existing.stock = (stockMode === 'add' || touched.has(existing)) ? prevStk + sheetStk : sheetStk;
+          if (sheetStk !== null) touched.add(existing);
+          idx.add(existing);
           job.merged++;
           job.saved++;
         } else {
           var np = Object.assign({
-            id: 'imp-' + Date.now() + '-' + i,
+            id: Date.now() * 1000 + i,
             category: '', unit: 'pcs', stock: 0, buy: 0, sell: 0, normalRate: 0,
             _ownerId: tenantId, _tenantNs: data._tenantNs
           }, data);
           list.push(np);
           idx.add(np);
+          if (sheetStk !== null) touched.add(np);
           job.added++;
           job.saved++;
         }
@@ -69857,7 +69903,7 @@ setInterval(kick,30000);
           '<div style="min-width:0;flex:1"><div style="font-size:15px;font-weight:900;color:#fde68a">📥 Import Workspace (33 Columns)</div><div id="v119Status" style="font-size:11.5px;color:#94a3b8;font-weight:700">Add a .xlsx, .xls, or .csv file to start</div></div>' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
             '<span id="v119Counts" style="font-size:11.5px;font-weight:800;color:#cbd5e1">0 rows</span>' +
-            '<button type="button" class="v119-btn v119-btn-green" id="v119SaveBtn" style="padding:8px 14px;font-size:12.5px">✓ Import &amp; Save</button>' +
+            '<select id="v119StockMode" style="padding:8px;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;font-size:12px"><option value="replace">Stock: Sheet-la irukka count-a vai (correction / restore)</option><option value="add">Stock: Irukkaradhoda kootu (pudhu purchase)</option></select><button type="button" class="v119-btn v119-btn-green" id="v119SaveBtn" style="padding:8px 14px;font-size:12.5px">✓ Import &amp; Save</button>' +
             '<label for="v119FileInp" class="v119-btn v119-btn-gold" id="v153TopAddFileBtn" style="padding:8px 14px;font-size:12.5px;cursor:pointer">➕ Add File</label>' +
             '<button type="button" class="v119-btn v119-btn-dark" id="v119CloseBtn" style="padding:8px 12px;font-size:12.5px">✕ Close</button>' +
           '</div>' +
