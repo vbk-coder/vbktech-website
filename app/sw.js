@@ -1,16 +1,17 @@
-/* VSmart Store — Offline-First Service Worker (v119)
- * Upload alongside VSmart_Store_v119.html (as index.html) at https://vbktech.in/app/sw.js
- * - HTML navigation: Network-First with Offline Cache Fallback (opens offline!)
- * - Static CDN assets (e.g., SheetJS): Stale-While-Revalidate
- * - Supabase API calls: Network-Only (never serve stale cross-session DB responses)
+/* VSmart Store — 100% Offline-First Service Worker (v150)
+ * Upload alongside index.html & xlsx.full.min.js at https://vbktech.in/app/
+ * - Precaches app shell + local SheetJS so Excel (.xlsx/.xls) & CSV work 100% OFFLINE!
+ * - HTML navigation: Network-First with Offline Cache Fallback
+ * - Local xlsx.full.min.js: Cache-First (instant offline load)
+ * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v119-v1';
-const CORE_ASSETS = ['./', './index.html'];
+const CACHE_NAME = 'vsmart-store-v150-v1';
+const CORE_ASSETS = ['./', './index.html', './xlsx.full.min.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+      .then((cache) => Promise.all(CORE_ASSETS.map((u) => cache.add(u).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -28,6 +29,22 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = req.url || '';
   if (/supabase\.co|googleapis\.com|generativelanguage/i.test(url)) return;
+
+  // Local SheetJS: Cache-First for instant 100% offline Excel import/export
+  if (/xlsx\.full\.min\.js/i.test(url)) {
+    event.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match('./xlsx.full.min.js')))
+    );
+    return;
+  }
+
+  // App HTML: Network-First with Offline Cache Fallback
   if (req.mode === 'navigate' || /index\.html($|\?)/i.test(url)) {
     event.respondWith(
       fetch(req)
@@ -39,21 +56,6 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
-    );
-    return;
-  }
-  if (/cdn\.sheetjs\.com/i.test(url)) {
-    event.respondWith(
-      caches.match(req).then((hit) => {
-        const net = fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        }).catch(() => hit);
-        return hit || net;
-      })
     );
   }
 });
