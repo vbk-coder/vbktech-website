@@ -4992,7 +4992,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     <label class="block text-xs text-slate-300 mb-1">Password</label>
                     <span class="vbk-login-field-icon" aria-hidden="true">🔒</span>
                     <input id="loginPassInput"
-                        onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLoginSubmit(event); }"
+                        onkeydown="if(event.key==='Enter'&&!event.repeat){ event.preventDefault(); if(!window._isLoginSubmitting)handleLoginSubmit(event); }"
                         type="password" placeholder="Enter your Password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
                     <button type="button" class="vbk-login-eye" aria-label="Show or hide password" onclick="var i=document.getElementById('loginPassInput');i.type=(i.type==='password'?'text':'password');this.textContent=(i.type==='password'?'👁️':'🙈');i.focus();">👁️</button>
@@ -12527,32 +12527,84 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
         let _isLoginSubmitting = false;
 
-        function playVStoreWelcomeAndOpenMainApp(onDone) {
+        window.__v146Welcome = window.__v146Welcome || { playing: false, doneUid: '', t1: 0, t2: 0, safety: 0, shownAt: 0, count: 0 };
+        window.__v146HideWelcomeHard = function () {
+            const ws = window.__v146Welcome;
+            clearTimeout(ws.t1); clearTimeout(ws.t2); clearTimeout(ws.safety);
+            ws.t1 = 0; ws.t2 = 0; ws.safety = 0; ws.playing = false; ws.shownAt = 0;
             const ov = document.getElementById('vStoreWelcomeOverlay');
+            if (ov) {
+                ov.classList.add('hidden', 'vstore-welcome-exit', 'pointer-events-none');
+                ov.classList.remove('is-typing');
+                ov.style.display = 'none';
+                ov.style.opacity = '0';
+                ov.style.visibility = 'hidden';
+                ov.style.pointerEvents = 'none';
+                ov.style.zIndex = '-1';
+            }
+        };
+
+        function playVStoreWelcomeAndOpenMainApp(onDone) {
+            const ws = window.__v146Welcome;
+            const ov = document.getElementById('vStoreWelcomeOverlay');
+            const mainEl = document.getElementById('mainApp');
+            const curUid = (window.currentUser && window.currentUser.uniqueId) ? String(window.currentUser.uniqueId) : '';
+            const mainAlreadyOpen = !!(mainEl && !mainEl.classList.contains('hidden'));
+
             document.getElementById('loginOverlay')?.classList.add('hidden');
             document.getElementById('authScreen')?.classList.add('hidden');
-            if (!ov) {
-                openMainApp();
-                if (typeof onDone === 'function') onDone();
+
+            // One-shot guard: NEVER replay Welcome if already playing, already shown for this login, or mainApp is already open!
+            if (!ov || ws.playing || mainAlreadyOpen || (curUid && ws.doneUid === curUid)) {
+                if (!ws.playing) {
+                    window.__v146HideWelcomeHard();
+                    try { openMainApp(); } catch (e) { console.error('[v146 openMainApp]', e); }
+                    document.getElementById('authScreen')?.classList.add('hidden');
+                    if (mainEl && window.currentUser) mainEl.classList.remove('hidden');
+                    if (typeof onDone === 'function') { try { onDone(); } catch (_) {} }
+                }
                 return;
             }
+
+            const finishWelcome = () => {
+                if (curUid) ws.doneUid = curUid;
+                try {
+                    openMainApp();
+                } catch (e) {
+                    console.error('[v146 openMainApp error]', e);
+                    try { if (mainEl && window.currentUser) mainEl.classList.remove('hidden'); } catch (_) {}
+                } finally {
+                    document.getElementById('authScreen')?.classList.add('hidden');
+                    window.__v146HideWelcomeHard();
+                }
+                if (typeof onDone === 'function') { try { onDone(); } catch (_) {} }
+                if (!window._vbkAutoVoiceDone && /[?&]vbk_auto_voice=1\b/.test(location.search || '') && typeof window.openFullBillingAiV62 === 'function') {
+                    window._vbkAutoVoiceDone = true;
+                    setTimeout(() => { try { window.openFullBillingAiV62(); } catch (_) { } }, 250);
+                }
+            };
+
+            clearTimeout(ws.t1); clearTimeout(ws.t2); clearTimeout(ws.safety);
+            ws.playing = true;
+            ws.shownAt = Date.now();
+            ws.doneUid = curUid;
+            ws.count = (ws.count || 0) + 1;
+
+            ov.style.display = '';
+            ov.style.opacity = '';
+            ov.style.visibility = '';
+            ov.style.pointerEvents = '';
+            ov.style.zIndex = '';
             ov.classList.remove('hidden', 'vstore-welcome-exit', 'pointer-events-none', 'is-typing');
             void ov.offsetWidth;
             ov.classList.add('is-typing');
-            setTimeout(() => {
+
+            // Absolute failsafe: even if mobile tab throttles timers or openMainApp stalls, force-close Welcome!
+            ws.safety = setTimeout(finishWelcome, 2200);
+            ws.t1 = setTimeout(() => {
                 ov.classList.add('vstore-welcome-exit', 'pointer-events-none');
-                setTimeout(() => {
-                    openMainApp();
-                    document.getElementById('authScreen')?.classList.add('hidden');
-                    ov.classList.add('hidden');
-                    ov.classList.remove('vstore-welcome-exit', 'pointer-events-none', 'is-typing');
-                    if (typeof onDone === 'function') onDone();
-                    if (!window._vbkAutoVoiceDone && /[?&]vbk_auto_voice=1\b/.test(location.search || '') && typeof window.openFullBillingAiV62 === 'function') {
-                        window._vbkAutoVoiceDone = true;
-                        setTimeout(() => { try { window.openFullBillingAiV62(); } catch (_) { } }, 250);
-                    }
-                }, 220);
-            }, 1280);
+                ws.t2 = setTimeout(finishWelcome, 220);
+            }, 1250);
         }
 
         function openPortalAfterAuth(uid, pwd) {
@@ -13146,6 +13198,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         }
 
         function logoutToAuth() {
+            try { if (window.__v146Welcome) window.__v146Welcome.doneUid = ''; if (window.__v146HideWelcomeHard) window.__v146HideWelcomeHard(); } catch (_) {}
             stopTrialCountdownWatchdog();
             if (window.vbkSupabaseSync) {
                 if (typeof window.vbkSupabaseSync.clearLocalDeviceToken === 'function') {
@@ -68203,7 +68256,8 @@ window.__v143LoginLoopTest={wrap:wrap,keepInside:keepInside};
 
 
 <style id="v145-smooth-polish">
-  #authScreen, #mainApp, #vStoreWelcomeOverlay { transform: translateZ(0); backface-visibility: hidden; }
+  #authScreen, #mainApp { transform: translateZ(0); }
+  #vStoreWelcomeOverlay.hidden { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; z-index: -1 !important; }
   #proStockList .v76-stock-tile, #fsStocksGridList > * { contain: layout style; content-visibility: auto; contain-intrinsic-size: 0 118px; }
   .v119-dash, #advSec_io { contain: layout style; }
   #vStoreWelcomeOverlay.vstore-welcome-exit { opacity: 0 !important; transition: opacity .22s ease !important; pointer-events: none !important; }
@@ -70773,7 +70827,7 @@ function ensureScreen(){
  if(visible(welcome)){
   if(!welcomeSeenAt)welcomeSeenAt=Date.now();
   if(cur()&&Date.now()-welcomeSeenAt>2600){
-   welcome.classList.add('hidden');
+   if(window.__v146HideWelcomeHard)window.__v146HideWelcomeHard();else welcome.classList.add('hidden');
    try{if(typeof window.__v135OrigOpenMainApp==='function')window.__v135OrigOpenMainApp()}catch(e){}
    if(visible(main)){if(auth)hideOnce(auth);return}
   }
@@ -71461,5 +71515,45 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('load',tick);
 setInterval(function(){if(!document.hidden)tick()},4000);
 window.__v144StayTest={restore:restore,capture:capture,state:function(){return{loginAt:loginAt,enteredAt:enteredAt,manualOut:manualOut,snapUid:snapUid}}};
+})();
+</script>
+
+
+<script id="v146-welcome-watchdog">
+(function(){
+  'use strict';
+  if(window.__v146Watchdog)return;
+  window.__v146Watchdog=true;
+  var introStart=Date.now();
+  function check(){
+    var ov=document.getElementById('vStoreWelcomeOverlay');
+    var main=document.getElementById('mainApp');
+    var ws=window.__v146Welcome||{};
+    var mainVis=!!(main&&!main.classList.contains('hidden'));
+    // If user is already inside mainApp, Welcome overlay must NEVER be visible!
+    if(mainVis&&ov&&(!ov.classList.contains('hidden')||ov.style.display!=='none')){
+      if(window.__v146HideWelcomeHard)window.__v146HideWelcomeHard();
+      else{ov.classList.add('hidden');ov.style.display='none';ov.style.opacity='0';ov.style.pointerEvents='none';}
+    }
+    // If Welcome overlay stays visible > 2.6s for any reason, force close & show mainApp
+    if(ov&&!ov.classList.contains('hidden')&&ws.shownAt&&Date.now()-ws.shownAt>2600){
+      if(window.__v146HideWelcomeHard)window.__v146HideWelcomeHard();
+      if(window.currentUser&&main){main.classList.remove('hidden');document.getElementById('authScreen')?.classList.add('hidden');}
+    }
+    // If pre-login v9Intro lingers > 4.8s, remove it cleanly
+    var v9=document.getElementById('v9Intro');
+    if(v9&&Date.now()-introStart>4800){try{v9.remove()}catch(_){v9.style.display='none'}}
+  }
+  // Allow tapping stuck welcome overlay after 1.5s to dismiss immediately
+  document.addEventListener('click',function(ev){
+    var ov=ev.target&&ev.target.closest?ev.target.closest('#vStoreWelcomeOverlay'):null;
+    var ws=window.__v146Welcome||{};
+    if(ov&&ws.shownAt&&Date.now()-ws.shownAt>1500&&window.currentUser){
+      if(window.__v146HideWelcomeHard)window.__v146HideWelcomeHard();
+      document.getElementById('authScreen')?.classList.add('hidden');
+      document.getElementById('mainApp')?.classList.remove('hidden');
+    }
+  },true);
+  setInterval(check,800);
 })();
 </script>
