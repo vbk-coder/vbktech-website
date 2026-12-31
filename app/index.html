@@ -5063,6 +5063,15 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             </div>
 
             <!-- SIGN UP FORM -->
+            <style id="v166-request-btn-style">
+#btnSignupCreateAccount{position:relative;overflow:hidden;transition:all .45s cubic-bezier(.22,1,.36,1)}
+#btnSignupCreateAccount.v166-sending{background:linear-gradient(90deg,#f5d076,#fff4cc,#f5d076);background-size:200% 100%;animation:v166Shine 1s linear infinite;transform:scale(.985)}
+#btnSignupCreateAccount.v166-sent{background:linear-gradient(90deg,#10b981,#34d399,#10b981)!important;color:#022c22!important;transform:scale(1.02);box-shadow:0 14px 34px -8px rgba(52,211,153,.75)!important;animation:v166Pop .55s cubic-bezier(.22,1,.36,1)}
+@keyframes v166Shine{to{background-position:-200% 0}}
+@keyframes v166Pop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:scale(1.02)}}
+.v166-spin{display:inline-block;animation:v166Spin .8s linear infinite}
+@keyframes v166Spin{to{transform:rotate(360deg)}}
+</style>
             <div id="signupBox" class="hidden space-y-3 tab-slide-in">
                 <div id="signupDupError"
                     class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/50 text-rose-200 text-xs font-bold flex items-center gap-2">
@@ -5071,11 +5080,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 <div id="signupStep1" class="space-y-3">
                     <div>
                         <h2 class="text-lg font-extrabold">Sign Up</h2>
-                        <p class="text-xs text-slate-400">Name, Number, Email, State &amp; District fill pannunga.</p>
+                        <p class="text-xs text-slate-400">Enter your name, number, email, state and district.</p>
                     </div>
                     <div class="rounded-2xl border border-amber-300/50 bg-amber-300/10 px-3.5 py-3">
                         <div class="text-sm font-black text-amber-200">🙋 Request Approval</div>
-                        <p class="mt-1 text-[11px] leading-relaxed text-slate-200">Details fill panni <b class="text-white">Proceed</b> press pannunga. Apram Unique ID &amp; Password choose panni <b class="text-white">Request</b> anuppunga. Request Supabase vazhiya Admin (<b class="text-white">vbkcustomersupport16</b>) ku pogum. Approve pannina apram login panna mudiyum.</p>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-200">Fill in your details and press <b class="text-white">Proceed</b>. Then choose your Unique ID and Password and press <b class="text-white">Request Approval</b>. Your request will be sent to Admin for approval. You can sign in once approved.</p>
                     </div>
                     <div>
                         <label class="block text-[11px] text-slate-300 mb-1">NAME *</label>
@@ -5113,7 +5122,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 <div id="signupStep2" class="hidden space-y-3">
                     <div>
                         <h2 class="text-lg font-extrabold">Choose Your Unique ID</h2>
-                        <p class="text-xs text-slate-400">Unique ID &amp; Password conditions ellaam complete pannanum.</p>
+                        <p class="text-xs text-slate-400">Your Unique ID and Password must meet all the conditions below.</p>
                     </div>
                     <div>
                         <label class="block text-[11px] text-slate-300 mb-1">Your Unique ID *</label>
@@ -5166,13 +5175,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     </div>
                     <button type="button" id="btnSignupCreateAccount" onclick="completeSignupAccount()"
                         class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#d4af37] hover:brightness-110 text-slate-950 font-black text-base shadow-[0_12px_28px_-8px_rgba(245,208,118,0.55)] transition-all">
-                        🙋 Request
+                        🙋 Request Approval
                     </button>
                     <button type="button" onclick="backSignupStep1()"
                         class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-black text-xs transition-all hover:brightness-125">
                         ← Back
                     </button>
-                    <p class="text-center text-[11px] leading-relaxed text-slate-300">Agreement tick panni <b class="text-white">Request</b> press panna, approval request Supabase vazhiya Admin <b class="text-amber-200">vbkcustomersupport16</b> ku pogum.</p>
+                    <p class="text-center text-[11px] leading-relaxed text-slate-300">Tick the agreement and press <b class="text-white">Request Approval</b>. Your request will be sent to Admin for approval.</p>
                 </div>
             </div>
         </div>
@@ -8991,18 +9000,20 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const fresh = await window.vbkSupabaseSync.fetchFreshUserProfileBySession();
                     if (fresh && fresh.row) {
                         const rowStatus = String(fresh.row.status || 'pending').toLowerCase(); /* v164: status illana active-nu edukka kudathu */
+                        const bootRole = resolvePortalRole(fresh.row);
+                        const bootIsAdmin = bootRole === 'admin' || bootRole === 'wholesale_admin';
                         if (fresh.row.disabled || fresh.row.deactivated || rowStatus === 'disabled' || rowStatus === 'deactivated') {
                             if (typeof forceReverifyLogout === 'function') {
                                 await forceReverifyLogout('Your account has been disabled by Admin. Please contact VBK Customer Support.', 'disabled', fresh.row.unique_id || activeId || '');
                             }
                             return;
                         }
-                        if (rowStatus !== 'active') {
-                            /* v164: permission/approval illana boot-la app/portal ulla vida kudathu */
+                        if (rowStatus !== 'active' && !bootIsAdmin) {
+                            /* v166: reserved Admin ID-ku approval/reverification banner varakudathu; disabled mattum block */
                             if (typeof forceReverifyLogout === 'function') {
                                 await forceReverifyLogout(
                                     rowStatus === 'pending'
-                                        ? 'Your account is awaiting Admin Approval. Permission illana app ulla poga mudiyadhu.'
+                                        ? 'Your account is awaiting Admin Approval. You can sign in once approved.'
                                         : 'Re-verification Needed — Your session was ended or trial expired. Please contact Admin for approval.',
                                     rowStatus,
                                     fresh.row.unique_id || activeId || ''
@@ -10054,6 +10065,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         userPayload.trial_expires_at = null;
                         userPayload.session_version = 1;
                         userPayload.deactivated = false;
+                        userPayload.disabled = false;
+                        userPayload.vteam_access_mode = 'not_allow'; /* v166: not-null column */
                     } else if (opts.role) {
                         userPayload.role = opts.role;
                     }
@@ -10369,7 +10382,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 try {
                     const client = await getClient();
                     const authUser = await getAuthUser();
-                    if (!client || !authUser) return { ok: false, error: new Error('Supabase session illa') };
+                    if (!client || !authUser) return { ok: false, error: new Error('No active session') };
                     const { error } = await client
                         .from('vbk_notifications')
                         .insert({
@@ -12795,6 +12808,20 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const cloudRow = essRes && essRes.row ? essRes.row : null;
 
                 if (!cloudRow) {
+                    const typedRole = resolvePortalRole({ unique_id: uid });
+                    if (typedRole === 'admin' || typedRole === 'wholesale_admin') {
+                        /* v166: Admin password Supabase-la correct, row fetch fail-na reverification sollakudathu */
+                        hideAuthStatusBanner();
+                        currentUser = null;
+                        localStorage.removeItem(KEYS.activeId);
+                        localStorage.setItem('vbk_logged_in_user', uid);
+                        setActiveAdminSession({ adminId: uid, role: typedRole, displayName: 'VBK Admin', token: 'supabase-role-session' });
+                        document.getElementById('loginOverlay')?.classList.add('hidden');
+                        document.getElementById('authScreen')?.classList.add('hidden');
+                        document.getElementById('mainApp')?.classList.add('hidden');
+                        if (typedRole === 'admin') openCustomerAdminPortal(); else openOfficialPortal();
+                        return;
+                    }
                     await window.vbkSupabaseSync.signOut();
                     localStorage.removeItem(KEYS.activeId);
                     localStorage.removeItem('vbk_logged_in_user');
@@ -12834,6 +12861,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     document.getElementById('loginOverlay')?.classList.add('hidden');
                     document.getElementById('authScreen')?.classList.add('hidden');
                     document.getElementById('mainApp')?.classList.add('hidden');
+                    hideAuthStatusBanner();
                     openCustomerAdminPortal();
                     // Claim exclusive device session + open realtime in background for zero-lag transition
                     window.vbkSupabaseSync.claimDeviceSession(undefined, true).catch(() => { });
@@ -12892,7 +12920,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     currentUser = null;
                     document.getElementById('mainApp')?.classList.add('hidden');
                     document.getElementById('authScreen')?.classList.remove('hidden');
-                    const msg = 'Your account is awaiting Admin Approval. Permission illana app ulla poga mudiyadhu.';
+                    const msg = 'Your account is awaiting Admin Approval. You can sign in once approved.';
                         showAuthStatusBanner('pending', '⏳ Approval Pending', msg);
                         return alert(msg);
                     }
@@ -13041,11 +13069,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const email = (document.getElementById('suGmail').value || '').trim();
             const stateVal = (document.getElementById('suState') ? document.getElementById('suState').value : '').trim();
             const distVal = (document.getElementById('suDistrict') ? document.getElementById('suDistrict').value : '').trim();
-            if (!name) return { ok: false, msg: 'NAME enter pannunga' };
-            if (phone.length !== 10) return { ok: false, msg: 'Valid 10-digit NUMBER enter pannunga' };
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Valid EMAIL enter pannunga' };
-            if (!stateVal) return { ok: false, msg: 'STATE select pannunga' };
-            if (!distVal) return { ok: false, msg: 'DISTRICT select pannunga' };
+            if (!name) return { ok: false, msg: 'Please enter your NAME' };
+            if (phone.length !== 10) return { ok: false, msg: 'Please enter a valid 10-digit NUMBER' };
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Please enter a valid EMAIL' };
+            if (!stateVal) return { ok: false, msg: 'Please select your STATE' };
+            if (!distVal) return { ok: false, msg: 'Please select your DISTRICT' };
             if (isPhoneAlreadyUsed(phone)) return { ok: false, msg: 'This NUMBER is already registered with another account.' };
             if (isEmailAlreadyUsed(email)) return { ok: false, msg: 'This EMAIL is already registered with another account.' };
             return { ok: true, name, phone, email, stateVal, distVal };
@@ -13066,7 +13094,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const v = String(val || '').trim();
             const checks = signupCredentialChecks(v, minLen);
             const failed = checks.filter(c => !c.ok).map(c => c.label);
-            if (!v || failed.length) return { ok: false, msg: label + ' condition complete pannunga: ' + failed.join(' • ') };
+            if (!v || failed.length) return { ok: false, msg: label + ' must meet: ' + failed.join(' • ') };
             return { ok: true, val: v };
         }
 
@@ -13133,7 +13161,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (pwdEl) { pwdEl.value = generatedPwd; pwdEl.type = 'text'; }
             updateSignupCredentialHints();
             const hint = document.getElementById('suPassHint');
-            if (hint) hint.innerHTML += '<br><span style="color:#fde68a;font-weight:900">Generated Password note pannikonga. Request-ku apram idhe Password dhaan login-ku venum.</span>';
+            if (hint) hint.innerHTML += '<br><span style="color:#fde68a;font-weight:900">Please note this generated password. You will need it to sign in after approval.</span>';
         }
 
         function sendRealtimeOtp() { proceedSignupStep2(); }
@@ -13183,6 +13211,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 trialExpiresAt: null,
                 sessionVersion: 1,
                 deactivated: false,
+                vteam_access_mode: 'not_allow',
                 createdAt: new Date().toISOString(),
                 lastSeenChatCount: (b2bStore.chats || []).length,
                 products: [],
@@ -13199,12 +13228,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             };
 
             const signupBtn = document.getElementById('btnSignupCreateAccount');
-            if (signupBtn) signupBtn.disabled = true;
+            const setReqBtn = (state) => {
+                if (!signupBtn) return;
+                signupBtn.classList.remove('v166-sending', 'v166-sent');
+                if (state === 'sending') { signupBtn.disabled = true; signupBtn.classList.add('v166-sending'); signupBtn.innerHTML = '<span class="v166-spin">⏳</span> Sending Request...'; }
+                else if (state === 'sent') { signupBtn.disabled = true; signupBtn.classList.add('v166-sent'); signupBtn.innerHTML = '✅ Send Successfully'; }
+                else { signupBtn.disabled = false; signupBtn.innerHTML = '🙋 Request Approval'; }
+            };
+            setReqBtn('sending');
 
             let keepSessionForRetry = false;
             try {
                 if (!window.vbkSupabaseSync) {
-                    showSignupDupError('Request failed: Supabase connect aagala. Internet check panni Request again press pannunga.');
+                    showSignupDupError('Request failed: could not connect. Please check your internet and press Request Approval again.');
                     return;
                 }
                 let authUserId = alreadySaved ? window.__v165SignupSaved.authUserId : null;
@@ -13220,7 +13256,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         return;
                     }
                     if (!authRes.user) {
-                        showSignupDupError('Request failed: Supabase account create aagala. Request again press pannunga.');
+                        showSignupDupError('Request failed: account could not be created. Please press Request Approval again.');
                         return;
                     }
                     authUserId = authRes.user.id;
@@ -13241,7 +13277,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
                 const notifBody = uid + ' • ' + newRequestUser.name + ' • ' + verifiedPhone + ' • ' + details.email + ' • ' + suDistVal + ', ' + suStateVal;
                 let notifRes = null;
-                for (let attempt = 0; attempt < 2; attempt++) {
+                for (let attempt = 0; attempt < 3; attempt++) {
                     notifRes = await window.vbkSupabaseSync.sendNotification({
                         targetUniqueId: 'vbkcustomersupport16',
                         type: 'signup_approval_request',
@@ -13253,7 +13289,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
                 if (!notifRes || !notifRes.ok) {
                     keepSessionForRetry = true;
-                    showSignupDupError('Request Supabase-la save aachu, aana Admin vbkcustomersupport16 notification pogala. Request button again press panna notification retry aagum.');
+                    showSignupDupError('Your request was saved, but the Admin notification could not be sent. Press Request Approval again to retry.');
                     return;
                 }
                 window.__v165SignupSaved = null;
@@ -13280,17 +13316,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 document.getElementById('otpVerifySection').classList.add('hidden');
 
                 // Keep user on Auth screen (Login tab) with confirmation banner — DO NOT openMainApp()
+                setReqBtn('sent');
+                await new Promise(r => setTimeout(r, 1700));
                 switchAuthTab('login', true);
                 const loginIdEl = document.getElementById('loginIdInput');
                 if (loginIdEl) loginIdEl.value = uid;
                 showAuthStatusBanner(
                     'sent',
-                    '✅ Request Sent to VSmart Store Customer Support',
-                    `Your Unique ID (${uid}) has been submitted for Admin Approval. You can log in once approved.`
+                    '✅ Send Successfully',
+                    `Your Unique ID (${uid}) has been submitted for Admin Approval. You can sign in once approved.`
                 );
-                alert('Request Sent to VSmart Store Customer Support. You can log in once approved.');
             } finally {
-                if (signupBtn) signupBtn.disabled = false;
+                if (!signupBtn || !signupBtn.classList.contains('v166-sent')) setReqBtn('idle');
+                else setTimeout(() => setReqBtn('idle'), 400);
             }
         }
 
@@ -73177,9 +73215,10 @@ function isReservedAdmin(u){
 function permissionOk(u){
   if(!u||!u.uniqueId&&!u.unique_id)return false;
   var st=statusOf(u);
-  if(u.disabled||u.deactivated||st==='disabled'||st==='deactivated'||st==='revoked'||st==='pending')return false;
+  if(u.disabled||u.deactivated||st==='disabled'||st==='deactivated')return false;
+  if(isReservedAdmin(u))return true; /* v166: reserved Admin pending/trial-naalum portal open; disabled mattum block */
+  if(st==='revoked'||st==='pending')return false;
   if(st!=='active')return false;
-  if(isReservedAdmin(u))return true; /* admin trial expiry portal block panna kudathu; pending/disabled mattum block */
   try{
     if(typeof window.evaluateUserAccessState==='function')return !!window.evaluateUserAccessState(u).allowed;
   }catch(e){}
@@ -73197,7 +73236,7 @@ function stateOf(u){
   return st||'revoked';
 }
 function msgOf(state){
-  if(state==='pending')return 'Your account is awaiting Admin Approval. Permission illana app ulla poga mudiyadhu.';
+  if(state==='pending')return 'Your account is awaiting Admin Approval. You can sign in once approved.';
   if(state==='disabled')return 'Your account has been disabled by Admin. Please contact VBK Customer Support.';
   if(state==='expired')return 'Trial Expired — Your trial period has ended. Please contact VBK Customer Support to renew or upgrade.';
   return 'Re-verification Needed — Your session was ended or trial expired. Please contact Admin for approval.';
@@ -73261,7 +73300,7 @@ function enforce(){
     var portalVis=vis($('officialPortalView'))||vis($('customerAdminPortalView'));
     if(!mainVis&&!portalVis)return true;
     var u=cur();
-    if(portalVis&&!mainVis&&adminSessionActive()&&(!u||permissionOk(u)||isReservedAdmin(u)&&statusOf(u)==='active'))return true;
+    if(portalVis&&!mainVis&&adminSessionActive()&&(!u||permissionOk(u)))return true;
     if(u&&permissionOk(u)){if(blocked)unblock();return true}
     /* Inside irundhu permission illana odane veliya. currentUser illanalum main/portal visible-na block. */
     return block(u?stateOf(u):'revoked',u&&(u.uniqueId||u.unique_id));
@@ -73327,8 +73366,8 @@ function wrapAll(){
   ['openCustomerAdminPortal','openOfficialPortal'].forEach(function(name){
     wrap(name,function(){
       var u=cur();
-      if(adminSessionActive()&&(!u||statusOf(u)==='active')){unblock();return true}
-      if(u&&isReservedAdmin(u)&&statusOf(u)==='active'&&!u.disabled&&!u.deactivated){unblock();return true}
+      if(adminSessionActive()&&(!u||!u.disabled&&!u.deactivated)){unblock();return true}
+      if(u&&isReservedAdmin(u)&&!u.disabled&&!u.deactivated){unblock();return true}
       return block(u?stateOf(u):'revoked',u&&(u.uniqueId||u.unique_id));
     });
   });
