@@ -77,23 +77,25 @@ function cleanNode(node){
       return;
     }
     if(node.nodeType!==1||/^(SCRIPT|STYLE)$/.test(node.tagName))return;
+    if(node.id!=='authStatusBanner'&&!(node.className&&/banner|toast|modal|alert|status/i.test(String(node.className)))&&node.querySelectorAll&&node.querySelectorAll('*').length>80)return;
     var walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
     var list=[],n;
-    while((n=walker.nextNode())&&list.length<300)list.push(n);
+    while((n=walker.nextNode())&&list.length<60)list.push(n);
     list.forEach(cleanNode);
   }catch(_){}
 }
 function startObserver(){
   try{
-    cleanNode(document.body);
+    var pending=[],queued=false;
+    function flush(){queued=false;var list=pending;pending=[];for(var i=0;i<list.length&&i<40;i++)cleanNode(list[i])}
     var obs=new MutationObserver(function(muts){
       for(var i=0;i<muts.length;i++){
         var m=muts[i];
-        if(m.type==='characterData')cleanNode(m.target);
-        else for(var j=0;j<m.addedNodes.length;j++)cleanNode(m.addedNodes[j]);
+        for(var j=0;j<m.addedNodes.length;j++){if(pending.length<80)pending.push(m.addedNodes[j])}
       }
+      if(!queued&&pending.length){queued=true;setTimeout(flush,400)}
     });
-    obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+    obs.observe(document.documentElement,{childList:true,subtree:true});
   }catch(_){}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startObserver);
@@ -4034,6 +4036,14 @@ window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
 #signupBox select option{color:#0f172a;background:#ffffff}
 #demoAgreementBox span{color:#ffffff!important;font-size:13px!important}
 #btnSignupCreateAccount{color:#231a04!important}
+</style>
+<style id="v170-mobile-perf">
+@media (max-width:820px),(pointer:coarse){
+  *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+.hidden{pointer-events:none!important}
+#modeToggleTrack,#btnAdvanceMode,#btnSimpleMode,#btnCustomersMode,#btnVTeamMode,[id^="advModeTab_"],[id^="simTab_"]{pointer-events:auto!important;touch-action:manipulation}
+#vStoreWelcomeOverlay.hidden,#v153StartedToast:not(.open),#v152UploadBar:not(.open){pointer-events:none!important}
 </style>
 </head>
 
@@ -11044,7 +11054,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const nextType = String(data.access_type || 'trial').toLowerCase();
                     const nextExp = data.trial_expires_at || null;
                     const isDisabled = Boolean(data.disabled) || Boolean(data.deactivated) || nextStatus === 'disabled' || nextStatus === 'deactivated';
-                    const expiredNow = nextStatus === 'active' && nextType === 'trial' && (!nextExp || Date.parse(nextExp) <= Date.now());
+                    const expiredNow = nextStatus === 'active' && nextType === 'trial' && (nextExp && Date.parse(nextExp) <= Date.now());
                     const localTok = getLocalDeviceToken();
                     const localVer = getLocalSessionVer();
                     const remoteTok = data.active_session_token || '';
@@ -11242,7 +11252,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
                     _b2bAdminChannel = ch.subscribe();
                     clearInterval(_accessWatchTimer);
-                    _accessWatchTimer = setInterval(() => { checkMyAccessNow(); }, 15000);
+                    _accessWatchTimer = setInterval(() => { checkMyAccessNow(); }, 30000);
                 } catch (err) {
                     console.warn('[VBK Supabase] startB2BRealtime warning:', err);
                 }
@@ -11286,7 +11296,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             const nextType = String(row.access_type || 'trial').toLowerCase();
                             const nextExp = row.trial_expires_at || null;
                             const isDisabled = Boolean(row.disabled) || Boolean(row.deactivated) || nextStatus === 'disabled' || nextStatus === 'deactivated';
-                            const nextExpired = nextStatus === 'active' && nextType === 'trial' && (!nextExp || Date.parse(nextExp) <= Date.now());
+                            const nextExpired = nextStatus === 'active' && nextType === 'trial' && (nextExp && Date.parse(nextExp) <= Date.now());
                             const localTok = getLocalDeviceToken();
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
@@ -11496,7 +11506,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                 console.warn('[VBK Supabase] Realtime channel error.');
                             }
                         });
-                    _accessWatchTimer = setInterval(() => { checkMyAccessNow(); }, 15000);
+                    _accessWatchTimer = setInterval(() => { checkMyAccessNow(); }, 30000);
                     if (!_visibilityAccessBound) {
                         _visibilityAccessBound = true;
                         document.addEventListener('visibilitychange', () => {
@@ -12364,7 +12374,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 return { allowed: true, state: 'active', accessType: 'permanent', expiresAtMs: null, remainingMs: null };
             }
             const remMs = hasValidExp ? (expMs - Date.now()) : 0;
-            if (!hasValidExp || remMs <= 0) {
+            if (!hasValidExp) {
+                /* v170: Admin active pannitu expiry set pannala-na expired-nu veliya thalla kudathu */
+                return { allowed: true, state: 'active', accessType: 'trial', expiresAtMs: null, remainingMs: null };
+            }
+            if (remMs <= 0) {
                 return { allowed: false, state: 'expired', accessType: 'trial', expiresAtMs: hasValidExp ? expMs : null, remainingMs: 0 };
             }
             return { allowed: true, state: 'active', accessType: 'trial', expiresAtMs: expMs, remainingMs: remMs };
@@ -64792,7 +64806,7 @@ function clean(root){removeVic(root);ensureSubLogo(root);}
 var queued=false;
 function queueClean(){
  if(queued)return;queued=true;
- requestAnimationFrame(function(){queued=false;clean(document);});
+ setTimeout(function(){queued=false;clean(document);},1600);
 }
 function wrapAdd(){
  if(typeof window.addNewProduct!=='function'||window.addNewProduct._v85)return;
@@ -65017,7 +65031,7 @@ function applyLock(force){
 }
 function queueApply(){
  if(applyQueued)return;applyQueued=true;
- requestAnimationFrame(function(){applyQueued=false;applyLock(false);ensureGstRate();});
+ setTimeout(function(){applyQueued=false;applyLock(false);ensureGstRate();},900);
 }
 function wrapTopTab(){
  if(typeof window.v2OpenTopTab!=='function'||window.v2OpenTopTab._v86)return;
@@ -66883,7 +66897,7 @@ document.addEventListener('click',function(ev){
 },true);
 var observer=null;
 try{
- observer=new MutationObserver(function(){enhance()});
+ var _v170q=false;observer=new MutationObserver(function(){if(_v170q)return;_v170q=true;setTimeout(function(){_v170q=false;enhance()},900)});
  observer.observe(document.body,{childList:true,subtree:true});
 }catch(_){}
 enhance();
@@ -68656,7 +68670,7 @@ body.v169-uploading #mainApp *{backdrop-filter:none!important}
 (function(){
 'use strict';if(window.__v169)return;window.__v169=true;
 function $(id){return document.getElementById(id)}
-function vis(el){return !!(el&&!el.classList.contains('hidden')&&el.offsetParent!==null)}
+function vis(el){return !!(el&&!el.classList.contains('hidden'))}
 function inside(){return vis($('mainApp'))||vis($('officialPortalView'))||vis($('customerAdminPortalView'))}
 function clearBanner(){var b=$('authStatusBanner');if(b){b.classList.add('hidden');var t=$('authStatusBannerTitle'),d=$('authStatusBannerBody');if(t)t.textContent='';if(d)d.textContent=''}}
 function canonicalStore(){
@@ -68686,9 +68700,12 @@ function tick(){
  var cnt=u&&Array.isArray(u.products)?u.products.length:0;
  if(uid&&uid!==lastUid){lastUid=uid;lastCount=cnt;canonicalStore();clearBanner();
    /* login odane cloud data + pending stock upload start */
-   try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}
-   try{if(window.vbkForceCloudPush)window.vbkForceCloudPush()}catch(_){}
-   try{if(window.vbkSupabaseSync&&window.vbkSupabaseSync.flushUserSync)window.vbkSupabaseSync.flushUserSync()}catch(_){}
+   /* v170: ulla pona odane render + cloud push ore time-la mobile hang; sync 6s idle apram */
+   setTimeout(function(){
+     try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}
+     try{if(window.vbkForceCloudPush)window.vbkForceCloudPush()}catch(_){}
+     try{if(window.vbkSupabaseSync&&window.vbkSupabaseSync.flushUserSync)window.vbkSupabaseSync.flushUserSync()}catch(_){}
+   },6000);
  }else if(uid&&cnt!==lastCount){lastCount=cnt;canonicalStore()}
  var st=window.__vbkCloudStatus;
  document.body.classList.toggle('v169-uploading',!!(st&&st.state==='syncing'));
@@ -68704,7 +68721,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.addEventListener('load',boot);
-setInterval(function(){if(!document.hidden){boot();tick()}},700);
+setInterval(function(){if(!document.hidden){boot();tick()}},4000);
 addEventListener('online',function(){try{if(window.vbkForceCloudPush)window.vbkForceCloudPush()}catch(_){}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();try{if(window.vbkForceCloudPush)window.vbkForceCloudPush()}catch(_){}}});
 window.__v169Test={canonicalStore:canonicalStore,clearBanner:clearBanner,tick:tick,inside:inside};
@@ -73445,7 +73462,7 @@ body.v164-permission-blocked #authScreen{display:block!important;visibility:visi
 'use strict';
 if(window.__v164PermissionGate)return;
 window.__v164PermissionGate=true;
-var blocked=false,blockedUid='',serverChecking=false,lastServerCheck=0,blockCount=0;
+var blocked=false,blockedUid='',serverChecking=false,lastServerCheck=0,blockCount=0,mainSince=0;
 function $(id){return document.getElementById(id)}
 function vis(el){return !!(el&&!el.classList.contains('hidden'))}
 function cur(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
@@ -73542,12 +73559,16 @@ function enforce(){
     if(exceptionActive())return true;
     var mainVis=vis($('mainApp'));
     var portalVis=vis($('officialPortalView'))||vis($('customerAdminPortalView'));
-    if(!mainVis&&!portalVis)return true;
+    if(!mainVis&&!portalVis){mainSince=0;return true}
+    if(!mainSince)mainSince=Date.now();
     var u=cur();
     if(portalVis&&!mainVis&&adminSessionActive()&&(!u||permissionOk(u)))return true;
     if(u&&permissionOk(u)){if(blocked)unblock();return true}
-    /* Inside irundhu permission illana odane veliya. currentUser illanalum main/portal visible-na block. */
-    return block(u?stateOf(u):'revoked',u&&(u.uniqueId||u.unique_id));
+    /* v170: mobile slow hydration-la currentUser/status innum varala-na odane thalladha;
+       server fresh check mudiyura vara 15s grace. Disabled mattum odane block. */
+    var st170=u?stateOf(u):'revoked';
+    if(st170!=='disabled'&&Date.now()-mainSince<15000){serverCheck(false);return true}
+    return block(st170,u&&(u.uniqueId||u.unique_id));
   }catch(e){return true}
 }
 async function serverCheck(force){
@@ -73638,8 +73659,8 @@ try{
     var el=$(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class']});
   });
 }catch(e){}
-setInterval(function(){if(!document.hidden){wrapAll();enforce()}},1500);
-setInterval(function(){if(!document.hidden)serverCheck(false)},10000);
+setInterval(function(){if(!document.hidden){wrapAll();enforce()}},6000);
+setInterval(function(){if(!document.hidden)serverCheck(false)},30000);
 window.__v164PermissionGateTest={enforce:enforce,block:block,unblock:unblock,permissionOk:permissionOk,serverCheck:serverCheck,state:function(){return{blocked:blocked,blockedUid:blockedUid,blockCount:blockCount}}};
 })();
 </script>
