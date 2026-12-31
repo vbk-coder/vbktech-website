@@ -8851,6 +8851,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         let calcExpr = '';
 
         function quickEnterAppDirectly() {
+            /* v172 SECURITY: Hard-disabled hardcoded demoUser / auth bypass */
+            return false;
+            /* eslint-disable no-unreachable */
             loadStores();
             let demoUser = Object.values(usersDb)[0];
             if (!demoUser) {
@@ -9168,7 +9171,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         const freshRowStatus = String(fresh.row.status || 'pending').toLowerCase();
                         const rowType = String(fresh.row.access_type || 'trial').toLowerCase();
                         const expMs = fresh.row.trial_expires_at ? Date.parse(fresh.row.trial_expires_at) : NaN;
-                        if (freshRowStatus !== 'active' || (rowType === 'trial' && (!Number.isFinite(expMs) || expMs <= Date.now()))) {
+                        if (freshRowStatus !== 'active' || (rowType === 'trial' && Number.isFinite(expMs) && expMs <= Date.now())) {
                             if (freshRowStatus === 'active' && rowType === 'trial' && window.vbkSupabaseSync.expireMyTrial) {
                                 try { await window.vbkSupabaseSync.expireMyTrial(); } catch (_) { }
                             }
@@ -9252,7 +9255,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 } else {
                     const hasEmpLinkParam = (() => {
                         try {
-                            return Boolean(new URLSearchParams(window.location.search).get('emp_access') || sessionStorage.getItem('vbk_emp_temp_session_v46'));
+                            return Boolean(sessionStorage.getItem('vbk_emp_temp_session_v46') || sessionStorage.getItem('vbk_emp_temp_session_v1'));
                         } catch (_) { return false; }
                     })();
                     if (!hasEmpLinkParam) {
@@ -9846,24 +9849,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         _authUid = user.id;
                         return user;
                     }
-                    if (autoRecover && currentUser && currentUser.uniqueId && currentUser.password) {
-                        if (!_recoverPromise) {
-                            _recoverPromise = ensureAuthSession(currentUser.uniqueId, currentUser.password, {
-                                allowAutoProvision: true,
-                                name: currentUser.name
-                            }).finally(() => { _recoverPromise = null; });
-                        }
-                        const rec = await _recoverPromise;
-                        if (rec && rec.user) {
-                            _authUid = rec.user.id;
-                            return rec.user;
-                        }
-                        if (rec && rec.error && !_authWarnedOnce) {
-                            _authWarnedOnce = true;
-                            console.error('[VBK Supabase] Session recovery failed:', rec.error);
-                            alert('Sync paused. Please sign out and sign in again.');
-                        }
-                    }
+                    /* v172 SECURITY: Removed plaintext password auto-recovery & allowAutoProvision:true */
                     _authUid = null;
                     return null;
                 } catch (err) {
@@ -10812,7 +10798,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             phone: row.phone || existingLocal.phone || '',
                             gmail: row.gmail || existingLocal.gmail || '',
                             uniqueId: targetUid,
-                            password: existingLocal.password || localPwd || '',
                             lang: row.lang || existingLocal.lang || 'en-IN',
                             voiceRate: existingLocal.voiceRate || 0.95,
                             voiceStyle: existingLocal.voiceStyle || 'normal',
@@ -10835,7 +10820,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             extraCharge: 0
                         }, existingLocal, appData, {
                             uniqueId: targetUid,
-                            password: existingLocal.password || localPwd || '',
                             role: rawRole,
                             status: rawStatus,
                             accessType: rawAccessType,
@@ -10847,9 +10831,21 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         });
 
                         if (!(Array.isArray(invRes.data) && invRes.data.length > 0)) {
-                            /* V122: cloud empty/error/network — local stocks erase aaga koodadhu */
-                            const _pm=new Map(); [].concat(Array.isArray(appData.products)?appData.products:[], Array.isArray(existingLocal.products)?existingLocal.products:[], (window.__vbkStockCache&&window.__vbkStockCache.id===targetUid&&Array.isArray(window.__vbkStockCache.list))?window.__vbkStockCache.list:[], (currentUser&&currentUser.uniqueId===targetUid&&Array.isArray(currentUser.products))?currentUser.products:[]).forEach(x=>{if(x&&x.id!=null)_pm.set(String(x.id),x)});
-                            if(_pm.size)mergedUser.products=Array.from(_pm.values());
+                            /* v172: If Clear Full Stock was executed OR Supabase returned empty with no error, NEVER resurrect old stocks! */
+                            const _clrMs = Number(localStorage.getItem('vbk_stocks_cleared_at_' + targetUid) || 0);
+                            const _invOk = !invRes.error;
+                            if (_clrMs > 0 || (_invOk && Array.isArray(invRes.data) && invRes.data.length === 0)) {
+                                mergedUser.products = [];
+                                if (window.__v156CancelV118) window.__v156CancelV118(targetUid);
+                            } else if (invRes.error) {
+                                const _del = window.__v156DeletedSet ? window.__v156DeletedSet() : {};
+                                const _pm = new Map();
+                                [].concat(
+                                    Array.isArray(existingLocal.products) ? existingLocal.products : [],
+                                    (window.__vbkStockCache && window.__vbkStockCache.id === targetUid && Array.isArray(window.__vbkStockCache.list)) ? window.__vbkStockCache.list : []
+                                ).forEach(x => { if (x && x.id != null && !_del[String(x.id)]) _pm.set(String(x.id), x); });
+                                if (_pm.size) mergedUser.products = Array.from(_pm.values());
+                            }
                         }
                         if (Array.isArray(invRes.data) && invRes.data.length > 0) {
                             const pendingDelSet = new Set(Array.isArray(existingLocal.pendingDeletedProductIds) ? existingLocal.pendingDeletedProductIds.map(String) : []);
@@ -10990,7 +10986,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             let _visibilityAccessBound = false;
 
             async function claimDeviceSession(customToken, forceNew = false) {
-                window.__v156LoginGraceUntil = Date.now() + 3000;
+                window.__v156LoginGraceUntil = Date.now() + 8000;
                 const _prevTok = getLocalDeviceToken();
                 const _prevVer = getLocalSessionVer();
                 try {
@@ -12405,7 +12401,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (!u || typeof u !== 'object') {
                 return { allowed: false, state: 'revoked', accessType: 'trial', expiresAtMs: null, remainingMs: 0 };
             }
-            const rawStatus = String(u.status || (u.deactivated || u.disabled ? 'disabled' : 'pending')).toLowerCase();
+            const rawStatus = String(u.status || (u.deactivated || u.disabled ? 'disabled' : 'pending')).trim().toLowerCase();
             const accessType = String(u.accessType || u.access_type || 'trial').toLowerCase() === 'permanent' ? 'permanent' : 'trial';
             const rawExp = u.trialExpiresAt ?? u.trial_expires_at ?? null;
             const expMs = rawExp ? Date.parse(rawExp) : NaN;
@@ -12744,7 +12740,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (!chk.ok) return alert(chk.msg);
             const u = usersDb[fpMatchedUserId];
             if (!u) return alert('Account not found');
-            u.password = newPass;
+            delete u.password;
             saveUsers();
             if (window.vbkSupabaseSync) {
                 await window.vbkSupabaseSync.updatePassword(newPass);
@@ -12999,59 +12995,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const cloudRow = essRes && essRes.row ? essRes.row : null;
 
                 if (!cloudRow) {
-                    const typedRole = resolvePortalRole({ unique_id: uid });
-                    if (typedRole === 'admin' || typedRole === 'wholesale_admin') {
-                        /* v166: Admin password Supabase-la correct, row fetch fail-na reverification sollakudathu */
-                        hideAuthStatusBanner();
-                        currentUser = null;
-                        localStorage.removeItem(KEYS.activeId);
-                        localStorage.setItem('vbk_logged_in_user', uid);
-                        setActiveAdminSession({ adminId: uid, role: typedRole, displayName: 'VBK Admin', token: 'supabase-role-session' });
-                        document.getElementById('loginOverlay')?.classList.add('hidden');
-                        document.getElementById('authScreen')?.classList.add('hidden');
-                        document.getElementById('mainApp')?.classList.add('hidden');
-                        if (typedRole === 'admin') openCustomerAdminPortal(); else openOfficialPortal();
-                        return;
-                    }
-                    /* v167 self-heal: Auth irukku, vbk_users request illa-na (pazhaya signup
-                       nadula fail) ipo pending request create + Admin notification, apram
-                       Approval Pending. Access kudukka maatom. */
-                    if (!essRes || !essRes.error) {
-                        try {
-                            const healUser = Object.assign({}, syncTarget, {
-                                uniqueId: (authRes.user.user_metadata && authRes.user.user_metadata.unique_id) || uid,
-                                name: (authRes.user.user_metadata && authRes.user.user_metadata.name) || syncTarget.name || uid,
-                                status: 'pending', accessType: 'trial', trialExpiresAt: null,
-                                sessionVersion: 1, deactivated: false, disabled: false,
-                                vteam_access_mode: 'not_allow', products: [], sales: []
-                            });
-                            const healRes = await window.vbkSupabaseSync.syncUserToCloud(healUser, {
-                                authUser: authRes.user, isSignup: true
-                            });
-                            if (healRes && healRes.ok) {
-                                try {
-                                    await window.vbkSupabaseSync.sendNotification({
-                                        targetUniqueId: 'vbkcustomersupport16',
-                                        type: 'signup_approval_request',
-                                        title: '🙋 New Signup Approval Request',
-                                        body: healUser.uniqueId + ' • ' + healUser.name,
-                                        refId: healUser.uniqueId
-                                    });
-                                } catch (_) { }
-                                await window.vbkSupabaseSync.signOut().catch(() => { });
-                                localStorage.removeItem(KEYS.activeId);
-                                localStorage.removeItem('vbk_logged_in_user');
-                                const pmsg = 'Your account is awaiting Admin Approval. You can sign in once approved.';
-                                showAuthStatusBanner('pending', '⏳ Approval Pending', pmsg);
-                                return alert(pmsg);
-                            }
-                        } catch (healErr) { console.error('[VBK] Orphan request self-heal failed:', healErr); }
-                    }
-                    await window.vbkSupabaseSync.signOut();
+                    /* v172 SECURITY: NO Admin bypass and NO self-heal recreating deleted accounts! */
+                    if (window.__v155WipeAccountLocalData) { try { window.__v155WipeAccountLocalData(); } catch (_) { } }
+                    await window.vbkSupabaseSync.signOut(true).catch(() => { });
+                    try { window.vbkSupabaseSync.clearLocalDeviceToken(); } catch (_) { }
+                    try { setActiveAdminSession(null); } catch (_) { }
                     localStorage.removeItem(KEYS.activeId);
                     localStorage.removeItem('vbk_logged_in_user');
-                    const msg = 'Your access could not be verified. Please contact VSmart Store Support.';
-                    showAuthStatusBanner('revoked', '🔒 Access Verification', msg);
+                    currentUser = null;
+                    const msg = (essRes && essRes.error)
+                        ? 'Could not verify your account right now. Please check your connection and try again.'
+                        : 'This account has been removed or is not registered. Please contact Admin.';
+                    showAuthStatusBanner('revoked', '🚫 Account Unavailable', msg);
+                    window.v2ShowLoginIncorrect && window.v2ShowLoginIncorrect('Removed / Not found');
                     return alert(msg);
                 }
 
@@ -13123,7 +13079,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const bootUser = Object.assign({ cart: [], heldBills: [], extraCharge: 0 }, syncTarget, {
                     uniqueId: canonicalUid,
                     name: cloudRow.name || syncTarget.name || canonicalUid,
-                    password: syncTarget.password || pwd,
+                    /* v172: password intentionally not stored in client state */
                     role: 'merchant',
                     status: rowStatus,
                     accessType: String(cloudRow.access_type || 'trial').toLowerCase(),
@@ -13136,8 +13092,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const gate = evaluateUserAccessState(bootUser);
                 if (!gate.allowed) {
                     if (gate.state === 'pending') {
-                        /* v164: permission/approval illana session-um clear, app ulla vida kudathu */
-                    await window.vbkSupabaseSync.signOut().catch(() => { });
+                        /* v172: permission/approval illana full local clear + session clear, app ulla vida kudathu */
+                    if (window.__v155WipeAccountLocalData) { try { window.__v155WipeAccountLocalData(); } catch (_) { } }
+                    await window.vbkSupabaseSync.signOut(true).catch(() => { });
                     try { window.vbkSupabaseSync.clearLocalDeviceToken(); } catch (_) { }
                     try { setActiveAdminSession(null); } catch (_) { }
                     localStorage.removeItem(KEYS.activeId);
@@ -13201,8 +13158,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         await window.vbkSupabaseSync.syncUserToCloud(currentUser || bootUser, {
                             authUser: authRes.user,
                             isLogin: true,
-                            skipInventory: true,
-                            role: 'merchant'
+                            skipInventory: true
                         });
                         await window.vbkSupabaseSync.startRealtime(authRes.user.id, canonicalUid);
                         console.log('[VBK Supabase] Fast login & background real-time sync active for:', canonicalUid);
@@ -73511,7 +73467,7 @@ var blocked=false,blockedUid='',serverChecking=false,lastServerCheck=0,blockCoun
 function $(id){return document.getElementById(id)}
 function vis(el){return !!(el&&!el.classList.contains('hidden'))}
 function cur(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
-function statusOf(u){return String((u&&(u.status||u.approvalStatus))||((u&&(u.disabled||u.deactivated))?'disabled':'pending')).toLowerCase()}
+function statusOf(u){return String((u&&(u.status||u.approvalStatus))||((u&&(u.disabled||u.deactivated))?'disabled':'pending')).trim().toLowerCase()}
 function isReservedAdmin(u){
   if(!u)return false;
   var id=String(u.uniqueId||u.unique_id||u.adminId||'').trim().toLowerCase().replace(/\s+/g,'');
@@ -73532,7 +73488,7 @@ function permissionOk(u){
   if(type==='permanent')return true;
   var exp=u.trialExpiresAt||u.trial_expires_at;
   var ms=exp?Date.parse(exp):NaN;
-  return Number.isFinite(ms)&&ms>Date.now();
+  return !Number.isFinite(ms)||ms>Date.now();
 }
 function stateOf(u){
   var st=statusOf(u);
@@ -73876,7 +73832,7 @@ try{eval('logoutToAuth=window.logoutToAuth')}catch(e){}
 /* Button overlay/function error irundhaalum capture phase-la logout final. */
 document.addEventListener('click',function(ev){
   var target=ev.target;
-  if(target&&target.closest&&target.closest('#btnMainLoginSubmit')){
+  if(target&&target.closest&&(target.closest('#btnMainLoginSubmit')||target.closest('#authScreen form button[type="submit"]'))){
     clearLoggedOutForExplicitLogin();
     return;
   }
@@ -73929,3 +73885,76 @@ window.__v168LogoutImportTest={
 })();
 </script>
 
+
+
+<style id="v172-login-clean-css">
+  /* Clean centered login layout across phone (360/390px), tablet, laptop (1366px), and desktop (1920px) */
+  body.v164-permission-blocked #authScreen:not(.hidden),
+  body.v168-logged-out #authScreen:not(.hidden),
+  html body #authScreen:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100dvh !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding: max(18px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  html body #authScreen .vbk-login-hero,
+  html body #authScreen .vbk-login-card,
+  html body #authScreen .vbk-auth-card {
+    width: min(440px, 100%) !important;
+    max-width: 440px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  html body #authScreen .vbk-login-hero-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin-bottom: 12px !important;
+  }
+  html body #authScreen .vbk-login-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  html body #authScreen .vbk-login-logo-wrap {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    flex: 0 0 56px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+  html body #authScreen .vbk-login-help {
+    position: static !important;
+    flex: 0 0 auto !important;
+  }
+  @media (max-width: 640px) {
+    html body #authScreen:not(.hidden) {
+      justify-content: flex-start !important;
+      padding-top: max(22px, env(safe-area-inset-top)) !important;
+    }
+    html body #authScreen .vbk-login-logo-wrap {
+      width: 48px !important;
+      height: 48px !important;
+      min-width: 48px !important;
+      flex-basis: 48px !important;
+      border-radius: 14px !important;
+    }
+    html body #authScreen #authBrandHeader {
+      font-size: 1.35rem !important;
+      line-height: 1.15 !important;
+    }
+  }
+</style>
