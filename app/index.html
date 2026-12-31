@@ -72742,3 +72742,362 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   setInterval(function () { if (!document.hidden) tick(); }, 4500);
 })();
 </script>
+
+<!-- V156 ONLY: Clear All Stocks 2-step — backup Excel/CSV/JSON, DELETE type, active account scoped Supabase/IndexedDB/offline queue/local. Bill history + vera account safe. -->
+<style id="v156-clear-css">
+#v156ClearModal{position:fixed;inset:0;z-index:2147483450;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.88);font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
+#v156ClearModal.open{display:flex}
+#v156ClearModal .v156-box{width:min(480px,100%);max-height:92vh;overflow:auto;background:#0c1424;color:#f8fafc;border:2px solid rgba(245,158,11,.7);border-radius:22px;padding:20px;box-shadow:0 28px 60px -18px rgba(0,0,0,.95)}
+#v156ClearModal .v156-box.danger{border-color:rgba(239,68,68,.75)}
+#v156ClearModal h3{margin:0 0 8px;font-size:19px;font-weight:900;color:#fde68a}
+#v156ClearModal .danger h3{color:#fecaca}
+#v156ClearModal p{margin:0 0 12px;font-size:13.5px;color:#cbd5e1;line-height:1.55}
+#v156ClearModal .v156-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#v156ClearModal button{padding:11px 10px;border-radius:12px;border:0;cursor:pointer;font-size:12.5px;font-weight:900;min-height:46px}
+#v156ClearModal button:disabled{opacity:.4;cursor:not-allowed}
+#v156ClearModal .b-xl{background:#065f46;color:#d1fae5;border:1.5px solid #10b981}
+#v156ClearModal .b-csv{background:#1e293b;color:#fde68a;border:1.5px solid #f59e0b}
+#v156ClearModal .b-json{background:#1e1b4b;color:#c7d2fe;border:1.5px solid #818cf8}
+#v156ClearModal .b-next{background:#334155;color:#f8fafc;width:100%}
+#v156ClearModal .b-cancel{background:#1e293b;color:#e2e8f0;border:1px solid #475569}
+#v156ClearModal .b-del{background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;flex:1}
+#v156ClearModal .v156-inp{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;margin:8px 0 14px;background:#020617;color:#fef2f2;border:2px solid #ef4444;font-size:16px;font-weight:900;letter-spacing:.12em;text-align:center;outline:none}
+#v156ClearModal .v156-err{display:none;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(190,18,60,.18);border:1.5px solid #f43f5e;color:#fecdd3;font-size:13px;font-weight:800;line-height:1.45;word-break:break-word}
+#v156ClearModal .v156-status{display:none;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.14);border:1.5px solid rgba(245,158,11,.6);color:#fde68a;font-size:13px;font-weight:800}
+@media(max-width:520px){#v156ClearModal .v156-grid{grid-template-columns:1fr}}
+</style>
+<script id="v156-clear-all-stocks">
+(function(){
+'use strict';
+if(window.__v156ClearAll)return;window.__v156ClearAll=true;
+var QUEUES=['vbk_v76_connector_queue_v1','vbk_v84_product_queue_v1','vbk_v124_outbox_v1'];
+var modal=null,busy=false;
+function arr(v){return Array.isArray(v)?v:[]}
+function str(v){return v==null?'':String(v)}
+function esc(v){return str(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function fmt(n){return Number(n||0).toLocaleString('en-IN')}
+function errMsg(e){return str((e&&(e.message||e.details||e.hint||e.code))||e||'Unknown error')}
+function snapshot(){
+ var u=user();if(!u||!u.uniqueId)return null;
+ var products=arr(u.products).slice();
+ return {acctId:str(u.uniqueId),count:products.length,
+  ids:products.map(function(p){return str(p&&p.id)}).filter(Boolean),
+  products:products,salesLen:arr(u.sales).length};
+}
+function sameSnapshot(s){
+ var u=user();if(!u||str(u.uniqueId)!==s.acctId)return false;
+ var ids=arr(u.products).map(function(p){return str(p&&p.id)});
+ if(ids.length!==s.ids.length)return false;
+ var set={};s.ids.forEach(function(id){set[id]=1});
+ return ids.every(function(id){return !!set[id]});
+}
+function isStockOp(op,s){
+ if(!op||typeof op!=='object')return false;
+ var kind=str(op.kind||op.type||op.method||'').toLowerCase();
+ if(kind==='bill'||kind.indexOf('bill')>=0||kind.indexOf('sale')>=0)return false;
+ var stockKind=kind==='product'||kind.indexOf('product')>=0||kind.indexOf('stock')>=0;
+ if(!stockKind)return false;
+ var owner=str(op.ownerId||op.owner_id||op.uniqueId||op.accountId||'');
+ if(owner)return owner===s.acctId;
+ var pid=str((op.product&&op.product.id)!=null?op.product.id:(op.productId!=null?op.productId:(op.client_product_id!=null?op.client_product_id:'')));
+ return !!pid&&s.ids.indexOf(pid)>=0;
+}
+function filterQueue(list,s){return arr(list).filter(function(op){return !isStockOp(op,s)})}
+async function purgeQueues(s){
+ var removed=0;
+ for(var i=0;i<QUEUES.length;i++){
+  var key=QUEUES[i],merged=[],seen={};
+  function add(list){arr(list).forEach(function(op){
+   var k=op&&(op.dedupe||op.id)?str(op.dedupe||op.id):JSON.stringify(op);
+   if(!seen[k]){seen[k]=1;merged.push(op)}
+  })}
+  if(window.__vbkQueueCacheMap)add(window.__vbkQueueCacheMap[key]);
+  try{add(JSON.parse(localStorage.getItem(key)||'[]'))}catch(e){}
+  if(window.__vbkIdbQueueLoad){try{add(await window.__vbkIdbQueueLoad(key))}catch(e){}}
+  var kept=filterQueue(merged,s);removed+=merged.length-kept.length;
+  window.__vbkQueueCacheMap=window.__vbkQueueCacheMap||{};
+  window.__vbkQueueCacheMap[key]=kept;
+  if(window.__vbkIdbQueueSave){
+   var ok=await window.__vbkIdbQueueSave(key,kept);
+   if(ok===false)throw new Error('Offline queue IndexedDB save failed ('+key+')');
+  }
+  try{
+   if(kept.length<=400)localStorage.setItem(key,JSON.stringify(kept));
+   else localStorage.removeItem(key);
+  }catch(e){if(kept.length<=400)throw e}
+ }
+ return removed;
+}
+function downloadBlob(name,blob){
+ var a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(url);a.remove()},5000);
+}
+async function backup(fmt,s,showErr){
+ if(!sameSnapshot(s))throw new Error('Account/stocks changed. Close and open Clear Full Stock again.');
+ if(fmt==='json'){
+  downloadBlob('VSmart-Stocks-Backup-'+s.acctId+'.json',new Blob([JSON.stringify({
+   app:'VSmart Store',accountId:s.acctId,exportedAt:new Date().toISOString(),
+   total:s.count,products:s.products
+  })],{type:'application/json;charset=utf-8'}));
+  return;
+ }
+ if(!window.__v119||typeof window.__v119.runExport!=='function')
+  throw new Error('Excel/CSV export engine ready illa. JSON backup try pannunga.');
+ await window.__v119.runExport(fmt,false);
+ if(!sameSnapshot(s))showErr('Backup download start aachu, aana account/stocks change aayiduchu. Clear panna munnadi marupadiyum check pannunga.');
+}
+async function cloudClear(s,setStatus){
+ var sync=window.vbkSupabaseSync;
+ if(!sync||typeof sync.getClient!=='function')throw new Error('Supabase connection ready illa. Login/online check panni retry pannunga.');
+ var client=await sync.getClient();
+ if(!client)throw new Error('Supabase client kidaikkala. Online-la login panni retry pannunga.');
+ var authUid=null;
+ if(typeof sync.getAuthUid==='function')authUid=await Promise.resolve(sync.getAuthUid());
+ if(!authUid&&client.auth&&typeof client.auth.getUser==='function'){
+  var au=await client.auth.getUser();
+  if(au&&au.error)throw au.error;
+  authUid=au&&au.data&&au.data.user&&au.data.user.id;
+ }
+ if(!authUid)throw new Error('Cloud login session illa. Online-la login panni retry pannunga; stocks delete pannala.');
+ setStatus('☁️ Supabase-la account verify pandren...');
+ var rowRes=await client.from('vbk_users').select('id,unique_id,app_data').eq('id',authUid).maybeSingle();
+ if(rowRes.error)throw rowRes.error;
+ if(!rowRes.data)throw new Error('Supabase-la indha account record kidaikkala; stocks delete pannala.');
+ if(str(rowRes.data.unique_id)!==s.acctId)
+  throw new Error('Account mismatch: screen '+s.acctId+', cloud '+str(rowRes.data.unique_id)+'. Delete stop panniten.');
+ setStatus('☁️ Supabase stocks delete pandren...');
+ var del=await client.from('vbk_inventory').delete().eq('user_id',authUid);
+ if(del.error)throw del.error;
+ var check=await client.from('vbk_inventory').select('client_product_id',{count:'exact',head:true}).eq('user_id',authUid);
+ if(check.error)throw check.error;
+ if(Number(check.count||0)>0)throw new Error('Supabase-la innum '+check.count+' stock row irukku. Local delete stop panniten; retry pannunga.');
+ var appData=(rowRes.data.app_data&&typeof rowRes.data.app_data==='object')?Object.assign({},rowRes.data.app_data):{};
+ var nowIso=new Date().toISOString();
+ appData.products=[];
+ appData.cart=arr(appData.cart).filter(function(c){return s.ids.indexOf(str(c&&c.productId))<0});
+ appData.pendingDeletedProductIds=s.ids.slice();
+ appData.delAt=Object.assign({},appData.delAt||{});
+ s.ids.forEach(function(id){appData.delAt[id]=Date.now()});
+ appData.stocksClearedAt=nowIso;
+ /* app_data.sales / bill history thodala */
+ var upd=await client.from('vbk_users').update({app_data:appData,updated_at:nowIso}).eq('id',authUid).eq('unique_id',s.acctId);
+ if(upd.error)throw upd.error;
+ return authUid;
+}
+async function idbClear(s){
+ if(!window.__vbkIdbKv)throw new Error('IndexedDB ready illa; local stocks clear stop panniten.');
+ var delObj={},seen={};
+ try{seen=(await window.__vbkIdbKv('seen:'+s.acctId))||{}}catch(e){seen={}}
+ s.ids.forEach(function(id){delObj[id]=Date.now();delete seen[id]});
+ var writes=[
+  ['p:'+s.acctId,[]],['m:'+s.acctId,{}],['del:'+s.acctId,delObj],
+  ['cleared_at:'+s.acctId,Date.now()],['seen:'+s.acctId,seen],
+  ['ns:'+s.acctId,{uniqueId:s.acctId,namespace:'shop_'+s.acctId.toLowerCase().replace(/[^a-z0-9_-]/g,'_'),productCount:0,updatedAt:new Date().toISOString()}]
+ ];
+ for(var i=0;i<writes.length;i++)await window.__vbkIdbKv(writes[i][0],writes[i][1]);
+ var back=await window.__vbkIdbKv('p:'+s.acctId);
+ if(!Array.isArray(back)||back.length)throw new Error('IndexedDB stocks empty verify aagala.');
+}
+function localClear(s){
+ var u=user();
+ if(!u||str(u.uniqueId)!==s.acctId)throw new Error('Account change aayiduchu; local clear stop panniten.');
+ var salesBefore=arr(u.sales).length;
+ u.products=[];
+ u.cart=arr(u.cart).filter(function(c){return s.ids.indexOf(str(c&&c.productId))<0});
+ ['pinnedTopSalesIds','quickBoardIds','pinnedIds'].forEach(function(k){
+  if(Array.isArray(u[k]))u[k]=u[k].filter(function(id){return s.ids.indexOf(str(id))<0});
+ });
+ u.pendingDeletedProductIds=s.ids.slice();
+ u.delAt=Object.assign({},u.delAt||{});
+ s.ids.forEach(function(id){u.delAt[id]=Date.now()});
+ u.stocksClearedAt=new Date().toISOString();
+ u.pendingCloudSync=true;
+ if(window.vbkMarkDeleted)window.vbkMarkDeleted(u,s.ids.slice());
+ if(window.__v149ClearStockCache)window.__v149ClearStockCache(s.acctId);
+ window.__vbkStockCache={id:s.acctId,list:[]};
+ if(window.__vbkExtra)s.ids.forEach(function(id){delete window.__vbkExtra[id]});
+ try{localStorage.removeItem('vbk_stock_cache_'+s.acctId);
+     localStorage.setItem('vbk_stocks_cleared_at_'+s.acctId,String(Date.now()))}catch(e){}
+ try{
+  var db=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'{}')||{};
+  if(db[s.acctId]){db[s.acctId].products=[];db[s.acctId].pendingDeletedProductIds=s.ids.slice();
+   db[s.acctId].delAt=u.delAt;db[s.acctId].stocksClearedAt=u.stocksClearedAt}
+  localStorage.setItem('vbk_users_db_v9',JSON.stringify(db));
+ }catch(e){throw new Error('Local account save failed: '+errMsg(e))}
+ if(typeof saveUser==='function')saveUser();
+ if(arr(u.sales).length!==salesBefore)throw new Error('Bill history count change aayiduchu; check pannunga.');
+ try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('vbk:import-complete',{detail:{added:0,updated:0,total:0,cleared:true}}))}catch(e){}
+ if(window.__v153SyncExactCount)window.__v153SyncExactCount(0);
+ try{if(typeof window.renderProStocks==='function')window.renderProStocks()}catch(e){}
+ try{if(typeof renderAll==='function')renderAll()}catch(e){}
+}
+
+function sanitizeUsersDbRaw(raw,s){
+ var db;try{db=JSON.parse(raw||'{}')||{}}catch(e){return raw}
+ var rec=db[s.acctId];
+ if(rec&&typeof rec==='object'){
+  rec.products=arr(rec.products).filter(function(p){return s.ids.indexOf(str(p&&p.id))<0});
+  rec.cart=arr(rec.cart).filter(function(c){return s.ids.indexOf(str(c&&c.productId))<0});
+  rec.pendingDeletedProductIds=s.ids.slice();
+  rec.delAt=Object.assign({},rec.delAt||{});
+  s.ids.forEach(function(id){if(!rec.delAt[id])rec.delAt[id]=Date.now()});
+  rec.stocksClearedAt=rec.stocksClearedAt||new Date().toISOString();
+ }
+ return JSON.stringify(db);
+}
+function idb109(){return new Promise(function(res,rej){
+ try{var q=indexedDB.open('vsmart-v109',1);
+ q.onupgradeneeded=function(){if(!q.result.objectStoreNames.contains('kv'))q.result.createObjectStore('kv')};
+ q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
+async function backupStoreClear(s){
+ /* Local backup store (v109 IndexedDB usersDb) pazhaya products vechu restore panna kudathu.
+    Indha account products mattum sanitize; vera account + bill history appdiye. */
+ var db=await idb109();
+ var saved=await new Promise(function(res,rej){
+  var rq=db.transaction('kv').objectStore('kv').get('usersDb');
+  rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}});
+ var raw=saved||localStorage.getItem('vbk_users_db_v9')||'{}';
+ var clean=sanitizeUsersDbRaw(raw,s);
+ await new Promise(function(res,rej){
+  var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(clean,'usersDb');
+  tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}});
+ ['vbk_users_db_corrupt_backup_v109','vbk_users_db_corrupt_backup_v110'].forEach(function(k){
+  try{var v=localStorage.getItem(k);if(v)localStorage.setItem(k,sanitizeUsersDbRaw(v,s))}catch(e){}
+ });
+ var parsed=JSON.parse(clean),rec=parsed[s.acctId];
+ if(rec&&arr(rec.products).some(function(p){return s.ids.indexOf(str(p&&p.id))>=0}))
+  throw new Error('Local backup store-la pazhaya stocks innum irukku.');
+}
+var guardBusy=false,guardBackupDone={};
+function deadIds(u){
+ var dead={},delAt=(u&&u.delAt)||{},resAt=(u&&u.resAt)||{};
+ Object.keys(delAt).forEach(function(id){if(!(Number(resAt[id]||0)>=Number(delAt[id]||0)))dead[id]=1});
+ arr(u&&u.pendingDeletedProductIds).forEach(function(id){id=str(id);if(!(Number(resAt[id]||0)>=Number(delAt[id]||0)))dead[id]=1});
+ return dead;
+}
+async function enforceClearGuard(){
+ if(guardBusy)return;var u=user();if(!u||!u.uniqueId)return;
+ var dead=deadIds(u),ids=Object.keys(dead);
+ if(!ids.length)return;
+ var before=arr(u.products).length;
+ var kept=arr(u.products).filter(function(p){return !dead[str(p&&p.id)]});
+ var s={acctId:str(u.uniqueId),ids:ids,count:before};
+ var marker='';try{marker=localStorage.getItem('vbk_stocks_cleared_at_'+s.acctId)||''}catch(e){}
+ if(kept.length===before&&guardBackupDone[s.acctId+':'+marker])return;
+ guardBusy=true;
+ try{
+  if(kept.length!==before){
+   u.products=kept;
+   window.__vbkStockCache={id:s.acctId,list:kept.slice()};
+   if(window.__v149ClearStockCache&&!kept.length)window.__v149ClearStockCache(s.acctId);
+   if(window.__vbkIdbKv)await window.__vbkIdbKv('p:'+s.acctId,kept.slice());
+   try{
+    var db=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'{}')||{};
+    if(db[s.acctId])db[s.acctId].products=kept.slice();
+    localStorage.setItem('vbk_users_db_v9',JSON.stringify(db));
+   }catch(e){}
+   if(window.__v153SyncExactCount)window.__v153SyncExactCount(kept.length);
+   try{if(typeof window.renderProStocks==='function')window.renderProStocks()}catch(e){}
+  }
+  if(marker&&!guardBackupDone[s.acctId+':'+marker]){
+   await backupStoreClear(s);guardBackupDone[s.acctId+':'+marker]=1;
+  }
+ }catch(e){console.warn('[v156 clear guard]',e)}
+ guardBusy=false;
+}
+async function execute(s,setStatus){
+ if(!sameSnapshot(s))throw new Error('Account/stocks changed. Close and open Clear Full Stock again.');
+ if(window.__v152UploadCtrl)window.__v152UploadCtrl.cancelled=true;
+ setStatus('🧹 Offline queue-la indha account stock actions mattum remove pandren...');
+ await purgeQueues(s);
+ await cloudClear(s,setStatus);
+ setStatus('💾 IndexedDB stocks clear pandren...');
+ await idbClear(s);
+ setStatus('📱 Local stocks clear pandren...');
+ localClear(s);
+ setStatus('🛡️ Local backup store guard set pandren...');
+ await backupStoreClear(s);
+ /* v124 internal queue delayed write pazhaya stock op thirumba ezhudhaama scoped purge repeat; bill ops keep. */
+ setTimeout(function(){purgeQueues(s).catch(function(){});backupStoreClear(s).catch(function(){});enforceClearGuard()},700);
+ setTimeout(function(){purgeQueues(s).catch(function(){});backupStoreClear(s).catch(function(){});enforceClearGuard()},2500);
+}
+function ensureModal(){
+ if(modal)return modal;
+ modal=document.createElement('div');modal.id='v156ClearModal';
+ modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ document.body.appendChild(modal);return modal;
+}
+window.__v150OpenClearAllWizard=function(){
+ var s=snapshot();
+ if(!s||!s.count){alert('No stocks to clear.');return}
+ var m=ensureModal();
+ function close(){if(!busy)m.classList.remove('open')}
+ function showErr(box,msg){var e=box.querySelector('.v156-err');if(e){e.textContent='⚠️ '+msg;e.style.display='block'}}
+ function step2(){
+  m.innerHTML='<div class="v156-box danger"><h3>Permanent Delete Confirmation</h3>'+
+   '<p>All <b>'+fmt(s.count)+' products</b> for account <b>'+esc(s.acctId)+'</b> will be permanently deleted from the local device, IndexedDB, offline queue, and Supabase cloud database.<br><br>'+
+   '<b style="color:#fca5a5">This cannot be undone. Items will not return after refresh or re-login.</b><br>Bill history remains safe. Other accounts will not be affected.</p>'+
+   '<div style="font-size:12px;font-weight:800;color:#fecaca">Type <b>DELETE</b> to confirm:</div>'+
+   '<input id="v156DelInp" class="v156-inp" placeholder="DELETE" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
+   '<div class="v156-status" id="v156Status"></div><div class="v156-err"></div>'+
+   '<div style="display:flex;gap:8px"><button type="button" class="b-cancel" id="v156Cancel2">Cancel</button>'+
+   '<button type="button" class="b-del" id="v156DoDelete" disabled>Permanently Clear All Stocks</button></div></div>';
+  var inp=m.querySelector('#v156DelInp'),go=m.querySelector('#v156DoDelete'),
+      cancel=m.querySelector('#v156Cancel2'),status=m.querySelector('#v156Status');
+  cancel.onclick=close;
+  inp.oninput=function(){go.disabled=(inp.value!=='DELETE')};
+  go.onclick=async function(){
+   if(busy||inp.value!=='DELETE')return;
+   busy=true;inp.disabled=true;go.disabled=true;cancel.disabled=true;
+   go.textContent='⏳ Clearing...';status.style.display='block';
+   var setStatus=function(t){status.textContent=t};
+   try{
+    await execute(s,setStatus);
+    busy=false;m.classList.remove('open');
+    alert('✅ All '+fmt(s.count)+' stocks permanently cleared for account '+s.acctId+'. Total Stocks: 0. Bill history safe.');
+   }catch(e){
+    busy=false;inp.disabled=false;cancel.disabled=false;
+    go.disabled=(inp.value!=='DELETE');go.textContent='Permanently Clear All Stocks';
+    status.style.display='none';
+    showErr(m,'Clear failed: '+errMsg(e)+' Stocks success-nu sollala; problem seri panni retry pannunga.');
+   }
+  };
+  setTimeout(function(){try{inp.focus()}catch(e){}},60);
+ }
+ m.innerHTML='<div class="v156-box"><h3>Download Backup Before Clearing?</h3>'+
+  '<p><b>'+fmt(s.count)+' products</b> from account <b>'+esc(s.acctId)+'</b> will be cleared. We recommend saving a backup first.</p>'+
+  '<div class="v156-grid">'+
+  '<button type="button" class="b-xl" id="v156BkXlsx">Download Excel</button>'+
+  '<button type="button" class="b-csv" id="v156BkCsv">Download CSV</button>'+
+  '<button type="button" class="b-json" id="v156BkJson">Download JSON</button></div>'+
+  '<div class="v156-err"></div>'+
+  '<button type="button" class="b-next" id="v156Next">Continue to Permanent Delete →</button>'+
+  '<button type="button" class="b-cancel" id="v156Cancel1" style="width:100%;margin-top:8px">Cancel</button></div>';
+ [['v156BkXlsx','xlsx'],['v156BkCsv','csv'],['v156BkJson','json']].forEach(function(pair){
+  m.querySelector('#'+pair[0]).onclick=async function(){
+   var btn=this;btn.disabled=true;
+   try{await backup(pair[1],s,function(msg){showErr(m,msg)})}
+   catch(e){showErr(m,'Backup failed: '+errMsg(e))}
+   btn.disabled=false;
+  };
+ });
+ m.querySelector('#v156Next').onclick=step2;
+ m.querySelector('#v156Cancel1').onclick=close;
+ m.classList.add('open');
+};
+function label(){
+ var b=document.getElementById('v139ClearBtn');
+ if(b&&b.textContent.indexOf('Clear Full Stock')<0)b.textContent='🗑 Clear Full Stock';
+ else if(b)b.textContent='🗑 Clear Full Stock';
+}
+label();enforceClearGuard();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(enforceClearGuard,300)});
+window.addEventListener('focus',enforceClearGuard);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)enforceClearGuard()});
+setInterval(function(){if(!document.hidden){label();enforceClearGuard()}},5000);
+window.__v156Test={filterQueue:filterQueue,isStockOp:isStockOp,snapshot:snapshot,sanitizeUsersDbRaw:sanitizeUsersDbRaw,deadIds:deadIds,enforceClearGuard:enforceClearGuard};
+})();
+</script>
