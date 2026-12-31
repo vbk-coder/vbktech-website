@@ -72844,43 +72844,61 @@ async function backup(fmt,s,showErr){
  await window.__v119.runExport(fmt,false);
  if(!sameSnapshot(s))showErr('Backup download start aachu, aana account/stocks change aayiduchu. Clear panna munnadi marupadiyum check pannunga.');
 }
-async function cloudClear(s,setStatus){
+function cachedAuthUid(){
+ try{var sync=window.vbkSupabaseSync;
+  if(sync&&typeof sync.getAuthUid==='function'){var v=sync.getAuthUid();if(v)return str(v)}}catch(e){}
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>0){
+   var t=JSON.parse(localStorage.getItem(k)||'{}');
+   var uid=(t&&t.user&&t.user.id)||(t&&t.currentSession&&t.currentSession.user&&t.currentSession.user.id);
+   if(uid)return str(uid)}}}catch(e){}
+ return '';
+}
+var cloudBusy=false;
+async function cloudDeleteNow(s){
  var sync=window.vbkSupabaseSync;
- if(!sync||typeof sync.getClient!=='function')throw new Error('Supabase connection ready illa. Login/online check panni retry pannunga.');
- var client=await sync.getClient();
- if(!client)throw new Error('Supabase client kidaikkala. Online-la login panni retry pannunga.');
- var authUid=null;
- if(typeof sync.getAuthUid==='function')authUid=await Promise.resolve(sync.getAuthUid());
- if(!authUid&&client.auth&&typeof client.auth.getUser==='function'){
-  var au=await client.auth.getUser();
-  if(au&&au.error)throw au.error;
-  authUid=au&&au.data&&au.data.user&&au.data.user.id;
- }
- if(!authUid)throw new Error('Cloud login session illa. Online-la login panni retry pannunga; stocks delete pannala.');
- setStatus('☁️ Supabase-la account verify pandren...');
- var rowRes=await client.from('vbk_users').select('id,unique_id,app_data').eq('id',authUid).maybeSingle();
- if(rowRes.error)throw rowRes.error;
- if(!rowRes.data)throw new Error('Supabase-la indha account record kidaikkala; stocks delete pannala.');
- if(str(rowRes.data.unique_id)!==s.acctId)
-  throw new Error('Account mismatch: screen '+s.acctId+', cloud '+str(rowRes.data.unique_id)+'. Delete stop panniten.');
- setStatus('☁️ Supabase stocks delete pandren...');
+ if(!sync||typeof sync.getClient!=='function')return false;
+ var client=await sync.getClient();if(!client)return false;
+ var authUid=cachedAuthUid();if(!authUid)return false;
  var del=await client.from('vbk_inventory').delete().eq('user_id',authUid);
- if(del.error)throw del.error;
- var check=await client.from('vbk_inventory').select('client_product_id',{count:'exact',head:true}).eq('user_id',authUid);
- if(check.error)throw check.error;
- if(Number(check.count||0)>0)throw new Error('Supabase-la innum '+check.count+' stock row irukku. Local delete stop panniten; retry pannunga.');
- var appData=(rowRes.data.app_data&&typeof rowRes.data.app_data==='object')?Object.assign({},rowRes.data.app_data):{};
- var nowIso=new Date().toISOString();
- appData.products=[];
- appData.cart=arr(appData.cart).filter(function(c){return s.ids.indexOf(str(c&&c.productId))<0});
- appData.pendingDeletedProductIds=s.ids.slice();
- appData.delAt=Object.assign({},appData.delAt||{});
- s.ids.forEach(function(id){appData.delAt[id]=Date.now()});
- appData.stocksClearedAt=nowIso;
- /* app_data.sales / bill history thodala */
- var upd=await client.from('vbk_users').update({app_data:appData,updated_at:nowIso}).eq('id',authUid).eq('unique_id',s.acctId);
- if(upd.error)throw upd.error;
- return authUid;
+ if(del&&del.error)throw del.error;
+ /* app_data tombstone background-la mattum; bill history thodala, check/verify illa */
+ try{
+  var rowRes=await client.from('vbk_users').select('app_data').eq('id',authUid).maybeSingle();
+  if(rowRes&&!rowRes.error&&rowRes.data){
+   var appData=(rowRes.data.app_data&&typeof rowRes.data.app_data==='object')?Object.assign({},rowRes.data.app_data):{};
+   var nowIso=new Date().toISOString();
+   appData.products=[];
+   appData.cart=arr(appData.cart).filter(function(c){return s.ids.indexOf(str(c&&c.productId))<0});
+   appData.pendingDeletedProductIds=s.ids.slice();
+   appData.delAt=Object.assign({},appData.delAt||{});
+   s.ids.forEach(function(id){appData.delAt[id]=Date.now()});
+   appData.stocksClearedAt=nowIso;
+   await client.from('vbk_users').update({app_data:appData,updated_at:nowIso}).eq('id',authUid);
+  }
+ }catch(e){}
+ return true;
+}
+function cloudDeleteBackground(s){
+ /* Deleting mattum: modal block pannaadhu, error kaataadhu. Fail-na marker vechu online/boot-la silent retry. */
+ try{localStorage.setItem('vbk_clear_pending_'+s.acctId,JSON.stringify({acctId:s.acctId,ids:s.ids,at:Date.now()}))}catch(e){}
+ if(cloudBusy)return;cloudBusy=true;
+ (async function(){
+  try{
+   var ok=await cloudDeleteNow(s);
+   if(ok){try{localStorage.removeItem('vbk_clear_pending_'+s.acctId)}catch(e){}}
+  }catch(e){console.warn('[v158 cloud delete retry pending]',e)}
+  cloudBusy=false;
+ })();
+}
+function retryPendingCloudDelete(){
+ try{
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(k&&k.indexOf('vbk_clear_pending_')===0){
+    var s=JSON.parse(localStorage.getItem(k)||'null');
+    if(s&&s.acctId&&arr(s.ids).length)cloudDeleteBackground(s);
+   }}
+ }catch(e){}
 }
 async function idbClear(s){
  if(!window.__vbkIdbKv)throw new Error('IndexedDB ready illa; local stocks clear stop panniten.');
@@ -72916,13 +72934,17 @@ function localClear(s){
  if(window.__vbkExtra)s.ids.forEach(function(id){delete window.__vbkExtra[id]});
  try{localStorage.removeItem('vbk_stock_cache_'+s.acctId);
      localStorage.setItem('vbk_stocks_cleared_at_'+s.acctId,String(Date.now()))}catch(e){}
+ /* Quota fix: pazhaya backup/cache keys first free pannu — adhu thirumba restore-um pannaadhu */
+ ['vbk_users_db_corrupt_backup_v109','vbk_users_db_corrupt_backup_v110','vbk_stock_cache_'+s.acctId].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
  try{
   var db=JSON.parse(localStorage.getItem('vbk_users_db_v9')||'{}')||{};
   if(db[s.acctId]){db[s.acctId].products=[];db[s.acctId].pendingDeletedProductIds=s.ids.slice();
    db[s.acctId].delAt=u.delAt;db[s.acctId].stocksClearedAt=u.stocksClearedAt}
-  localStorage.setItem('vbk_users_db_v9',JSON.stringify(db));
- }catch(e){throw new Error('Local account save failed: '+errMsg(e))}
- if(typeof saveUser==='function')saveUser();
+  var rawDb=JSON.stringify(db);
+  try{localStorage.setItem('vbk_users_db_v9',rawDb)}
+  catch(qe){try{localStorage.removeItem('vbk_users_db_v9');localStorage.setItem('vbk_users_db_v9',rawDb)}catch(qe2){/* IndexedDB dhaan primary; quota-naalum clear fail aagaadhu */}}
+ }catch(e){}
+ try{if(typeof saveUser==='function')saveUser()}catch(e){}
  if(arr(u.sales).length!==salesBefore)throw new Error('Bill history count change aayiduchu; check pannunga.');
  try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(e){}
  try{window.dispatchEvent(new CustomEvent('vbk:import-complete',{detail:{added:0,updated:0,total:0,cleared:true}}))}catch(e){}
@@ -73005,18 +73027,16 @@ async function enforceClearGuard(){
  guardBusy=false;
 }
 async function execute(s,setStatus){
- if(!sameSnapshot(s))throw new Error('Account/stocks changed. Close and open Clear Full Stock again.');
+ /* Snapshot + ippo iruka ids union; account maarinaalum indha account ids mattum delete */
+ var u=user();
+ if(u&&str(u.uniqueId)===s.acctId){
+  arr(u.products).forEach(function(p){var id=str(p&&p.id);if(id&&s.ids.indexOf(id)<0)s.ids.push(id)});
+ }
  if(window.__v152UploadCtrl)window.__v152UploadCtrl.cancelled=true;
- setStatus('🧹 Offline queue-la indha account stock actions mattum remove pandren...');
- await purgeQueues(s);
- await cloudClear(s,setStatus);
- setStatus('💾 IndexedDB stocks clear pandren...');
- await idbClear(s);
- setStatus('📱 Local stocks clear pandren...');
+ setStatus('🗑 Deleting...');
  localClear(s);
- setStatus('🛡️ Local backup store guard set pandren...');
- await backupStoreClear(s);
- /* v124 internal queue delayed write pazhaya stock op thirumba ezhudhaama scoped purge repeat; bill ops keep. */
+ await Promise.allSettled([purgeQueues(s),idbClear(s),backupStoreClear(s)]);
+ cloudDeleteBackground(s);
  setTimeout(function(){purgeQueues(s).catch(function(){});backupStoreClear(s).catch(function(){});enforceClearGuard()},700);
  setTimeout(function(){purgeQueues(s).catch(function(){});backupStoreClear(s).catch(function(){});enforceClearGuard()},2500);
 }
@@ -73092,8 +73112,10 @@ function label(){
 label();enforceClearGuard();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(enforceClearGuard,300)});
 window.addEventListener('focus',enforceClearGuard);
+window.addEventListener('online',retryPendingCloudDelete);
+setTimeout(retryPendingCloudDelete,4000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)enforceClearGuard()});
 setInterval(function(){if(!document.hidden){label();enforceClearGuard()}},5000);
-window.__v156Test={filterQueue:filterQueue,isStockOp:isStockOp,snapshot:snapshot,sanitizeUsersDbRaw:sanitizeUsersDbRaw,deadIds:deadIds,enforceClearGuard:enforceClearGuard};
+window.__v156Test={filterQueue:filterQueue,isStockOp:isStockOp,snapshot:snapshot,sanitizeUsersDbRaw:sanitizeUsersDbRaw,deadIds:deadIds,enforceClearGuard:enforceClearGuard,execute:execute,cloudDeleteBackground:cloudDeleteBackground};
 })();
 </script>
