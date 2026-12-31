@@ -10609,7 +10609,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         client.from('vbk_b2b_posts').select('*').order('created_at', { ascending: false }).limit(200),
                         client.from('vbk_b2b_orders').select('*').order('created_at', { ascending: false }).limit(200),
                         client.from('chat_messages').select('*').order('created_at', { ascending: true }).limit(200),
-                        client.from('vbk_notifications').select('*').order('created_at', { ascending: false }).limit(50)
+                        client.from('vbk_notifications').select('*').or('user_id.eq.' + authUid + ',target_unique_id.eq.' + String(uid||'').toLowerCase()).order('created_at', { ascending: false }).limit(50)
                     ]);
 
                     if (!userRes.error && !userRes.data && opts.enforceActive && currentUser) {
@@ -10802,7 +10802,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
 
                     if (Array.isArray(notifRes.data)) {
-                        window.vbkCloudNotifications = notifRes.data;
+                        window.vbkCloudNotifications = notifRes.data.filter(n => !n || n.user_id === authUid || String(n.target_unique_id||'').toLowerCase() === String(uid||'').toLowerCase());
                     }
 
                     localStorage.setItem(KEYS.b2bStore, JSON.stringify(b2bStore));
@@ -10823,12 +10823,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             let _visibilityAccessBound = false;
 
             async function claimDeviceSession(customToken, forceNew = false) {
-                window.__v156LoginGraceUntil = Date.now() + 12000;
+                window.__v156LoginGraceUntil = Date.now() + 3000;
                 const _prevTok = getLocalDeviceToken();
                 const _prevVer = getLocalSessionVer();
                 try {
                     const client = await getClient();
-                    const tok = customToken || getOrCreateLocalDeviceToken(false); /* V143: stable device token; login/reclaim token rotate panna koodadhu */
+                    const tok = customToken || getOrCreateLocalDeviceToken(!!forceNew); /* V143: stable device token; login/reclaim token rotate panna koodadhu */
                     setLocalDeviceToken(tok);
                     if (!client) return { ok: true, token: tok };
                     const devInfo = getDeviceSummary();
@@ -11311,6 +11311,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         })
                         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vbk_notifications' }, (payload) => {
                             if (!payload.new) return;
+                            var _me163=(window.currentUser&&currentUser.uniqueId)||uid||'';
+                            if(!(payload.new.user_id===authUid||String(payload.new.target_unique_id||'').toLowerCase()===String(_me163).toLowerCase()))return;
                             window.vbkCloudNotifications = window.vbkCloudNotifications || [];
                             if (!window.vbkCloudNotifications.some(n => n.id === payload.new.id)) {
                                 window.vbkCloudNotifications.unshift(payload.new);
@@ -12812,7 +12814,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     document.getElementById('mainApp')?.classList.add('hidden');
                     openCustomerAdminPortal();
                     // Claim exclusive device session + open realtime in background for zero-lag transition
-                    window.vbkSupabaseSync.claimDeviceSession(undefined, false).catch(() => { });
+                    window.vbkSupabaseSync.claimDeviceSession(undefined, true).catch(() => { });
                     window.vbkSupabaseSync.startB2BRealtime(authRes.user.id).catch(() => { });
                     return;
                 }
@@ -12836,7 +12838,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     document.getElementById('mainApp')?.classList.add('hidden');
                     openOfficialPortal();
                     // Lazy-load wholesale catalog/orders + realtime right after portal opens
-                    window.vbkSupabaseSync.claimDeviceSession(undefined, false).catch(() => { });
+                    window.vbkSupabaseSync.claimDeviceSession(undefined, true).catch(() => { });
                     window.vbkSupabaseSync.hydrateB2BFromSupabase().catch(() => { });
                     window.vbkSupabaseSync.startB2BRealtime(authRes.user.id).catch(() => { });
                     return;
@@ -12904,7 +12906,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 // Lazy-load secondary inventory/sales/B2B tables & claim device token in parallel with the 2s V Store screen
                 window.__vbkBgLoginHydrationPromise = (async () => {
                     try {
-                        await window.vbkSupabaseSync.claimDeviceSession(undefined, false);
+                        await window.vbkSupabaseSync.claimDeviceSession(undefined, true);
                         const hydRes = await window.vbkSupabaseSync.hydrateFromSupabase(authRes.user.id, canonicalUid, pwd);
                         if (hydRes && hydRes.user) {
                             currentUser = hydRes.user;
@@ -13234,7 +13236,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         }
 
         function openMainApp() {
-            window.__v156LoginGraceUntil = Date.now() + 12000;
+            window.__v156LoginGraceUntil = Date.now() + 3000;
             document.getElementById('vbkWebsiteShell')?.classList.add('hidden');
             if (currentUser) {
                 const role = resolvePortalRole(currentUser);
@@ -13284,7 +13286,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         function updateNotificationDots() {
             if (!currentUser || !b2bStore) return;
             const orderCnt = b2bStore.b2bOrders.filter(o => o.sellerId === currentUser.uniqueId).length;
-            const cloudUnread = (window.vbkCloudNotifications || []).filter(n => !n.is_read).length;
+            const cloudUnread = (window.vbkCloudNotifications || []).filter(n => !n.is_read && String(n.target_unique_id||currentUser.uniqueId).toLowerCase() === String(currentUser.uniqueId).toLowerCase()).length;
             const dot = document.getElementById('notifDotBadge');
             if (dot) dot.classList.toggle('hidden', (orderCnt + cloudUnread) === 0);
         }
@@ -68295,6 +68297,14 @@ setInterval(function(){if(!document.hidden){wrap();keepInside()}},6000);
 window.__v143LoginLoopTest={wrap:wrap,keepInside:keepInside};
 })();
 </script>
+
+<!-- v163 RLS/session guard: reverification/another-device na ID kulla iruka kudathu -->
+<script id="v163-session-guard">
+(function(){'use strict';if(window.__v163SessionGuard)return;window.__v163SessionGuard=true;
+function check(){try{if(document.hidden||!navigator.onLine)return;var main=document.getElementById('mainApp');var adm=document.getElementById('customerAdminPortalView');var off=document.getElementById('officialPortalView');var inside=(main&&!main.classList.contains('hidden'))||(adm&&!adm.classList.contains('hidden'))||(off&&!off.classList.contains('hidden'));if(!inside)return;var s=window.vbkSupabaseSync;if(s&&s.checkMyAccessNow)s.checkMyAccessNow();}catch(e){}}
+setInterval(check,10000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);setTimeout(check,4000);
+window.__v163Test={check:check};})();
+</script>
 </body>
 
 
@@ -71003,12 +71013,12 @@ function wrapForceLogout(){
   var anotherDevice=/another device|signed in elsewhere|logged in on another/i.test(text)||(reason==='session_replaced'&&!/admin forced/i.test(text));
   /* Phone + PC rendu login irundha phone veliya thalladhu; indha device session reclaim. Admin force logout mattum allow. */
   if(anotherDevice&&cur()&&!/admin forced/i.test(text)){
-   /* V143: reclaim/token rotate pannaadha; multi-device session appdiye continue. */
-   ensureScreen();
-   return Promise.resolve(false);
+   /* v163: one ID one device - pazhaya device kandippa logout. */
+   manualLogoutAt=Date.now();manualLoginAt=0;enteredAt=0;
+   return fn.apply(this,arguments);
   }
   /* Login aanadhum stale boot/watchdog race veliya thalladhu; grace mudinja apram real check pogum. */
-  if(freshLogin&&cur()&&reason!=='disabled'&&reason!=='expired'){
+  if(freshLogin&&cur()&&['disabled','expired','revoked','pending','session_replaced'].indexOf(reason)<0&&!/re-verification|another device/i.test(text)){
    setTimeout(function(){try{window.vbkSupabaseSync&&window.vbkSupabaseSync.checkMyAccessNow&&window.vbkSupabaseSync.checkMyAccessNow()}catch(e){}},GRACE_MS-(now-(manualLoginAt||enteredAt))+1500);
    ensureScreen();
    return Promise.resolve(false);
@@ -71640,7 +71650,7 @@ function capture(){
   if(vis($('mainApp'))&&!enteredAt)enteredAt=Date.now();
  }
 }
-function recent(){return !manualOut&&(loginAt||enteredAt||snap)&&(Date.now()-Math.max(loginAt,enteredAt)<1800000)}
+function recent(){return !manualOut&&loginAt&&(Date.now()-loginAt<20000)}
 function restore(){
  if(!recent()||restoring)return false;
  var auth=$('authScreen'),main=$('mainApp'),wel=$('vStoreWelcomeOverlay');
@@ -71671,7 +71681,7 @@ function wrapForce(){
  if(typeof fn!=='function'||fn._v144Wrapped)return;
  var wrapped=function(msg,reason,uid){
   var text=String(msg||'');
-  if(/admin forced/i.test(text)||reason==='disabled'){manualOut=Date.now();snap=null;loginAt=0;enteredAt=0;return fn.apply(this,arguments)}
+  if(/admin forced|re-verification|another device/i.test(text)||['disabled','revoked','pending','expired','session_replaced'].indexOf(reason)>=0){manualOut=Date.now();snap=null;snapUid='';loginAt=0;enteredAt=0;return fn.apply(this,arguments)}
   capture();
   if(recent()){
    /* Login gate local-la allow pannina apram boot/cloud stale pending/revoked/expired/session check veliya thalladhu. */
