@@ -7243,7 +7243,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             </section>
 
             <!-- ADVANCE TAB: IMPORT & EXPORT (v119) -->
-            <section id="advSec_io" class="hidden space-y-4"></section>
+            <!-- v153: standalone #advSec_io removed; Import/Export Center lives strictly inside Stock Update -->
 
             <!-- ADVANCE TAB 5: B2B MARKETPLACE (PREMIUM AMAZON-STYLE STOREFRONT) -->
             <section id="advSec_b2b" class="hidden space-y-4">
@@ -69265,10 +69265,7 @@ setInterval(kick,30000);
           '<div><h2 class="v119-title">📊 Import &amp; Export Center</h2><div class="v119-sub">33-Column Unified Excel/CSV Engine · Web Worker · 10,000+ Products · Offline First</div></div>' +
           '<span class="v119-badge" id="v119ProdCount">' + count.toLocaleString('en-IN') + ' Products on Device</span>' +
         '</div>' +
-        '<div class="v119-sync-strip">' +
-          '<div style="display:flex;align-items:center;gap:8px"><span id="v119SyncDot" class="v119-dot ' + dotCls + '"></span><span id="v119SyncTxt">' + esc(st.message || (navigator.onLine ? 'Online · IndexedDB + Supabase ready' : 'Offline · Changes saved safely on device')) + '</span></div>' +
-          '<button type="button" class="v119-btn v119-btn-dark" style="padding:6px 12px;font-size:11.5px" id="v119SyncNowBtn">↻ Sync Now</button>' +
-        '</div>' +
+        '<!-- v153: Cloud Sync UI removed -->' +
         '<div class="v119-grid">' +
           '<div class="v119-card">' +
             '<h3>📥 Import Stocks</h3>' +
@@ -69298,8 +69295,7 @@ setInterval(kick,30000);
       '</div>';
 
     sec.querySelector('#v119OpenImpBtn').onclick = openImportWorkspace;
-    sec.querySelector('#v119SyncNowBtn').onclick = function () { if (window.__v76BulkEnqueue) window.__v76BulkEnqueue(list);
-      if (window.vbkForceCloudPush) window.vbkForceCloudPush(); };
+    /* v153: Cloud Sync button removed */
     sec.querySelector('#v119ExpXlsx').onclick = function () { runExport('xlsx', false); };
     sec.querySelector('#v119ExpCsv').onclick = function () { runExport('csv', false); };
     sec.querySelector('#v119TplXlsx').onclick = function () { runExport('xlsx', true); };
@@ -69680,112 +69676,124 @@ setInterval(kick,30000);
       else if (aid) u = Object.values(window.usersDb).find(function (x) { return x && x.uniqueId && String(x.uniqueId).toLowerCase() === String(aid).toLowerCase(); }) || null;
       if (u) { window.currentUser = u; try { currentUser = u; } catch (_) {} }
     }
-    if (!u) {
-      var savedId = '';
-      try { savedId = localStorage.getItem('vbk_active_id_v9') || localStorage.getItem('vbk_logged_in_user') || ''; } catch (_) {}
-      if (savedId) {
-        u = { uniqueId: savedId, shopName: savedId, name: savedId, role: 'merchant', status: 'active', products: [], sales: [], cart: [] };
-        window.currentUser = u;
-        try { if (window.usersDb) window.usersDb[savedId] = u; } catch (_) {}
-      }
-    }
-    if (!u) { alert('Please login with your ID and Password first.'); return; }
-    wsState.busy = true;
-    var list = (Array.isArray(u.products) ? u.products : []).filter(function(p){return !p||!p._ownerId||p._ownerId===u.uniqueId}).map(function (p) { return Object.assign({}, p); });
+    if (!u) { alert('Please login with your Unique ID and Password first.'); return; }
+
+    // Snapshot rows & immediately close Import Workspace so user is NEVER stuck inside Excel!
+    var batchRows = wsState.rows.slice();
+    var totalBatch = batchRows.length;
+    var tenantId = String(u.uniqueId || '');
+    wsState.busy = false;
+    if (modal) modal.classList.remove('open');
+
+    // Play smooth "Process Started" toast animation & jump straight to Stocks page
+    if (window.__v153ShowStartedToast) window.__v153ShowStartedToast(totalBatch);
+    try {
+      if (typeof window.setAppMode === 'function') window.setAppMode('advance');
+      if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('stocks');
+    } catch (_) {}
+
+    // Launch real non-blocking background import (safe for 10,000 to 1,000,000+ rows!)
+    var job = window.__v153ImportJob = {
+      running: true, paused: false, cancelled: false,
+      total: totalBatch, processed: 0, saved: 0, added: 0, merged: 0, skipped: 0,
+      tenantId: tenantId
+    };
+    if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
+
+    var list = (Array.isArray(u.products) ? u.products : []).filter(function (p) {
+      return !p || !p._ownerId || String(p._ownerId) === tenantId;
+    });
     var idx = buildProdIndex(list);
-    var added = 0, updated = 0, errs = [], nowIso = new Date().toISOString();
+    var nowIso = new Date().toISOString();
+    var CHUNK = totalBatch > 50000 ? 1000 : 500;
+    var saveEvery = totalBatch > 50000 ? 5000 : 2000;
+    var lastSavedIdx = 0;
 
     try {
-      for (var i = 0; i < wsState.rows.length; i++) {
-        var r = wsState.rows[i];
-        if (r.s === 'Error') {
-          errs.push([i + 1, r.msg].concat(r.v));
-          continue;
+      for (var i = 0; i < batchRows.length; i++) {
+        if (i % CHUNK === 0 && i > 0) {
+          while (job.paused && !job.cancelled) {
+            if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
+            await new Promise(function (r) { setTimeout(r, 200); });
+          }
+          if (job.cancelled) break;
+          if (i - lastSavedIdx >= saveEvery) {
+            u.products = list;
+            if (window.__vbkIdbKv && tenantId) window.__vbkIdbKv('p:' + tenantId, list).catch(function () {});
+            lastSavedIdx = i;
+          }
+          if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
+          if (window.__v153SyncExactCount) window.__v153SyncExactCount(list.length);
+          await nextFrame();
         }
+        if (job.cancelled) break;
+
+        var r = batchRows[i];
+        job.processed = i + 1;
+        if (!r || r.s === 'Error') { job.skipped++; continue; }
+
         var data = {};
         HEADERS.forEach(function (h, j) {
           var prop = COL_TO_PROP[h];
           var val = r.v[j];
           if (val === '' || val == null) return;
-          if ((prop === 'expiry' || prop === 'printDesc') && /^\s*(y|n|yes|no)\s*$/i.test(String(val))) return;
           data[prop] = NUM_IDX[j] ? cleanNum(val).val : String(val).trim();
         });
-        if (!data.name) { errs.push([i + 1, 'Missing Product Name'].concat(r.v)); continue; }
+        if (!data.name) { job.skipped++; continue; }
         if (!data.unit) data.unit = 'pcs';
         if (data.sell != null) data.normalRate = data.sell;
-        data.updatedAt = nowIso; data._ownerId = u.uniqueId;
+        data.updatedAt = nowIso;
+        data._ownerId = tenantId;
+        data._tenantNs = 'shop_' + tenantId.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
 
         var existing = idx.find(data);
-        data._ownerId = String(u.uniqueId || '');
         if (existing) {
           var prevStk = Number(existing.stock || 0);
           var addStk = (data.stock != null && data.stock !== '') ? Number(data.stock || 0) : null;
           Object.assign(existing, data);
-          if (addStk !== null && prevStk > 0 && wsState.mergeQty !== false) {
-            existing.stock = prevStk + addStk;
-          }
-          updated++;
+          if (addStk !== null && prevStk > 0) existing.stock = prevStk + addStk;
+          job.merged++;
+          job.saved++;
         } else {
           var np = Object.assign({
             id: 'imp-' + Date.now() + '-' + i,
-            category: '', unit: 'pcs', stock: 0, buy: 0, sell: 0, normalRate: 0, _ownerId: String(u.uniqueId || '')
+            category: '', unit: 'pcs', stock: 0, buy: 0, sell: 0, normalRate: 0,
+            _ownerId: tenantId, _tenantNs: data._tenantNs
           }, data);
           list.push(np);
           idx.add(np);
-          added++;
-        }
-
-        if (i % 2000 === 1999) {
-          var _ctrl = window.__v152ImpCtrl || (window.__v152ImpCtrl = { paused: false, cancelled: false });
-          while (_ctrl.paused && !_ctrl.cancelled) {
-            setProg(((i + 1) / wsState.rows.length) * 88, 'Paused at ' + (i + 1).toLocaleString('en-IN') + ' / ' + wsState.rows.length.toLocaleString('en-IN') + ' — tap Resume to continue');
-            await new Promise(function (r) { setTimeout(r, 200); });
-          }
-          if (_ctrl.cancelled) { setProg(0, 'Import cancelled — ' + (added + updated).toLocaleString('en-IN') + ' items processed before stop.'); _ctrl.cancelled = false; _ctrl.paused = false; return; }
-          setProg(((i + 1) / wsState.rows.length) * 88, 'Adding stocks: ' + (i + 1).toLocaleString('en-IN') + ' / ' + wsState.rows.length.toLocaleString('en-IN') + ' (' + Math.round(((i + 1) / wsState.rows.length) * 100) + '%)');
-          await nextFrame();
+          job.added++;
+          job.saved++;
         }
       }
 
-      setProg(92, 'Saving to device (IndexedDB)...');
-      u.products = list; u.pendingCloudSync = true;
-      if (window.__vbkIdbKv) await window.__vbkIdbKv('p:' + u.uniqueId, list).catch(function () {});
+      // Immediately cut link to remaining unimported rows if cancelled!
+      if (job.cancelled) {
+        batchRows = null;
+      }
+
+      // Final save strictly under this tenant's isolated IndexedDB namespace!
+      u.products = list;
+      if (window.__vbkIdbKv && tenantId) {
+        await window.__vbkIdbKv('p:' + tenantId, list).catch(function () {});
+        await window.__vbkIdbKv('ns:' + tenantId, {
+          uniqueId: tenantId, namespace: 'shop_' + tenantId.toLowerCase().replace(/[^a-z0-9_-]/g, '_'),
+          productCount: list.length, updatedAt: new Date().toISOString()
+        }).catch(function () {});
+      }
       try { if (typeof window.saveUser === 'function') window.saveUser(); } catch (_) {}
+      try { window.dispatchEvent(new CustomEvent('vbk:import-complete', { detail: { added: job.added, updated: job.merged, skipped: job.skipped, total: list.length, cancelled: job.cancelled } })); } catch (_) {}
       try { window.dispatchEvent(new CustomEvent('vbk:products-updated')); } catch (_) {}
-      /* V118: full renderAll hang vendam; import mudinja odane Stocks page smooth update. */
-      if (window.vbkForceCloudPush) window.vbkForceCloudPush();
-
-      wsState.lastErrors = errs;
-      setProg(100, 'Import complete!');
-      var sumEl = modal.querySelector('#v119Summary');
-      if (sumEl) {
-        sumEl.innerHTML =
-          '<div class="v119-summary">' +
-            '<div style="font-size:13px;font-weight:900;color:#6ee7b7">✅ Import Complete — Sheet Rows: ' + wsState.rows.length + ' · Added: ' + added + ' · Updated: ' + updated + ' · Skipped: ' + errs.length + ' · 📦 Total Stocks Now: ' + list.length.toLocaleString('en-IN') + '</div>' +
-            '<button type="button" class="v119-btn v119-btn-green" id="v119ViewStocksBtn" style="padding:7px 12px;font-size:12px">📦 View Stocks</button>' +
-            (errs.length ? '<button type="button" class="v119-btn v119-btn-red" id="v119ErrCsvBtn" style="padding:7px 12px;font-size:12px">⬇ Download Error CSV (' + errs.length + ')</button>' : '') +
-          '</div>';
-        var eb = sumEl.querySelector('#v119ErrCsvBtn');
-        if (eb) eb.onclick = function () { downloadBlob('import-errors.csv', makeCsvBlob([['Row', 'Reason'].concat(HEADERS)].concat(errs))); };
-        var vb = sumEl.querySelector('#v119ViewStocksBtn');
-        if (vb) vb.onclick = function () { if (window.__v118ShowImportedStocks) window.__v118ShowImportedStocks({ added: added, updated: updated, skipped: errs.length, total: wsState.rows.length }); };
-      }
+      try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
+      if (window.__v153SyncExactCount) window.__v153SyncExactCount(list.length);
       renderDashboard();
-      try { window.dispatchEvent(new CustomEvent('vbk:import-complete', { detail: { added: added, updated: updated, skipped: errs.length, total: list.length } })); } catch (_) {}
-      /* v150: Smoothly jump straight to Advance -> Stocks with instant bucket counts (skip auto-close only if errors exist so user can download Error CSV) */
-      if (!errs.length) {
-        setTimeout(function () {
-          try { if (modal) modal.classList.remove('open'); } catch (_) {}
-          try {
-            if (window.__v118ShowImportedStocks) window.__v118ShowImportedStocks({ added: added, updated: updated, skipped: 0, total: list.length });
-            else if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('stocks');
-          } catch (_) {}
-        }, 420);
-      }
     } catch (ex) {
-      setProg(0, '❌ Import failed: ' + (ex.message || ex));
+      job.error = (ex && ex.message) || String(ex);
     } finally {
-      wsState.busy = false;
+      job.running = false;
+      job.paused = false;
+      if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
+      batchRows = null;
     }
   }
 
@@ -69814,9 +69822,8 @@ setInterval(kick,30000);
           '<div style="min-width:0;flex:1"><div style="font-size:15px;font-weight:900;color:#fde68a">📥 Import Workspace (33 Columns)</div><div id="v119Status" style="font-size:11.5px;color:#94a3b8;font-weight:700">Add a .xlsx, .xls, or .csv file to start</div></div>' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
             '<span id="v119Counts" style="font-size:11.5px;font-weight:800;color:#cbd5e1">0 rows</span>' +
-            '<button type="button" class="v119-btn v119-btn-green" id="v119SaveBtn" style="padding:8px 14px;font-size:12.5px">✓ Done — Import and Save</button>' +
-            '<button type="button" class="v119-btn v119-btn-dark" id="v152ImpPauseBtn" style="padding:8px 10px;font-size:12px" onclick="var c=window.__v152ImpCtrl||(window.__v152ImpCtrl={paused:false,cancelled:false});c.paused=!c.paused;this.textContent=c.paused?\'▶ Resume\':\'⏸ Pause\'">⏸ Pause</button>' +
-            '<button type="button" class="v119-btn v119-btn-red" id="v152ImpStopBtn" style="padding:8px 10px;font-size:12px" onclick="var c=window.__v152ImpCtrl||(window.__v152ImpCtrl={paused:false,cancelled:false});c.cancelled=true;c.paused=false">✖ Stop</button>' +
+            '<button type="button" class="v119-btn v119-btn-green" id="v119SaveBtn" style="padding:8px 14px;font-size:12.5px">✓ Import &amp; Save</button>' +
+            '<label for="v119FileInp" class="v119-btn v119-btn-gold" id="v153TopAddFileBtn" style="padding:8px 14px;font-size:12.5px;cursor:pointer">➕ Add File</label>' +
             '<button type="button" class="v119-btn v119-btn-dark" id="v119CloseBtn" style="padding:8px 12px;font-size:12.5px">✕ Close</button>' +
           '</div>' +
           '<div class="v119-pbar"><i id="v119Bar"></i></div>' +
@@ -69899,14 +69906,16 @@ setInterval(kick,30000);
     }
 
     modal.classList.add('open');
-    showSheetLoading('Opening', 'Excel sheet opening', 18);
-    requestAnimationFrame(function () {
-      updateSheetLoading('Loading', '33 columns ready pandren', 62);
-      setTimeout(function () {
-        updateSheetLoading('Opening', 'Import workspace ready', 100);
-        hideSheetLoading(220);
-      }, 430);
-    });
+    showSheetLoading('Opening Import Workspace...', 'Preparing spreadsheet columns & mapping', 0);
+    var _openStart = performance.now();
+    var _openDur = 680;
+    function _stepOpen(now) {
+      var p = Math.min(100, Math.round(((now - _openStart) / _openDur) * 100));
+      updateSheetLoading('Opening Import Workspace...', p < 55 ? 'Drawing Excel grid & 33 columns...' : (p < 95 ? 'Initializing interactive workspace...' : 'Ready!'), p);
+      if (p < 100) requestAnimationFrame(_stepOpen);
+      else hideSheetLoading(180);
+    }
+    requestAnimationFrame(_stepOpen);
   }
 
   window.__v119 = {
@@ -72360,7 +72369,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
     display: none; flex-direction: column; gap: 8px;
     font-family: 'Plus Jakarta Sans','Inter',system-ui,sans-serif;
   }
-  #v152UploadBar.open { display: flex; }
+  #v152UploadBar.open { display: none !important; }
   .v152-ub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .v152-ub-title { font-size: 12.5px; font-weight: 900; color: #fff4cc; }
   .v152-ub-sub { font-size: 11px; font-weight: 700; color: #6ee7b7; }
@@ -72443,5 +72452,211 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
       if (sBtn) sBtn.style.display = '';
     }
   };
+})();
+</script>
+
+
+<style id="v153-refactor-css">
+  /* Process Started Splash Toast */
+  #v153StartedToast {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.88);
+    z-index: 2147483600; display: none; flex-direction: column; align-items: center; gap: 8px;
+    padding: 22px 28px; border-radius: 22px; min-width: min(320px, 88vw);
+    background: linear-gradient(145deg, #064e3b, #0b1220); color: #fff;
+    border: 2px solid #34d399; box-shadow: 0 30px 70px -16px rgba(0,0,0,.95);
+    opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .25s cubic-bezier(.16,1,.3,1);
+    text-align: center;
+  }
+  #v153StartedToast.open { display: flex; opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  .v153-st-ring {
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(16,185,129,.22); border: 2.5px solid #6ee7b7; font-size: 22px;
+    animation: v153Pop .5s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes v153Pop { from { transform: scale(.4) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Live Import Progress Panel inside Advance -> Stocks */
+  #v153StocksImportPanel {
+    display: none; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px;
+    background: linear-gradient(145deg, #071923, #0b1220); border: 1.5px solid rgba(52,211,153,.6);
+    color: #f8fafc; margin: 8px 0; box-shadow: 0 12px 30px -12px rgba(16,185,129,.35);
+  }
+  #v153StocksImportPanel.open { display: flex; }
+  .v153-p-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .v153-p-title { font-size: 13.5px; font-weight: 900; color: #fff4cc; display: flex; align-items: center; gap: 8px; }
+  .v153-pulse { width: 9px; height: 9px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: v153Dot 1s infinite; }
+  .v153-pulse.paused { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation: none; }
+  .v153-pulse.cancelled { background: #f43f5e; box-shadow: none; animation: none; }
+  .v153-pulse.done { background: #10b981; animation: none; }
+  @keyframes v153Dot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: .5; } }
+  .v153-p-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(148,163,184,.2); overflow: hidden; }
+  .v153-p-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#10b981,#fde68a); transition: width .16s linear; }
+  .v153-p-stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; font-weight: 800; color: #cbd5e1; }
+  .v153-p-stats b { color: #6ee7b7; }
+
+  /* Pause / Cancel controls RIGHT NEXT TO Batch Up inside #v139StockTools */
+  #v153StkPauseBtn, #v153StkCancelBtn {
+    display: none; padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+  #v153StkPauseBtn.show, #v153StkCancelBtn.show { display: inline-flex; align-items: center; gap: 5px; }
+  #v153StkPauseBtn { background: #f59e0b !important; color: #050609 !important; border: 1.5px solid #fbbf24 !important; }
+  #v153StkCancelBtn { background: #991b1b !important; color: #fef2f2 !important; border: 1.5px solid #ef4444 !important; }
+</style>
+<script id="v153-refactor-js">
+(function () {
+  'use strict';
+  if (window.__v153Ready) return;
+  window.__v153Ready = true;
+
+  // 1. Strict Multi-Tenant Namespace Helper (per unique shop ID!)
+  window.__v153GetTenantNs = function (uid) {
+    var id = String(uid || (window.currentUser && window.currentUser.uniqueId) || '').trim();
+    if (!id) return '';
+    return 'shop_' + id.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+  };
+
+  // Enforce tenant filter whenever active user switches
+  var _lastTenant = '';
+  function enforceTenantIsolation() {
+    var u = window.currentUser;
+    if (!u || !u.uniqueId) return;
+    var tid = String(u.uniqueId);
+    if (_lastTenant && _lastTenant !== tid) {
+      window.__vbkStockCache = null;
+      window.__vbkExtra = {};
+      if (window.__v149ClearStockCache) window.__v149ClearStockCache('');
+    }
+    _lastTenant = tid;
+    if (Array.isArray(u.products)) {
+      var clean = u.products.filter(function (p) { return !p || !p._ownerId || String(p._ownerId) === tid; });
+      if (clean.length !== u.products.length) u.products = clean;
+    }
+  }
+
+  // 2. Exact Total Products Counter Sync (strictly live unique product count)
+  window.__v153SyncExactCount = function (n) {
+    var u = window.currentUser;
+    var cnt = (typeof n === 'number') ? n : (u && Array.isArray(u.products) ? u.products.length : 0);
+    var fmt = cnt.toLocaleString('en-IN');
+    var a = document.getElementById('cntStkAll'); if (a) a.textContent = fmt + ' items';
+    var b = document.getElementById('vbkStockCount'); if (b) b.textContent = 'Total Products: ' + fmt;
+    var c = document.getElementById('v119ProdCount'); if (c) c.textContent = fmt + ' Products on Device';
+  };
+
+  // 3. "Process Started" animated splash toast
+  var stEl = null, stT = 0;
+  window.__v153ShowStartedToast = function (total) {
+    if (!stEl) {
+      stEl = document.createElement('div');
+      stEl.id = 'v153StartedToast';
+      stEl.innerHTML =
+        '<div class="v153-st-ring">🚀</div>' +
+        '<div style="font-size:18px;font-weight:950;color:#fff4cc">Process Started</div>' +
+        '<div style="font-size:12.5px;font-weight:700;color:#6ee7b7" id="v153StSub">Importing in background...</div>';
+      document.body.appendChild(stEl);
+    }
+    clearTimeout(stT);
+    document.getElementById('v153StSub').textContent = 'Importing ' + Number(total || 0).toLocaleString('en-IN') + ' products in background...';
+    stEl.classList.add('open');
+    stT = setTimeout(function () { stEl.classList.remove('open'); }, 1400);
+  };
+
+  // 4. Attach Pause / Cancel buttons RIGHT NEXT TO Batch Up inside #v139StockTools + Live Panel on Stocks page!
+  function ensureStocksPanelAndControls() {
+    var sec = document.getElementById('advSec_stocks');
+    var bar = document.getElementById('v139StockTools');
+    if (bar && !document.getElementById('v153StkPauseBtn')) {
+      var pBtn = document.createElement('button');
+      pBtn.id = 'v153StkPauseBtn'; pBtn.type = 'button'; pBtn.textContent = '⏸ Pause';
+      pBtn.onclick = function () {
+        var j = window.__v153ImportJob; if (!j || !j.running) return;
+        j.paused = !j.paused;
+        window.__v153UpdateStocksPanel(j);
+      };
+      var cBtn = document.createElement('button');
+      cBtn.id = 'v153StkCancelBtn'; cBtn.type = 'button'; cBtn.textContent = '✖ Cancel';
+      cBtn.onclick = function () {
+        var j = window.__v153ImportJob; if (!j || !j.running) return;
+        j.cancelled = true; j.paused = false;
+        window.__v153UpdateStocksPanel(j);
+      };
+      var anchor = document.getElementById('v149BatchUpBtn') || document.getElementById('v139SelectBtn');
+      if (anchor && anchor.nextSibling) {
+        bar.insertBefore(cBtn, anchor.nextSibling);
+        bar.insertBefore(pBtn, cBtn);
+      } else {
+        bar.appendChild(pBtn);
+        bar.appendChild(cBtn);
+      }
+    }
+    if (sec && !document.getElementById('v153StocksImportPanel')) {
+      var panel = document.createElement('div');
+      panel.id = 'v153StocksImportPanel';
+      panel.innerHTML =
+        '<div class="v153-p-head">' +
+          '<div class="v153-p-title"><span class="v153-pulse" id="v153Pulse"></span><span id="v153PTitle">Background Import Active</span></div>' +
+          '<b id="v153PPct" style="color:#fde68a;font-size:13px">0%</b>' +
+        '</div>' +
+        '<div class="v153-p-bar"><i id="v153PBar"></i></div>' +
+        '<div class="v153-p-stats" id="v153PStats">Batch Total: 0 · Saved So Far: 0</div>';
+      var list = document.getElementById('proStockList');
+      if (list && list.parentNode) list.parentNode.insertBefore(panel, list);
+      else sec.appendChild(panel);
+    }
+  }
+
+  window.__v153UpdateStocksPanel = function (job) {
+    ensureStocksPanelAndControls();
+    var panel = document.getElementById('v153StocksImportPanel');
+    var pBtn = document.getElementById('v153StkPauseBtn');
+    var cBtn = document.getElementById('v153StkCancelBtn');
+    if (!panel || !job) return;
+    panel.classList.add('open');
+    var pct = job.total > 0 ? Math.round((job.processed / job.total) * 100) : 100;
+    var pulse = document.getElementById('v153Pulse');
+    var title = document.getElementById('v153PTitle');
+    var pctEl = document.getElementById('v153PPct');
+    var bar = document.getElementById('v153PBar');
+    var stats = document.getElementById('v153PStats');
+    if (bar) bar.style.width = Math.max(2, Math.min(100, pct)) + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (stats) {
+      stats.innerHTML =
+        '<span>Batch Total: <b>' + job.total.toLocaleString('en-IN') + '</b></span>' +
+        '<span>Saved So Far: <b>' + job.saved.toLocaleString('en-IN') + '</b></span>' +
+        '<span>Added: <b>' + job.added.toLocaleString('en-IN') + '</b></span>' +
+        '<span>Merged Dupes: <b>' + job.merged.toLocaleString('en-IN') + '</b></span>' +
+        (job.skipped ? '<span>Skipped: <b>' + job.skipped.toLocaleString('en-IN') + '</b></span>' : '');
+    }
+    if (job.running) {
+      if (pBtn) { pBtn.classList.add('show'); pBtn.textContent = job.paused ? '▶ Resume' : '⏸ Pause'; }
+      if (cBtn) cBtn.classList.add('show');
+      if (pulse) pulse.className = 'v153-pulse' + (job.paused ? ' paused' : '');
+      if (title) title.textContent = job.paused ? 'Import Paused — Tap Resume to Continue' : 'Importing Stocks in Background...';
+    } else {
+      if (pBtn) pBtn.classList.remove('show');
+      if (cBtn) cBtn.classList.remove('show');
+      if (job.cancelled) {
+        if (pulse) pulse.className = 'v153-pulse cancelled';
+        if (title) title.textContent = 'Import Cancelled — Unimported Rows Dropped (' + job.saved.toLocaleString('en-IN') + ' Saved)';
+      } else if (job.error) {
+        if (pulse) pulse.className = 'v153-pulse cancelled';
+        if (title) title.textContent = 'Import Error: ' + job.error;
+      } else {
+        if (pulse) pulse.className = 'v153-pulse done';
+        if (title) title.textContent = '✅ Import Complete — ' + job.saved.toLocaleString('en-IN') + ' Products Saved!';
+      }
+      setTimeout(function () { if (!window.__v153ImportJob || !window.__v153ImportJob.running) panel.classList.remove('open'); }, 9000);
+    }
+  };
+
+  function tick() {
+    enforceTenantIsolation();
+    ensureStocksPanelAndControls();
+    window.__v153SyncExactCount();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 200); });
+  else setTimeout(tick, 200);
+  setInterval(function () { if (!document.hidden) tick(); }, 4500);
 })();
 </script>
