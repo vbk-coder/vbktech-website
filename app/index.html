@@ -8989,10 +8989,23 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.fetchFreshUserProfileBySession === 'function') {
                     const fresh = await window.vbkSupabaseSync.fetchFreshUserProfileBySession();
                     if (fresh && fresh.row) {
-                        const rowStatus = String(fresh.row.status || 'active').toLowerCase();
+                        const rowStatus = String(fresh.row.status || 'pending').toLowerCase(); /* v164: status illana active-nu edukka kudathu */
                         if (fresh.row.disabled || fresh.row.deactivated || rowStatus === 'disabled' || rowStatus === 'deactivated') {
                             if (typeof forceReverifyLogout === 'function') {
                                 await forceReverifyLogout('Your account has been disabled by Admin. Please contact VBK Customer Support.', 'disabled', fresh.row.unique_id || activeId || '');
+                            }
+                            return;
+                        }
+                        if (rowStatus !== 'active') {
+                            /* v164: permission/approval illana boot-la app/portal ulla vida kudathu */
+                            if (typeof forceReverifyLogout === 'function') {
+                                await forceReverifyLogout(
+                                    rowStatus === 'pending'
+                                        ? 'Your account is awaiting Admin Approval. Permission illana app ulla poga mudiyadhu.'
+                                        : 'Re-verification Needed — Your session was ended or trial expired. Please contact Admin for approval.',
+                                    rowStatus,
+                                    fresh.row.unique_id || activeId || ''
+                                );
                             }
                             return;
                         }
@@ -11062,7 +11075,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             }
                             const row = payload.new;
                             if (!row) return;
-                            const nextStatus = String(row.status || 'active').toLowerCase();
+                            const nextStatus = String(row.status || 'pending').toLowerCase(); /* v164 */
                             const localTok = getLocalDeviceToken();
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
@@ -12861,7 +12874,16 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const gate = evaluateUserAccessState(bootUser);
                 if (!gate.allowed) {
                     if (gate.state === 'pending') {
-                        const msg = 'Your account is awaiting Admin Approval.';
+                        /* v164: permission/approval illana session-um clear, app ulla vida kudathu */
+                    await window.vbkSupabaseSync.signOut().catch(() => { });
+                    try { window.vbkSupabaseSync.clearLocalDeviceToken(); } catch (_) { }
+                    try { setActiveAdminSession(null); } catch (_) { }
+                    localStorage.removeItem(KEYS.activeId);
+                    localStorage.removeItem('vbk_logged_in_user');
+                    currentUser = null;
+                    document.getElementById('mainApp')?.classList.add('hidden');
+                    document.getElementById('authScreen')?.classList.remove('hidden');
+                    const msg = 'Your account is awaiting Admin Approval. Permission illana app ulla poga mudiyadhu.';
                         showAuthStatusBanner('pending', '⏳ Approval Pending', msg);
                         return alert(msg);
                     }
@@ -73020,5 +73042,217 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderCodeBar);
   else renderCodeBar();
   window.__v155Test = { prefixSubId: prefixSubId, randCode: randCode };
+})();
+</script>
+
+<!-- v164 PERMISSION GATE: approval/permission illana app ulla vida kudathu. Notification vandhaalum pending ID enter aaga kudathu. -->
+<style id="v164-permission-gate-style">
+body.v164-permission-blocked #mainApp,
+body.v164-permission-blocked #officialPortalView,
+body.v164-permission-blocked #customerAdminPortalView,
+body.v164-permission-blocked #floatingAiBtn,
+body.v164-permission-blocked #floatingChatBtn{display:none!important}
+body.v164-permission-blocked #authScreen{display:block!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="v164-permission-gate">
+(function(){
+'use strict';
+if(window.__v164PermissionGate)return;
+window.__v164PermissionGate=true;
+var blocked=false,blockedUid='',serverChecking=false,lastServerCheck=0,blockCount=0;
+function $(id){return document.getElementById(id)}
+function vis(el){return !!(el&&!el.classList.contains('hidden'))}
+function cur(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
+function statusOf(u){return String((u&&(u.status||u.approvalStatus))||((u&&(u.disabled||u.deactivated))?'disabled':'pending')).toLowerCase()}
+function isReservedAdmin(u){
+  if(!u)return false;
+  var id=String(u.uniqueId||u.unique_id||u.adminId||'').trim().toLowerCase().replace(/\s+/g,'');
+  var role=String(u.role||'').toLowerCase();
+  return id==='vbkcustomersupport16'||id==='vbkwholesale16'||role==='admin'||role==='support'||role==='wholesale_admin'||role==='official';
+}
+function permissionOk(u){
+  if(!u||!u.uniqueId&&!u.unique_id)return false;
+  var st=statusOf(u);
+  if(u.disabled||u.deactivated||st==='disabled'||st==='deactivated'||st==='revoked'||st==='pending')return false;
+  if(st!=='active')return false;
+  if(isReservedAdmin(u))return true; /* admin trial expiry portal block panna kudathu; pending/disabled mattum block */
+  try{
+    if(typeof window.evaluateUserAccessState==='function')return !!window.evaluateUserAccessState(u).allowed;
+  }catch(e){}
+  var type=String(u.accessType||u.access_type||'trial').toLowerCase();
+  if(type==='permanent')return true;
+  var exp=u.trialExpiresAt||u.trial_expires_at;
+  var ms=exp?Date.parse(exp):NaN;
+  return Number.isFinite(ms)&&ms>Date.now();
+}
+function stateOf(u){
+  var st=statusOf(u);
+  if(st==='pending')return 'pending';
+  if(st==='disabled'||st==='deactivated'||(u&&(u.disabled||u.deactivated)))return 'disabled';
+  if(st==='active')return 'expired';
+  return st||'revoked';
+}
+function msgOf(state){
+  if(state==='pending')return 'Your account is awaiting Admin Approval. Permission illana app ulla poga mudiyadhu.';
+  if(state==='disabled')return 'Your account has been disabled by Admin. Please contact VBK Customer Support.';
+  if(state==='expired')return 'Trial Expired — Your trial period has ended. Please contact VBK Customer Support to renew or upgrade.';
+  return 'Re-verification Needed — Your session was ended or trial expired. Please contact Admin for approval.';
+}
+function exceptionActive(){
+  try{
+    if(document.body&&document.body.classList.contains('v2-role-mode'))return true; /* VTeam staff workspace */
+    if(sessionStorage.getItem('vbk_emp_temp_session_v46')||sessionStorage.getItem('vbk_emp_temp_session_v1'))return true;
+    if(new URLSearchParams(location.search).get('emp_access'))return true;
+  }catch(e){}
+  return false;
+}
+function adminSessionActive(){
+  try{
+    if(typeof window.getActiveAdminSession==='function'){var a=window.getActiveAdminSession();if(a&&(a.adminId||a.token))return true}
+    var raw=localStorage.getItem('vbk_admin_session_v1');
+    if(raw){var p=JSON.parse(raw);if(p&&(p.adminId||p.token))return true}
+  }catch(e){}
+  return false;
+}
+function block(state,uid){
+  state=state||'pending';
+  blocked=true;blockedUid=String(uid||blockedUid||'');blockCount++;
+  try{document.body.classList.add('v164-permission-blocked')}catch(e){}
+  ['mainApp','officialPortalView','customerAdminPortalView','floatingAiBtn','floatingChatBtn','vStoreWelcomeOverlay','loginOverlay','leftHubDrawer','profileDrawer'].forEach(function(id){
+    var el=$(id);if(el)el.classList.add('hidden');
+  });
+  var auth=$('authScreen');if(auth)auth.classList.remove('hidden');
+  try{localStorage.removeItem('vbk_active_id')}catch(e){}
+  try{if(window.KEYS&&KEYS.activeId)localStorage.removeItem(KEYS.activeId)}catch(e){}
+  try{localStorage.removeItem('vbk_logged_in_user')}catch(e){}
+  try{currentUser=null}catch(e){}
+  window.currentUser=null;
+  try{if(typeof window.setActiveAdminSession==='function')window.setActiveAdminSession(null)}catch(e){}
+  try{localStorage.removeItem('vbk_admin_session_v1')}catch(e){}
+  try{
+    var sync=window.vbkSupabaseSync;
+    if(sync){
+      if(sync.clearLocalDeviceToken)sync.clearLocalDeviceToken();
+      if(sync.signOut)Promise.resolve(sync.signOut()).catch(function(){});
+    }
+  }catch(e){}
+  try{if(typeof window.switchAuthTab==='function')window.switchAuthTab('login',true)}catch(e){}
+  try{
+    if(typeof window.showAuthStatusBanner==='function'){
+      window.showAuthStatusBanner(state==='pending'?'pending':(state==='expired'?'expired':'revoked'),
+        state==='pending'?'⏳ Account Awaiting Admin Approval':(state==='disabled'?'🚫 Account Disabled':(state==='expired'?'⏳ Trial Expired':'🔒 Re-verification Needed')),
+        msgOf(state));
+    }
+  }catch(e){}
+  return false;
+}
+function unblock(){
+  blocked=false;blockedUid='';
+  try{document.body.classList.remove('v164-permission-blocked')}catch(e){}
+}
+function enforce(){
+  try{
+    if(exceptionActive())return true;
+    var mainVis=vis($('mainApp'));
+    var portalVis=vis($('officialPortalView'))||vis($('customerAdminPortalView'));
+    if(!mainVis&&!portalVis)return true;
+    var u=cur();
+    if(portalVis&&!mainVis&&adminSessionActive()&&(!u||permissionOk(u)||isReservedAdmin(u)&&statusOf(u)==='active'))return true;
+    if(u&&permissionOk(u)){if(blocked)unblock();return true}
+    /* Inside irundhu permission illana odane veliya. currentUser illanalum main/portal visible-na block. */
+    return block(u?stateOf(u):'revoked',u&&(u.uniqueId||u.unique_id));
+  }catch(e){return true}
+}
+async function serverCheck(force){
+  try{
+    if(serverChecking||exceptionActive())return;
+    if(!vis($('mainApp'))&&!vis($('officialPortalView'))&&!vis($('customerAdminPortalView')))return;
+    if(!navigator.onLine)return; /* offline active local gate enforce() paakkum */
+    var now=Date.now();
+    if(!force&&now-lastServerCheck<8000)return;
+    lastServerCheck=now;
+    var sync=window.vbkSupabaseSync;
+    if(!sync||typeof sync.fetchFreshUserProfileBySession!=='function')return;
+    serverChecking=true;
+    var fresh=await sync.fetchFreshUserProfileBySession();
+    serverChecking=false;
+    if(!vis($('mainApp'))&&!vis($('officialPortalView'))&&!vis($('customerAdminPortalView')))return;
+    if(fresh&&fresh.row){
+      var row=fresh.row;
+      var rowUser={uniqueId:row.unique_id,unique_id:row.unique_id,role:row.role,status:row.status,accessType:row.access_type,trialExpiresAt:row.trial_expires_at,disabled:row.disabled,deactivated:row.deactivated};
+      if(!permissionOk(rowUser)){block(stateOf(rowUser),row.unique_id);return}
+      var u=cur();
+      if(u){u.status=row.status;u.accessType=row.access_type;u.trialExpiresAt=row.trial_expires_at;u.disabled=!!row.disabled;u.deactivated=!!row.deactivated}
+      if(blocked)unblock();
+      return;
+    }
+    if(fresh&&fresh.hasAuthSession&&!fresh.error&&!fresh.row){
+      block('revoked',cur()&&cur().uniqueId);
+    }
+    /* error/transient-na active user-a thalladhu; local gate + adutha check irukku */
+  }catch(e){serverChecking=false}
+}
+function wrap(name,before){
+  var fn=window[name];
+  if(typeof fn!=='function'||fn._v164Wrapped)return;
+  var wrapped=function(){
+    var r=before&&before.apply(this,arguments);
+    if(r===false)return false;
+    var out=fn.apply(this,arguments);
+    setTimeout(function(){enforce();serverCheck(false)},60);
+    return out;
+  };
+  wrapped._v164Wrapped=true;wrapped._v164Orig=fn;
+  window[name]=wrapped;
+  try{eval(name+'=window.'+name)}catch(e){}
+}
+function wrapAll(){
+  wrap('openMainApp',function(){
+    if(exceptionActive())return true;
+    var u=cur();
+    if(u&&permissionOk(u)){unblock();return true}
+    if(!u&&adminSessionActive())return true;
+    return block(u?stateOf(u):'revoked',u&&(u.uniqueId||u.unique_id));
+  });
+  wrap('playVStoreWelcomeAndOpenMainApp',function(){
+    if(exceptionActive())return true;
+    var u=cur();
+    if(u&&permissionOk(u)){unblock();return true}
+    return block(u?stateOf(u):'revoked',u&&(u.uniqueId||u.unique_id));
+  });
+  ['openCustomerAdminPortal','openOfficialPortal'].forEach(function(name){
+    wrap(name,function(){
+      var u=cur();
+      if(adminSessionActive()&&(!u||statusOf(u)==='active')){unblock();return true}
+      if(u&&isReservedAdmin(u)&&statusOf(u)==='active'&&!u.disabled&&!u.deactivated){unblock();return true}
+      return block(u?stateOf(u):'revoked',u&&(u.uniqueId||u.unique_id));
+    });
+  });
+  var login=window.handleLoginSubmit;
+  if(typeof login==='function'&&!login._v164Wrapped){
+    var wl=function(){
+      unblock(); /* pudhu login try: pazhaya block CSS clear, pending-na thirumba block aagum */
+      var out=login.apply(this,arguments);
+      Promise.resolve(out).then(function(){setTimeout(function(){enforce();serverCheck(true)},120)}).catch(function(){});
+      return out;
+    };
+    wl._v164Wrapped=true;window.handleLoginSubmit=wl;
+    try{eval('handleLoginSubmit=window.handleLoginSubmit')}catch(e){}
+  }
+}
+wrapAll();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){wrapAll();enforce()});
+window.addEventListener('load',function(){wrapAll();enforce();serverCheck(true)});
+window.addEventListener('focus',function(){enforce();serverCheck(false)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){enforce();serverCheck(false)}});
+try{
+  var mo=new MutationObserver(function(){enforce()});
+  ['mainApp','officialPortalView','customerAdminPortalView','authScreen'].forEach(function(id){
+    var el=$(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class']});
+  });
+}catch(e){}
+setInterval(function(){if(!document.hidden){wrapAll();enforce()}},1500);
+setInterval(function(){if(!document.hidden)serverCheck(false)},10000);
+window.__v164PermissionGateTest={enforce:enforce,block:block,unblock:unblock,permissionOk:permissionOk,serverCheck:serverCheck,state:function(){return{blocked:blocked,blockedUid:blockedUid,blockCount:blockCount}}};
 })();
 </script>
