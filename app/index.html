@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="v140-booting">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
@@ -58,12 +58,9 @@ window.vbkMarkRestored=function(u,ids){sync(u);var m=u&&mem[u.uniqueId];if(!m)re
 P.add=function(){for(var i=0;i<arguments.length;i++)if(!this.contains(arguments[i]))return add.apply(this,arguments)};
 P.remove=function(){for(var i=0;i<arguments.length;i++)if(this.contains(arguments[i]))return rem.apply(this,arguments)};})();
 </script>
-<style id="v140-critical-paint">/* V140 fast first paint: blank screen varadhu, premium loading animation keep */
-html{background:#03130d;color-scheme:dark}html body{background:#03130d}
-html.v140-booting::before{content:"VSmart Store\A Loading...";white-space:pre-line;position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding-top:92px;box-sizing:border-box;text-align:center;font:800 22px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.02em;color:#fde68a;background:radial-gradient(720px 420px at 50% 28%,rgba(16,185,129,.28),transparent 68%),radial-gradient(560px 360px at 82% 82%,rgba(245,158,11,.16),transparent 70%),linear-gradient(160deg,#06231a,#03130d 58%,#020a07);opacity:1;transition:opacity .28s ease;pointer-events:none}
-html.v140-booting::after{content:"";position:fixed;left:50%;top:calc(50% - 74px);z-index:2147483001;width:54px;height:54px;margin-left:-27px;border-radius:50%;border:4px solid rgba(110,231,183,.22);border-top-color:#fbbf24;border-right-color:#34d399;animation:v140Spin .8s linear infinite;opacity:1;transition:opacity .28s ease;pointer-events:none}
-html.v140-ready::before,html.v140-ready::after{opacity:0}
-@keyframes v140Spin{to{transform:rotate(360deg)}}
+<style id="v162-no-loading-intro">/* V162: loading logo intro REMOVED per user - ore old intro (#v9Intro) mattum. Plain dark background until old intro varum, white flash illa. */
+html{background:#070b12;color-scheme:dark}html body{background:#070b12}
+html body #splashScreen,html body #v7FreshSplash{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 <script id="v140-boot-lazy">/* V140: first paint ready check + heavy scan/OCR libs idle lazy. Animation/function remove illa. */
 (function(){'use strict';var root=document.documentElement,started=Date.now(),done=false;
