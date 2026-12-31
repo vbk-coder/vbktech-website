@@ -58566,7 +58566,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   #v9FxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 
   #v9Constellation {
-    position: absolute; inset: 0; width: 100%; height: 100%;
+    position: absolute; width: min(980px, 96vw); height: min(600px, 84vh);
     z-index: 4; pointer-events: none; opacity: 0;
     animation: v9iConstSeq 2.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
@@ -58608,17 +58608,17 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   #v9Intro .v9i-cwhite .v9i-ctitle { color: #0f172a; }
   #v9Intro .v9i-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
 
-  #v9Intro .vc-bill  { --tx:-310px; --ty:-150px; --rx:6deg;  --ry:16deg;  --rz:-4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.34s forwards; }
-  #v9Intro .vc-anal  { --tx: 310px; --ty:-150px; --rx:6deg;  --ry:-16deg; --rz: 4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.40s forwards; }
-  #v9Intro .vc-sales { --tx:-310px; --ty: 130px; --rx:10deg; --ry:0deg;   --rz: 0deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.46s forwards; }
-  #v9Intro .vc-sop   { --tx: 310px; --ty: 130px; --rx:-5deg; --ry:14deg;  --rz: 3deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.52s forwards; }
+  #v9Intro .vc-bill  { --tx:-315px; --ty:-140px; --rx:6deg;  --ry:16deg;  --rz:-4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.34s forwards; }
+  #v9Intro .vc-anal  { --tx: 315px; --ty:-136px; --rx:6deg;  --ry:-16deg; --rz: 4deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.40s forwards; }
+  #v9Intro .vc-sales { --tx:   0px; --ty:-214px; --rx:10deg; --ry:0deg;   --rz: 0deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.46s forwards; }
+  #v9Intro .vc-sop   { --tx:-292px; --ty: 116px; --rx:-5deg; --ry:14deg;  --rz: 3deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.52s forwards; }
   #v9Intro .vc-imp   { --tx: 292px; --ty: 116px; --rx:-5deg; --ry:-14deg; --rz:-3deg; animation: v9iOrbit 1.48s cubic-bezier(0.19,1,0.22,1) 0.58s forwards; }
   @media (max-width: 740px) {
     #v9Intro .v9i-card { width: 126px; padding: 10px 11px; border-radius: 14px; }
     #v9Intro .vc-bill  { --tx:-112px; --ty:-160px; --rx:4deg; --ry:10deg; --rz:-3deg; }
     #v9Intro .vc-anal  { --tx: 112px; --ty:-160px; --rx:4deg; --ry:-10deg; --rz:3deg; }
-    #v9Intro .vc-sales { --tx:-112px; --ty: 162px; --rx:6deg; --ry:0deg; --rz:0deg; }
-    #v9Intro .vc-sop   { --tx: 112px; --ty: 162px; --rx:-4deg; --ry:10deg; --rz:2deg; }
+    #v9Intro .vc-sales { --tx:   0px; --ty:-242px; --rx:6deg; --ry:0deg; --rz:0deg; }
+    #v9Intro .vc-sop   { --tx:-112px; --ty: 162px; --rx:-4deg; --ry:10deg; --rz:2deg; }
     #v9Intro .vc-imp   { --tx: 112px; --ty: 162px; --rx:-4deg; --ry:-10deg; --rz:-2deg; }
   }
   @keyframes v9iOrbit {
@@ -58908,19 +58908,12 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 
   // 2. Mount user's exact 3.0s Dark+White+Gold Intro -> Smooth Reveal into Login!
   function runV9Intro() {
-    try {
-      if (window.VSMART_INTRO_DONE || sessionStorage.getItem('vbk_intro_seen')) {
-        window.VSMART_INTRO_DONE = true;
-        return;
-      }
-    } catch (_) {}
     if (document.getElementById('v9Intro')) return;
     // Always respect OFF (level 0)
     if (document.documentElement.getAttribute('data-v8-lvl') === '0') {
       decorateLogin();
       return;
     }
-    try { sessionStorage.setItem('vbk_intro_seen', '1'); } catch (_) {}
     var ov = document.createElement('div');
     ov.id = 'v9Intro';
     ov.innerHTML =
@@ -58930,41 +58923,44 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       '<div class="v9i-rib-top"></div>' +
       '<div class="v9i-rib-bot"></div>' +
       '<canvas id="v9FxCanvas"></canvas>' +
-      '<svg id="v9Constellation" fill="none" aria-hidden="true"></svg>' +
+      '<svg id="v9Constellation" viewBox="0 0 980 600" fill="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="v9lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
+          '<linearGradient id="v9lg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
+          '<linearGradient id="v9lg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
+          '<linearGradient id="v9lg4" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
+          '<linearGradient id="v9lg5" x1="1" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
+        '</defs>' +
+        '<path id="v9p1" class="v9i-cpath" d="M490 288 Q320 265 175 148" stroke="url(#v9lg1)" stroke-width="1.8"/>' +
+        '<path id="v9p2" class="v9i-cpath" d="M490 288 Q660 265 805 152" stroke="url(#v9lg2)" stroke-width="1.8"/>' +
+        '<path id="v9p3" class="v9i-cpath" d="M490 288 L490 74" stroke="url(#v9lg3)" stroke-width="1.8"/>' +
+        '<path id="v9p4" class="v9i-cpath" d="M490 288 Q340 360 198 404" stroke="url(#v9lg4)" stroke-width="1.8"/>' +
+        '<path id="v9p5" class="v9i-cpath" d="M490 288 Q640 360 782 404" stroke="url(#v9lg5)" stroke-width="1.8"/>' +
+        '<circle r="4" fill="#ffd166"><animateMotion dur="0.9s" begin="0.55s" repeatCount="2"><mpath href="#v9p1"/></animateMotion></circle>' +
+        '<circle r="4" fill="#38bdf8"><animateMotion dur="0.9s" begin="0.60s" repeatCount="2"><mpath href="#v9p2"/></animateMotion></circle>' +
+        '<circle r="4" fill="#34d399"><animateMotion dur="0.85s" begin="0.65s" repeatCount="2"><mpath href="#v9p3"/></animateMotion></circle>' +
+        '<circle r="4" fill="#a78bfa"><animateMotion dur="0.9s" begin="0.70s" repeatCount="2"><mpath href="#v9p4"/></animateMotion></circle>' +
+        '<circle r="4" fill="#fbbf24"><animateMotion dur="0.9s" begin="0.75s" repeatCount="2"><mpath href="#v9p5"/></animateMotion></circle>' +
+      '</svg>' +
       '<div class="v9i-orbit">' +
         '<div class="v9i-card vc-bill v9i-cwhite"><div class="v9i-chead"><span class="v9i-ctitle">Billing</span><span class="v9i-dot" style="background:#f59e0b;color:#f59e0b"></span></div><div class="v9i-brow"><div class="v9i-bbar"><i style="max-width:95%"></i></div></div><div class="v9i-brow"><div class="v9i-bbar"><i style="max-width:74%"></i></div></div><div class="v9i-brow"><div class="v9i-bbar"><i style="max-width:58%"></i></div></div><div class="v9i-bok">✓ VERIFIED</div></div>' +
         '<div class="v9i-card vc-anal"><div class="v9i-chead"><span class="v9i-ctitle">Analysis</span><span class="v9i-dot" style="background:#38bdf8;color:#38bdf8"></span></div><div class="v9i-abars"><i></i><i></i><i></i><i></i><i></i></div></div>' +
         '<div class="v9i-card vc-sales v9i-cwhite"><div class="v9i-chead"><span class="v9i-ctitle">Sales</span><span class="v9i-dot" style="background:#10b981;color:#10b981"></span></div><div class="v9i-sval" id="v9SalesKpi">+0%</div><svg viewBox="0 0 120 28" width="100%" height="24" fill="none"><path class="v9i-sline" d="M2 24 L26 19 L52 21 L82 10 L116 3" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
         '<div class="v9i-card vc-sop v9i-cwhite"><div class="v9i-chead"><span class="v9i-ctitle">SOP</span><span class="v9i-dot" style="background:#7c3aed;color:#7c3aed"></span></div><div class="v9i-sop"><span class="v9i-chk">✓</span>Plan</div><div class="v9i-sop"><span class="v9i-chk">✓</span>Track</div><div class="v9i-sop"><span class="v9i-chk">✓</span>Execute</div></div>' +
-        '</div>' +
+        '<div class="v9i-card vc-imp"><div class="v9i-chead"><span class="v9i-ctitle">Improvement</span><span class="v9i-dot" style="background:#fbbf24;color:#fbbf24"></span></div><div class="v9i-imp"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.18)" stroke-width="4" fill="none"/><circle class="v9i-iring" cx="22" cy="22" r="18" stroke="#fbbf24" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(-90 22 22)"/></svg><div><div style="font-size:15px;font-weight:900;color:#fde68a">▲ 98%</div><div style="font-size:9px;color:rgba(255,255,255,0.68);letter-spacing:0.08em">GROWTH</div></div></div></div>' +
+      '</div>' +
       '<div class="v9i-hub">' +
         '<div class="v9i-ring v9i-r1"></div><div class="v9i-ring v9i-r2"></div>' +
         '<div class="v9i-emb"><svg width="56" height="56" viewBox="0 0 54 54" fill="none"><path class="v9i-estroke" d="M11 20 L27 9 L43 20" stroke="#ffd166" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path class="v9i-estroke" d="M16 25 L27 44 L38 25" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
         '<div class="v9i-title">VSMART STORE</div>' +
         '<div class="v9i-div"></div>' +
         '<div class="v9i-quote">Welcome to our Platform</div>' +
-        '<div class="v9i-chips"><span class="v9i-chip v9i-cd">Billing</span><span class="v9i-chip v9i-cl">Analysis</span><span class="v9i-chip v9i-cd">Sales</span><span class="v9i-chip v9i-cl">SOP</span></div>' +
+        '<div class="v9i-chips"><span class="v9i-chip v9i-cd">Billing</span><span class="v9i-chip v9i-cl">Analysis</span><span class="v9i-chip v9i-cd">Sales</span><span class="v9i-chip v9i-cl">SOP</span><span class="v9i-chip v9i-cd">Improvement</span></div>' +
       '</div>' +
       '<div class="v9i-prog"></div>';
 
     document.body.appendChild(ov);
     decorateLogin();
-
-    // 4 connectors: logo centre to each card
-    (function () {
-      var svg = document.getElementById('v9Constellation');
-      var logo = ov.querySelector('.v9i-emb').getBoundingClientRect();
-      var W = window.innerWidth, H = window.innerHeight, x = logo.left + logo.width / 2, y = logo.top + logo.height / 2, html = '';
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      var colors = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
-      ov.querySelectorAll('.v9i-card').forEach(function (card, i) {
-        var cs = getComputedStyle(card), o = card.parentNode.getBoundingClientRect();
-        var ex = o.left + o.width / 2 + parseFloat(cs.getPropertyValue('--tx')), ey = o.top + o.height / 2 + parseFloat(cs.getPropertyValue('--ty'));
-        html += '<path id="v9p' + i + '" class="v9i-cpath" pathLength="420" d="M' + x + ' ' + y + ' C' + ((x + ex) / 2) + ' ' + y + ' ' + ((x + ex) / 2) + ' ' + ey + ' ' + ex + ' ' + ey + '" stroke="' + colors[i] + '" stroke-width="2.5"/>' +
-          '<circle r="5" fill="' + colors[i] + '"><animateMotion dur="0.9s" begin="0.55s" repeatCount="2"><mpath href="#v9p' + i + '"/></animateMotion></circle>';
-      });
-      svg.innerHTML = html;
-    })();
 
     // Particle canvas loop (stops automatically after intro exits!)
     var cvs = document.getElementById('v9FxCanvas');
@@ -59013,7 +59009,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.VSMART_INTRO_DONE = true;
-      ov.classList.add('v9i-exit'); try{var _a=document.getElementById('authScreen');if(_a&&!(window.currentUser&&window.currentUser.uniqueId)&&!localStorage.getItem('vbk_active_id_v9'))_a.classList.remove('hidden');}catch(e){}
+      ov.classList.add('v9i-exit'); try{var _a=document.getElementById('authScreen');if(_a&&!(window.currentUser&&window.currentUser.uniqueId))_a.classList.remove('hidden');}catch(e){}
       setTimeout(function () { ov.remove(); }, 580);
       window.dispatchEvent(new CustomEvent('vsmart-intro-complete', { detail: { duration: 3.0 } }));
     }
