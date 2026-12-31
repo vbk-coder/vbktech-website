@@ -50489,7 +50489,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const combined = [
                     ...vbkPosts.map(p => ({ ...p, _src: 'VBK Wholesale' })),
                     ...dlrPosts.map(p => ({ ...p, _src: 'Dealers Wholesale' }))
-                ].sort((a, b) => Number(b.createdAt || b.ts || 0) - Number(a.createdAt || a.ts || 0)).slice(0, 12);
+                ].sort((a, b) => Number(b.createdAt || b.ts || 0) - Number(a.createdAt || a.ts || 0)).slice(0, 24);
 
                 const wrappers = [
                     document.getElementById('b2bTrainWrapSimple'),
@@ -50532,12 +50532,16 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     <defs><linearGradient id="locoG" x1="2" y1="8" x2="36" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#0f766e"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs>
                 </svg></span>`;
 
-                const durSec = Math.max(20, Math.min(44, combined.length * 4.5 + 16));
+                const _b2bSig = combined.map(p => p.id + ':' + p.price).join('|');
+                const durSec = Math.max(22, Math.min(60, combined.length * 4.2 + 18));
                 wrappers.forEach(w => {
                     w.classList.remove('hidden');
                     const track = w.querySelector('.b2b-train-track');
                     if (track) {
+                        if (track.dataset.v152Sig === _b2bSig) return;
+                        track.dataset.v152Sig = _b2bSig;
                         track.style.animationDuration = durSec + 's';
+                        track.style.animationTimingFunction = 'linear';
                         track.innerHTML = carsHtml + locoSvg;
                     }
                 });
@@ -58842,11 +58846,10 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   // 2. Mount user's exact 3.0s Dark+White+Gold Intro -> Smooth Reveal into Login!
   function runV9Intro() {
     try {
-      if (window.VSMART_INTRO_DONE || sessionStorage.getItem('vbk_v9_intro_shown') === '1' || localStorage.getItem('vbk_active_id_v9')) {
+      if (window.VSMART_INTRO_DONE || localStorage.getItem('vbk_active_id_v9')) {
         window.VSMART_INTRO_DONE = true;
         return;
       }
-      sessionStorage.setItem('vbk_v9_intro_shown', '1');
     } catch (_) {}
     if (document.getElementById('v9Intro')) return;
     // Always respect OFF (level 0)
@@ -64953,7 +64956,7 @@ function setFormGst(sel,gst){
  var el=gstInputFor(sel);if(el&&gst!=null)el.value=gst;
  var note=sel.parentNode&&sel.parentNode.querySelector('.v87-gst-note[data-for="'+sel.id+'"]');
  if(!note&&sel.parentNode){note=document.createElement('div');note.className='v87-gst-note';note.dataset.for=sel.id;sel.parentNode.appendChild(note)}
- if(note)note.textContent=gst!=null?('GST '+gst+'% auto (India slab) — change panna mudiyum'):'';
+ if(note)note.textContent=gst!=null?('GST '+gst+'% auto (India GST slab) — editable'):'';
 }
 function addCategory(sel){
  var name=(prompt('New Category name:')||'').trim();if(!name)return null;
@@ -65262,7 +65265,7 @@ window.v88DownloadTallyXml=function(el){
 };
 function reportCardHtml(ym){
  return '<h3>🧾 Monthly GST Report + Tally Export</h3>'+
- '<div class="v88-sub">Month select pannunga — taxable, CGST, SGST slab-wise varum. CA-ku Tally XML file download pannalam.</div>'+
+ '<div class="v88-sub">Select a month to view slab-wise Taxable, CGST & SGST totals and download Tally XML.</div>'+
  '<div class="v88-tools"><input type="month" data-v88-month value="'+ym+'">'+
  '<button type="button" class="v88-btn" onclick="window.v88DownloadMonthlyCsv(this)">⬇ GST Report CSV</button>'+
  '<button type="button" class="v88-btn v88-btn-gold" onclick="window.v88DownloadTallyXml(this)">⬇ Tally Export XML</button></div>'+
@@ -65287,7 +65290,7 @@ function renderCard(card){
   '<div class="v88-kpi"><small>Total GST</small><b>'+money(rep.gst)+'</b></div></div>'+
   (rep.slabList.length?'<table class="v88-table"><thead><tr><th>GST Slab</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>Total GST</th></tr></thead><tbody>'+
    rep.slabList.map(function(g){return '<tr><td>'+g.pct+'%</td><td>'+money(g.taxable)+'</td><td>'+money(g.cgst)+'</td><td>'+money(g.sgst)+'</td><td>'+money(g.gst)+'</td></tr>'}).join('')+
-   '</tbody></table>':'<div class="v88-sub">Indha month-la bills illa pa.</div>');
+   '</tbody></table>':'<div class="v88-sub">No bills found for this month.</div>');
 }
 function ensureCard(host,prepend){
  if(!host)return null;
@@ -65734,18 +65737,18 @@ function instructionRows(){
  return[
   ['Column','Use'],
   ['name','Product name (required)'],
-  ['barcode / serialNo','Optional. Existing product match-ku use aagum'],
+  ['barcode / serialNo','Optional. Used to match existing products'],
   ['category','Stock Update-la kudutha category mattum filter-la varum; blank-na General'],
   ['brand / grade','Optional, namma store-ku etha mari podalam'],
   ['unit','pcs, kg, g, l, ml'],
   ['qty','Stock quantity'],
   ['buyPrice / sellPrice','Buy rate / Sell price'],
-  ['normalRate / dealerRate / wholesaleRate / agentRate','Rate methods; blank-na existing value keep aagum'],
+  ['normalRate / dealerRate / wholesaleRate / agentRate','Rate tiers; blank keeps existing value'],
   ['gstPct','Blank-na category/product name vachu India GST automatic varum. 0 podalam'],
   ['ratePerKg','Loose / weight billing 1kg base rate'],
   ['expiry','YYYY-MM-DD'],
-  ['image','Photo URL podalam. Periya photo file Excel cell-la varadhu'],
-  ['Missing column','Column illanalum import work aagum; andha option blank/auto/existing value-la irukkum']
+  ['image','Photo URL supported. Large embedded images are skipped'],
+  ['Missing column','Import works even if columns are missing; blank cells keep defaults or existing values']
  ];
 }
 function download(name,content,type){
@@ -66376,7 +66379,7 @@ function injectPendingChip(){
  var chip=document.createElement('div');
  chip.id='v96PendingCust';chip.className='v2-card';
  chip.innerHTML='<div class="v2-row" style="font-size:12px"><b>👤 '+esc(displayName(pendingCustomer))+' ('+esc(pendingCustomer.phone)+')</b><span class="v2-badge v2-badge-amber">Coins: 0</span></div>'+
-  '<div style="font-size:10.5px;color:#fde68a;margin-top:4px">Will be added to Customer Book after Paid Confirm. Cancel/close panna add aagadhu.</div>'+
+  '<div style="font-size:10.5px;color:#fde68a;margin-top:4px">Will be added to Customer Book after Paid Confirm. Not added if cancelled.</div>'+
   '<button type="button" class="v2-btn" id="v96PendingRemove" style="width:100%;margin-top:7px">Remove Customer</button>';
  var custBtn=sh.querySelector('[data-gtb-act="cust"]');
  var anchor=custBtn&&custBtn.parentNode;
@@ -66462,7 +66465,7 @@ document.addEventListener('submit',function(ev){
   pendingCustomer=rec;
   if(m)m.classList.add('hidden');
   injectPendingChip();
-  toast('Customer attached. Paid Confirm apram Customer Book-la add aagum.');
+  toast('Customer attached. Will be saved to Customer Book after Paid Confirm.');
  }else{
   var arr=getCustomers();
   if(!arr.some(function(c){return digits(c.phone)===digits(phone)})){arr.unshift(rec);saveCustomers(arr)}
@@ -66505,7 +66508,7 @@ document.addEventListener('click',function(ev){
     saveCustomers(out.customers);
     pendingCustomer=null;
     try{if(typeof window.saveUser==='function')window.saveUser();else if(typeof window.saveUserSafe==='function')window.saveUserSafe()}catch(_){}
-    toast('Customer Book-la add aachu · +'+out.earned+' coins');
+    toast('Added to Customer Book · +'+out.earned+' coins');
     if(typeof window.v2RenderCustomerBook==='function')try{window.v2RenderCustomerBook()}catch(_){}
    }
    return;
@@ -67298,10 +67301,10 @@ function rowHtml(p,pinned){
 function renderList(modal,q){
  var list=modal.querySelector('.v106-list'),sub=modal.querySelector('.v106-sub');
  var all=products(),items=filtered(q),pinned=pinnedIds();
- if(sub)sub.textContent='Ella stock: '+all.length+' items · Quick Board: '+pinned.length+' / 8';
+ if(sub)sub.textContent='All Stocks: '+all.length+' items · Quick Board: '+pinned.length+' / 8';
  if(!list)return;
  list.innerHTML=items.length?items.map(function(p){return rowHtml(p,pinned)}).join(''):
-  '<div class="v106-empty">'+(all.length?'No matching stock items.':'Stock-la item illa. Stock Update-la first add pannunga.')+'</div>';
+  '<div class="v106-empty">'+(all.length?'No matching stock items.':'No stocks yet. Please add items in Stock Update first.')+'</div>';
 }
 function openPicker(){
  var old=document.getElementById('v106QuickPicker');if(old)old.remove();
@@ -67637,7 +67640,7 @@ window.sendLastBillToWhatsApp=function(){
  var preWin=canShareFiles()?null:window.open('about:blank','_blank');
  shareBillDocument(sale,rawPhone,preWin).catch(function(e){
   if(preWin&&!preWin.closed)preWin.close();
-  alert('Bill document create panna mudiyala. '+(e&&e.message?e.message:''));
+  alert('Could not create bill document. '+(e&&e.message?e.message:''));
  });
 };
 window.shareCurrentCartViaWhatsApp=function(){
@@ -67655,7 +67658,7 @@ window.shareCurrentCartViaWhatsApp=function(){
  var preWin=canShareFiles()?null:window.open('about:blank','_blank');
  shareBillDocument(sale,phoneEl?phoneEl.value:'',preWin).catch(function(e){
   if(preWin&&!preWin.closed)preWin.close();
-  alert('Bill document create panna mudiyala. '+(e&&e.message?e.message:''));
+  alert('Could not create bill document. '+(e&&e.message?e.message:''));
  });
 };
 /* Digital bill popup WhatsApp-um text illa, PDF document dhaan */
@@ -67677,7 +67680,7 @@ window.addEventListener('click',function(ev){
  var preWin=canShareFiles()?null:window.open('about:blank','_blank');
  shareBillDocument(sale,'',preWin).catch(function(e){
   if(preWin&&!preWin.closed)preWin.close();
-  alert('Bill document create panna mudiyala. '+(e&&e.message?e.message:''));
+  alert('Could not create bill document. '+(e&&e.message?e.message:''));
  });
 },true);
 window.__v107Test={normalizeBill:normalizeBill,gstBreakup:gstBreakup,billFileName:billFileName,wrapJpegPdf:wrapJpegPdf,makeBillPdfFile:makeBillPdfFile,shareBillDocument:shareBillDocument,waUrl:waUrl};
@@ -67800,8 +67803,8 @@ html body #vbkLoadLogo{border-radius:22%!important;object-fit:cover!important}
     if(isNew){
       if(timer)clearTimeout(timer);
       var btn=banner.querySelector('button');
-      if(btn&&!/Save/.test(btn.textContent))btn.textContent='🆕 Puthu Barcode — Save Panna / Add Stock →';
-      if(!/Puthu barcode/.test(txt))banner.insertAdjacentHTML('afterbegin','🆕 <b>Puthu barcode!</b> Stock-la illa — save pannunga.<br>');
+      if(btn&&!/Save/.test(btn.textContent))btn.textContent='🆕 New Barcode — Save / Add Stock →';
+      if(!/Puthu barcode/.test(txt))banner.insertAdjacentHTML('afterbegin','🆕 <b>New Barcode!</b> Not in stock — please save.<br>');
     }else{
       if(timer)clearTimeout(timer);
       timer=setTimeout(function(){banner.classList.add('hidden');},2400);
@@ -68155,20 +68158,10 @@ function tick(){
   var id=String(u.uniqueId),del=delSet(u);
   if(knownId!==id){knownId=id;knownList=u.products.slice();return}
   if(u.products.length>=knownList.length){knownList=u.products.slice()}
-  else if(knownList.length-u.products.length>3){
-    var by={},order=[];
-    knownList.concat(u.products).forEach(function(p){
-      if(!p||p.id==null||del[String(p.id)])return;
-      var k=String(p.id);
-      if(!by[k]){by[k]=p;order.push(k)}else by[k]=Object.assign({},by[k],p);
-    });
-    var merged=order.map(function(k){return by[k]});
-    if(merged.length>u.products.length){
-      u.products=merged;knownList=merged.slice();
-      try{window.dispatchEvent(new CustomEvent('vbk:products-updated'))}catch(_){}
-      try{if(window.renderAll)renderAll()}catch(_){}
-    }
-  }else knownList=u.products.slice();
+  else {
+    /* v152: NEVER resurrect deleted products! Sync knownList directly to live u.products */
+    knownList=u.products.slice();
+  }
   var n=u.products.length,txt=n.toLocaleString('en-IN');
   var a=document.getElementById('vbkStockCount');if(a)a.textContent='📦 Total Stocks: '+txt+' items';
   var b=document.getElementById('cntStkAll');if(b)b.textContent=txt+' items';
@@ -68446,15 +68439,15 @@ function guardOffscreen(){
 /* 3 English selected = English only (known Tanglish UI strings) */
 var EN=[
  ['Ella stock:','All stock:'],['Quick Board-la item add pannunga','Add item to Quick Board'],
- ['Indha month-la bills illa pa.','No bills this month.'],
- ['Month select pannunga — taxable, CGST, SGST slab-wise varum. CA-ku Tally XML file download pannalam.','Select a month — taxable, CGST and SGST slab-wise. Download the Tally XML file for your CA.'],
+ ['No bills found for this month.','No bills this month.'],
+ ['Select a month to view slab-wise Taxable, CGST & SGST totals and download Tally XML.','Select a month — taxable, CGST and SGST slab-wise. Download the Tally XML file for your CA.'],
  ['Bill PDF downloaded — WhatsApp-la document attach pannunga','Bill PDF downloaded — attach the document in WhatsApp'],
  ['Customer attached. Paid Confirm apram Customer Book-la add aagum.','Customer attached. Added to Customer Book after Paid Confirm.'],
  ['Excel reader load failed. CSV file use pannunga.','Excel reader load failed. Please use a CSV file.'],
  ['Blank / Other-na product name vachu automatic select aagum','Blank / Other: auto-selected from the product name'],
- ['Column illanalum import work aagum; andha option blank/auto/existing value-la irukkum','Import works even if a column is missing; that option stays blank/auto/existing'],
+ ['Import works even if columns are missing; blank cells keep defaults or existing values','Import works even if a column is missing; that option stays blank/auto/existing'],
  [' — Retry press pannunga.',' — press Retry.'],
- ['% auto (India slab) — change panna mudiyum','% auto (India slab) — you can change it'],
+ ['% auto (India GST slab) — editable','% auto (India slab) — you can change it'],
  ['Storage full — data safe backup-la irukku. Photo kammi pannunga / cloud sync check pannunga.','Storage full — data is in the safe backup. Reduce photos / check cloud sync.']
 ];
 function isEnglish(){try{var l=(localStorage.getItem('vbk_language')||(window.currentUser&&currentUser.lang)||'en-IN').toLowerCase();return l.indexOf('en')===0}catch(_){return true}}
@@ -68828,7 +68821,7 @@ async function push(){
   var list=(currentUser.products||[]).slice();
   if(!list.length){setStatus('ok','No products yet',0,0);return}
   if(!navigator.onLine){
-    badge('📴 Offline: saved on device ('+list.length+') — net vandhadhum upload aagum');
+    badge('Offline: saved on device ('+list.length.toLocaleString('en-IN')+' items) — will upload when online');
     setStatus('offline','Offline — saved in IndexedDB',list.length,list.length);
     return;
   }
@@ -68886,19 +68879,38 @@ async function push(){
       }
       part.forEach(function(t){marks[String(t[0].id)]=t[1]});doneParts+=part.length;
     }
+    window.__v152UploadCtrl = window.__v152UploadCtrl || { paused: false, cancelled: false };
+    window.__v152UploadCtrl.cancelled = false;
+    var cancelledMid = false;
     for(var i=0;i<todo.length;i+=200){
-      badge('☁️ Upload '+Math.min(i+200,todo.length)+' / '+todo.length);
-      setStatus('syncing','Uploading '+Math.min(i+200,todo.length)+' / '+todo.length+'...',todo.length-i,list.length);
-      await upsertPart(todo.slice(i,i+200));
+      while(window.__v152UploadCtrl.paused && !window.__v152UploadCtrl.cancelled){
+        if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(i,todo.length,list.length,'paused');
+        await new Promise(function(r){setTimeout(r,250)});
+      }
+      if(window.__v152UploadCtrl.cancelled){cancelledMid=true;break;}
+      var endN=Math.min(i+200,todo.length);
+      var pctN=Math.round((endN/Math.max(1,todo.length))*100);
+      badge('Uploading '+endN.toLocaleString('en-IN')+' / '+todo.length.toLocaleString('en-IN')+' ('+pctN+'%)');
+      setStatus('syncing','Uploading to Cloud: '+endN.toLocaleString('en-IN')+' / '+todo.length.toLocaleString('en-IN')+' products ('+pctN+'%)',todo.length-i,list.length);
+      if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(endN,todo.length,list.length,'syncing');
+      await upsertPart(todo.slice(i,endN));
       await kv('m:'+id,marks);
+    }
+    if(cancelledMid){
+      window.__v152UploadCtrl.paused=false;
+      badge('Upload cancelled');
+      setStatus('idle','Upload stopped — '+doneParts.toLocaleString('en-IN')+' uploaded (remaining saved on device)',todo.length-doneParts,list.length);
+      if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(doneParts,todo.length,list.length,'cancelled');
+      return;
     }
     if(failedParts)throw new Error(failedParts+' product(s) upload pending, retry soon');
     await kv('m:'+id,marks);
     retryDelay=2000;
     if(todo.length){
-      badge('✅ Cloud-la save aachu: '+todo.length);
-      setStatus('ok','Synced '+todo.length+' product(s) to Supabase',0,list.length);
-      setTimeout(function(){badge('');try{window.dispatchEvent(new CustomEvent('vbk:upload-badge-done'))}catch(_){}},900);
+      badge('✅ Saved to Cloud: '+todo.length.toLocaleString('en-IN')+' products');
+      setStatus('ok','Complete — '+todo.length.toLocaleString('en-IN')+' synced · Total Stocks: '+list.length.toLocaleString('en-IN'),0,list.length);
+      if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(todo.length,todo.length,list.length,'done');
+      setTimeout(function(){badge('');try{window.dispatchEvent(new CustomEvent('vbk:upload-badge-done'))}catch(_){}},1200);
     }else{
       badge('');
       setStatus('ok','All '+list.length+' products up to date',0,list.length);
@@ -68970,7 +68982,8 @@ setInterval(kick,30000);
 
   /* Fullscreen Import & Export Animated Modal Workspace */
   #v119Modal {
-    position: fixed; inset: 0; z-index: 2147483200; background: #070c17; color: #f8fafc;
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-height: 100dvh; overflow: hidden;
+    z-index: 2147483200; background: #070c17; color: #f8fafc;
     display: none; flex-direction: column; font-family: 'Plus Jakarta Sans','Inter',system-ui,sans-serif;
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
@@ -69053,7 +69066,7 @@ setInterval(kick,30000);
   .v119-map-box { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
   .v119-map-row { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #cbd5e1; font-weight: 700; }
   .v119-map-row select { padding: 5px 6px; border-radius: 7px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 11.5px; }
-  .v119-vwrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; background: #060b14; }
+  .v119-vwrap { flex: 1 1 0%; min-height: 0; height: 100%; overflow-y: scroll; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; background: #060b14; }
   .v119-tbl { border-collapse: collapse; white-space: nowrap; font-size: 12px; }
   .v119-tbl th {
     position: sticky; top: 0; z-index: 3; background: #111c32; color: #fde68a; font-weight: 800;
@@ -69077,7 +69090,7 @@ setInterval(kick,30000);
   }
   @media (max-width: 860px) {
     .v119-ws { flex-direction: column; }
-    .v119-side { width: 100%; max-height: 220px; border-right: 0; border-bottom: 1px solid rgba(148,163,184,.22); }
+    .v119-side { width: 100%; max-height: 148px; flex: 0 0 auto; border-right: 0; border-bottom: 1px solid rgba(148,163,184,.22); }
     .v119-btn-row { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -69599,7 +69612,7 @@ setInterval(kick,30000);
     wk.onerror = function (err) { done(); hideSheetLoading(0); setProg(0, 'Error reading file: ' + (err.message || 'failed')); };
     wk.onmessage = async function (ev) {
       if (ev.data.err) { done(); hideSheetLoading(0); setProg(0, 'Cannot parse file: ' + ev.data.err); return; }
-      updateSheetLoading('Opening', 'Sheet open aachu · columns check pandren', 58);
+      updateSheetLoading('Opening Excel Sheet', 'Sheet loaded · checking columns...', 58);
       var a = ev.data.a || [];
       try { wk.terminate(); URL.revokeObjectURL(blobUrl); } catch (_) {}
       // Auto-detect header row in first 8 rows
@@ -69723,7 +69736,13 @@ setInterval(kick,30000);
         }
 
         if (i % 2000 === 1999) {
-          setProg(((i + 1) / wsState.rows.length) * 88, 'Processing ' + (i + 1).toLocaleString('en-IN') + ' / ' + wsState.rows.length.toLocaleString('en-IN') + '...');
+          var _ctrl = window.__v152ImpCtrl || (window.__v152ImpCtrl = { paused: false, cancelled: false });
+          while (_ctrl.paused && !_ctrl.cancelled) {
+            setProg(((i + 1) / wsState.rows.length) * 88, 'Paused at ' + (i + 1).toLocaleString('en-IN') + ' / ' + wsState.rows.length.toLocaleString('en-IN') + ' — tap Resume to continue');
+            await new Promise(function (r) { setTimeout(r, 200); });
+          }
+          if (_ctrl.cancelled) { setProg(0, 'Import cancelled — ' + (added + updated).toLocaleString('en-IN') + ' items processed before stop.'); _ctrl.cancelled = false; _ctrl.paused = false; return; }
+          setProg(((i + 1) / wsState.rows.length) * 88, 'Adding stocks: ' + (i + 1).toLocaleString('en-IN') + ' / ' + wsState.rows.length.toLocaleString('en-IN') + ' (' + Math.round(((i + 1) / wsState.rows.length) * 100) + '%)');
           await nextFrame();
         }
       }
@@ -69796,6 +69815,8 @@ setInterval(kick,30000);
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
             '<span id="v119Counts" style="font-size:11.5px;font-weight:800;color:#cbd5e1">0 rows</span>' +
             '<button type="button" class="v119-btn v119-btn-green" id="v119SaveBtn" style="padding:8px 14px;font-size:12.5px">✓ Done — Import and Save</button>' +
+            '<button type="button" class="v119-btn v119-btn-dark" id="v152ImpPauseBtn" style="padding:8px 10px;font-size:12px" onclick="var c=window.__v152ImpCtrl||(window.__v152ImpCtrl={paused:false,cancelled:false});c.paused=!c.paused;this.textContent=c.paused?\'▶ Resume\':\'⏸ Pause\'">⏸ Pause</button>' +
+            '<button type="button" class="v119-btn v119-btn-red" id="v152ImpStopBtn" style="padding:8px 10px;font-size:12px" onclick="var c=window.__v152ImpCtrl||(window.__v152ImpCtrl={paused:false,cancelled:false});c.cancelled=true;c.paused=false">✖ Stop</button>' +
             '<button type="button" class="v119-btn v119-btn-dark" id="v119CloseBtn" style="padding:8px 12px;font-size:12.5px">✕ Close</button>' +
           '</div>' +
           '<div class="v119-pbar"><i id="v119Bar"></i></div>' +
@@ -70098,7 +70119,7 @@ function appendStockChunk(token){
     var tb=list.querySelector('[data-v118-tbody]');if(tb)tb.insertAdjacentHTML('beforeend',html);
   }else list.insertAdjacentHTML('beforeend',html);
   stockState.shown=end;
-  setStockStatus(end<stockState.rows.length?'📦 Stocks load aagudhu… scroll panna next varum':'✅ Stocks ready',end.toLocaleString('en-IN')+' / '+stockState.rows.length.toLocaleString('en-IN')+' shown · 📦 Total '+stockState.total.toLocaleString('en-IN')+' items');
+  setStockStatus(end<stockState.rows.length?'Loading stocks… scroll for more':'✅ Stocks ready',end.toLocaleString('en-IN')+' / '+stockState.rows.length.toLocaleString('en-IN')+' shown · 📦 Total '+stockState.total.toLocaleString('en-IN')+' items');
   if(end<stockState.rows.length){
     var s=document.createElement('div');s.className='v118-sentinel';s.innerHTML='<i></i>Next stocks load aagudhu…';
     list.appendChild(s);
@@ -71042,7 +71063,7 @@ function enforce(){
  var operationActive=activeUntil>now;
  var inIo=ioVisible();
  var badgeText=b?String(b.textContent||''):'';
- var doneText=/✅|Cloud-la save aachu|Downloaded|Import complete/i.test(badgeText);
+ var doneText=/✅|Saved to Cloud|Downloaded|Import Complete/i.test(badgeText);
  if(doneText&&(operationActive||inIo)){finishSoon(700);return}
  if(!operationActive&&!inIo){hideBadge(false);return}
  if(operationActive&&!inIo&&activeKind==='export'){hideBadge(true);return}
@@ -72324,5 +72345,103 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 250); });
   else setTimeout(boot, 250);
   setInterval(function () { if (!document.hidden) { wrapExport(); var p = document.getElementById('customerAdminPortalView'); if (p && !p.classList.contains('hidden')) enhanceAdminCards(); } }, 3500);
+})();
+</script>
+
+
+<style id="v152-upload-bar-css">
+  #v152UploadBar {
+    position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 2147483520;
+    width: min(460px, 94vw); padding: 12px 14px; border-radius: 16px;
+    background: linear-gradient(155deg, rgba(11,18,32,.97), rgba(6,78,59,.95));
+    border: 1.5px solid rgba(52,211,153,.65); color: #f8fafc;
+    box-shadow: 0 22px 48px -14px rgba(0,0,0,.92);
+    display: none; flex-direction: column; gap: 8px;
+    font-family: 'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+  }
+  #v152UploadBar.open { display: flex; }
+  .v152-ub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .v152-ub-title { font-size: 12.5px; font-weight: 900; color: #fff4cc; }
+  .v152-ub-sub { font-size: 11px; font-weight: 700; color: #6ee7b7; }
+  .v152-ub-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(148,163,184,.2); overflow: hidden; }
+  .v152-ub-track i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#10b981,#fde68a); transition: width .2s ease; }
+  .v152-ub-btn { padding: 5px 10px; border-radius: 9px; border: 0; font-size: 11px; font-weight: 900; cursor: pointer; }
+  .v152-ub-pause { background: #f59e0b; color: #050609; }
+  .v152-ub-stop { background: #b91c1c; color: #fff; }
+  /* Hide old raw text badge when v152 control bar is shown */
+  #v118b { display: none !important; }
+  /* Smooth B2B train GPU steady motion */
+  .b2b-train-track { backface-visibility: hidden; will-change: transform; }
+  .vsmart-train-shell:hover .b2b-train-track,
+  .vsmart-train-shell:active .b2b-train-track { animation-play-state: paused !important; }
+</style>
+<script id="v152-upload-bar-js">
+(function () {
+  'use strict';
+  if (window.__v152Bar) return;
+  window.__v152Bar = true;
+  window.__v152UploadCtrl = window.__v152UploadCtrl || { paused: false, cancelled: false };
+  var el = null, hideTimer = 0;
+
+  window.__v152ShowUploadBar = function (done, total, totalStocks, state) {
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'v152UploadBar';
+      el.innerHTML =
+        '<div class="v152-ub-row">' +
+          '<div><div class="v152-ub-title" id="v152UbTitle">Uploading Stocks to Cloud...</div><div class="v152-ub-sub" id="v152UbSub">0 / 0</div></div>' +
+          '<div style="display:flex;gap:6px">' +
+            '<button type="button" class="v152-ub-btn v152-ub-pause" id="v152UbPause">⏸ Pause</button>' +
+            '<button type="button" class="v152-ub-btn v152-ub-stop" id="v152UbStop">✖ Stop</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="v152-ub-track"><i id="v152UbBar"></i></div>';
+      document.body.appendChild(el);
+      el.querySelector('#v152UbPause').onclick = function () {
+        var c = window.__v152UploadCtrl;
+        c.paused = !c.paused;
+        this.textContent = c.paused ? '▶ Resume' : '⏸ Pause';
+        if (c.paused) document.getElementById('v152UbTitle').textContent = 'Upload Paused';
+        else document.getElementById('v152UbTitle').textContent = 'Resuming Cloud Upload...';
+      };
+      el.querySelector('#v152UbStop').onclick = function () {
+        window.__v152UploadCtrl.cancelled = true;
+        window.__v152UploadCtrl.paused = false;
+      };
+    }
+    clearTimeout(hideTimer);
+    el.classList.add('open');
+    var pct = total > 0 ? Math.round((done / total) * 100) : 100;
+    var titleEl = document.getElementById('v152UbTitle');
+    var subEl = document.getElementById('v152UbSub');
+    var barEl = document.getElementById('v152UbBar');
+    var pBtn = document.getElementById('v152UbPause');
+    var sBtn = document.getElementById('v152UbStop');
+    if (barEl) barEl.style.width = Math.max(2, Math.min(100, pct)) + '%';
+    if (state === 'paused') {
+      if (titleEl) titleEl.textContent = 'Upload Paused (' + pct + '%)';
+      if (subEl) subEl.textContent = done.toLocaleString('en-IN') + ' / ' + total.toLocaleString('en-IN') + ' uploaded · Total Stocks: ' + (totalStocks || 0).toLocaleString('en-IN');
+      if (pBtn) { pBtn.style.display = ''; pBtn.textContent = '▶ Resume'; }
+      if (sBtn) sBtn.style.display = '';
+    } else if (state === 'cancelled') {
+      if (titleEl) titleEl.textContent = 'Upload Stopped';
+      if (subEl) subEl.textContent = done.toLocaleString('en-IN') + ' uploaded · Remaining kept safe on device';
+      if (pBtn) pBtn.style.display = 'none';
+      if (sBtn) sBtn.style.display = 'none';
+      hideTimer = setTimeout(function () { el.classList.remove('open'); }, 3000);
+    } else if (state === 'done') {
+      if (titleEl) titleEl.textContent = '✅ Cloud Sync Complete';
+      if (subEl) subEl.textContent = total.toLocaleString('en-IN') + ' synced · Total Stocks: ' + (totalStocks || 0).toLocaleString('en-IN');
+      if (pBtn) pBtn.style.display = 'none';
+      if (sBtn) sBtn.style.display = 'none';
+      hideTimer = setTimeout(function () { el.classList.remove('open'); }, 2500);
+    } else {
+      if (titleEl) titleEl.textContent = 'Uploading to Cloud... (' + pct + '%)';
+      if (subEl) subEl.textContent = done.toLocaleString('en-IN') + ' / ' + total.toLocaleString('en-IN') + ' products · Total Stocks: ' + (totalStocks || 0).toLocaleString('en-IN');
+      if (pBtn) { pBtn.style.display = ''; pBtn.textContent = '⏸ Pause'; }
+      if (sBtn) sBtn.style.display = '';
+    }
+  };
 })();
 </script>
