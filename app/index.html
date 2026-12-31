@@ -3,6 +3,69 @@
 
 <head>
     <meta charset="UTF-8" />
+<script id="v171-perf-governor">/* v171: hang fix. Stacked guard loops (112 intervals/37 observers/27 rAF loops/306 infinite animations) Firefox+mobile main thread saturate pannuchu. Heavy loop auto-throttle, observer coalesce, rAF loop cap, hidden-tab pause. Function edhuvum remove illa. */
+(function(){'use strict';
+var EXEMPT=/scan|mic|voice|record|camera|barcode/i;
+function fname(f){try{return (f&&f.name)||''}catch(e){return ''}}
+/* --- setInterval adaptive governor --- */
+var _si=window.setInterval.bind(window);
+window.setInterval=function(cb,delay){
+  if(typeof cb!=='function'||EXEMPT.test(fname(cb)))return _si.apply(null,arguments);
+  var d=+delay||0,args=[].slice.call(arguments,2),nextAllowed=0;
+  return _si(function(){
+    var now=performance.now();
+    if(now<nextAllowed)return;
+    if(document.hidden&&d>=2000)return;
+    var t0=performance.now();
+    try{cb.apply(null,args)}finally{
+      var cost=performance.now()-t0;
+      if(cost>30)nextAllowed=performance.now()+Math.min(30000,Math.max(d*3,cost*25));
+    }
+  },delay);
+};
+/* --- MutationObserver coalesce: mutation storm break --- */
+var _MO=window.MutationObserver;
+if(_MO){
+  window.MutationObserver=function(cb){
+    var pending=[],timer=0,wait=200,dead=false;
+    var obs=new _MO(function(records){
+      for(var i=0;i<records.length;i++)pending.push(records[i]);
+      if(timer||dead)return;
+      timer=setTimeout(function(){
+        timer=0;if(dead){pending=[];return}
+        var batch=pending;pending=[];
+        var t0=performance.now();
+        try{cb(batch,obs)}finally{if(performance.now()-t0>30)wait=1000}
+      },wait);
+    });
+    var _disc=obs.disconnect.bind(obs);
+    obs.disconnect=function(){dead=true;pending=[];if(timer){clearTimeout(timer);timer=0}_disc()};
+    return obs;
+  };
+  window.MutationObserver.prototype=_MO.prototype;
+}
+/* --- rAF loop cap: repeated loop fn 20fps, one-shot immediate --- */
+var _raf=window.requestAnimationFrame.bind(window),seen=new WeakMap();
+window.requestAnimationFrame=function(cb){
+  if(typeof cb!=='function'||EXEMPT.test(fname(cb)))return _raf(cb);
+  var st=seen.get(cb);if(!st){st={last:0,count:0};seen.set(cb,st)}
+  function exec(ts){st.last=performance.now();st.count++;cb(ts)}
+  var gap=performance.now()-st.last;
+  if(st.count>=4&&gap<50)return setTimeout(function(){_raf(exec)},50-gap);
+  return _raf(exec);
+};
+/* --- hidden tab: animations pause --- */
+document.addEventListener('visibilitychange',function(){
+  document.documentElement.classList.toggle('v171-hidden',document.hidden);
+});
+})();
+</script>
+<style id="v171-perf-css">
+html.v171-hidden *,html.v171-hidden *::before,html.v171-hidden *::after{animation-play-state:paused!important}
+@supports (-moz-appearance:none){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
+
 <script id="v167-friendly-errors">/* v167: clients-ku technical Supabase/SQL/RLS error kaata kudathu. Ella error-um friendly English. Raw details console-la mattum. */
 (function(){'use strict';
 var GENERIC='Something went wrong. Please try again. If it continues, please contact support.';
