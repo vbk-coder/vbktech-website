@@ -8795,7 +8795,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.beb59ee0.js"></script>
+    <script src="./assets/app-01.3af82932.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -9356,11 +9356,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV31" src="./assets/app-02.d805c9f2.js"></script>
+    <script id="vbkSuperSuiteV31" src="./assets/app-02.c4258940.js"></script>
 
     <script id="vbkSuperSuiteV32" src="./assets/app-03.78b852e4.js"></script>
 
-    <script id="vbkSuperSuiteV33" src="./assets/app-04.353bda5d.js"></script>
+    <script id="vbkSuperSuiteV33" src="./assets/app-04.0ad29fe2.js"></script>
 
 
     <!-- VBK PRO STORE SUITE HUB MODAL (43+ FEATURES ORGANIZED NEATLY WITH ⓘ 3-LANGUAGE INFO) -->
@@ -9525,7 +9525,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         <div class="text-center text-xs text-slate-400">Powered by VBK — Your Wish Your Platform</div>
     </div>
 
-    <script id="vbkSuperSuiteV34" src="./assets/app-05.843aa4fb.js"></script>
+    <script id="vbkSuperSuiteV34" src="./assets/app-05.970f2f88.js"></script>
 
 
     <!-- SELF-BILLING MODAL (EDITABLE QR + OWNER PASSWORD LOCK) -->
@@ -9580,7 +9580,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV35" src="./assets/app-06.b3cf397a.js"></script>
+    <script id="vbkSuperSuiteV35" src="./assets/app-06.b93e7650.js"></script>
 
 
     <!-- SCHEDULED B2B WHOLESALE & DEALER ORDERS MODAL -->
@@ -9604,7 +9604,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV37" src="./assets/app-07.0810cbbd.js"></script>
+    <script id="vbkSuperSuiteV37" src="./assets/app-07.d6969294.js"></script>
 
     <script id="vbkSuperSuiteV38">
         // =========================================================================
@@ -9778,7 +9778,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
           </div>
           <div class="flex gap-1 shrink-0">
             <button type="button" onclick="openTransactionModal('${s.postId}','${s.src}');closeB2bScheduleModal();" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">Order Now</button>
-            <button type="button" onclick="currentUser.scheduledB2BOrders=currentUser.scheduledB2BOrders.filter(x=>x.id!==${s.id});saveUser();renderB2bScheduledList();" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[10px]">✕</button>
+            <button type="button" onclick="currentUser.scheduledB2BOrders=currentUser.scheduledB2BOrders.filter(x=>x.id!==${vbkIdArg(s.id)});saveUser();renderB2bScheduledList();" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[10px]">✕</button>
           </div>
         </div>`).join('') : '<div class="text-center text-slate-400 py-6">No scheduled B2B orders yet. Tap above to pick from B2B Market!</div>';
         }
@@ -9910,7 +9910,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         function pinItemToFast20(pid) {
             if (!currentUser) return;
             currentUser.pinnedFastIds = currentUser.pinnedFastIds || [];
-            if (!currentUser.pinnedFastIds.includes(pid)) {
+            if (!currentUser.pinnedFastIds.some(id => String(id) === String(pid))) {
                 currentUser.pinnedFastIds.unshift(pid);
                 saveUser();
                 renderFastMovingPhotoPad();
@@ -9939,7 +9939,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="text-emerald-300 font-black">${p.soldQty} sold (₹${p.soldRev})</span>
-                  <button type="button" onclick="pinItemToFast20(${p.id})" class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 font-bold text-[9.5px]">📌 Fast-20</button>
+                  <button type="button" onclick="pinItemToFast20(${vbkIdArg(p.id)})" class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 font-bold text-[9.5px]">📌 Fast-20</button>
                 </div>
               </div>
               <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300" style="width:${pct}%"></div></div>
@@ -9982,15 +9982,15 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             vision.top.forEach(x => { soldMap[x.id] = x.soldQty; });
 
             const pinnedIds = currentUser.pinnedFastIds || [];
-            const pinned = prods.filter(p => pinnedIds.includes(p.id));
-            const topSold = vision.top.filter(p => !pinnedIds.includes(p.id));
-            const rest = prods.filter(p => !pinnedIds.includes(p.id) && !soldMap[p.id]);
+            const pinned = prods.filter(p => pinnedIds.some(id => String(id) === String(p.id)));
+            const topSold = vision.top.filter(p => !pinnedIds.some(id => String(id) === String(p.id)));
+            const rest = prods.filter(p => !pinnedIds.some(id => String(id) === String(p.id)) && !soldMap[p.id]);
             const final20 = [...pinned, ...topSold, ...rest].slice(0, 20);
 
             box.innerHTML = final20.map(p => {
                 const sQty = soldMap[p.id] || 0;
                 return `
-          <button type="button" onclick="addToCart(${p.id}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="vbk-fast-pad-chip p-2 flex flex-col items-center text-center gap-1 shrink-0 active:scale-95 transition relative">
+          <button type="button" onclick="addToCart(${vbkIdArg(p.id)}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="vbk-fast-pad-chip p-2 flex flex-col items-center text-center gap-1 shrink-0 active:scale-95 transition relative">
             ${sQty > 0 ? `<span class="absolute top-1 right-1 px-1 rounded bg-emerald-500/90 text-[#03110c] font-black text-[8.5px]">🔥${sQty}</span>` : ''}
             <img src="${vbkSafeUrl(getProductImageSrc(p))}" alt="" class="w-10 h-10 rounded-lg object-cover border border-white/10" />
             <div class="text-[10px] font-bold truncate w-full">${admEscHtml(p.name)}</div>
@@ -10083,7 +10083,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
               ${prods.map(p => {
                     const on = currentUser.onlineShopItemIds.includes(p.id);
-                    return `<button type="button" onclick="const a=currentUser.onlineShopItemIds||[];const i=a.indexOf(${p.id});if(i>=0)a.splice(i,1);else a.push(${p.id});currentUser.onlineShopItemIds=a;saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1 rounded-xl border text-[10.5px] font-bold ${on ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/10 text-slate-400'}">${on ? '✓ ' : '+ '}${admEscHtml(p.name)} (₹${p.sell})</button>`;
+                    return `<button type="button" onclick="const a=currentUser.onlineShopItemIds||[];const i=a.indexOf(${vbkIdArg(p.id)});if(i>=0)a.splice(i,1);else a.push(${vbkIdArg(p.id)});currentUser.onlineShopItemIds=a;saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1 rounded-xl border text-[10.5px] font-bold ${on ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-white/5 border-white/10 text-slate-400'}">${on ? '✓ ' : '+ '}${admEscHtml(p.name)} (₹${p.sell})</button>`;
                 }).join('') || '<span class="text-slate-400 text-[11px]">Add stock items first under Advance → Stock Update.</span>'}
             </div>
           </div>
@@ -10117,7 +10117,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                   <div class="text-[10.5px] text-emerald-200 mt-0.5">${admEscHtml(o.items || '-')}</div>
                   <div class="text-[10px] text-slate-400">📍 ${admEscHtml(o.addr || '-')} • ${admEscHtml(o.time || '')}</div>
                 </div>
-                <button type="button" onclick="const x=currentUser.onlineShopOrders.find(k=>k.id===${o.id});if(x)x.status=x.status==='New Order'?'Out for Delivery':x.status==='Out for Delivery'?'Delivered ✓':'New Order';saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">${admEscHtml(o.status)}</button>
+                <button type="button" onclick="const x=currentUser.onlineShopOrders.find(k=>k.id===${vbkIdArg(o.id)});if(x)x.status=x.status==='New Order'?'Out for Delivery':x.status==='Out for Delivery'?'Delivered ✓':'New Order';saveUser();openProSuiteTool('wa_catalog');" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[10px] shrink-0">${admEscHtml(o.status)}</button>
               </div>`).join('') || '<div class="text-slate-400 text-center py-4">No online link orders yet.</div>'}
           </div>`;
                 return;
@@ -10298,7 +10298,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
           </div>
           ${sub === 'notes' ? `
             <button type="button" onclick="openSecretFullNote(null)" class="w-full py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+ New Full-Screen Secret Note</button>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto">${notes.map(n => `<div onclick="openSecretFullNote(${n.id})" class="p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer"><div class="font-bold text-amber-200">${admEscHtml(n.title)} <span class="text-[9px] text-slate-400">${admEscHtml(n.date)}</span></div><div class="text-[11px] text-slate-300 truncate">${admEscHtml(n.body)}</div></div>`).join('') || '<div class="text-slate-400 text-center py-3">No private notes yet.</div>'}</div>
+            <div class="space-y-1.5 max-h-44 overflow-y-auto">${notes.map(n => `<div onclick="openSecretFullNote(${vbkIdArg(n.id)})" class="p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer"><div class="font-bold text-amber-200">${admEscHtml(n.title)} <span class="text-[9px] text-slate-400">${admEscHtml(n.date)}</span></div><div class="text-[11px] text-slate-300 truncate">${admEscHtml(n.body)}</div></div>`).join('') || '<div class="text-slate-400 text-center py-3">No private notes yet.</div>'}</div>
           ` : sub === 'docs' ? `
             <label class="block w-full py-2.5 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black text-xs text-center cursor-pointer">+ Upload Private Bill / Document<input type="file" accept="image/*,.pdf" onchange="uploadSecretVaultDoc(event)" class="hidden" /></label>
             <div class="space-y-1.5 max-h-44 overflow-y-auto">${docs.map(d => `<div class="p-2 rounded-xl bg-white/5 flex justify-between items-center text-[11px]"><span class="truncate">${admEscHtml(d.name)} (${admEscHtml(d.date)})</span><a href="${admEscHtml(d.data)}" download="${admEscHtml(d.name)}" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">Open</a></div>`).join('') || '<div class="text-slate-400 text-center py-3">No documents stored.</div>'}</div>
@@ -11913,7 +11913,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkMasterUpgradesV54" src="./assets/app-12.de0e127c.js"></script>
+    <script id="vbkMasterUpgradesV54" src="./assets/app-12.905a4226.js"></script>
 
 
     <!-- =========================================================================
@@ -12562,7 +12562,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
                     if (listBox && candidates.length) {
                         listBox.innerHTML = candidates.map(p => `
-            <button type="button" onclick="v56QuickPickPhotoProduct(${p.id})" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
+            <button type="button" onclick="v56QuickPickPhotoProduct(${vbkIdArg(p.id)})" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : ''}" class="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0" />
                 <div class="min-w-0">
@@ -12658,7 +12658,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
        2. 0.5-SECOND LIVE BARCODE CAMERA (Native 20fps + ZXing Live Stream)
           - Point camera at product barcode -> 0.5s auto-detect -> auto Bill Cart!
        ========================================================================= -->
-    <script id="vbkFastBarcodeAndMultiPhotoV57" src="./assets/app-13.eb9f9b19.js"></script>
+    <script id="vbkFastBarcodeAndMultiPhotoV57" src="./assets/app-13.a578a4e4.js"></script>
 
 
     <!-- =========================================================================
@@ -12725,11 +12725,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
                 // Pinned products first (up to 30), then auto-fill remaining slots with Top Selling products
                 const pinnedProds = pinnedIds
-                    .map(id => prods.find(p => p.id === id))
+                    .map(id => prods.find(p => String(p.id) === String(id)))
                     .filter(Boolean);
 
                 const remaining = prods
-                    .filter(p => !pinnedIds.includes(p.id))
+                    .filter(p => !pinnedIds.some(id => String(id) === String(p.id)))
                     .sort((a, b) => (salesCount[b.id] || 0) - (salesCount[a.id] || 0));
 
                 const boardItems = [...pinnedProds, ...remaining].slice(0, 30);
@@ -12740,10 +12740,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
 
                 pad.innerHTML = boardItems.map(p => {
-                    const isPinned = pinnedIds.includes(p.id);
+                    const isPinned = pinnedIds.some(id => String(id) === String(p.id));
                     const imgSrc = typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : '';
                     return `
-          <button type="button" onclick="addToCart(${p.id}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();"
+          <button type="button" onclick="addToCart(${vbkIdArg(p.id)}, 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();"
             class="relative p-2 rounded-2xl bg-gradient-to-b from-[#161e35] to-[#0b101e] border ${isPinned ? 'border-amber-300/50' : 'border-white/10'} hover:border-emerald-400/60 flex flex-col items-center text-center gap-1 shadow active:scale-95 transition">
             ${isPinned ? '<span class="absolute top-1.5 right-1.5 text-[9px]">📌</span>' : ''}
             <img src="${imgSrc}" alt="" class="w-11 h-11 rounded-xl object-cover border border-white/15 bg-black/30" />
@@ -12770,7 +12770,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             window.togglePinProductTop30 = function (pid) {
                 if (!window.currentUser) return;
                 currentUser.top30PinnedIds = Array.isArray(currentUser.top30PinnedIds) ? currentUser.top30PinnedIds : [];
-                const idx = currentUser.top30PinnedIds.indexOf(pid);
+                const idx = currentUser.top30PinnedIds.findIndex(id => String(id) === String(pid));
                 if (idx >= 0) {
                     currentUser.top30PinnedIds.splice(idx, 1);
                 } else {
@@ -12792,18 +12792,23 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (cntEl) cntEl.textContent = pinned.length;
 
                 const q = (document.getElementById('pin30SearchInp')?.value || '').trim().toLowerCase();
-                const prods = (currentUser.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q));
+                if (window.__pin30LastQ !== q) { window.__pin30LastQ = q; window.__pin30Limit = 120; }
+                const pinSet = new Set(pinned.map(id => String(id)));
+                const prods = (currentUser.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q))
+                    .sort((a, b) => (pinSet.has(String(b.id)) ? 1 : 0) - (pinSet.has(String(a.id)) ? 1 : 0));
+                const pinLimit = window.__pin30Limit || 120;
+                const shownProds = prods.slice(0, pinLimit);
 
                 if (!prods.length) {
                     box.innerHTML = '<div class="py-8 text-center text-slate-400">No products found in stock.</div>';
                     return;
                 }
 
-                box.innerHTML = prods.map(p => {
-                    const isPinned = pinned.includes(p.id);
+                box.innerHTML = shownProds.map(p => {
+                    const isPinned = pinSet.has(String(p.id));
                     const imgSrc = typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : '';
                     return `
-          <button type="button" onclick="togglePinProductTop30(${p.id})"
+          <button type="button" onclick="togglePinProductTop30(${vbkIdArg(p.id)})"
             class="w-full p-2.5 rounded-2xl border flex items-center justify-between gap-2.5 text-left transition ${isPinned ? 'bg-amber-400/15 border-amber-300/60' : 'bg-white/[0.04] border-white/10'}">
             <div class="flex items-center gap-2.5 min-w-0">
               <img src="${imgSrc}" alt="" class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0" />
@@ -12814,7 +12819,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             </div>
             <span class="px-2.5 py-1 rounded-xl text-[10px] font-black shrink-0 ${isPinned ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-300'}">${isPinned ? '📌 Pinned' : '+ Pin'}</span>
           </button>`;
-                }).join('');
+                }).join('') + (prods.length > shownProds.length
+                    ? `<button type="button" onclick="window.__pin30Limit=(window.__pin30Limit||120)+120;renderTop30PinManagerList()" class="w-full p-3 rounded-2xl bg-amber-400/15 border border-amber-300/50 text-amber-200 font-black text-xs">Show More (${shownProds.length} / ${prods.length})</button>`
+                    : '');
             };
 
             // 3. Rock-Solid Double-Tap on VBK Brand / Shop Header to Wake VBK AI (No extra icon!)
@@ -13969,7 +13976,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     }
                     if (listBox) {
                         listBox.innerHTML = showList.map(p => `
-            <button type="button" onclick="addToCart(${p.id}, 1); closePhotoBillingModal(); setAppMode('simple'); setSimpleTab('billing'); document.getElementById('billCartHeading')?.scrollIntoView({behavior:'auto',block:'center'});" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
+            <button type="button" onclick="addToCart(${vbkIdArg(p.id)}, 1); closePhotoBillingModal(); setAppMode('simple'); setSimpleTab('billing'); document.getElementById('billCartHeading')?.scrollIntoView({behavior:'auto',block:'center'});" class="w-full p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-between gap-2 text-left active:scale-95 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : ''}" class="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0" />
                 <div class="min-w-0">
@@ -15352,7 +15359,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             <div class="text-[10px] text-emerald-300 font-bold">₹${p.sell} ${p.barcode ? '• ' + p.barcode : ''}</div>
             <label class="block w-full py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black text-center cursor-pointer">
               📷 Save Front Photo
-              <input type="file" accept="image/*" capture="environment" onchange="uploadProductImageForExisting(${p.id}, event); setTimeout(renderPicturesVaultV72, 350);" class="hidden" />
+              <input type="file" accept="image/*" capture="environment" onchange="uploadProductImageForExisting(${vbkIdArg(p.id)}, event); setTimeout(renderPicturesVaultV72, 350);" class="hidden" />
             </label>
           </div>`;
                 }).join('') : `<div class="col-span-full py-8 text-center text-slate-400">No products in stock yet.</div>`;
@@ -15563,9 +15570,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const fallbackKey = (typeof CHECK_AI_DEFAULT_KEY !== 'undefined' ? CHECK_AI_DEFAULT_KEY : '');
                 const keysToTry = Array.from(new Set([rawKey, fallbackKey].filter(k => k && k.length >= 15)));
 
+                if (!keysToTry.length) window._lastPhotoAiErr75 = 'Gemini API key missing — add it in VBK AI settings, or use local Photo/Barcode match';
                 if (navigator.onLine && keysToTry.length) {
                     const refB64 = await buildVaultCollageB64V73(prods);
-                    const catalog = prods.map(p => ({ id: p.id, name: p.name, sell: p.sell }));
+                    const catalog = prods.slice().sort((a, b) => (Number(b.stock || 0) > 0) - (Number(a.stock || 0) > 0)).slice(0, 800).map(p => ({ id: String(p.id), name: String(p.name || '').slice(0, 100) }));
 
                     const prompt = `You are a strict Indian retail checkout vision AI.
 Look ONLY at IMAGE 1 (the LIVE CHECKOUT PHOTO) to see which physical products the customer actually placed in front of the camera.
@@ -15851,7 +15859,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     <div class="text-[10px] text-emerald-300 font-bold">₹${h.prod.sell} × ${h.qty} = ₹${Math.round(h.prod.sell * h.qty)} • ✅ Added</div>
                   </div>
                 </div>
-                <button type="button" onclick="addToCart(${h.prod.id},1);" class="px-2.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-[10px]">+1</button>
+                <button type="button" onclick="addToCart(${vbkIdArg(h.prod.id)},1);" class="px-2.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-[10px]">+1</button>
               </div>`);
                         });
                         if (typeof playQuickAddBeep === 'function') playQuickAddBeep();
@@ -16242,7 +16250,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
     </script>
 
     <!-- VBK V83: PHOTO OBJECT-COUNT + BILLING VOICE CONTINUITY / CONFIDENCE FIX -->
-    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.d7096510.js"></script>
+    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.445d14c5.js"></script>
 
 
     <!-- VBK V86/V100: Verified Offline Photo Store + Hybrid Multi-Object Photo Billing AI -->
@@ -21591,12 +21599,14 @@ window.renderProStocks=function(){
   +'<div style="display:flex;gap:10px;align-items:center"><img src="'+esc(img)+'" style="width:48px;height:48px;border-radius:14px;object-fit:cover;border:1px solid #e2e8f0" onerror="this.style.display=\'none\'">'
   +'<div style="min-width:0;flex:1"><div style="font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.name)+'</div>'
   +'<div style="font-size:10px;color:#64748b;font-weight:700">'+esc(catOf(p))+' • '+esc(u)+(p.barcode?' • '+esc(p.barcode):'')+'</div>'+badge+'</div></div>'
-  +'<div style="display:flex;justify-content:space-between;margin:10px 0;font-size:11px"><span>Buy <b>₹'+esc(p.buy||0)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div>'
+  +(function(){var cash=document.body.classList.contains('v2-role-cashier')||document.body.classList.contains('vbk-cashier-mode');
+    if(cash)return '<div style="display:flex;justify-content:space-between;margin:10px 0;font-size:11px"><span>Stock <b>'+esc(p.stock)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div></div>';
+    return '<div style="display:flex;justify-content:space-between;margin:10px 0;font-size:11px"><span>Buy <b>₹'+esc(p.buy||0)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div>'
   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div class="vbk-qty"><button type="button" style="background:#e2e8f0" onclick="advAdjustStock(\''+sid+'\',-1)">−</button>'
   +'<input type="number" step="any" min="0" value="'+esc(p.stock)+'" onchange="vbkStockQty(\''+sid+'\',this.value)" title="Stock qty">'
   +'<button type="button" style="background:#a7f3d0;color:#064e3b" onclick="advAdjustStock(\''+sid+'\',1)">+</button></div>'
   +'<div style="display:flex;gap:5px"><button type="button" onclick="if(typeof openEditStockModal===\'function\')openEditStockModal(\''+sid+'\')" style="padding:7px 10px;border-radius:10px;background:#e0e7ff;color:#3730a3;font-size:10px;font-weight:900">Edit</button>'
-  +'<button type="button" onclick="deleteStockProduct(\''+sid+'\')" style="padding:7px 10px;border-radius:10px;background:#ffe4e6;color:#be123c;font-size:10px;font-weight:900">✕</button></div></div></div>';
+  +'<button type="button" onclick="deleteStockProduct(\''+sid+'\')" style="padding:7px 10px;border-radius:10px;background:#ffe4e6;color:#be123c;font-size:10px;font-weight:900">✕</button></div></div></div>';})();
  }).join('');
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureBar);else ensureBar();
@@ -29354,7 +29364,7 @@ window.vbkCreateLiveMic = function (o) {
   }
   @media print { .v2-no-print { display: none !important; } }
 </style>
-<script id="vsmartV2SuiteJs" src="./assets/app-20.7330f36c.js"></script>
+<script id="vsmartV2SuiteJs" src="./assets/app-20.08bc3dfd.js"></script>
 
 <style id="vbkDec29">
 #v2SoftUpdateBtn,#billingTopSalesTodayBar{display:none!important}
@@ -29478,7 +29488,7 @@ html body #authScreen .vbk-login-card{margin:0 auto auto!important}
 .v76-bill-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.18);font-size:12px}
 @media(prefers-reduced-motion:reduce){#vbkBoards .vb-tile,.v76-stock-tile,.v76-an-card{transition:none}.v76-added,.v76-cart-bump{animation:none}}
 </style>
-<script id="v76-js" src="./assets/app-21.34b873c6.js"></script>
+<script id="v76-js" src="./assets/app-21.0d10fa57.js"></script>
 
 <!-- V77 ONLY: palagai board left alignment + Quick Guide/Backup/Help remove -->
 <style id="v77-css">
@@ -30266,6 +30276,8 @@ function enqueueFull(product,delta,method,record){
   var dedupe='v84:'+str(p.id)+':'+hash;
   if(q.some(function(op){return op.dedupe===dedupe}))return null;
   var op={id:'v84op-'+Date.now()+'-'+Math.random().toString(16).slice(2),dedupe:dedupe,hash:hash,product:p,delta_qty:num(delta),method:method||'stock_update',record:!!record,attempts:0,ts:Date.now()};
+  /* Single-queue: v124 outbox owns pushing; v84 only canonicalizes/dedupes */
+  if(window.__v124Enqueue){var _sess=session();return window.__v124Enqueue({kind:'product',product:p,delta_qty:num(delta),method:method||'stock_update',record:!!record,tok:_sess&&_sess.token?_sess.token:'',vid:_sess&&_sess.member?str(_sess.member.vteam_id||''):''})}
   q.push(op);saveQueue(q);processQueue();
   return op;
 }
@@ -30352,6 +30364,7 @@ window.__v179ClearHooks.push(function(_uid,idSet){
   if(!idSet){try{localStorage.removeItem(QUEUE_KEY);localStorage.removeItem(PUSHED_KEY)}catch(_){}}
 });
 async function processQueue(){
+  if(window.__v124Enqueue)return; /* v124 single queue owns pushing */
   if(processing||!navigator.onLine||window.__v156ClearInProgress)return;
   processing=true;
   try{
@@ -34019,16 +34032,64 @@ function saveQueueNow(){clearTimeout(_sqTimer);_sqTimer=0;if(queue.length<=250)w
 function saveQueue(){if(_sqTimer)return;_sqTimer=setTimeout(saveQueueNow,140)}
 function scheduleProcessQueue(){if(_pqTimer)return;_pqTimer=setTimeout(function(){_pqTimer=0;processQueue()},180)}
 function saveSent(){var ks=Object.keys(sent);if(ks.length>3000){ks.slice(0,ks.length-3000).forEach(function(k){delete sent[k]})}writeJ(SK,sent)}
+function migrateLegacyQueues(){
+  /* v76/v84 queues -> single v124 outbox, then clear legacy so nothing double-pushes */
+  var moved=0;
+  [['vbk_v76_connector_queue_v1','v76'],['vbk_v84_product_queue_v1','v84']].forEach(function(pair){
+    var legacy=[];
+    try{var m=window.__vbkQueueCacheMap;if(m&&Array.isArray(m[pair[0]]))legacy=m[pair[0]]}catch(e){}
+    if(!legacy.length)legacy=arr(readJ(pair[0],[]));
+    legacy.forEach(function(o){
+      if(!o)return;
+      if(o.kind==='bill'&&o.sale){if(enqueue({kind:'bill',sale:cleanSale(o.sale),tok:o.tok||'',vid:o.vid||str(o.sale.vteam_id||''),awaitingToken:!o.tok,legacy:pair[1]},true))moved++}
+      else if(o.kind==='product'&&o.product){if(enqueue({kind:'product',product:cleanProd(o.product),delta_qty:num(o.delta_qty),method:o.method||'stock_update',record:pair[1]==='v84'?!!o.record:true,tok:o.tok||'',vid:o.vid||'',legacy:pair[1]},true))moved++}
+    });
+    try{localStorage.removeItem(pair[0])}catch(e){}
+    try{if(window.__vbkQueueCacheMap)window.__vbkQueueCacheMap[pair[0]]=[]}catch(e){}
+    if(window.__vbkIdbQueueSave)window.__vbkIdbQueueSave(pair[0],[]).catch(function(){});
+  });
+  if(moved){saveQueueNow();scheduleProcessQueue()}
+  return moved;
+}
 function loadQueue(){
   queue=arr(readJ(QK,[]));sent=readJ(SK,{})||{};
+  try{migrateLegacyQueues()}catch(e){}
   if(window.__vbkIdbQueueLoad)window.__vbkIdbQueueLoad(QK).then(function(list){
     if(Array.isArray(list)&&list.length){var seen={};queue.forEach(function(o){seen[o.dedupe]=1});list.forEach(function(o){if(o&&o.dedupe&&!seen[o.dedupe])queue.push(o)});saveQueue()}
     loaded=true;processQueue();
   }).catch(function(){loaded=true});
   else loaded=true;
 }
+function staffSess(){var sess=session();return sess&&sess.member&&(sess.member.vteam_id||sess.member.id)?sess:null}
+function updateSyncStatus(){
+  try{
+    var el=document.getElementById('vbkV124SyncStatus');
+    var sess=staffSess(),pending=queue.length;
+    var waitingToken=queue.some(function(o){return o.awaitingToken||(o.vid&&!freshTok(o))});
+    var show=pending>0||(sess&&!sess.token);
+    if(!show){if(el)el.style.display='none';return}
+    if(!el){el=document.createElement('div');el.id='vbkV124SyncStatus';
+      el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:99998;max-width:92vw;padding:8px 14px;border-radius:999px;background:rgba(69,26,3,.94);color:#fde68a;border:1.5px solid rgba(245,208,118,.6);font-size:11.5px;font-weight:900;text-align:center;pointer-events:none;box-shadow:0 12px 28px -10px rgba(0,0,0,.8)';
+      document.body.appendChild(el)}
+    el.style.display='block';
+    el.textContent=!navigator.onLine
+      ? '📴 Offline — '+pending+' bill/stock update(s) safe in queue, sync aagum net vandha'
+      : waitingToken||(sess&&!sess.token)
+        ? '⏳ Cloud sync waiting for VTeam login — '+pending+' update(s) queued, lose aagaadhu'
+        : '☁️ Syncing '+pending+' update(s) to cloud…';
+  }catch(e){}
+}
+window.__v124SyncStatus=updateSyncStatus;
 function enqueue(op,deferSave){
-  if(!op||!op.dedupe||sent[op.dedupe])return null;
+  if(!op)return null;
+  /* Canonical idempotency keys: same bill/product from v76/v84/v124 = one op */
+  if(op.kind==='bill'&&op.sale&&op.sale.id!=null)op.dedupe='bill:'+str(op.sale.id);
+  if(op.kind==='product'&&op.product&&op.product.id!=null&&!op.dedupe)op.dedupe='prod:'+str(op.product.id)+':'+prodSig(op.product);
+  if(!op.dedupe||sent[op.dedupe])return null;
+  var _sess=staffSess();
+  if(_sess&&!_sess.token&&(op.kind==='bill'||op.kind==='product')){op.awaitingToken=true;op.vid=op.vid||str(_sess.member.vteam_id||'')}
+  if(op.tok==null)op.tok=_sess&&_sess.token?_sess.token:'';
+  if(op.vid==null)op.vid=_sess?str(_sess.member.vteam_id||''):'';
   var prodId=op.kind==='product'&&op.product?str(op.product.id):'';
   var ex=null;
   for(var i=queue.length-1;i>=0;i--){
@@ -34036,10 +34097,10 @@ function enqueue(op,deferSave){
     if(x.dedupe===op.dedupe){ex=x;break}
     if(prodId&&x.kind==='product'&&x.product&&str(x.product.id)===prodId){queue.splice(i,1)}
   }
-  if(ex){Object.assign(ex,op);if(!deferSave){saveQueue();scheduleProcessQueue()}return ex}
+  if(ex){Object.assign(ex,op);if(!deferSave){saveQueue();scheduleProcessQueue();updateSyncStatus()}return ex}
   op.id=op.id||('v124-'+Date.now()+'-'+Math.random().toString(16).slice(2));op.ts=op.ts||Date.now();op.attempts=op.attempts||0;
   if(op.kind==='bill')queue.unshift(op);else queue.push(op);
-  if(!deferSave){saveQueue();scheduleProcessQueue()}
+  if(!deferSave){saveQueue();scheduleProcessQueue();updateSyncStatus()}
   return op;
 }
 function tagSale(s,sess){
@@ -34072,9 +34133,9 @@ function scan(reason){
       baseId=id;snapshot(u);
       /* identity change-la pazhaya bill lose aagakoodadhu: tagged unsent bills enqueue */
       var queuedAny=false;
-      if(sess&&sess.token)arr(u.sales).forEach(function(s){
+      if(sess&&sess.member)arr(u.sales).forEach(function(s){
         if(s&&s.created_by_vteam&&!s.vteam_cloud_bill_id&&(!s.vteam_id||!sess.member.vteam_id||str(s.vteam_id).toLowerCase()===str(sess.member.vteam_id).toLowerCase()))
-          if(enqueue({kind:'bill',dedupe:'bill:'+str(s.id)+':'+saleTs(s),sale:cleanSale(tagSale(s,sess)),tok:sess.token,vid:str(sess.member.vteam_id||'')},true))queuedAny=true;
+          if(enqueue({kind:'bill',sale:cleanSale(tagSale(s,sess)),tok:sess.token||'',vid:str(sess.member.vteam_id||''),awaitingToken:!sess.token},true))queuedAny=true;
       });
       if(queuedAny){saveQueue();scheduleProcessQueue()}
       return;
@@ -34083,8 +34144,10 @@ function scan(reason){
     arr(u.sales).forEach(function(s){
       if(!s||baseSales[str(s.id)])return;
       baseSales[str(s.id)]=1;lastSaleAt=Date.now();
-      if(sess&&sess.token){tagSale(s,sess);changed=true;
-        if(enqueue({kind:'bill',dedupe:'bill:'+str(s.id)+':'+saleTs(s),sale:cleanSale(s),tok:sess.token,vid:str(sess.member.vteam_id||'')},true))enqCount++;
+      if(sess&&sess.member){tagSale(s,sess);changed=true;
+        if(enqueue({kind:'bill',sale:cleanSale(s),tok:sess.token||'',vid:str(sess.member.vteam_id||''),awaitingToken:!sess.token},true))enqCount++;
+      }else if(s.created_by_vteam&&!s.vteam_cloud_bill_id){
+        if(enqueue({kind:'bill',sale:cleanSale(s),tok:'',vid:str(s.vteam_id||''),awaitingToken:true},true))enqCount++;
       }
     });
     if(changed)persist();
@@ -34100,18 +34163,18 @@ function scan(reason){
       diffs.push({p:p,k:k,sig:sig,delta:delta,hadBefore:!!before});
     }
     if(diffs.length){
-      var allowProdEnqueue=!!(sess&&sess.token)||diffs.length<=25;
+      var allowProdEnqueue=!!(sess&&sess.member)||diffs.length<=25;
       if(allowProdEnqueue){
         var checkoutLinked=Date.now()-lastSaleAt<6000;
         for(var di=0;di<diffs.length;di++){
           var d=diffs[di];
           if(enqueue({kind:'product',dedupe:'prod:'+d.k+':'+d.sig,product:cleanProd(d.p),delta_qty:d.delta,
             method:d.hadBefore?'stock_update':'stock_add',record:!checkoutLinked,
-            tok:sess&&sess.token?sess.token:'',vid:sess&&sess.member?str(sess.member.vteam_id||''):'',ownerId:str(u.uniqueId||'')},true))enqCount++;
+            tok:sess&&sess.token?sess.token:'',vid:sess&&sess.member?str(sess.member.vteam_id||''):'',awaitingToken:!!(sess&&sess.member&&!sess.token),ownerId:str(u.uniqueId||'')},true))enqCount++;
         }
       }
     }
-    if(enqCount>0){saveQueue();scheduleProcessQueue()}
+    if(enqCount>0){saveQueue();scheduleProcessQueue();updateSyncStatus()}
   }catch(e){}finally{scanBusy=false}
 }
 window.addEventListener('vbk:cloud-hydrated',function(){var u=user();if(u)markPulledFromCloud(u)});
@@ -34125,11 +34188,15 @@ function rpcOk(r){return r&&!r.error&&(!r.data||r.data.ok!==false)}
 function missingRpc(r){if(!r||!r.error)return false;var c=str(r.error.code),m=str(r.error.message||'').toLowerCase();return c==='PGRST202'||c==='42883'||m.indexOf('could not find the function')>=0}
 function freshTok(op){
   var sess=session();
-  if(sess&&sess.token&&op.vid&&sess.member.vteam_id&&str(sess.member.vteam_id).toLowerCase()===str(op.vid).toLowerCase())return sess.token;
+  if(sess&&sess.token&&sess.member){
+    if(op.vid&&sess.member.vteam_id&&str(sess.member.vteam_id).toLowerCase()===str(op.vid).toLowerCase())return sess.token;
+    if(op.awaitingToken&&!op.vid)return sess.token;
+  }
   return op.tok||'';
 }
 async function pushBill(op,sb){
-  var tok=freshTok(op);if(!tok)return false;var s=op.sale||{};
+  var tok=freshTok(op);if(!tok)return false;var s=clone(op.sale||{});
+  s.items=arr(s.items);if(s.items.length){s.items[0]=Object.assign({},s.items[0]);s.items[0]._vt=Object.assign({},s.items[0]._vt||{},{client_bill_id:str(s.id),dedupe:op.dedupe})}
   var r=await rpc(sb,'vteam_record_bill',{p_session_token:tok,p_total:num(s.total),p_profit:num(s.profit),
     p_payment_mode:str(s.mode||s.payment_mode||'Cash'),p_items:arr(s.items)});
   if(!rpcOk(r))return false;
@@ -34203,8 +34270,8 @@ async function processQueue(){
   var sb=await sbClient();if(!sb){processing=false;return}
   try{
     var now=Date.now();
-    var bills=queue.filter(function(o){return o.kind==='bill'&&(!o.nextTry||o.nextTry<=now)});
-    var prods=queue.filter(function(o){return o.kind==='product'&&(!o.nextTry||o.nextTry<=now)});
+    var bills=queue.filter(function(o){return o.kind==='bill'&&(!o.nextTry||o.nextTry<=now)&&freshTok(o)});
+    var prods=queue.filter(function(o){return o.kind==='product'&&(!o.nextTry||o.nextTry<=now)&&(!o.vid||freshTok(o))});
     var done={};
     for(var i=0;i<bills.length;i++){
       var ok=false;try{ok=await pushOp(bills[i],sb)}catch(e){}
@@ -34222,7 +34289,7 @@ async function processQueue(){
     }
     await Promise.all([worker(),worker(),worker(),worker()]);
     queue=queue.filter(function(o){return !done[o.dedupe]});
-    saveQueueNow();saveSent();
+    saveQueueNow();saveSent();updateSyncStatus();
   }catch(e){}finally{processing=false}
 }
 /* ---- Pull: nested owner analysis bills-um merge ---- */
@@ -34383,7 +34450,11 @@ window.addEventListener('online',function(){scan('online');processQueue();pull(t
 document.addEventListener('visibilitychange',function(){if(!document.hidden){scan('vis');processQueue();pull(false)}});
 window.addEventListener('beforeunload',function(){scan('unload');saveQueueNow()});
 setTimeout(function(){scan('boot');pull(true)},1500);
-window.__v124Test={extract:extract,mergePulled:mergePulled,scan:scan,queue:function(){return queue},prodSig:prodSig,normSale:normSale};
+window.__v124Enqueue=function(op){return enqueue(op)};
+window.__v124QueueStatus=function(){return{pending:queue.length,sent:Object.keys(sent).length,waitingToken:queue.some(function(o){return o.awaitingToken||(o.vid&&!freshTok(o))})}};
+window.addEventListener('offline',updateSyncStatus);
+setInterval(function(){if(!document.hidden)updateSyncStatus()},4000);
+window.__v124Test={extract:extract,mergePulled:mergePulled,scan:scan,queue:function(){return queue},prodSig:prodSig,normSale:normSale,migrateLegacyQueues:migrateLegacyQueues,enqueue:enqueue};
 })();
 </script>
 
@@ -35254,6 +35325,7 @@ html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#
 
 <script src="./assets/tamil.63f1cd95.js"></script>
 <script src="./assets/voice-modes.18340291.js"></script>
+<script src="./assets/search-debounce.320a24c8.js"></script>
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
 
@@ -36128,7 +36200,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
   }
 </style>
 
-<script id="v119-io-js" src="./assets/app-22.f8cbcac7.js"></script>
+<script id="v119-io-js" src="./assets/app-22.6e34a93b.js"></script>
 
 <!-- V118 ONLY: Advance tabs hang/empty fix + Stocks animated smooth chunk render + Import odane Stocks page update. Vera thodala. -->
 <style id="v118-css">
@@ -36274,17 +36346,19 @@ function tileHtml(p,idx){
   var sid=str(p.id).replace(/'/g,''),st=stockStatus(p);
   var badge=st==='empty'?'⛔ Empty':st==='low'?'⚠️ Low Stock':st==='high'?'📦 High Stock':st==='expiring'?'⏳ Expiring':st==='expired'?'⛔ Expired':'✅ Healthy';
   var src=imageSrc(p),delay=(idx%12)*18;
-  var actions=stockState.mode==='expiry'
+  var isCashier=document.body.classList.contains('v2-role-cashier')||document.body.classList.contains('vbk-cashier-mode');
+  var actions=isCashier?'':stockState.mode==='expiry'
     ?'<button type="button" onclick="advApplyExpiryOffer(\''+sid+'\',10)" style="background:#fde68a;color:#92400e">-10%</button><button type="button" onclick="advApplyExpiryOffer(\''+sid+'\',20)" style="background:#fecdd3;color:#881337">-20%</button>'
     :'<button type="button" onclick="if(typeof openEditStockModal===\'function\')openEditStockModal(\''+sid+'\')" style="background:#e0e7ff;color:#3730a3">Edit</button><button type="button" onclick="deleteStockProduct(\''+sid+'\')" style="background:#ffe4e6;color:#be123c">✕</button>';
   return'<div class="v76-stock-tile '+st+'" data-v118-id="'+esc(sid)+'" style="--v118-d:'+delay+'ms">'
     +'<div class="v81-stock-head">'+(src?'<img class="v81-stock-img" src="'+esc(src)+'" alt="'+esc(p.name||'Product')+'" loading="lazy" decoding="async">':'')
     +'<div class="v81-stock-text"><div class="v76-stock-name">'+esc(p.name||'Item')+'</div>'
     +'<div class="v76-stock-meta">'+esc(window.vbkExplicitStockCategory?window.vbkExplicitStockCategory(p):(str(p.category).trim()||'General'))+' · '+esc(p.unit||'pcs')+(p.barcode?' · '+esc(p.barcode):'')+'<br><span data-v118-badge>'+badge+'</span>'+(p.expiry?' · Exp '+esc(p.expiry):'')+'</div></div></div>'
-    +'<div class="v76-stock-row"><span>Buy <b>₹'+esc(p.buy||0)+'</b></span><span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div>'
-    +'<div class="v76-stock-row"><div class="v76-stock-qty"><button type="button" style="background:#e2e8f0" onclick="advAdjustStock(\''+sid+'\',-1)">−</button>'
+    +'<div class="v76-stock-row">'+(isCashier?'':'<span>Buy <b>₹'+esc(p.buy||0)+'</b></span>')+'<span>Sell <b style="color:#047857">₹'+esc(p.sell||0)+'</b></span></div>'
+    +(isCashier?'<div class="v76-stock-row"><span style="font-weight:900">Stock: '+esc(p.stock==null?0:p.stock)+' '+esc(p.unit||'pcs')+'</span></div>'
+      :'<div class="v76-stock-row"><div class="v76-stock-qty"><button type="button" style="background:#e2e8f0" onclick="advAdjustStock(\''+sid+'\',-1)">−</button>'
     +'<input type="number" step="any" min="0" value="'+esc(p.stock==null?0:p.stock)+'" data-v118-qty onchange="window.v76StockQty&&v76StockQty(\''+sid+'\',this.value)" title="Stock qty">'
-    +'<button type="button" style="background:#a7f3d0;color:#064e3b" onclick="advAdjustStock(\''+sid+'\',1)">+</button></div>'
+    +'<button type="button" style="background:#a7f3d0;color:#064e3b" onclick="advAdjustStock(\''+sid+'\',1)">+</button></div>')
     +'<div class="v76-stock-actions">'+actions+'</div></div></div>';
 }
 function tableHead(mode){
@@ -38067,7 +38141,8 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   function ensureSomeTabVisible() {
     var main = document.getElementById('mainApp');
     if (!main || main.classList.contains('hidden')) return;
-    var ids = ['simpleView', 'advanceView', 'v2CustomerBookSec', 'v2VTeamSec', 'royalHomeDashboard'];
+    if (document.body.classList.contains('v2-role-mode')) return; // staff workspace: never yank manager/cashier to Billing
+    var ids = ['simpleView', 'advanceView', 'v2CustomerBookSec', 'v2VTeamSec', 'royalHomeDashboard', 'v2RolePanel'];
     var anyVis = ids.some(function (id) {
       var el = document.getElementById(id);
       return el && !el.classList.contains('hidden');
