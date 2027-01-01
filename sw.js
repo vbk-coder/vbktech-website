@@ -1,7 +1,9 @@
-/* VSmart Store — offline service worker (v1)
-   Place this file at the ROOT of vbktech-website, next to index.html.
-   The app registers it as './sw.js'. Without this file an offline refresh
-   shows a blank page. */
+/* VSmart Store — root marketing-site service worker.
+   NOTE: intentionally NOT registered by the root index.html. Registering it
+   with scope './' would also cover /app/ and fight the app's own worker
+   (app/sw.js, scope /app/). Kept safe if it is ever registered: activate
+   must never delete the app's caches (vsmart-store-* / vbk-storage-v2),
+   and fetch must never intercept /app/ navigations or assets. */
 
 const CACHE = 'vsmart-v3';
 const STORAGE_CACHE = 'vbk-storage-v2';
@@ -38,9 +40,13 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
+  // Keep this worker's caches AND the app worker's caches: the app shell
+  // cache is named vsmart-store-* (app/sw.js) and both share vbk-storage-v2
+  // for product images. Deleting those here broke the app's offline cache.
+  const keep = (k) => k === CACHE || k === STORAGE_CACHE || k === 'vbk-cdn-v1' || k.indexOf('vsmart-store-') === 0;
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== STORAGE_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !keep(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -70,6 +76,12 @@ self.addEventListener('fetch', (e) => {
 
   // Never cache Supabase / API traffic — bills and stock must always be live.
   if (!sameSite) return;
+
+  // Never intercept the app under /app/: it has its own service worker, and
+  // caching an app navigation as this site's './index.html' shell (or serving
+  // the marketing shell for an app navigation) would corrupt both.
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (url.pathname.indexOf(scopePath + 'app/') === 0) return;
 
   // Page navigation: try the network, fall back to the cached shell offline.
   if (req.mode === 'navigate') {

@@ -2600,7 +2600,7 @@ function gtLoad(code){
     var tries=0;
     var iv=setInterval(function(){
       tries++;
-      if(gtCombo()){clearInterval(iv);gtState="ready";if(gtPending&&gtPending!=="en")gtSet(gtPending);}
+      if(gtCombo()){clearInterval(iv);gtState="ready";if(gtPending)gtSet(gtPending);}
       else if(tries>40){clearInterval(iv);gtState="failed";}
     },250);
   };
@@ -2612,7 +2612,16 @@ function gtLoad(code){
   clearTimeout(gtTimer);
   gtTimer=setTimeout(function(){if(gtState==="loading")gtState="failed";},12000);
 }
-function applyLang(code){
+function gtClearCookie(){
+  var exp=";expires=Thu, 01 Jan 1970 00:00:00 GMT;max-age=0;path=/";
+  try{document.cookie="googtrans="+exp;}catch(e){}
+  try{document.cookie="googtrans="+exp+";domain="+location.hostname;}catch(e){}
+  try{document.cookie="googtrans="+exp+";domain=."+location.hostname;}catch(e){}
+}
+function gtWasTranslated(){
+  return gtState!=="idle"||document.documentElement.classList.contains("translated-ltr")||document.documentElement.classList.contains("translated-rtl")||/(?:^|;\s*)googtrans=\/en\/(?!en(?:;|$))/.test(document.cookie||"");
+}
+function applyLang(code,fromUser){
   if(!T[code])code="en";
   cur=code;
   try{localStorage.setItem("vbk-lang",code);}catch(e){}
@@ -2635,7 +2644,16 @@ function applyLang(code){
   });
   if(code==="en"){
     gtPending="en";
-    try{document.cookie="googtrans=/en/en;path=/;max-age=31536000";}catch(e){}
+    var wasTranslated=gtWasTranslated();
+    gtClearCookie();
+    if(fromUser&&wasTranslated){
+      /* Google widget cannot reliably un-translate in place: clear its
+         cookie/hash and reload so the original English page returns.
+         vbk-lang is already saved as "en", so boot will not reload again. */
+      if(location.hash.indexOf("googtrans")>-1){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+      location.reload();
+      return;
+    }
     if(gtState==="ready")gtSet("en");
   }else{
     gtLoad(code);
@@ -2681,7 +2699,7 @@ if(langBtn&&langMenu){
   });
   langMenu.addEventListener("click",function(e){
     var b=e.target.closest(".lang-opt"); if(!b)return;
-    applyLang(b.getAttribute("data-lang"));
+    applyLang(b.getAttribute("data-lang"),true);
     closeLang();
   });
 }
@@ -4443,5 +4461,111 @@ window.__v140SiteSmoothTest={observe:observe,polish:polish};
 <!-- V142 ONLY: hang kammi, animation keep -->
 <style id="v142-web-smooth">section{content-visibility:auto;contain-intrinsic-size:auto 720px}@media(max-width:900px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}</style>
 <script id="v142-web-smooth-js">(function(){if(window.__v142web)return;window.__v142web=true;document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('v140-hidden',document.hidden)});})();</script>
+
+<style id="vbkPhase3Fix">
+/* Phase 3 phone-audit fixes (root site only). Sections in this file are dark
+   green/black (no white section backgrounds), so contrast is fixed by
+   darkening panels + brightening body text, not by darkening text. */
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+section[id]{scroll-margin-top:12px}
+#demo,#features,#vision,#founder{padding-top:calc(96px + env(safe-area-inset-top,0px))!important}
+/* 1) Always moving / Screens in motion carousel must render on phones:
+   content-visibility:auto could keep the animated section skipped/blank. */
+.flowsec,.screens,section.story,section.words{content-visibility:visible!important;contain-intrinsic-size:none!important}
+.flowsec .cols{opacity:1!important;visibility:visible!important;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
+.flowsec .col,.flowsec .col>.dv{opacity:1!important;visibility:visible!important}
+.flowsec.vbk-cols-live .col,.flowsec.vbk-cols-live .cols *{animation-play-state:running!important}
+@media(prefers-reduced-motion:reduce){.flowsec .col{animation:none!important}}
+html.calm .flowsec .col{animation:none!important}
+/* 2) Contrast: solid dark panels, readable muted text, solid trial heading */
+:root{--muted:#bde8d4;--muted2:#a5d8c0}
+.card,.demo-shell,.founder-zone,.mission{background:linear-gradient(160deg,rgba(13,51,36,.94),rgba(5,24,16,.96))!important}
+.demo-tab:not(.on){background:#0c3122!important;color:#eafff4!important;border-color:rgba(110,231,183,.5)!important}
+.demo-tab:not(.on) small{opacity:1!important;color:#bde8d4!important}
+[data-view="features"] p,[data-view="vision"] p,[data-view="founder"] p,.head p,.founder-copy p,.st-copy p,.lead{color:#cdeede!important}
+.founder-copy p.company{color:#f3dcae!important}
+.vbk-trial h2{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;color:#fff!important;animation:none!important;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.vbk-trial p{color:#e6fff2!important}
+/* 3) Google Translate: hide its banner/gadget so it cannot cover the header;
+   checkmark only on the selected language */
+#google_translate_element,.goog-te-banner-frame,.goog-te-menu-frame{display:none!important}
+body>.skiptranslate,iframe.skiptranslate{display:none!important}
+body{top:0!important}
+html.translated-ltr,html.translated-rtl{margin-top:0!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+#goog-gt-tt,.goog-tooltip{display:none!important}
+.lang-opt .tick{opacity:0!important;visibility:hidden!important}
+.lang-opt.on .tick,.lang-opt[aria-checked="true"] .tick{opacity:1!important;visibility:visible!important;color:#2ee59d}
+.lang-opt.on{color:#fff!important;background:rgba(20,241,166,.22)!important}
+/* 3/4/5) Bottom-nav labels wrap instead of truncating (Tamil etc.);
+   graphics toggle clear of the tab bar and below header/nav in z-order */
+#vbkGfxToggle{z-index:65!important}
+@media(max-width:1099px){
+  .tabbar{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  .tab-btn{min-width:0!important}
+  .tab-btn span{display:block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word;word-break:break-word;line-height:1.08;font-size:9.5px;text-align:center}
+  body,main,footer,#downloadView{padding-bottom:calc(138px + env(safe-area-inset-bottom,0px))!important}
+  #vbkGfxToggle{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;right:10px!important;opacity:.88;transform:scale(.82);transform-origin:bottom right}
+}
+@media(max-width:380px){.tab-btn span{font-size:8.8px}}
+@media(min-width:1100px){footer{padding-bottom:96px!important}}
+/* 6) Trial WhatsApp/Gmail buttons stay inside the card on narrow phones */
+.vbk-trial{box-sizing:border-box;max-width:100%}
+.vbk-trial-options{width:100%;box-sizing:border-box}
+.vbk-trial-options a{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;text-align:center}
+.vbk-trial-btn{box-sizing:border-box;max-width:100%}
+@media(max-width:640px){.vbk-trial-options a{flex:1 1 100%;padding-inline:14px}}
+</style>
+<script id="vbkPhase3Js">
+(function(){
+"use strict";
+/* 1) Carousel guard: duplicate columns once if the earlier script did not,
+   and keep columns running while the section is on screen (the several
+   offscreen-pause observers could leave it paused/blank on phones). */
+var flow=document.querySelector(".flowsec");
+if(flow){
+  document.querySelectorAll(".flowsec .col").forEach(function(c){
+    var items=c.querySelectorAll(":scope > .dv");
+    if(items.length&&items.length<=3){
+      items.forEach(function(d){var cl=d.cloneNode(true);cl.setAttribute("aria-hidden","true");cl.tabIndex=-1;c.appendChild(cl);});
+    }
+  });
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      flow.classList.toggle("vbk-cols-live",e.isIntersecting);
+      if(e.isIntersecting){
+        flow.classList.remove("off","vbk-off","v140-off");
+        var cols=flow.querySelector(".cols");
+        if(cols)cols.classList.remove("off","vbk-off","v140-off");
+      }
+    });},{rootMargin:"160px 0px",threshold:0});
+    io.observe(flow);
+  }else{
+    flow.classList.add("vbk-cols-live");
+  }
+}
+/* Reveal failsafe: content already in the viewport must never stay invisible. */
+function revealInView(){
+  document.querySelectorAll("[data-fx]:not(.fx-in),.js .reveal:not(.in)").forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.width>0&&r.bottom>0&&r.top<window.innerHeight){el.classList.add("fx-in");el.classList.add("in");}
+  });
+}
+window.addEventListener("load",function(){setTimeout(revealInView,900);setTimeout(revealInView,2600);});
+document.addEventListener("vbk-lang",function(){setTimeout(revealInView,600);});
+/* Tab indicator must follow wrapped (e.g. Tamil) bottom-nav labels. */
+function moveIndicator(){
+  var bar=document.querySelector(".tabbar");if(!bar)return;
+  var ind=bar.querySelector(".tab-indicator"),act=bar.querySelector(".tab-btn.on");
+  if(!ind||!act)return;
+  ind.style.width=act.offsetWidth+"px";
+  ind.style.height=act.offsetHeight+"px";
+  ind.style.transform="translate("+act.offsetLeft+"px,"+act.offsetTop+"px)";
+  ind.style.opacity="1";
+}
+document.addEventListener("vbk-lang",function(){setTimeout(moveIndicator,60);setTimeout(moveIndicator,450);});
+window.addEventListener("load",function(){setTimeout(moveIndicator,350);});
+})();
+</script>
 </body>
 </html>
