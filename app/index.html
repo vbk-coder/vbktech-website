@@ -20394,7 +20394,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             border-color: #6ee7b7;
         }
     </style>
-    <script id="vsmartExtraEngines" src="./assets/app-18.62fc6711.js"></script>
+    <script id="vsmartExtraEngines" src="./assets/app-18.b59045bc.js"></script>
     <!-- FULL-SCREEN DESKTOP FLUIDITY + CRISP HIGH-CONTRAST STOCK TABS & VISIBILITY -->
     <style id="vsmartFullscreenContrastFix">
         /* 1. FULL-SCREEN LAPTOP / WINDOWS PC OPTIMIZATION (Zero empty side gaps!) */
@@ -38737,6 +38737,33 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   .b2b-train-track { backface-visibility: hidden; will-change: transform; }
   .vsmart-train-shell:hover .b2b-train-track,
   .vsmart-train-shell:active .b2b-train-track { animation-play-state: paused !important; }
+
+  /* trainfix: one clean row — no overlap/squash/competing boxes.
+     Root causes were layered bob/shine/rotateX animations, hover scale,
+     flex shrink, track padding breaking the -50% loop, and no gap
+     between loco and next car. Final override wins over all layers. */
+  .vsmart-train-shell { perspective: none !important; cursor: default !important; }
+  .vsmart-train-shell::before, .vsmart-train-shell::after { width: 24px !important; }
+  #b2bTrainWrapSimple .b2b-train-track,
+  #b2bTrainWrapAdvance .b2b-train-track {
+    display: flex !important; width: max-content !important; min-width: 0 !important;
+    gap: 0 !important; padding: 0 !important; align-items: center !important;
+    transform-style: flat !important; filter: none !important;
+    animation: vbkB2bTrainL2R 34s linear infinite;
+  }
+  .vsmart-train-car {
+    flex: 0 0 auto !important; margin: 0 14px 0 0 !important;
+    animation: none !important; transform: none !important;
+  }
+  .vsmart-train-car:hover { transform: none !important; }
+  .vsmart-train-car .text-white { color: #1c1005 !important; }
+  .vsmart-train-car .text-slate-300 { color: #57534e !important; }
+  .vsmart-train-car .text-emerald-300 { color: #065f46 !important; }
+  .vsmart-train-coupler { display: none !important; }
+  .vsmart-train-loco {
+    flex: 0 0 auto !important; margin: 0 14px 0 0 !important;
+    animation: none !important; transform: none !important;
+  }
 </style>
 <script id="v152-upload-bar-js">
 (function () {
