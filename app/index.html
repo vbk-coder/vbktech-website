@@ -10030,6 +10030,74 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 return { serialNo: raw.trim(), barcode: String(fallbackBarcode || '').trim() };
             }
 
+            function vbkCapTombstones(obj) {
+                const src = (obj && typeof obj === 'object') ? obj : {};
+                const entries = Object.entries(src)
+                    .map(([k, v]) => [String(k), Number(v) || 0])
+                    .filter(([k, v]) => k && v > 0)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5000);
+                const out = {};
+                for (let i = 0; i < entries.length; i++) out[entries[i][0]] = entries[i][1];
+                return out;
+            }
+            window.vbkIsTombstonedProduct = function (p, tombMap, clrMs) {
+                if (!p || p.id == null) return false;
+                const pt = typeof p.updatedAt === 'number' ? p.updatedAt : (Date.parse(p.updatedAt || p.updated_at || p.createdAt || p.created_at || 0) || 0);
+                const clearEpoch = Number(clrMs || 0);
+                if (clearEpoch > 0 && (!pt || pt <= clearEpoch)) return true;
+                const t = tombMap && Number(tombMap[String(p.id)] || 0);
+                if (t > 0 && (!pt || pt <= t)) return true;
+                return false;
+            };
+            window.vbkMarkStockTombstones = function (ids, clearAllTs) {
+                const u = window.currentUser;
+                const now = Number(clearAllTs || Date.now());
+                window.__v156Tomb = window.__v156Tomb || {};
+                if (clearAllTs && u && u.uniqueId) {
+                    try { localStorage.setItem('vbk_stocks_cleared_at_' + u.uniqueId, String(now)); } catch (_) {}
+                    if (window.__vbkIdbKv) window.__vbkIdbKv('cleared_at:' + u.uniqueId, now).catch(() => {});
+                    u.stocksClearedAt = now;
+                    u.stockTombstones = {};
+                }
+                if (Array.isArray(ids) && ids.length) {
+                    if (u) {
+                        u.stockTombstones = (u.stockTombstones && typeof u.stockTombstones === 'object') ? u.stockTombstones : {};
+                        u.pendingDeletedProductIds = Array.isArray(u.pendingDeletedProductIds) ? u.pendingDeletedProductIds : [];
+                    }
+                    ids.forEach(rawId => {
+                        const sid = String(rawId == null ? '' : rawId);
+                        if (!sid) return;
+                        window.__v156Tomb[sid] = now;
+                        if (u) {
+                            u.stockTombstones[sid] = now;
+                            if (!u.pendingDeletedProductIds.includes(sid)) u.pendingDeletedProductIds.push(sid);
+                        }
+                    });
+                    if (u && u.stockTombstones) u.stockTombstones = vbkCapTombstones(u.stockTombstones);
+                    if (u && u.uniqueId && window.__vbkIdbKv) {
+                        window.__vbkIdbKv('del:' + u.uniqueId, Object.assign({}, window.__v156Tomb)).catch(() => {});
+                    }
+                }
+            };
+            window.vbkClearTombstoneForProduct = function (p) {
+                if (!p) return p;
+                const nowIso = new Date().toISOString();
+                p.updatedAt = nowIso;
+                p._localDirty = true;
+                const sid = p.id != null ? String(p.id) : '';
+                if (sid) {
+                    if (window.__v156Tomb) delete window.__v156Tomb[sid];
+                    if (window.currentUser) {
+                        if (window.currentUser.stockTombstones) delete window.currentUser.stockTombstones[sid];
+                        if (Array.isArray(window.currentUser.pendingDeletedProductIds)) {
+                            window.currentUser.pendingDeletedProductIds = window.currentUser.pendingDeletedProductIds.filter(x => String(x) !== sid);
+                        }
+                    }
+                }
+                return p;
+            };
+
             function buildAppDataSnapshot(userObj) {
                 const copy = Object.assign({}, userObj);
                 delete copy.password;
@@ -10042,8 +10110,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 delete copy.activeSessionToken;
                 delete copy.disabled;
                 delete copy.deactivated;
-                /* v176: Canonical stock table is vbk_inventory. Never bloat vbk_users.app_data with stale product lists that resurrect cleared/deduped stocks! */
+                /* v176/v177: Canonical stock table is vbk_inventory; app_data carries ONLY deletion tombstones & clear epoch so deletions hold across all devices! */
                 copy.products = [];
+                if (userObj && userObj.stockTombstones && typeof userObj.stockTombstones === 'object') {
+                    copy.stockTombstones = vbkCapTombstones(userObj.stockTombstones);
+                }
+                if (userObj && userObj.stocksClearedAt) {
+                    copy.stocksClearedAt = Number(userObj.stocksClearedAt) || 0;
+                }
                 if (Array.isArray(copy.sales)) {
                     copy.sales = copy.sales.map(s => {
                         if (!s || typeof s !== 'object') return s;
@@ -10897,6 +10971,27 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             deactivated: Boolean(row.deactivated)
                         });
 
+                        /* v177: Sync server stocks_cleared_at & appData.stockTombstones BEFORE loading any products */
+                        const _srvClrMs = Math.max(
+                            row.stocks_cleared_at ? (Date.parse(row.stocks_cleared_at) || 0) : 0,
+                            Number(appData.stocksClearedAt || 0),
+                            Number(localStorage.getItem('vbk_stocks_cleared_at_' + targetUid) || 0)
+                        );
+                        if (_srvClrMs > 0) {
+                            mergedUser.stocksClearedAt = _srvClrMs;
+                            try { localStorage.setItem('vbk_stocks_cleared_at_' + targetUid, String(_srvClrMs)); } catch (_) {}
+                            if (window.__vbkIdbKv) window.__vbkIdbKv('cleared_at:' + targetUid, _srvClrMs).catch(() => {});
+                        }
+                        const _srvTombs = Object.assign(
+                            {},
+                            (existingLocal.stockTombstones && typeof existingLocal.stockTombstones === 'object') ? existingLocal.stockTombstones : {},
+                            (appData.stockTombstones && typeof appData.stockTombstones === 'object') ? appData.stockTombstones : {}
+                        );
+                        mergedUser.stockTombstones = vbkCapTombstones(_srvTombs);
+                        window.__v156Tomb = window.__v156Tomb || {};
+                        Object.keys(mergedUser.stockTombstones).forEach(k => { window.__v156Tomb[k] = Math.max(Number(window.__v156Tomb[k] || 0), mergedUser.stockTombstones[k]); });
+                        if (window.__vbkIdbKv) window.__vbkIdbKv('del:' + targetUid, Object.assign({}, window.__v156Tomb)).catch(() => {});
+
                         if (!(Array.isArray(invRes.data) && invRes.data.length > 0)) {
                             /* v172: If Clear Full Stock was executed OR Supabase returned empty with no error, NEVER resurrect old stocks! */
                             const _clrMs = Number(localStorage.getItem('vbk_stocks_cleared_at_' + targetUid) || 0);
@@ -10954,13 +11049,20 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                         updatedAt: r.updated_at || (localMatch && localMatch.updatedAt) || ''
                                     });
                                 });
-                            /* v176: vbk_inventory is authoritative when cloud succeeded! Only retain unsynced local additions & NEVER resurrect stale app_data/cache ghosts. */
+                            /* v177: Authoritative vbk_inventory + tombstone timestamp filtering + never resurrect deleted items! */
                             {
-                                const _tomb = window.__v156Tomb || {};
-                                const _clrMs2 = Number(localStorage.getItem('vbk_stocks_cleared_at_' + targetUid) || 0);
-                                const byPid = new Map(cloudProducts.filter(p => p && p.id != null && !_tomb[String(p.id)]).map(p => [String(p.id), p]));
-                                let maxCloudTs = 0;
-                                byPid.forEach(cp => { const t = Date.parse(cp.updatedAt || cp.updated_at || 0) || 0; if (t > maxCloudTs) maxCloudTs = t; });
+                                const _tomb = Object.assign({}, window.__v156Tomb || {}, mergedUser.stockTombstones || {});
+                                const _clrMs2 = Number(localStorage.getItem('vbk_stocks_cleared_at_' + targetUid) || mergedUser.stocksClearedAt || 0);
+                                const _staleCloudIds = [];
+                                const byPid = new Map();
+                                cloudProducts.forEach(p => {
+                                    if (!p || p.id == null) return;
+                                    if (window.vbkIsTombstonedProduct(p, _tomb, _clrMs2)) {
+                                        _staleCloudIds.push(String(p.id));
+                                        return;
+                                    }
+                                    byPid.set(String(p.id), p);
+                                });
                                 const localUnsynced = [].concat(
                                     Array.isArray(existingLocal.products) ? existingLocal.products : [],
                                     (window.__vbkStockCache && window.__vbkStockCache.id === targetUid && Array.isArray(window.__vbkStockCache.list)) ? window.__vbkStockCache.list : [],
@@ -10969,15 +11071,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                 localUnsynced.forEach(lp => {
                                     if (!lp || lp.id == null) return;
                                     const lid = String(lp.id);
-                                    if (pendingDelSet.has(lid) || _tomb[lid]) return;
+                                    if (pendingDelSet.has(lid) || window.vbkIsTombstonedProduct(lp, _tomb, _clrMs2)) return;
                                     if (lp._ownerId && String(lp._ownerId) !== String(targetUid)) return;
                                     const lt = Date.parse(lp.updatedAt || lp.updated_at || 0) || 0;
-                                    if (_clrMs2 > 0 && lt > 0 && lt <= _clrMs2) return;
                                     const cp = byPid.get(lid);
                                     if (cp) {
                                         const ct = Date.parse(cp.updatedAt || cp.updated_at || 0) || 0;
                                         if (lt > ct) byPid.set(lid, Object.assign({}, cp, lp));
-                                    } else if (existingLocal.pendingCloudSync && lt > 0 && (!maxCloudTs || lt >= maxCloudTs - 60000)) {
+                                    } else if (lp._localDirty && lt > _clrMs2) {
                                         byPid.set(lid, lp);
                                     }
                                 });
@@ -10987,14 +11088,21 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                     if (dd && dd.removed > 0 && Array.isArray(dd.list)) {
                                         finalProds = dd.list;
                                         if (Array.isArray(dd.removedIds) && dd.removedIds.length) {
+                                            const delNow = Date.now();
+                                            mergedUser.stockTombstones = mergedUser.stockTombstones || {};
                                             mergedUser.pendingDeletedProductIds = Array.from(new Set([].concat(mergedUser.pendingDeletedProductIds || [], dd.removedIds).map(String)));
                                             window.__v156Tomb = window.__v156Tomb || {};
-                                            dd.removedIds.forEach(x => { window.__v156Tomb[String(x)] = 1; });
-                                            if (typeof window.vbkDeleteCloudIdsBatch === 'function') {
-                                                setTimeout(() => { window.vbkDeleteCloudIdsBatch(dd.removedIds, targetUid).catch(() => {}); }, 80);
-                                            }
+                                            dd.removedIds.forEach(x => {
+                                                const sx = String(x);
+                                                window.__v156Tomb[sx] = delNow;
+                                                mergedUser.stockTombstones[sx] = delNow;
+                                                _staleCloudIds.push(sx);
+                                            });
                                         }
                                     }
+                                }
+                                if (_staleCloudIds.length && typeof window.vbkDeleteCloudIdsBatch === 'function') {
+                                    setTimeout(() => { window.vbkDeleteCloudIdsBatch(_staleCloudIds, targetUid).catch(() => {}); }, 80);
                                 }
                                 mergedUser.products = finalProds;
                             }
@@ -11034,7 +11142,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         window.__vbkHydratingFromCloud = true;
                         try {
                             saveUsers();
-                            try { window.dispatchEvent(new CustomEvent('vbk:cloud-hydrated', { detail: { uid: targetUid } })); } catch (_) { }
+                            try { window.dispatchEvent(new CustomEvent('vbk:cloud-hydrated', { detail: { uid: targetUid, products: mergedUser.products || [] } })); } catch (_) { }
                         } finally {
                             window.__vbkHydratingFromCloud = false;
                         }
@@ -11098,7 +11206,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             let _visibilityAccessBound = false;
 
             async function claimDeviceSession(customToken, forceNew = false) {
-                window.__v156LoginGraceUntil = Date.now() + 8000;
+                window.__v177ClaimedAt = Date.now();
+                window.__v156LoginGraceUntil = Date.now() + 2000;
                 const _prevTok = getLocalDeviceToken();
                 const _prevVer = getLocalSessionVer();
                 try {
@@ -11132,23 +11241,33 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         currentUser.activeSessionToken = finalTok;
                         currentUser.lastDeviceInfo = data?.last_device_info || devInfo;
                     }
-                    /* v171: Broadcast instant session claim so ANY older device logs out in <1 second! */
+                    /* v177: Await session_claimed broadcast (max 650ms) so ANY active older device logs out in <1 second! */
                     try {
                         const bcUid = _authUid || ((await getAuthUser(false)) || {}).id || '';
                         if (bcUid && client && typeof client.channel === 'function') {
                             const sendCh = _sessionBroadcastCh || client.channel('vbk-session-' + bcUid, { config: { broadcast: { self: false, ack: false } } });
-                            const sendPayload = () => {
-                                Promise.resolve(sendCh.send({
-                                    type: 'broadcast',
-                                    event: 'session_claimed',
-                                    payload: { token: finalTok, ver: finalVer, ts: Date.now() }
-                                })).catch(() => {});
-                                if (sendCh !== _sessionBroadcastCh) {
-                                    setTimeout(() => { try { client.removeChannel(sendCh); } catch (_) {} }, 1500);
-                                }
-                            };
-                            if (sendCh === _sessionBroadcastCh) sendPayload();
-                            else sendCh.subscribe((st) => { if (st === 'SUBSCRIBED') sendPayload(); });
+                            const fire = () => Promise.resolve(sendCh.send({
+                                type: 'broadcast',
+                                event: 'session_claimed',
+                                payload: { token: finalTok, ver: finalVer, ts: Date.now() }
+                            })).catch(() => {});
+                            if (sendCh === _sessionBroadcastCh) {
+                                await Promise.race([fire(), new Promise(r => setTimeout(r, 350))]);
+                            } else {
+                                await Promise.race([
+                                    new Promise(res => {
+                                        let sent = false;
+                                        sendCh.subscribe((st) => {
+                                            if (st === 'SUBSCRIBED' && !sent) {
+                                                sent = true;
+                                                fire().finally(() => { setTimeout(() => { fire().catch(() => {}); }, 160); res(); });
+                                            }
+                                        });
+                                    }),
+                                    new Promise(r => setTimeout(r, 650))
+                                ]);
+                                setTimeout(() => { try { client.removeChannel(sendCh); } catch (_) {} }, 1800);
+                            }
                         }
                     } catch (_) {}
                     return { ok: true, token: finalTok, sessionVersion: finalVer };
@@ -11188,13 +11307,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const localVer = getLocalSessionVer();
                     const remoteTok = data.active_session_token || '';
                     const remoteVer = Number(data.session_version || 1);
-                    const replacedByOther = Boolean((!window.__v156LoginGraceUntil || Date.now() > window.__v156LoginGraceUntil) && remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
+                    const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
                     const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                     if (replacedByOther || forceClearedAll) {
                         if (typeof window.forceReverifyLogout === 'function') {
                             const msg = forceClearedAll
                                 ? 'Logged out: Admin forced logout on all devices. Please log in again.'
-                                : 'Logged out: Your account was logged in on another device.';
+                                : 'Another device entered with this ID. Only 1 device is allowed at a time.';
                             await window.forceReverifyLogout(msg, 'session_replaced', data.unique_id || currentUser?.uniqueId);
                         }
                         return;
@@ -11361,13 +11480,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
                             const remoteVer = Number(row.session_version || 1);
-                            const replacedByOther = Boolean((!window.__v156LoginGraceUntil || Date.now() > window.__v156LoginGraceUntil) && remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
+                            const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
                             const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                             if (replacedByOther || forceClearedAll) {
                                 if (typeof window.forceReverifyLogout === 'function') {
                                     const msg = forceClearedAll
                                         ? 'Logged out: Admin forced logout on all devices. Please log in again.'
-                                        : 'Logged out: Your account was logged in on another device.';
+                                        : 'Another device entered with this ID. Only 1 device is allowed at a time.';
                                     await window.forceReverifyLogout(msg, 'session_replaced', row.unique_id);
                                 }
                                 return;
@@ -11424,11 +11543,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                 const localVer = getLocalSessionVer();
                                 const remoteTok = String(p.token || '');
                                 const remoteVer = Number(p.ver || 0);
-                                if (remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer) {
+                                const claimedAt = Number(window.__v177ClaimedAt || 0);
+                                const newerEvent = remoteVer > localVer || (remoteVer >= localVer && Number(p.ts || 0) > claimedAt + 100);
+                                if (remoteTok && localTok && remoteTok !== localTok && newerEvent) {
                                     window.__v156LoginGraceUntil = 0;
                                     if (typeof window.forceReverifyLogout === 'function') {
                                         await window.forceReverifyLogout(
-                                            'Logged out: Your account was logged in on another device.',
+                                            'Another device entered with this ID. Only 1 device is allowed at a time.',
                                             'session_replaced',
                                             (currentUser && currentUser.uniqueId) || uid
                                         );
@@ -11458,13 +11579,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             const localVer = getLocalSessionVer();
                             const remoteTok = row.active_session_token || '';
                             const remoteVer = Number(row.session_version || 1);
-                            const replacedByOther = Boolean((!window.__v156LoginGraceUntil || Date.now() > window.__v156LoginGraceUntil) && remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
+                            const replacedByOther = Boolean(remoteTok && localTok && remoteTok !== localTok && remoteVer > localVer);
                             const forceClearedAll = Boolean(!remoteTok && localTok && localVer > 0 && remoteVer > localVer);
                             if (replacedByOther || forceClearedAll) {
                                 if (typeof window.forceReverifyLogout === 'function') {
                                     const msg = forceClearedAll
                                         ? 'Logged out: Admin forced logout on all devices. Please log in again.'
-                                        : 'Logged out: Your account was logged in on another device.';
+                                        : 'Another device entered with this ID. Only 1 device is allowed at a time.';
                                     await window.forceReverifyLogout(msg, 'session_replaced', currentUser.uniqueId);
                                 }
                                 return;
@@ -11505,23 +11626,47 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                     sessionVersion: Number(row.session_version || 1),
                                     deactivated: false
                                 });
-                                /* v155: Remote Clear Full Stock epoch wins over local cached stock on every device! */
+                                /* v177: Remote Clear-Epoch AND server stockTombstones propagate across all devices! */
                                 try {
-                                    const _remoteClrMs = row.stocks_cleared_at ? Date.parse(row.stocks_cleared_at) : 0;
+                                    const _remoteClrMs = Math.max(
+                                        row.stocks_cleared_at ? (Date.parse(row.stocks_cleared_at) || 0) : 0,
+                                        Number(appData.stocksClearedAt || 0)
+                                    );
                                     const _localClrMs = Number(localStorage.getItem('vbk_stocks_cleared_at_' + currentUser.uniqueId) || 0);
+                                    const _rtTombs = Object.assign(
+                                        {},
+                                        (currentUser.stockTombstones && typeof currentUser.stockTombstones === 'object') ? currentUser.stockTombstones : {},
+                                        (appData.stockTombstones && typeof appData.stockTombstones === 'object') ? appData.stockTombstones : {}
+                                    );
+                                    currentUser.stockTombstones = vbkCapTombstones(_rtTombs);
+                                    window.__v156Tomb = window.__v156Tomb || {};
+                                    Object.keys(currentUser.stockTombstones).forEach(k => { window.__v156Tomb[k] = Math.max(Number(window.__v156Tomb[k] || 0), currentUser.stockTombstones[k]); });
                                     if (_remoteClrMs && _remoteClrMs > _localClrMs) {
                                         currentUser.products = [];
                                         currentUser.cart = [];
+                                        currentUser.stocksClearedAt = _remoteClrMs;
                                         localStorage.setItem('vbk_stocks_cleared_at_' + currentUser.uniqueId, String(_remoteClrMs));
                                         if (window.__v155WipeStockBackups) window.__v155WipeStockBackups(currentUser.uniqueId);
                                         if (window.__v153SyncExactCount) window.__v153SyncExactCount(0);
                                     } else {
-                                        /* V123: realtime chinna list local full stocks-a erase panna koodadhu — union */
+                                        const _effClr = Math.max(_localClrMs, _remoteClrMs);
                                         const _del = new Set((Array.isArray(currentUser.pendingDeletedProductIds) ? currentUser.pendingDeletedProductIds : []).map(String));
                                         const _pm = new Map();
-                                        _keepProductsV123.forEach(p => { if (p && p.id != null && !_del.has(String(p.id))) _pm.set(String(p.id), p); });
-                                        (Array.isArray(currentUser.products) ? currentUser.products : []).forEach(p => { if (p && p.id != null && !_del.has(String(p.id))) _pm.set(String(p.id), Object.assign({}, _pm.get(String(p.id)) || {}, p)); });
-                                        if (_pm.size) currentUser.products = Array.from(_pm.values());
+                                        _keepProductsV123.forEach(p => {
+                                            if (!p || p.id == null || _del.has(String(p.id))) return;
+                                            if (window.vbkIsTombstonedProduct(p, currentUser.stockTombstones, _effClr)) return;
+                                            _pm.set(String(p.id), p);
+                                        });
+                                        (Array.isArray(currentUser.products) ? currentUser.products : []).forEach(p => {
+                                            if (!p || p.id == null || _del.has(String(p.id))) return;
+                                            if (window.vbkIsTombstonedProduct(p, currentUser.stockTombstones, _effClr)) return;
+                                            _pm.set(String(p.id), Object.assign({}, _pm.get(String(p.id)) || {}, p));
+                                        });
+                                        currentUser.products = Array.from(_pm.values());
+                                        if (window.__vbkStockCache && String(window.__vbkStockCache.id) === String(currentUser.uniqueId)) {
+                                            window.__vbkStockCache = { id: currentUser.uniqueId, list: currentUser.products.slice() };
+                                        }
+                                        if (window.__v155ScheduleIdbPersist) window.__v155ScheduleIdbPersist(currentUser.uniqueId, currentUser.products);
                                     }
                                 } catch (_) {}
                                 usersDb[currentUser.uniqueId] = currentUser;
@@ -11541,6 +11686,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                 if (payload.eventType === 'DELETE') {
                                     const oldId = payload.old?.client_product_id;
                                     if (oldId) {
+                                        if (window.vbkMarkStockTombstones) window.vbkMarkStockTombstones([String(oldId)]);
                                         currentUser.products = currentUser.products.filter(p => String(p.id) !== String(oldId));
                                         if (window.__v155ScheduleIdbPersist) window.__v155ScheduleIdbPersist(currentUser.uniqueId, currentUser.products);
                                         if (window.__v153SyncExactCount) window.__v153SyncExactCount(currentUser.products.length);
@@ -11561,8 +11707,16 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                         sell: Number(r.sell_price || 0), stock: Number(r.stock || 0), unit: r.unit || 'pc',
                                         expiry: r.expiry || '', image: r.image_url || (existing && existing.image) || ''
                                     };
-                                    if (idx >= 0) currentUser.products[idx] = Object.assign({}, existing, item);
-                                    else currentUser.products.push(item);
+                                    item.updatedAt = r.updated_at || new Date().toISOString();
+                                    const _effClrRt = Number(localStorage.getItem('vbk_stocks_cleared_at_' + currentUser.uniqueId) || currentUser.stocksClearedAt || 0);
+                                    if (window.vbkIsTombstonedProduct && window.vbkIsTombstonedProduct(item, currentUser.stockTombstones || window.__v156Tomb, _effClrRt)) {
+                                        /* Ignore stale realtime upsert older than delete tombstone or Clear Full Stock! */
+                                    } else {
+                                        if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(item);
+                                        item._localDirty = false;
+                                        if (idx >= 0) currentUser.products[idx] = Object.assign({}, existing, item);
+                                        else currentUser.products.push(item);
+                                    }
                                     if (window.__v155ScheduleIdbPersist) window.__v155ScheduleIdbPersist(currentUser.uniqueId, currentUser.products);
                                     if (window.__v153SyncExactCount) window.__v153SyncExactCount(currentUser.products.length);
                                 }
@@ -12737,7 +12891,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const bannerTitle = isPending
                     ? '⏳ Account Awaiting Admin Approval'
                     : (reasonState === 'session_replaced'
-                        ? '📱 Logged Out — Signed In Elsewhere'
+                        ? '📱 Another Device Entered'
                         : (reasonState === 'disabled'
                             ? '🚫 Account Disabled'
                             : (reasonState === 'expired' ? '⏳ Trial Expired' : '🔒 Re-verification Needed')));
@@ -12750,7 +12904,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     finalBannerMsg
                 );
                 if (reasonState === 'session_replaced') {
-                    try { alert(finalBannerMsg); } catch (_) { }
+                    setTimeout(() => { try { alert(finalBannerMsg); } catch (_) { } }, 40);
                 }
             } finally {
                 _forceLogoutInProgress = false;
@@ -13260,7 +13414,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 // Approved & verified active account -> claim session first, clear any logout locks, then open cleanly!
                 if (window.__v173ClearLoggedOut) window.__v173ClearLoggedOut();
                 if (window.__v164Unblock) window.__v164Unblock();
-                window.__v156LoginGraceUntil = Date.now() + 12000;
+                window.__v177ClaimedAt = Date.now();
+                window.__v156LoginGraceUntil = Date.now() + 2000;
                 await _withTimeout(window.vbkSupabaseSync.claimDeviceSession(undefined, true), 2200).catch(() => {});
 
                 usersDb = {};
@@ -15455,8 +15610,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     if (bc) ex.barcode = bc;
                     if (cat) ex.category = cat;
                     if (!ex.image) ex.image = generateProductAutoImage(clean);
+                    if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(ex);
                 } else {
-                    currentUser.products.push({ id: Date.now() + Math.random(), name: clean, buy, sell, ratePerKg: rateKg, stock: qty, unit: storedUnit, serialNo: sn, barcode: bc, category: cat, image: it.image || generateProductAutoImage(clean), expiry: '' });
+                    const npScan = { id: Date.now() + Math.random(), name: clean, buy, sell, ratePerKg: rateKg, stock: qty, unit: storedUnit, serialNo: sn, barcode: bc, category: cat, image: it.image || generateProductAutoImage(clean), expiry: '' };
+                    if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(npScan);
+                    currentUser.products.push(npScan);
                 }
             });
             currentUser.stockHistory = currentUser.stockHistory || [];
@@ -15643,8 +15801,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     if (it.barcode) ex.barcode = it.barcode;
                     if (cat) ex.category = cat;
                     if (it.image) ex.image = it.image;
+                    if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(ex);
                 } else {
-                    currentUser.products.push({
+                    const npBulk = {
                         id: Date.now() + Math.floor(Math.random() * 10000),
                         name: it.name,
                         buy: it.buy,
@@ -15657,7 +15816,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         barcode: it.barcode,
                         image: it.image || (typeof generateProductAutoImage === 'function' ? generateProductAutoImage(it.name) : ''),
                         expiry: ''
-                    });
+                    };
+                    if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(npBulk);
+                    currentUser.products.push(npBulk);
                 }
             });
             currentUser.stockHistory = currentUser.stockHistory || [];
@@ -16643,7 +16804,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         window.vbkNextBillId = vbkNextBillId;
 
         function checkoutBill(mode) {
-            if (!currentUser.cart.length) return alert('Cart is empty'); const extra = currentUser.extraCharge || 0; let itemsSub = 0, costSub = 0; const recItems = JSON.parse(JSON.stringify(currentUser.cart)); currentUser.cart.forEach((it, i) => { const sub = it.customSubtotal ? it.customSubtotal : Math.round(it.qty * it.price); itemsSub += sub; costSub += Math.round(it.qty * (it.buy || 0)); const p = currentUser.products.find(x => String(x.id) === String(it.productId)); if (p) { const beforeS = Number(p.stock || 0); const afterS = Math.max(0, Number((beforeS - it.qty).toFixed(3))); p.stock = afterS; p.updatedAt = new Date().toISOString(); recItems[i]._stockDeducted = Number((beforeS - afterS).toFixed(3)); } if (i === recItems.length - 1 && extra > 0) recItems[i].customSubtotal = sub + extra; }); const finalTotal = itemsSub + extra; const sale = { id: vbkNextBillId(), total: finalTotal, profit: finalTotal - costSub, extra, ts: Date.now(), mode, status: 'PAID', time: new Date().toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }), items: recItems }; window.vbkVtTag(sale); window._vbkActiveReceiptSaleId = sale.id; lastGeneratedSaleObj = sale; window.lastGeneratedSaleObj = sale; currentUser.sales.unshift(sale); if(window.__v76EnqueueBill)window.__v76EnqueueBill(sale); currentUser.cart = []; currentUser.extraCharge = 0; saveUser(); if (window.vbkSupabaseSync) window.vbkSupabaseSync.flushUserSync(); document.getElementById('recShopName').textContent = currentUser.shopName; document.getElementById('recDate').textContent = `${sale.id} • ${sale.time}`; document.getElementById('recItems').innerHTML = sale.items.map(i => {
+            if (!currentUser.cart.length) return alert('Cart is empty'); const extra = currentUser.extraCharge || 0; let itemsSub = 0, costSub = 0; const recItems = JSON.parse(JSON.stringify(currentUser.cart)); currentUser.cart.forEach((it, i) => { const sub = it.customSubtotal ? it.customSubtotal : Math.round(it.qty * it.price); itemsSub += sub; costSub += Math.round(it.qty * (it.buy || 0)); const p = currentUser.products.find(x => String(x.id) === String(it.productId)); if (p) { const beforeS = Number(p.stock || 0); const afterS = Math.max(0, Number((beforeS - it.qty).toFixed(3))); p.stock = afterS; p.updatedAt = new Date().toISOString(); p._localDirty = true; recItems[i]._stockDeducted = Number((beforeS - afterS).toFixed(3)); } if (i === recItems.length - 1 && extra > 0) recItems[i].customSubtotal = sub + extra; }); const finalTotal = itemsSub + extra; const sale = { id: vbkNextBillId(), total: finalTotal, profit: finalTotal - costSub, extra, ts: Date.now(), mode, status: 'PAID', time: new Date().toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }), items: recItems }; window.vbkVtTag(sale); window._vbkActiveReceiptSaleId = sale.id; lastGeneratedSaleObj = sale; window.lastGeneratedSaleObj = sale; currentUser.sales.unshift(sale); if(window.__v76EnqueueBill)window.__v76EnqueueBill(sale); currentUser.cart = []; currentUser.extraCharge = 0; saveUser(); if (window.vbkSupabaseSync) window.vbkSupabaseSync.flushUserSync(); document.getElementById('recShopName').textContent = currentUser.shopName; document.getElementById('recDate').textContent = `${sale.id} • ${sale.time}`; document.getElementById('recItems').innerHTML = sale.items.map(i => {
                 const qtyLbl = (i.qty < 1 && i.qty > 0) ? `${Math.round(i.qty * 1000)}g` : `${i.qty}`;
                 const amt = i.customSubtotal ? i.customSubtotal : Math.round(i.qty * i.price);
                 return `<div class="grid grid-cols-12 items-center py-0.5"><span class="col-span-6 font-bold text-slate-900">${i.name}</span><span class="col-span-3 text-center text-slate-600 font-semibold">${qtyLbl}</span><span class="col-span-3 text-right font-extrabold text-slate-900">₹${amt}</span></div>`;
@@ -16701,13 +16862,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (!confirm(`Remove "${p.name}" from stocks?`)) return;
             currentUser.products = currentUser.products.filter(x => String(x.id) !== String(pid));
             currentUser.cart = (currentUser.cart || []).filter(c => String(c.productId) !== String(pid));
-            window.__v156Tomb = window.__v156Tomb || {};
-            window.__v156Tomb[String(pid)] = 1;
-            currentUser.pendingDeletedProductIds = Array.isArray(currentUser.pendingDeletedProductIds) ? currentUser.pendingDeletedProductIds : [];
-            if (!currentUser.pendingDeletedProductIds.includes(String(pid))) currentUser.pendingDeletedProductIds.push(String(pid));
-            if (window.__vbkIdbKv && currentUser.uniqueId) {
-                window.__vbkIdbKv('del:' + currentUser.uniqueId, Object.assign({}, window.__v156Tomb)).catch(function(){});
-            }
+            if (window.vbkMarkStockTombstones) window.vbkMarkStockTombstones([String(pid)]);
             if (!navigator.onLine) currentUser.pendingCloudSync = true;
             saveUser();
             if (window.vbkSupabaseSync) {
@@ -17260,8 +17415,11 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 ex.unit = storedUnit;
                 if (pendingManualProdImg || !ex.image) ex.image = finalImg;
                 if (expiry) ex.expiry = expiry;
+                if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(ex);
             } else {
-                currentUser.products.push({ id: Date.now(), name, buy, sell: resolvedSell, ratePerKg, stock, unit: storedUnit, image: finalImg, expiry });
+                const npMan = { id: Date.now(), name, buy, sell: resolvedSell, ratePerKg, stock, unit: storedUnit, image: finalImg, expiry };
+                if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(npMan);
+                currentUser.products.push(npMan);
             }
             pendingManualProdImg = '';
             updateManualProductImgPreviewUi('', 'Type product name — Image auto-generates!');
@@ -68838,7 +68996,7 @@ window.__v143LoginLoopTest={wrap:wrap,keepInside:keepInside};
 <script id="v163-session-guard">
 (function(){'use strict';if(window.__v163SessionGuard)return;window.__v163SessionGuard=true;
 function check(){try{if(document.hidden||!navigator.onLine)return;var main=document.getElementById('mainApp');var adm=document.getElementById('customerAdminPortalView');var off=document.getElementById('officialPortalView');var inside=(main&&!main.classList.contains('hidden'))||(adm&&!adm.classList.contains('hidden'))||(off&&!off.classList.contains('hidden'));if(!inside)return;var s=window.vbkSupabaseSync;if(s&&s.checkMyAccessNow)s.checkMyAccessNow();}catch(e){}}
-setInterval(check,10000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);setTimeout(check,4000);
+setInterval(check,2000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);setTimeout(check,1500);
 window.__v163Test={check:check};})();
 </script>
 
@@ -69402,9 +69560,11 @@ window.vbkAllInv=async function(c,uid){
 /* V123 PERMANENT STOCK GUARD: network/cloud/local chinna list full stocks-a erase pannaadhu.
    Root cause: realtime/hydrate appData chinna list overwrite + restore oru-time mattum + save race. */
 var saveChain=Promise.resolve(),cacheList=null,cacheId='',restoreTick=0,tomb={};
-function clearedMs(id){try{return Number(localStorage.getItem('vbk_stocks_cleared_at_'+String(id||me()||''))||0)}catch(_){return 0}}
-function isBeforeClear(p,clr){if(!clr||!p)return false;var pt=tsMs(p.updatedAt||p.updated_at||p.createdAt||p.created_at);return pt>0&&pt<=clr}
-function deletedSet(){var d={};try{((window.currentUser&&currentUser.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1})}catch(_){}try{Object.keys(window.__v156Tomb||{}).forEach(function(k){d[k]=1})}catch(_){}Object.keys(tomb).forEach(function(k){d[k]=1});return d}
+function clearedMs(id){var u=window.currentUser,sClr=Number(u&&u.stocksClearedAt||0),lClr=0;try{lClr=Number(localStorage.getItem('vbk_stocks_cleared_at_'+String(id||me()||''))||0)}catch(_){}return Math.max(sClr,lClr)}
+function isBeforeClear(p,clr){if(!clr||!p)return false;var pt=tsMs(p.updatedAt||p.updated_at||p.createdAt||p.created_at);return !pt||pt<=clr}
+function deletedSet(){var d={};try{((window.currentUser&&currentUser.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=Math.max(Number(d[String(x)]||0),1)})}catch(_){}try{var st=(window.currentUser&&window.currentUser.stockTombstones)||{};Object.keys(st).forEach(function(k){d[k]=Math.max(Number(d[k]||0),Number(st[k]||1))})}catch(_){}try{Object.keys(window.__v156Tomb||{}).forEach(function(k){d[k]=Math.max(Number(d[k]||0),Number(window.__v156Tomb[k]||1))})}catch(_){}Object.keys(tomb).forEach(function(k){d[k]=Math.max(Number(d[k]||0),Number(tomb[k]||1))});return d}
+function isTomb(p,del,clr){if(!p||p.id==null)return true;if(isBeforeClear(p,clr))return true;var dt=Number((del&&del[String(p.id)])||0);if(!dt)return false;var pt=tsMs(p.updatedAt||p.updated_at);return dt<=1||!pt||pt<=dt}
+window.addEventListener('vbk:cloud-hydrated',function(ev){try{var d=ev&&ev.detail;if(!d||!d.uid)return;loadedFor=String(d.uid);var ps=Array.isArray(d.products)?d.products:[];setCache(loadedFor,ps.slice());marks={};ps.forEach(function(p){if(p&&p.id!=null){delete p._localDirty;marks[String(p.id)]=sig(p)}});kv('p:'+loadedFor,ps.slice()).catch(function(){});kv('m:'+loadedFor,marks).catch(function(){})}catch(_){}});
 window.__v156DeletedSet=deletedSet;
 window.__v156CancelV118=function(uid){try{clearTimeout(timer);timer=0;cacheId=String(uid||'');cacheList=[];marks={};tomb={};window.__vbkStockCache={id:String(uid||''),list:[]}}catch(_){}};
 function dupKey(p){var bc=String(p.barcode||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(bc.length>=3&&!/^(y|n|yes|no|0+|na|none|null)$/.test(bc))return 'bc:'+bc;return 'nm:'+String(p.name||'').trim().toLowerCase()+'|'+String(p.unit||'pc').trim().toLowerCase()}
@@ -69505,7 +69665,9 @@ async function push(){
   var id=me(),s=window.vbkSupabaseSync;
   if(!id||!s)return; if(loadedFor!==id){await restore(false).catch(function(){}); if(me()!==id||loadedFor!==id)return;}
   var _delP=deletedSet(),_clrP=clearedMs(id);
-  var list=(currentUser.products||[]).filter(function(p){return p&&p.id!=null&&!_delP[String(p.id)]&&!isBeforeClear(p,_clrP)});
+  var _rawList=(currentUser.products||[]);
+  var list=_rawList.filter(function(p){return !isTomb(p,_delP,_clrP)});
+  if(list.length!==_rawList.length){currentUser.products=list;setCache(id,list.slice());kv('p:'+id,list.slice()).catch(function(){});try{if(window.__v153SyncExactCount)window.__v153SyncExactCount(list.length)}catch(_){}}
   if(!list.length){setStatus('ok','No products yet',0,0);return}
   if(!navigator.onLine){
     badge('Offline: saved on device ('+list.length.toLocaleString('en-IN')+' items) — will upload when online');
@@ -69521,20 +69683,25 @@ async function push(){
     else if(typeof s.getAuthUser==='function'){var au0=await s.getAuthUser();uid=au0&&au0.id;}
     if(!uid&&c.auth&&typeof c.auth.getUser==='function'){var au=await c.auth.getUser();uid=au&&au.data&&au.data.user&&au.data.user.id;}
     if(!uid){setStatus('idle','Waiting for cloud login',0,list.length);return}
-    var cloud={};
+    var cloud={},checkedCloud=false;
     var had=Object.keys(marks).length;
     if(!had||window.__vbkCheckConflict){
       window.__vbkCheckConflict=false;
+      checkedCloud=true;
       var r=await window.vbkAllInv(c,uid);
       if(r.error)throw r.error;
       (r.data||[]).forEach(function(x){cloud[x.client_product_id]=x});
     }
-    var todo=[],skippedOlder=0;
+    var todo=[],skippedOlder=0,deletedRemote=0;
     list.forEach(function(p){
       var h=sig(p),k=String(p.id);
+      /* v177: If cloud was checked and k is absent from vbk_inventory, AND it wasn't just created/edited offline (_localDirty), another device deleted it -> drop locally instead of re-uploading! */
+      var cr=cloud[k];
+      if(checkedCloud&&!cr&&!p._localDirty){
+        deletedRemote++;tomb[k]=Date.now();delete marks[k];return;
+      }
       if(marks[k]===h)return;
       /* Conflict guard: NEVER let an older local copy overwrite newer cloud stock! */
-      var cr=cloud[k];
       if(cr&&cr.updated_at&&p.updatedAt&&tsMs(cr.updated_at)>tsMs(p.updatedAt)){
         p.stock=n(cr.stock);p.sell=n(cr.sell_price);p.buy=n(cr.buy_price);
         p.normalRate=n(cr.normal_price||cr.sell_price);p.dealerRate=n(cr.dealer_price);
@@ -69543,11 +69710,20 @@ async function push(){
         if(cr.barcode)p.barcode=cr.barcode;
         if(cr.expiry)p.expiry=cr.expiry;
         p.updatedAt=cr.updated_at;
+        delete p._localDirty;
         marks[k]=sig(p);skippedOlder++;return;
       }
       if(!had&&cr&&cr.extra&&!p.updatedAt){marks[k]=h;return}
       todo.push([p,h]);
     });
+    if(deletedRemote){
+      list=list.filter(function(p){return p&&!tomb[String(p.id)]});
+      currentUser.products=list;setCache(id,list.slice());
+      kv('p:'+id,list.slice()).catch(function(){});
+      kv('del:'+id,tomb).catch(function(){});
+      try{if(window.__v153SyncExactCount)window.__v153SyncExactCount(list.length)}catch(_){}
+      try{if(window.renderAll)renderAll()}catch(_){}
+    }
     if(skippedOlder){kv('p:'+id,list).catch(function(){});try{if(window.renderAll)renderAll()}catch(_){}}
     var failedParts=0,doneParts=0;
     async function upsertPart(part){
@@ -69564,7 +69740,7 @@ async function push(){
         if(res2.error){console.warn('[v139 upload row]',r0.client_product_id,res.error&&res.error.message,res2.error&&res2.error.message);failedParts++;return}
         marks[String(t0[0].id)]=t0[1];doneParts++;return;
       }
-      part.forEach(function(t){marks[String(t[0].id)]=t[1]});doneParts+=part.length;
+      part.forEach(function(t){delete t[0]._localDirty;marks[String(t[0].id)]=t[1]});doneParts+=part.length;
     }
     window.__v152UploadCtrl = window.__v152UploadCtrl || { paused: false, cancelled: false };
     window.__v152UploadCtrl.cancelled = false;
@@ -70468,6 +70644,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
           var addStk = (data.stock != null && data.stock !== '') ? Number(data.stock || 0) : null;
           Object.assign(existing, data);
           if (addStk !== null && prevStk > 0) existing.stock = prevStk + addStk;
+          if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(existing);
           job.merged++;
           job.saved++;
         } else {
@@ -70476,6 +70653,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
             category: '', unit: 'pcs', stock: 0, buy: 0, sell: 0, normalRate: 0,
             _ownerId: tenantId, _tenantNs: data._tenantNs
           }, data);
+          if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(np);
           list.push(np);
           idx.add(np);
           job.added++;
@@ -72200,8 +72378,8 @@ function removeIds(ids){
   window.__vbkStockCache={id:acctId,list:u.products.slice()};
  /* v149: Persist immediately to IndexedDB p:<acctId> and clear stale marks m:<acctId> */
  if(window.__vbkIdbKv&&acctId){
+  if(window.vbkMarkStockTombstones)window.vbkMarkStockTombstones(isClearAll?[]:ids,isClearAll?Date.now():0);
   window.__vbkIdbKv('p:'+acctId,u.products.slice()).catch(function(){});
-  window.__v156Tomb=window.__v156Tomb||{};ids.forEach(function(id){window.__v156Tomb[str(id)]=1});
   if(isClearAll){
    window.__v156ClearInProgress=true;
    if(window.__v156CancelV118)window.__v156CancelV118(acctId);
@@ -72253,13 +72431,16 @@ function removeIds(ids){
      if(window.__v156CancelV118)window.__v156CancelV118(acctId);
      u.products=[];u.pendingDeletedProductIds=[];
     }finally{window.__v156ClearInProgress=false;}
+   }else if(typeof window.vbkDeleteCloudIdsBatch==='function'){
+    await window.vbkDeleteCloudIdsBatch(ids,acctId);
    }else{
-    for(var i=0;i<ids.length;i+=200){
-     var part=ids.slice(i,i+200).map(String);
+    for(var i=0;i<ids.length;i+=120){
+     var part=ids.slice(i,i+120).map(String);
      await c.from('vbk_inventory').delete().eq('user_id',authUid).in('client_product_id',part);
     }
    }
    try{if(typeof saveUser==='function')saveUser()}catch(_){}
+   try{if(s.syncUserToCloud)await s.syncUserToCloud(u,{skipInventory:true})}catch(_){}
   }catch(e){console.warn('[v149 cloud delete queued]',e)}
  })();
  selected={};setSelectMode(false);
