@@ -35294,6 +35294,84 @@ html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#
   setTimeout(inject,2000); setTimeout(inject,5000);
 })();
 </script>
+
+<!-- LOGO DRAWER FIX: top logo tap reliably opens drawer, logo never drags/moves -->
+<style id="vbk-logo-drawer-fix">
+html body #v2LogoDrawerBtn{
+  cursor:pointer!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+  user-select:none;-webkit-user-select:none;
+  min-width:44px!important;min-height:44px!important;
+  display:inline-flex!important;align-items:center;justify-content:center;
+  transform:none!important;transition:none!important;position:relative;z-index:2;
+}
+html body #v2LogoDrawerBtn:active{transform:none!important}
+html body #v2LogoDrawerBtn img,html body #vsmartHdrLogoSvg{
+  pointer-events:none!important;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;
+  transform:none!important;transition:none!important;
+}
+</style>
+<script id="vbk-logo-drawer-fix-js">
+(function(){
+  if(window.__vbkLogoDrawerFix)return;window.__vbkLogoDrawerFix=true;
+  var lastAct=0,downAt=0,downX=0,downY=0;
+  function drawerOpen(){
+    var d=document.getElementById('v2UnifiedDrawer');
+    return !!(d&&!d.classList.contains('hidden'));
+  }
+  function openDrawer(){
+    if(drawerOpen()){document.getElementById('v2UnifiedDrawer').classList.add('hidden');return;}
+    try{
+      if(typeof window.v2OpenUnifiedDrawer==='function'){window.v2OpenUnifiedDrawer();if(drawerOpen())return;}
+    }catch(_){}
+    /* Fallbacks if unified drawer unavailable/failed: existing drawers, own close buttons intact */
+    try{if(typeof window.openLeftHubDrawer==='function'){window.openLeftHubDrawer();return;}}catch(_){}
+    try{if(typeof window.openProfileDrawer==='function')window.openProfileDrawer();}catch(_){}
+  }
+  function act(ev){
+    var now=Date.now();
+    if(now-lastAct<450)return; /* pointerup+click = one toggle only */
+    lastAct=now;
+    if(ev){ev.preventDefault();ev.stopPropagation();}
+    openDrawer();
+  }
+  function isLogo(ev){
+    return ev.target&&ev.target.closest?ev.target.closest('#v2LogoDrawerBtn'):null;
+  }
+  /* Capture phase: runs before wake-gesture double-tap handlers, so a logo
+     tap opens the drawer and never counts toward AI wake. */
+  document.addEventListener('pointerdown',function(ev){
+    if(!isLogo(ev))return;
+    downAt=Date.now();downX=ev.clientX;downY=ev.clientY;
+    ev.stopPropagation();
+  },true);
+  document.addEventListener('pointerup',function(ev){
+    if(!isLogo(ev))return;
+    ev.stopPropagation();
+    /* Only a tap, not a drag/swipe */
+    if(Date.now()-downAt>600)return;
+    if(Math.abs(ev.clientX-downX)>14||Math.abs(ev.clientY-downY)>14)return;
+    act(ev);
+  },true);
+  document.addEventListener('click',function(ev){
+    if(!isLogo(ev))return;
+    act(ev); /* keyboard / mouse click path; debounced vs pointerup */
+  },true);
+  document.addEventListener('dragstart',function(ev){
+    if(isLogo(ev))ev.preventDefault();
+  },true);
+  function arm(){
+    var b=document.getElementById('v2LogoDrawerBtn');
+    if(!b)return;
+    b.removeAttribute('onclick'); /* single source of truth: handler above */
+    b.setAttribute('aria-label','Open Menu');
+    var img=b.querySelector('img');
+    if(img){img.setAttribute('draggable','false');}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);
+  else arm();
+})();
+</script>
 </body>
 
 
