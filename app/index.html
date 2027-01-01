@@ -5026,7 +5026,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
         <div class="relative z-10 max-w-md w-full mx-auto space-y-2 vbk-login-hero">
             <div class="flex items-center justify-between gap-3 px-1 vbk-login-hero-row">
-                <div onclick="handleSecretAuthFiveTap()"
+                <div
                     class="flex items-center gap-3 cursor-pointer select-none min-w-0 vbk-login-brand">
                     <div
                         class="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 flex items-center justify-center vbk-login-logo-wrap">
@@ -8888,53 +8888,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         let calcExpr = '';
 
         function quickEnterAppDirectly() {
-            /* v172 SECURITY: Hard-disabled hardcoded demoUser / auth bypass */
+            /* SECURITY: hardcoded demo user / auth bypass removed. */
             return false;
-            /* eslint-disable no-unreachable */
-            loadStores();
-            let demoUser = Object.values(usersDb)[0];
-            if (!demoUser) {
-                demoUser = {
-                    name: 'User',
-                    shopName: 'VSmart Store',
-                    place: 'Coimbatore',
-                    state: 'Tamil Nadu',
-                    phone: '9000000000',
-                    gmail: '',
-                    uniqueId: 'VBKUSER1',
-                    password: '123',
-                    lang: 'en-IN',
-                    voiceRate: 0.95,
-                    voiceStyle: 'normal',
-                    walletBalance: 0,
-                    status: 'active',
-                    accessType: 'permanent',
-                    trialExpiresAt: null,
-                    sessionVersion: 1,
-                    deactivated: false,
-                    lastSeenChatCount: (b2bStore.chats || []).length,
-                    products: [],
-                    sales: [],
-                    expenses: [],
-                    stockHistory: [],
-                    kadan: [],
-                    notes: [],
-                    reminders: [],
-                    requests: [],
-                    cart: [],
-                    heldBills: [],
-                    extraCharge: 0
-                };
-                usersDb[demoUser.uniqueId] = demoUser;
-                saveUsers();
-            }
-            currentUser = demoUser;
-            localStorage.setItem(KEYS.activeId, currentUser.uniqueId);
-            document.getElementById('authScreen').classList.add('hidden');
-            openMainApp();
-            if (window.vbkSupabaseSync) window.vbkSupabaseSync.resumeActiveSession(currentUser.uniqueId);
         }
-
         function playWelcomeChime() {
             try {
                 if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
@@ -11046,7 +11002,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const canvas = document.createElement('canvas');
                     canvas.width = Math.max(1, Math.round(width * scale));
                     canvas.height = Math.max(1, Math.round(height * scale));
-                    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+                    const ctx2d = canvas.getContext('2d');
+                    ctx2d.fillStyle = '#ffffff'; // white bg so transparent PNGs don't turn black as JPEG
+                    ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx2d.drawImage(source, 0, 0, canvas.width, canvas.height);
                     if (objectUrl) URL.revokeObjectURL(objectUrl);
                     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
                     if (blob && blob.size < file.size) {
@@ -11826,6 +11785,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         try { await client.removeChannel(_b2bAdminChannel); } catch (_) { }
                         _b2bAdminChannel = null;
                     }
+                    if (_activeChannel) {
+                        try { await client.removeChannel(_activeChannel); } catch (_) { }
+                        _activeChannel = null;
+                    }
                     const watchUid = authUidOverride || _authUid;
                     let ch = client
                         .channel('vbk-b2b-live-portal')
@@ -11959,26 +11922,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         .subscribe();
                     _activeChannel = client
                         .channel(`vbk-realtime-${authUid}`)
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_inventory', filter: `user_id=eq.${authUid}` }, (payload) => {
-                            try {
-                                if (!currentUser) return;
-                                if (window.__v178BulkBusy || window.__v156ClearInProgress) return;
-                                if (payload.eventType === 'DELETE') {
-                                    const delPid = String((payload.old && payload.old.client_product_id) || '');
-                                    if (delPid) {
-                                        currentUser.products = (currentUser.products || []).filter(p => String(p.id) !== delPid);
-                                        if (window.__v182DeltaCachePurge) window.__v182DeltaCachePurge(authUid, currentUser.uniqueId, [delPid]);
-                                        if (window.__v153SyncExactCount) window.__v153SyncExactCount(currentUser.products.length);
-                                        try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
-                                        try { if (typeof window.renderSimpleAllStocks === 'function') window.renderSimpleAllStocks(); } catch (_) {}
-                                    }
-                                    return;
-                                }
-                                if ((payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') && payload.new) {
-                                    if (window.__v182ApplyRealtimeInvRow) window.__v182ApplyRealtimeInvRow(payload.new);
-                                }
-                            } catch (_) {}
-                        })
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_users', filter: `id=eq.${authUid}` }, async (payload) => {
                             if (payload.eventType === 'DELETE') {
                                 const killedUid = currentUser?.uniqueId || payload.old?.unique_id || uid;
@@ -12116,12 +12059,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         })
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'vbk_inventory', filter: `user_id=eq.${authUid}` }, (payload) => {
                             if (!currentUser) return;
+                            if (window.__v178BulkBusy || window.__v156ClearInProgress) return;
                             _applyingRemote = true;
                             try {
                                 currentUser.products = currentUser.products || [];
                                 if (payload.eventType === 'DELETE') {
                                     const oldId = payload.old?.client_product_id;
                                     if (oldId) {
+                                        if (window.__v182DeltaCachePurge) window.__v182DeltaCachePurge(authUid, currentUser.uniqueId, [String(oldId)]);
                                         if (window.vbkMarkStockTombstones) window.vbkMarkStockTombstones([String(oldId)]);
                                         currentUser.products = currentUser.products.filter(p => String(p.id) !== String(oldId));
                                         if (window.__v155ScheduleIdbPersist) window.__v155ScheduleIdbPersist(currentUser.uniqueId, currentUser.products);
@@ -14474,9 +14419,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="font-extrabold text-slate-900">${p.name}</div>
-              <div class="text-[11px] text-slate-500">${p.category} • ₹${p.price} ${p.unit ? '• ' + p.unit : ''} ${p.grade ? '• ' + p.grade : ''}</div>
-              ${p.notes ? `<div class="text-[11px] text-slate-600 mt-0.5">Note: ${p.notes}</div>` : ''}
+              <div class="font-extrabold text-slate-900">${admEscHtml(p.name)}</div>
+              <div class="text-[11px] text-slate-500">${admEscHtml(p.category)} • ₹${admEscHtml(p.price)} ${p.unit ? '• ' + admEscHtml(p.unit) : ''} ${p.grade ? '• ' + admEscHtml(p.grade) : ''}</div>
+              ${p.notes ? `<div class="text-[11px] text-slate-600 mt-0.5">Note: ${admEscHtml(p.notes)}</div>` : ''}
             </div>
             <div class="flex gap-1.5 shrink-0">
               <button type="button" onclick="editMyDealerPost('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">Edit</button>
@@ -14888,6 +14833,19 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
         function admEscHtml(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        window.vbkLocalQrImgSrc = function (uri) {
+            try {
+                const v = String(uri || '');
+                if (new TextEncoder().encode(v).length > 134) return null; // local QR gen truncates >134 bytes
+                if (typeof window.vbkRenderQrSvg !== 'function') return null;
+                return 'data:image/svg+xml;utf8,' + encodeURIComponent(window.vbkRenderQrSvg(v));
+            } catch (_) { return null; }
+        };
+        function vbkSafeUrl(u) {
+            const v = String(u == null ? '' : u).trim();
+            if (/^(https?:|blob:)/i.test(v) || /^data:image\//i.test(v) || /^data:video\//i.test(v)) return admEscHtml(v);
+            return '';
         }
 
         function admNormalizeUserStatus(u) {
@@ -15411,13 +15369,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
             if (custAdminView === 'district') {
                 const grouped = {}; list.forEach(u => { const k = u.place || 'Unknown'; grouped[k] = grouped[k] || []; grouped[k].push(u); });
-                container.innerHTML = Object.entries(grouped).map(([dist, arr]) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><div class="font-extrabold text-emerald-400">District: ${dist} (${arr.length})</div>${arr.map(u => `<div class="p-2 rounded-xl bg-slate-800 flex justify-between"><span><b>${u.name}</b> • <span class="font-mono text-indigo-300">${u.uniqueId}</span></span><span>₹${u.ledgerBalance || 0}</span></div>`).join('')}</div>`).join('');
+                container.innerHTML = Object.entries(grouped).map(([dist, arr]) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><div class="font-extrabold text-emerald-400">District: ${admEscHtml(dist)} (${arr.length})</div>${arr.map(u => `<div class="p-2 rounded-xl bg-slate-800 flex justify-between"><span><b>${admEscHtml(u.name)}</b> • <span class="font-mono text-indigo-300">${admEscHtml(u.uniqueId)}</span></span><span>₹${u.ledgerBalance || 0}</span></div>`).join('')}</div>`).join('');
                 return;
             }
 
             if (custAdminView === 'state') {
                 const grouped = {}; list.forEach(u => { const k = u.state || 'Tamil Nadu'; grouped[k] = grouped[k] || []; grouped[k].push(u); });
-                container.innerHTML = Object.entries(grouped).map(([st, arr]) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><div class="font-extrabold text-cyan-300">State: ${st} (${arr.length})</div>${arr.map(u => `<div class="p-2 rounded-xl bg-slate-800 flex justify-between"><span><b>${u.name}</b> • ${u.place}</span><span>${u.phone}</span></div>`).join('')}</div>`).join('');
+                container.innerHTML = Object.entries(grouped).map(([st, arr]) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><div class="font-extrabold text-cyan-300">State: ${admEscHtml(st)} (${arr.length})</div>${arr.map(u => `<div class="p-2 rounded-xl bg-slate-800 flex justify-between"><span><b>${admEscHtml(u.name)}</b> • ${admEscHtml(u.place)}</span><span>${admEscHtml(u.phone)}</span></div>`).join('')}</div>`).join('');
                 return;
             }
 
@@ -15808,16 +15766,16 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 'Sell Stock': 'Sell Stock — Wholesale Offers',
                 'Whole Chat': 'Whole Chat — All Shopkeepers'
             };
-            const chDesc = `<div class="text-[10px] text-center font-bold text-amber-200/90 bg-white/[0.04] border border-amber-200/15 py-1.5 px-2.5 rounded-xl mb-2">${labels[activeChatChannel] || activeChatChannel}</div>`;
+            const chDesc = `<div class="text-[10px] text-center font-bold text-amber-200/90 bg-white/[0.04] border border-amber-200/15 py-1.5 px-2.5 rounded-xl mb-2">${admEscHtml(labels[activeChatChannel] || activeChatChannel)}</div>`;
             box.innerHTML = chDesc + (msgs.length ? msgs.map(m => {
                 const mine = m.fromId === currentUser.uniqueId;
-                const vidHtml = m.videoUrl ? `<video src="${m.videoUrl}" controls playsinline class="w-full max-h-44 rounded-xl mt-2 border border-white/15 bg-black"></video>` : '';
+                const vidHtml = m.videoUrl ? `<video src="${vbkSafeUrl(m.videoUrl)}" controls playsinline class="w-full max-h-44 rounded-xl mt-2 border border-white/15 bg-black"></video>` : '';
                 return `<div class="${mine ? 'ml-auto bg-gradient-to-br from-[#232b42] to-[#141a2b] text-white border border-amber-300/35' : 'mr-auto bg-[#0f2226] text-emerald-50 border border-emerald-400/30'} max-w-[88%] p-3 rounded-2xl shadow-sm space-y-1">
           <div class="flex items-center justify-between gap-2 text-[10px]">
-            <span class="font-extrabold ${mine ? 'text-amber-300' : 'text-emerald-300'}">${mine ? 'You (' + (m.fromName || m.fromId) + ')' : (m.fromName || m.fromId)}</span>
-            <span class="opacity-60 font-mono">${m.time}</span>
+            <span class="font-extrabold ${mine ? 'text-amber-300' : 'text-emerald-300'}">${admEscHtml(mine ? 'You (' + (m.fromName || m.fromId) + ')' : (m.fromName || m.fromId))}</span>
+            <span class="opacity-60 font-mono">${admEscHtml(m.time)}</span>
           </div>
-          <div class="text-xs leading-relaxed">${m.text}</div>
+          <div class="text-xs leading-relaxed">${admEscHtml(m.text)}</div>
           ${vidHtml}
         </div>`;
             }).join('') : `<div class="py-8 text-center text-slate-400 text-xs">No messages in this channel yet. Type a message or tap 🎥 to share a video!</div>`);
@@ -16395,8 +16353,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         function openIdentitySessionModal() {
             document.getElementById('sessUniqueId').textContent = currentUser.uniqueId; document.getElementById('sessOwnerName').textContent = currentUser.name; document.getElementById('sessShopName').textContent = currentUser.shopName; document.getElementById('sessPlace').textContent = currentUser.place; document.getElementById('sessPhone').textContent = currentUser.phone; document.getElementById('sessWallet').textContent = (currentUser.walletBalance || 0).toLocaleString('en-IN');
             const notifs = b2bStore.b2bOrders.filter(o => o.sellerId === currentUser.uniqueId);
-            const cloudNotifs = (window.vbkCloudNotifications || []).map(n => `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-0.5"><div class="font-extrabold text-emerald-950">${n.title}</div><div>${n.body || ''}</div></div>`).join('');
-            document.getElementById('sessNotificationsList').innerHTML = (notifs.length || cloudNotifs) ? (cloudNotifs + notifs.map(o => `<div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-0.5"><div class="font-extrabold text-indigo-950">${o.status || 'Order Requested'} • ${o.ticketId}</div><div><b>${o.productName}</b> (×${o.qty}) — ₹${o.total.toLocaleString('en-IN')}</div><div class="text-[10px] text-slate-600">Consumer ID: <span class="font-mono font-bold">${o.buyerId}</span> • ${o.paymentMethod}</div></div>`).join('')) : `<div class="py-6 text-center text-slate-400">No order requests for ${currentUser.uniqueId} yet.</div>`;
+            const cloudNotifs = (window.vbkCloudNotifications || []).map(n => `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-0.5"><div class="font-extrabold text-emerald-950">${admEscHtml(n.title)}</div><div>${admEscHtml(n.body || '')}</div></div>`).join('');
+            document.getElementById('sessNotificationsList').innerHTML = (notifs.length || cloudNotifs) ? (cloudNotifs + notifs.map(o => `<div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-0.5"><div class="font-extrabold text-indigo-950">${admEscHtml(o.status || 'Order Requested')} • ${admEscHtml(o.ticketId)}</div><div><b>${admEscHtml(o.productName)}</b> (×${o.qty}) — ₹${o.total.toLocaleString('en-IN')}</div><div class="text-[10px] text-slate-600">Consumer ID: <span class="font-mono font-bold">${admEscHtml(o.buyerId)}</span> • ${admEscHtml(o.paymentMethod)}</div></div>`).join('')) : `<div class="py-6 text-center text-slate-400">No order requests for ${admEscHtml(currentUser.uniqueId)} yet.</div>`;
             if (window.vbkSupabaseSync) window.vbkSupabaseSync.markNotificationsRead();
             document.getElementById('identitySessionModal').classList.remove('hidden');
         }
@@ -16993,7 +16951,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const grid = document.getElementById('simpleProductGrid');
             if (!grid) return;
             const _visGridArr = arr.length > 120 ? arr.slice(0, 120) : arr;
-            grid.innerHTML = _visGridArr.length ? (_visGridArr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart(${p.id}, 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${getProductImageSrc(p)}" loading="lazy" decoding="async" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${p.name}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') + (arr.length > 120 ? `<div class="col-span-full py-2 text-center text-[11px] font-bold text-amber-400">Showing 120 of ${arr.length.toLocaleString('en-IN')} items — type in Search to filter</div>` : '')) : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
+            grid.innerHTML = _visGridArr.length ? (_visGridArr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart(${p.id}, 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${vbkSafeUrl(getProductImageSrc(p))}" loading="lazy" decoding="async" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${admEscHtml(p.name)}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') + (arr.length > 120 ? `<div class="col-span-full py-2 text-center text-[11px] font-bold text-amber-400">Showing 120 of ${arr.length.toLocaleString('en-IN')} items — type in Search to filter</div>` : '')) : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
         }
         function toggleLooseCalc() { setSimpleTab('loose'); populateLooseDropdown(); }
         window._looseCatFilter = 'All';
@@ -17060,14 +17018,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             sel.innerHTML = `<option value="">-- Select ${activeCat === 'All' ? 'Item' : activeCat} from Stock (${filtered.length}) --</option>` + _looseCap.map(p => {
                 const r = Number(p.ratePerKg || 0) > 0 ? p.ratePerKg : p.sell;
                 const u = typeof getProductUnit === 'function' ? getProductUnit(p) : (p.unit || 'kg');
-                return `<option value="${p.id}">${p.name} (₹${r}/${u === 'kg' ? 'kg' : u} • Stock: ${p.stock})</option>`;
+                return `<option value="${admEscHtml(p.id)}">${admEscHtml(p.name)} (₹${r}/${u === 'kg' ? 'kg' : u} • Stock: ${p.stock})</option>`;
             }).join('');
             if (prev && filtered.some(p => String(p.id) === String(prev))) sel.value = prev;
             const chipsHost = document.getElementById('looseFilteredQuickChips');
             if (chipsHost) {
                 chipsHost.innerHTML = filtered.slice(0, 18).map(p => {
                     const r = Number(p.ratePerKg || 0) > 0 ? p.ratePerKg : p.sell;
-                    return `<button type="button" onclick="pickLooseProductChip('${String(p.id)}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/25 border border-white/10 text-[10.5px] font-bold text-white whitespace-nowrap">${p.name} <span class="text-emerald-300">₹${r}</span></button>`;
+                    return `<button type="button" onclick="pickLooseProductChip('${String(p.id)}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/25 border border-white/10 text-[10.5px] font-bold text-white whitespace-nowrap">${admEscHtml(p.name)} <span class="text-emerald-300">₹${r}</span></button>`;
                 }).join('') || '<span class="text-[10px] text-slate-400">No items in this category.</span>';
             }
         }
@@ -24137,14 +24095,8 @@ CRITICAL PRODUCT MATCHING RULES:
         let _vbkAuthTapCount = 0;
         let _vbkAuthTapTimer = null;
         function handleSecretAuthFiveTap() {
-            _vbkAuthTapCount++;
-            clearTimeout(_vbkAuthTapTimer);
-            if (_vbkAuthTapCount >= 5) {
-                _vbkAuthTapCount = 0;
-                quickEnterAppDirectly();
-                return;
-            }
-            _vbkAuthTapTimer = setTimeout(() => { _vbkAuthTapCount = 0; }, 2200);
+            /* SECURITY: secret 5-tap login bypass removed. */
+            return false;
         }
 
         // --- 2. ENHANCED LOOSE / NON-BARCODE WEIGHT BILLING ---
@@ -24347,14 +24299,14 @@ CRITICAL PRODUCT MATCHING RULES:
             const msgs = allMsgs.filter(m => (m.tradeType || 'Chat') === activeChatChannel);
             box.innerHTML = msgs.length ? msgs.map(m => {
                 const mine = m.fromId === currentUser.uniqueId;
-                const vidHtml = m.videoUrl ? `<video src="${m.videoUrl}" controls playsinline class="w-full max-h-44 rounded-xl mt-2 border border-white/15 bg-black"></video>` : '';
-                const imgHtml = m.imageUrl ? `<img src="${m.imageUrl}" alt="Photo" class="w-full max-h-48 object-cover rounded-xl mt-2 border border-white/15" />` : '';
+                const vidHtml = m.videoUrl ? `<video src="${vbkSafeUrl(m.videoUrl)}" controls playsinline class="w-full max-h-44 rounded-xl mt-2 border border-white/15 bg-black"></video>` : '';
+                const imgHtml = m.imageUrl ? `<img src="${vbkSafeUrl(m.imageUrl)}" alt="Photo" class="w-full max-h-48 object-cover rounded-xl mt-2 border border-white/15" />` : '';
                 return `<div class="${mine ? 'ml-auto bg-[#232d48] text-white border border-amber-300/40' : 'mr-auto bg-[#122b30] text-emerald-50 border border-emerald-400/35'} max-w-[90%] p-3 rounded-2xl shadow-md space-y-1">
           <div class="flex items-center justify-between gap-2 text-[10px]">
-            <span class="font-extrabold ${mine ? 'text-amber-300' : 'text-emerald-300'}">${mine ? 'You (' + (m.fromName || m.fromId) + ')' : (m.fromName || m.fromId)}</span>
-            <span class="text-slate-300/70 font-mono">${m.time}</span>
+            <span class="font-extrabold ${mine ? 'text-amber-300' : 'text-emerald-300'}">${admEscHtml(mine ? 'You (' + (m.fromName || m.fromId) + ')' : (m.fromName || m.fromId))}</span>
+            <span class="text-slate-300/70 font-mono">${admEscHtml(m.time)}</span>
           </div>
-          <div class="text-[12.5px] leading-relaxed text-white">${m.text}</div>
+          <div class="text-[12.5px] leading-relaxed text-white">${admEscHtml(m.text)}</div>
           ${imgHtml}${vidHtml}
         </div>`;
             }).join('') : `<div class="py-10 text-center text-slate-300 text-xs">🎉 Jolly VBK Channel ready! Tap a fun activity above, type a message, or share a photo/video!</div>`;
@@ -25007,7 +24959,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             const qrLbl = document.getElementById('recUpiIdLabel');
             if (qrBox && qrImg && qrLbl && sale.total > 0) {
                 const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(currentUser.shopName || 'VBK Store')}&am=${encodeURIComponent(sale.total)}&cu=INR&tn=${encodeURIComponent(sale.id)}`;
-                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+                qrImg.src = (window.vbkLocalQrImgSrc && window.vbkLocalQrImgSrc(upiUrl)) || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
                 qrLbl.textContent = `UPI ID: ${upiId} • Exact Pay: ₹${sale.total}`;
                 qrBox.classList.remove('hidden');
             }
@@ -26172,7 +26124,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 : '<div class="text-slate-400">Ready for your next bill...</div>';
             const upiId = (currentUser.shopUpiId || 'vbktech@upi').trim();
             const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(currentUser.shopName || 'VBK')}&am=${tot || 1}&cu=INR`;
-            document.getElementById('cdQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+            document.getElementById('cdQrImg').src = (window.vbkLocalQrImgSrc && window.vbkLocalQrImgSrc(upiUrl)) || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
             document.getElementById('customerDisplayModal').classList.remove('hidden');
         }
 
@@ -26474,7 +26426,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <input id="rfqTarget" type="number" placeholder="Target ₹" class="px-3 py-2 rounded-xl border" />
           </div>
           <button type="button" onclick="if(!rfqItem.value)return;b2bStore.rfqs.unshift({id:Date.now(),shop:currentUser.shopName,item:rfqItem.value,target:Number(rfqTarget.value)||0,date:new Date().toLocaleDateString('en-IN')});saveB2B();openProSuiteTool('b2b_rfq');" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">📢 Post Bulk RFQ to Dealers</button>
-          <div class="space-y-1.5">${b2bStore.rfqs.map(r => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between"><span><b>${r.item}</b> (${r.shop})</span><span class="text-emerald-300 font-bold">Target: ₹${r.target}</span></div>`).join('') || '<div class="text-slate-400 text-center py-3">No RFQ requests posted yet.</div>'}</div>`;
+          <div class="space-y-1.5">${b2bStore.rfqs.map(r => `<div class="p-2.5 rounded-xl bg-white/5 flex justify-between"><span><b>${admEscHtml(r.item)}</b> (${admEscHtml(r.shop)})</span><span class="text-emerald-300 font-bold">Target: ₹${r.target}</span></div>`).join('') || '<div class="text-slate-400 text-center py-3">No RFQ requests posted yet.</div>'}</div>`;
             } else if (id === 'b2b_invoice') {
                 const myOrds = (b2bStore.b2bOrders || []).filter(o => o.buyerId === currentUser.uniqueId);
                 ws.innerHTML = infoBanner + (myOrds.length ? myOrds.map(o => `<div class="p-3 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center"><div><b>${o.ticketId}</b> • ${o.productName} (×${o.qty})<div class="text-[10px] text-emerald-300">Status: ${o.status} • ₹${o.total}</div></div><button type="button" onclick="const w=window.open('','_blank','width=420,height=480');if(w){w.document.write('<body style=font-family:monospace;padding:20px><h2>VBK B2B INVOICE</h2><p>Ticket: ${o.ticketId}</p><p>Item: ${o.productName} x${o.qty}</p><p>Seller: ${o.sellerId}</p><p>Buyer: ${o.buyerId}</p><h3>Total: Rs.${o.total}</h3><scr' + 'ipt>window.print()</scr' + 'ipt></bo' + 'dy>');}" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px]">🖨️ Invoice</button></div>`).join('') : '<div class="text-slate-400 text-center py-6">No B2B orders placed yet.</div>');
@@ -26793,7 +26745,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 const tot = sale ? sale.total : 0;
                 const upiUrl = `upi://pay?pa=${encodeURIComponent(currentUser.shopUpiId)}&pn=${encodeURIComponent(currentUser.shopName || 'VBK')}&am=${tot}&cu=INR`;
                 const qrImg = document.getElementById('recUpiQrImg');
-                if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+                if (qrImg) qrImg.src = (window.vbkLocalQrImgSrc && window.vbkLocalQrImgSrc(upiUrl)) || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
                 const qrLbl = document.getElementById('recUpiIdLabel');
                 if (qrLbl) qrLbl.textContent = `UPI ID: ${currentUser.shopUpiId} • Exact Pay: ₹${tot}`;
             }
@@ -26807,7 +26759,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             const qrImg = document.getElementById('sbQrImg');
             if (currentUser.selfBillQrImg) qrImg.src = currentUser.selfBillQrImg;
             else if (currentUser.masterBankQrImg) qrImg.src = currentUser.masterBankQrImg;
-            else qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`upi://pay?pa=${upi}&pn=${currentUser.shopName || 'VBK'}&am=${tot || 1}&cu=INR`)}`;
+            else qrImg.src = (window.vbkLocalQrImgSrc && window.vbkLocalQrImgSrc(`upi://pay?pa=${upi}&pn=${currentUser.shopName || 'VBK'}&am=${tot || 1}&cu=INR`)) || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`upi://pay?pa=${upi}&pn=${currentUser.shopName || 'VBK'}&am=${tot || 1}&cu=INR`)}`;
             document.getElementById('sbUpiLbl').textContent = `UPI: ${upi}`;
             const lkBtn = document.getElementById('btnSbOwnerLock');
             if (lkBtn) lkBtn.textContent = currentUser.selfBillQrLocked ? '🔒 Locked (Owner)' : '🔓 Lock QR';
@@ -33429,7 +33381,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                     qrImgEl.src = customQrImg;
                 } else {
                     const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${total}&cu=INR&tn=${encodeURIComponent('VBK Bill')}`;
-                    qrImgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
+                    qrImgEl.src = (window.vbkLocalQrImgSrc && window.vbkLocalQrImgSrc(upiUri)) || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
                 }
 
                 // Reset stamp overlay & status pill to RED NOT PAID
@@ -41766,7 +41718,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                         qrImg.src = data.savedQr;
                     } else if (data.upiId && data.upiId.includes('@')) {
                         const upiUrl = `upi://pay?pa=${encodeURIComponent(data.upiId)}&pn=${encodeURIComponent(data.shopName || 'VSmart')}&am=${data.total || 1}&cu=INR`;
-                        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+                        qrImg.src = (window.vbkLocalQrImgSrc && window.vbkLocalQrImgSrc(upiUrl)) || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
                     }
                 }
             };
@@ -50432,9 +50384,14 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             };
 
             function getExtPairId() {
-                if (!window._vbkExtCamPairId) {
-                    const saved = sessionStorage.getItem('vbk_extcam_pair_id') || ('ext_' + Math.random().toString(36).slice(2, 10));
-                    sessionStorage.setItem('vbk_extcam_pair_id', saved);
+                if (!/^ext_[0-9a-f]{32}$/.test(window._vbkExtCamPairId || '')) {
+                    let saved = sessionStorage.getItem('vbk_extcam_pair_id') || '';
+                    if (!/^ext_[0-9a-f]{32}$/.test(saved)) {
+                        const b = new Uint8Array(16);
+                        crypto.getRandomValues(b);
+                        saved = 'ext_' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+                        sessionStorage.setItem('vbk_extcam_pair_id', saved);
+                    }
                     window._vbkExtCamPairId = saved;
                 }
                 return window._vbkExtCamPairId;
@@ -50474,7 +50431,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             };
             function getExtPairPin() {
                 if (!window._vbkExtPairPin || Date.now() > (window._vbkExtPairExp || 0)) {
-                    window._vbkExtPairPin = String(Math.floor(1000 + Math.random() * 9000));
+                    window._vbkExtPairPin = String(1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000));
                     window._vbkExtPairExp = Date.now() + 15 * 60 * 1000; // 15-min security expiry!
                 }
                 return { pin: window._vbkExtPairPin, exp: window._vbkExtPairExp };
@@ -50539,17 +50496,19 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const handleIncomingPayload = async (payload) => {
                     if (!payload || !payload.type) return;
                     const shopNm = (window.currentUser && currentUser.shopName) || 'VSmart Store';
+                    // SECURITY: PIN mandatory on EVERY payload (connected/barcode/voice/photo/disconnect).
+                    const pinOk = window._vbkExtPairPin
+                        && Date.now() <= (window._vbkExtPairExp || 0)
+                        && String(payload.pin || '') === String(window._vbkExtPairPin);
+                    if (!pinOk) {
+                        if (payload.type === 'connected') {
+                            sendHostReply(pairId, { type: 'rejected', msg: 'Invalid/expired pairing PIN — scan latest QR code.' });
+                            if (statusEl) statusEl.textContent = '⚠️ Pairing rejected — tap Manage to refresh QR.';
+                        }
+                        return;
+                    }
+                    window._vbkExtPairExp = Date.now() + 15 * 60 * 1000; // sliding expiry while session active
                     if (payload.type === 'connected') {
-                        const sec = getExtPairPin();
-                        if (Date.now() > sec.exp) {
-                            sendHostReply(pairId, { type: 'rejected', msg: 'QR Expired (15 min limit) — generate a fresh QR on host!' });
-                            if (statusEl) statusEl.textContent = '⚠️ Old QR expired — tap Manage to refresh.';
-                            return;
-                        }
-                        if (payload.pin && String(payload.pin) !== String(sec.pin)) {
-                            sendHostReply(pairId, { type: 'rejected', msg: 'Invalid pairing PIN — scan latest QR code.' });
-                            return;
-                        }
                         const alreadyConnected = Boolean(window._vbkExtCamRemoteConnected);
                         window._vbkExtCamRemoteConnected = true;
                         const m = payload.mode || window._vbkExtCamCaller || 'barcode';
@@ -50778,6 +50737,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
 
             // --- Remote Mobile Camera Mode (?vbk_extcam=PAIR_ID) ---
             function sendRemotePayload(pairId, payload) {
+                payload = { ...payload, pin: window._vbkRemotePairPin || '' };
                 try {
                     if ('BroadcastChannel' in window) {
                         const bc = new BroadcastChannel('vbk_extcam_' + pairId);
@@ -51226,6 +51186,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const qp = new URLSearchParams(window.location.search || '');
                 const extId = qp.get('vbk_extcam');
                 const extMode = qp.get('mode') || 'barcode';
+                window._vbkRemotePairPin = qp.get('pin') || '';
                 if (extId && extId.trim()) {
                     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => startRemotePhoneCameraClient(extId.trim(), extMode), { once: true });
                     else startRemotePhoneCameraClient(extId.trim(), extMode);
@@ -54158,7 +54119,7 @@ function wrap(){
    return r};
   window.addToCart._vbkRates=1}
 }
-function init(){ensure();wrap();setInterval(function(){ensure();wrap()},1500)}
+function init(){ensure();wrap();setInterval(function(){if(!document.hidden){ensure();wrap()}},6000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -54212,7 +54173,7 @@ function ensure(){document.querySelectorAll('#vbkScanCart').forEach(function(e){
   d.querySelector('.items').innerHTML=cart.length?cart.slice(-6).map(function(c){return '<div class="row"><span>'+esc(c.name)+' × '+esc(c.qty)+'</span><b>₹'+Math.round(Number(c.qty||0)*Number(c.price||0)).toLocaleString('en-IN')+'</b></div>'}).join(''):'<div style="opacity:.75">Scan panna items inga varum</div>';
  });
 }
-function init(){ensure();setInterval(ensure,5000)}
+function init(){ensure();setInterval(function(){if(!document.hidden)ensure()},15000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -54334,7 +54295,7 @@ function fix(){
   wrap.querySelectorAll('button').forEach(function(btn){if(icons[btn.dataset.rate]&&btn.textContent!==icons[btn.dataset.rate])btn.textContent=icons[btn.dataset.rate]});
  }
 }
-function init(){fix();setInterval(fix,5000)}
+function init(){fix();setInterval(function(){if(!document.hidden)fix()},10000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -54620,7 +54581,7 @@ body #simSec_billing>.vbk-stocks-billing-launch>span:last-child{font-size:12px!i
   if(cart){cart.classList.remove('hidden');cart.style.removeProperty('display');cart.style.visibility='visible';cart.style.opacity='1';}
   if(stock&&voice&&stock.nextElementSibling!==voice)voice.before(stock);
  }
- function init(){fix();setInterval(fix,6000)}
+ function init(){fix();setInterval(function(){if(!document.hidden)fix()},10000)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -54665,7 +54626,7 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
   /* Keep Stocks & Billing directly ABOVE Voice Billing AI */
   if(stock&&voice&&(stock.parentElement!==sec||stock.nextElementSibling!==voice))voice.before(stock);
  }
- function init(){fix();setInterval(fix,5000)}
+ function init(){fix();setInterval(function(){if(!document.hidden)fix()},10000)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -54944,7 +54905,7 @@ html body #mainApp{padding-bottom:84px!important}
   if(lane.getAttribute('data-throw-init')==='1')return;
   lane.setAttribute('data-throw-init','1');
   throwChip(lane);
-  setInterval(function(){if(document.hidden||!lane.offsetParent)return;throwChip(lane)},900);
+  /* throw chips removed: no-op interval deleted for performance */
  }
  function scan(){setHeaderH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
@@ -55037,10 +54998,10 @@ html body .vbk-drop-chip{animation:vbkChipLandLoop 4.6s cubic-bezier(.22,1.3,.36
   requestAnimationFrame(frame);
   /* Interval fallback: if rAF throttled, still nudge car */
   setInterval(function(){
-   if(!document.body.contains(lane))return;
+   if(document.hidden||!document.body.contains(lane))return;
    var w=stage.clientWidth||320;var t=((performance.now()-start)%DUR)/DUR;
    car.style.transform='translate3d('+(-445+t*(w+485)).toFixed(1)+'px,0,0)';
-  },120);
+  },250);
  }
  function scan(){headerH();document.querySelectorAll('.vbk-car-lane').forEach(initLane);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
@@ -55204,7 +55165,7 @@ html body .vbk-notice-names{margin-top:4px;font-size:11px;font-weight:800;line-h
 </style>
 <script id="vbkCarNoticeCleanupJs">
 (function(){function clean(){document.querySelectorAll('.vbk-thrown-chip,.vbk-drop-zone').forEach(function(e){e.remove()});}
-clean();setInterval(clean,5000);})();
+clean();setInterval(function(){if(!document.hidden)clean()},15000);})();
 </script>
 
 <style id="vbkCarLaneVisibleFix">
@@ -55838,7 +55799,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick);
   else tick();
-  setInterval(tick, 1000);
+  setInterval(function(){if(!document.hidden)tick()}, 4000);
 })();
 </script>
 
@@ -56953,7 +56914,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   } else {
     watchSplashExit(); tick();
   }
-  setInterval(tick, 1100);
+  setInterval(function(){if(!document.hidden)tick()}, 5000);
 })();
 </script>
 <!-- VBK_CINEMA_3D_END -->
@@ -60272,7 +60233,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   } else {
     decorateLogin(); runV9Intro();
   }
-  setInterval(decorateLogin, 6000);
+  setInterval(function(){if(!document.hidden)decorateLogin()}, 15000);
 })();
 </script>
 <!-- VBK_V9_INTRO_LOGIN_END -->
@@ -60565,7 +60526,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', polishBwLogin);
   else polishBwLogin();
-  setInterval(polishBwLogin, 5000);
+  setInterval(function(){if(!document.hidden)polishBwLogin()}, 15000);
 })();
 </script>
 <!-- VBK_V10_BW_END -->
@@ -69717,7 +69678,7 @@ window.__v143LoginLoopTest={wrap:wrap,keepInside:keepInside};
 <script id="v163-session-guard">
 (function(){'use strict';if(window.__v163SessionGuard)return;window.__v163SessionGuard=true;
 function check(){try{if(document.hidden||!navigator.onLine)return;var main=document.getElementById('mainApp');var adm=document.getElementById('customerAdminPortalView');var off=document.getElementById('officialPortalView');var inside=(main&&!main.classList.contains('hidden'))||(adm&&!adm.classList.contains('hidden'))||(off&&!off.classList.contains('hidden'));if(!inside)return;var s=window.vbkSupabaseSync;if(s&&s.checkMyAccessNow)s.checkMyAccessNow();}catch(e){}}
-setInterval(check,2000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);setTimeout(check,1500);
+setInterval(check,30000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);setTimeout(check,1500);
 window.__v163Test={check:check};})();
 </script>
 
@@ -72559,7 +72520,7 @@ document.addEventListener('click',function(ev){
 },true);
 function boot(){guardStockList();ensureStockStatus()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-setInterval(guardStockList,3000);
+setInterval(function(){if(!document.hidden)guardStockList()},8000);
 window.__v118Test={setAdvanceTab:setAdvanceTabSmooth,renderStocks:renderStocksSmooth,stockRowsFast:stockRowsFast,showImported:window.__v118ShowImportedStocks};
 })();
 </script>
@@ -74685,7 +74646,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   function boot() { wrapExport(); enhanceAdminCards(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 250); });
   else setTimeout(boot, 250);
-  setInterval(function () { if (!document.hidden) { wrapExport(); var p = document.getElementById('customerAdminPortalView'); if (p && !p.classList.contains('hidden')) enhanceAdminCards(); } }, 3500);
+  setInterval(function () { if (!document.hidden) { wrapExport(); var p = document.getElementById('customerAdminPortalView'); if (p && !p.classList.contains('hidden')) enhanceAdminCards(); } }, 10000);
 })();
 </script>
 

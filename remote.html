@@ -227,6 +227,7 @@
     }
 
     function sendPayload(payload) {
+      payload = { ...payload, pin: pairPin };
       try { if (bcChannel) bcChannel.postMessage(payload); } catch (_) {}
       try { if (sbChannel) sbChannel.send({ type: 'broadcast', event: 'ext_scan', payload }); } catch (_) {}
     }
@@ -564,7 +565,7 @@
       window.setMode(initMode);
     }
 
-    if (!pairId) {
+    if (!pairId || !pairPin) {
       $('noPairScreen').classList.remove('hidden');
     } else if (isExpiredQr) {
       $('noPairScreen').classList.remove('hidden');

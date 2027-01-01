@@ -5,9 +5,23 @@
  * - Local xlsx.full.min.js: Cache-First (instant offline load)
  * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v187-v1';
-const STORAGE_CACHE = 'vbk-storage-v1';
-const CORE_ASSETS = ['./', './index.html', './xlsx.full.min.js'];
+const CACHE_NAME = 'vsmart-store-v188-v1';
+const STORAGE_CACHE = 'vbk-storage-v2';
+const STORAGE_CACHE_MAX = 200;
+async function trimStorageCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length > STORAGE_CACHE_MAX) {
+      await Promise.all(keys.slice(0, keys.length - STORAGE_CACHE_MAX).map((k) => cache.delete(k)));
+    }
+  } catch (_) {}
+}
+function isCacheableProductImage(url) {
+  // Only public product images. Never cache secret_vault/photo_vault/bank_qr/stock_bills/chat.
+  return /\/storage\/v1\/object\/public\/[^/]+\/[^/]+\/(products|product_images)\//.test(url);
+}
+
+const CORE_ASSETS = ['./', './index.html']; // xlsx lazy-loaded on first Excel use, then cached
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,14 +43,17 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = req.url || '';
-  // Cache public Storage files (product/chat images) to cut egress. API/Auth/DB stays network-only.
-  if (/\/storage\/v1\/object\/public\//.test(url)) {
+  // Cache ONLY public product images to cut egress. Private/chat/bill files and API/Auth/DB stay network-only.
+  if (isCacheableProductImage(url)) {
     event.respondWith(
       caches.open(STORAGE_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
         if (hit) return hit;
         const res = await fetch(req);
-        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        // <img> no-cors requests return opaque responses (res.ok === false); cache those too.
+        if (res && (res.ok || res.type === 'opaque')) {
+          cache.put(req, res.clone()).then(() => trimStorageCache(cache)).catch(() => {});
+        }
         return res;
       })
     );

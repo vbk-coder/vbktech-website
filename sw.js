@@ -3,8 +3,22 @@
    The app registers it as './sw.js'. Without this file an offline refresh
    shows a blank page. */
 
-const CACHE = 'vsmart-v2';
-const STORAGE_CACHE = 'vbk-storage-v1';
+const CACHE = 'vsmart-v3';
+const STORAGE_CACHE = 'vbk-storage-v2';
+const STORAGE_CACHE_MAX = 200;
+async function trimStorageCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length > STORAGE_CACHE_MAX) {
+      await Promise.all(keys.slice(0, keys.length - STORAGE_CACHE_MAX).map((k) => cache.delete(k)));
+    }
+  } catch (_) {}
+}
+function isCacheableProductImage(url) {
+  // Only public product images. Never cache secret_vault/photo_vault/bank_qr/stock_bills/chat.
+  return /\/storage\/v1\/object\/public\/[^/]+\/[^/]+\/(products|product_images)\//.test(url);
+}
+
 const SHELL = [
   './',
   './index.html',
@@ -38,14 +52,16 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const sameSite = url.origin === self.location.origin;
 
-  // Cache public Storage files (product/chat images) to cut egress.
-  if (/\/storage\/v1\/object\/public\//.test(url.pathname)) {
+  // Cache ONLY public product images to cut egress. Private/chat/bill files stay network-only.
+  if (isCacheableProductImage(url.pathname)) {
     e.respondWith(
       caches.open(STORAGE_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
         if (hit) return hit;
         const res = await fetch(req);
-        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        if (res && (res.ok || res.type === 'opaque')) {
+          cache.put(req, res.clone()).then(() => trimStorageCache(cache)).catch(() => {});
+        }
         return res;
       })
     );
