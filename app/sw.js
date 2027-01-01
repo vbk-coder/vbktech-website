@@ -5,7 +5,7 @@
  * - Local xlsx.full.min.js: Cache-First (instant offline load)
  * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v190-v1';
+const CACHE_NAME = 'vsmart-store-v191-v1';
 const CDN_CACHE = 'vbk-cdn-v1';
 const STORAGE_CACHE = 'vbk-storage-v2';
 const STORAGE_CACHE_MAX = 200;
@@ -22,7 +22,7 @@ function isCacheableProductImage(url) {
   return /\/storage\/v1\/object\/public\/[^/]+\/[^/]+\/(products|product_images)\//.test(url);
 }
 
-const CORE_ASSETS = ['./', './index.html', './assets/app-01.14dc1f07.js', './assets/app-02.743fb7fb.js', './assets/app-03.78b852e4.js', './assets/app-04.353bda5d.js', './assets/app-05.2e3bd7b1.js', './assets/app-06.b31c0771.js', './assets/app-07.6f2e7c84.js', './assets/app-08.09219fc8.js', './assets/app-09.f3550e24.js', './assets/app-10.34dbd27c.js', './assets/app-11.50db1cc0.js', './assets/app-12.7225f2ae.js', './assets/app-13.eb9f9b19.js', './assets/app-14.c05a5072.js', './assets/app-15.d8fc7fe2.js', './assets/app-16.6cc054be.js', './assets/app-17.73c82055.js', './assets/app-18.9fab536f.js', './assets/app-19.0b5ac249.js', './assets/app-20.9f8b0ea9.js', './assets/app-21.8363903a.js', './assets/app-22.b4475317.js']; // extracted app scripts precached for offline; xlsx lazy
+const CORE_ASSETS = ['./', './index.html', './assets/app-01.56a4f82a.js', './assets/app-02.743fb7fb.js', './assets/app-03.78b852e4.js', './assets/app-04.353bda5d.js', './assets/app-05.2e3bd7b1.js', './assets/app-06.b31c0771.js', './assets/app-07.6f2e7c84.js', './assets/app-08.09219fc8.js', './assets/app-09.f3550e24.js', './assets/app-10.34dbd27c.js', './assets/app-11.50db1cc0.js', './assets/app-12.7225f2ae.js', './assets/app-13.eb9f9b19.js', './assets/app-14.c05a5072.js', './assets/app-15.d8fc7fe2.js', './assets/app-16.6cc054be.js', './assets/app-17.73c82055.js', './assets/app-18.9fab536f.js', './assets/app-19.0b5ac249.js', './assets/app-20.9f8b0ea9.js', './assets/app-21.8363903a.js', './assets/app-22.b4475317.js', './assets/tailwind.cecfa9ed.css']; // extracted app scripts precached for offline; xlsx lazy
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
