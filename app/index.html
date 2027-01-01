@@ -9188,6 +9188,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             }
                             return;
                         }
+                        if (window.__vbkBgLoginHydrationPromise || window.__v178BulkBusy || (window.__v177ClaimedAt && currentUser && currentUser.uniqueId === uid)) {
+                            return;
+                        }
                         if (cachedLocal) {
                             currentUser = Object.assign({}, cachedLocal, {
                                 uniqueId: uid,
@@ -10992,11 +10995,17 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         Object.keys(mergedUser.stockTombstones).forEach(k => { window.__v156Tomb[k] = Math.max(Number(window.__v156Tomb[k] || 0), mergedUser.stockTombstones[k]); });
                         if (window.__vbkIdbKv) window.__vbkIdbKv('del:' + targetUid, Object.assign({}, window.__v156Tomb)).catch(() => {});
 
+                        const _liveCurList = (currentUser && currentUser.uniqueId === targetUid && Array.isArray(currentUser.products)) ? currentUser.products : [];
+                        const _liveDirty = _liveCurList.filter(p => p && p._localDirty && !window.vbkIsTombstonedProduct(p, mergedUser.stockTombstones, _srvClrMs));
                         if (!(Array.isArray(invRes.data) && invRes.data.length > 0)) {
-                            /* v172: If Clear Full Stock was executed OR Supabase returned empty with no error, NEVER resurrect old stocks! */
+                            /* v172/v178: If Clear Full Stock was executed OR Supabase returned empty with no error, NEVER resurrect old stocks — BUT preserve active in-flight _localDirty items! */
                             const _clrMs = Number(localStorage.getItem('vbk_stocks_cleared_at_' + targetUid) || 0);
                             const _invOk = !invRes.error;
-                            if (_clrMs > 0 || (_invOk && Array.isArray(invRes.data) && invRes.data.length === 0)) {
+                            if (window.__v178BulkBusy && _liveCurList.length > 0) {
+                                mergedUser.products = _liveCurList.slice();
+                            } else if (_liveDirty.length > 0) {
+                                mergedUser.products = _liveDirty;
+                            } else if (_clrMs > 0 || (_invOk && Array.isArray(invRes.data) && invRes.data.length === 0)) {
                                 mergedUser.products = [];
                                 if (window.__v156CancelV118) window.__v156CancelV118(targetUid);
                             } else if (invRes.error) {
@@ -11136,8 +11145,15 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             mergedUser.sales = Array.from(byId.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
                         }
 
+                        if (_liveDirty.length > 0 && Array.isArray(mergedUser.products)) {
+                            const _has = new Set(mergedUser.products.map(p => p && String(p.id)));
+                            _liveDirty.forEach(dp => { if (dp && !_has.has(String(dp.id))) mergedUser.products.push(dp); });
+                        }
+                        if (window.__v178BulkBusy && currentUser && currentUser.uniqueId === targetUid && Array.isArray(currentUser.products) && currentUser.products.length > 0) {
+                            mergedUser.products = currentUser.products.slice();
+                        }
                         usersDb[targetUid] = mergedUser;
-                        if (currentUser && currentUser.uniqueId === targetUid) currentUser = mergedUser;
+                        if (currentUser && currentUser.uniqueId === targetUid && !window.__v178BulkBusy) currentUser = mergedUser;
                         hydratedResultUser = mergedUser;
                         window.__vbkHydratingFromCloud = true;
                         try {
@@ -11146,8 +11162,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         } finally {
                             window.__vbkHydratingFromCloud = false;
                         }
-                        rebuildBarcodeCache(mergedUser.products || []);
-                        try { window.dispatchEvent(new Event('vbk:products-updated')); } catch (_) { }
+                        rebuildBarcodeCache((currentUser && currentUser.uniqueId === targetUid ? currentUser.products : mergedUser.products) || []);
+                        if (!window.__v178BulkBusy) { try { window.dispatchEvent(new Event('vbk:products-updated')); } catch (_) { } }
                     }
 
                     if (opts.enforceActive && hydratedResultUser && typeof window.evaluateUserAccessState === 'function') {
@@ -69672,6 +69688,7 @@ async function push(){
   if(!navigator.onLine){
     badge('Offline: saved on device ('+list.length.toLocaleString('en-IN')+' items) — will upload when online');
     setStatus('offline','Offline — saved safely on this device',list.length,list.length);
+    if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(0,list.length,list.length,'offline');
     return;
   }
   busy=true;
@@ -69726,6 +69743,8 @@ async function push(){
     }
     if(skippedOlder){kv('p:'+id,list).catch(function(){});try{if(window.renderAll)renderAll()}catch(_){}}
     var failedParts=0,doneParts=0;
+    window.__v178BulkBusy = todo.length > 50;
+    if(window.__v178BulkBusy){try{document.body.classList.add('v169-uploading')}catch(_){}}
     async function upsertPart(part){
       var m=new Map();part.forEach(function(t){m.set(String(t[0].id),row(t[0],uid))});
       var res=await c.from('vbk_inventory').upsert(Array.from(m.values()),{onConflict:'user_id,client_product_id'});
@@ -69745,25 +69764,33 @@ async function push(){
     window.__v152UploadCtrl = window.__v152UploadCtrl || { paused: false, cancelled: false };
     window.__v152UploadCtrl.cancelled = false;
     var cancelledMid = false;
+    if(todo.length){
+      setStatus('syncing','Connecting & Uploading to Cloud: 0 / '+todo.length.toLocaleString('en-IN'),todo.length,list.length);
+      if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(0,todo.length,list.length,'syncing');
+    }
     for(var i=0;i<todo.length;i+=100){
       while(window.__v152UploadCtrl.paused && !window.__v152UploadCtrl.cancelled){
-        if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(i,todo.length,list.length,'paused');
-        await new Promise(function(r){setTimeout(r,250)});
+        if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(doneParts,todo.length,list.length,'paused');
+        if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(doneParts,todo.length,list.length,'paused');
+        await new Promise(function(r){setTimeout(r,220)});
       }
       if(window.__v152UploadCtrl.cancelled){cancelledMid=true;break;}
       var endN=Math.min(i+100,todo.length);
-      var pctN=Math.round((endN/Math.max(1,todo.length))*100);
-      badge('Uploading '+endN.toLocaleString('en-IN')+' / '+todo.length.toLocaleString('en-IN')+' ('+pctN+'%)');
-      setStatus('syncing','Uploading to Cloud: '+endN.toLocaleString('en-IN')+' / '+todo.length.toLocaleString('en-IN')+' products ('+pctN+'%)',todo.length-i,list.length);
-      if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(endN,todo.length,list.length,'syncing');
       await upsertPart(todo.slice(i,endN));
+      var pctN=Math.round((doneParts/Math.max(1,todo.length))*100);
+      var remN=Math.max(0,todo.length-doneParts);
+      badge('Uploading '+doneParts.toLocaleString('en-IN')+' / '+todo.length.toLocaleString('en-IN')+' ('+pctN+'%)');
+      setStatus('syncing','Uploading to Cloud: '+doneParts.toLocaleString('en-IN')+' / '+todo.length.toLocaleString('en-IN')+' ('+pctN+'%)',remN,list.length);
+      if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(doneParts,todo.length,list.length,'syncing');
+      if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(doneParts,todo.length,list.length,'syncing');
       if((i/100)%5===4||endN>=todo.length)await kv('m:'+id,marks);
-      await new Promise(function(r){setTimeout(r,0)});
+      await new Promise(function(r){setTimeout(r,todo.length>100?24:8)});
     }
     if(cancelledMid){
       window.__v152UploadCtrl.paused=false;
-      badge('Upload cancelled');
-      setStatus('idle','Upload stopped — '+doneParts.toLocaleString('en-IN')+' uploaded (remaining saved on device)',todo.length-doneParts,list.length);
+      badge('Upload paused/stopped');
+      setStatus('idle','Upload stopped — '+doneParts.toLocaleString('en-IN')+' uploaded to cloud (remaining saved on device)',todo.length-doneParts,list.length);
+      if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(doneParts,todo.length,list.length,'cancelled');
       if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(doneParts,todo.length,list.length,'cancelled');
       return;
     }
@@ -69772,21 +69799,28 @@ async function push(){
     retryDelay=2000;
     if(todo.length){
       badge('✅ Saved to Cloud: '+todo.length.toLocaleString('en-IN')+' products');
-      setStatus('ok','Complete — '+todo.length.toLocaleString('en-IN')+' synced · Total Stocks: '+list.length.toLocaleString('en-IN'),0,list.length);
+      setStatus('ok','Saved on Device & Cloud · Current Stocks: '+list.length.toLocaleString('en-IN'),0,list.length);
+      if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(todo.length,todo.length,list.length,'done');
       if(window.__v152ShowUploadBar)window.__v152ShowUploadBar(todo.length,todo.length,list.length,'done');
       setTimeout(function(){badge('');try{window.dispatchEvent(new CustomEvent('vbk:upload-badge-done'))}catch(_){}},1200);
     }else{
       badge('');
-      setStatus('ok','All '+list.length+' products up to date',0,list.length);
+      setStatus('ok','All '+list.length.toLocaleString('en-IN')+' current stocks up to date',0,list.length);
+      if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(0,0,list.length,'done');
     }
   }catch(e){
     var msg=(e&&(e.message||e.details))||String(e);
     badge('⚠️ Upload will retry automatically.');
-    setStatus('error','Upload will retry automatically.',Math.max(0,parseInt(msg)||0),list.length);
+    setStatus('error','Cloud upload will retry automatically.',Math.max(0,parseInt(msg)||0),list.length);
+    if(window.__v178OnCloudBatch)window.__v178OnCloudBatch(0,0,list.length,'error',msg);
     setTimeout(kick,retryDelay);
     retryDelay=Math.min(60000,retryDelay*2);
   }finally{
     busy=false;
+    if(!(window.__v153ImportJob&&window.__v153ImportJob.running)){
+      window.__v178BulkBusy=false;
+      try{document.body.classList.remove('v169-uploading')}catch(_){}
+    }
     if(again){again=false;kick()}
   }
 }
@@ -70490,11 +70524,11 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
       await nextFrame();
       autoMap();
       renderMapDropdowns();
-      updateSheetLoading('Loading', 'Rows ready pandren · 0 / ' + wsState.src.length, 66);
+      updateSheetLoading('Loading', 'Preparing rows · 0 / ' + wsState.src.length, 66);
       await rebuildRowsChunked(function (doneRows, totalRows) {
         var p = 66 + (doneRows / Math.max(1, totalRows)) * 30;
-        setProg(p, 'Loading... ' + doneRows + ' / ' + totalRows);
-        updateSheetLoading('Loading', 'Rows ready pandren · ' + doneRows + ' / ' + totalRows, p);
+        setProg(p, 'Preparing... ' + doneRows + ' / ' + totalRows);
+        updateSheetLoading('Loading', 'Preparing rows · ' + doneRows + ' / ' + totalRows, p);
       });
       wsState.busy = false;
       var _mc = wsState.map.filter(function (j) { return j >= 0; }).length;
@@ -70512,9 +70546,10 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
     }).catch(function (err) { done(); hideSheetLoading(0); setProg(0, 'This file could not be read. Please check the file and try again.'); });
   }
 
-  // v176: O(1) Duplicate-free matching with canonical normUnit ('pc'=='pcs'=='pkt'=='nos') + serialNo index!
+  // v178: O(1) Unicode-safe duplicate-free matching + canonical normUnit ('pc'=='pcs'=='pkt'=='nos')
   function buildProdIndex(list) {
     var byBarcode = new Map(), byCode = new Map(), byNameUnit = new Map(), byNameOnly = new Map();
+    function nkName(v) { return String(v || '').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').replace(/\s+/g, ''); }
     function validId(v) { var x = nk(v); return (x.length >= 3 && !/^(y|n|yes|no|0+|na|none|null)$/.test(x)) ? x : ''; }
     function normUnit(u) {
       var s = nk(u);
@@ -70529,7 +70564,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
       if (!p) return;
       var bc = validId(p.barcode); if (bc && !byBarcode.has(bc)) byBarcode.set(bc, p);
       var ic = validId(p.itemCode || p.sku || p.serialNo); if (ic && !byCode.has(ic)) byCode.set(ic, p);
-      var baseNm = nk(p.name);
+      var baseNm = nkName(p.name);
       if (baseNm) {
         var nu = normUnit(p.unit);
         var key = baseNm + '||' + nu;
@@ -70542,7 +70577,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
       find: function (obj) {
         var bc = validId(obj.barcode); if (bc && byBarcode.has(bc)) return byBarcode.get(bc);
         var ic = validId(obj.itemCode || obj.serialNo); if (ic && byCode.has(ic)) return byCode.get(ic);
-        var baseNm = nk(obj.name);
+        var baseNm = nkName(obj.name);
         if (baseNm) {
           var nu = normUnit(obj.unit);
           var key = baseNm + '||' + nu;
@@ -70584,22 +70619,25 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
       if (typeof window.setAdvanceTab === 'function') window.setAdvanceTab('stocks');
     } catch (_) {}
 
-    // Launch real non-blocking background import (safe for 10,000 to 1,000,000+ rows!)
+    // v178: Launch crisp 2-stage non-blocking background import + cloud upload!
+    window.__v178BulkBusy = true;
+    try { document.body.classList.add('v169-uploading'); } catch (_) {}
     var job = window.__v153ImportJob = {
       running: true, paused: false, cancelled: false,
       total: totalBatch, processed: 0, saved: 0, added: 0, merged: 0, skipped: 0,
-      tenantId: tenantId
+      storeTotal: 0, awaitCloud: true, tenantId: tenantId
     };
     if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
 
     var list = (Array.isArray(u.products) ? u.products : []).filter(function (p) {
       return !p || !p._ownerId || String(p._ownerId) === tenantId;
     });
+    job.storeTotal = list.length;
     var idx = buildProdIndex(list);
     var nowIso = new Date().toISOString();
-    var CHUNK = totalBatch > 50000 ? 250 : 100; /* v168: animation/UI stuck aagama frequent yield */
+    var CHUNK = totalBatch > 50000 ? 250 : 120;
     var saveEvery = totalBatch > 50000 ? 5000 : 2000;
-    var lastSavedIdx = 0;
+    var lastSavedIdx = 0, lastUiPaintAt = 0;
 
     try {
       for (var i = 0; i < batchRows.length; i++) {
@@ -70614,9 +70652,14 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
             if (window.__vbkIdbKv && tenantId) window.__vbkIdbKv('p:' + tenantId, list).catch(function () {});
             lastSavedIdx = i;
           }
-          if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
-          if (window.__v153SyncExactCount) window.__v153SyncExactCount(list.length);
-          await nextFrame();
+          job.storeTotal = list.length;
+          var _nowMs = Date.now();
+          if (_nowMs - lastUiPaintAt >= 120) {
+            lastUiPaintAt = _nowMs;
+            if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
+            if (window.__v153SyncExactCount) window.__v153SyncExactCount(list.length);
+          }
+          await new Promise(function (r) { setTimeout(r, 12); });
         }
         if (job.cancelled) break;
 
@@ -70635,6 +70678,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
         if (!data.unit) data.unit = 'pcs';
         if (data.sell != null) data.normalRate = data.sell;
         data.updatedAt = nowIso;
+        data._localDirty = true;
         data._ownerId = tenantId;
         data._tenantNs = 'shop_' + tenantId.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
 
@@ -70651,7 +70695,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
           var np = Object.assign({
             id: 'imp-' + Date.now() + '-' + i,
             category: '', unit: 'pcs', stock: 0, buy: 0, sell: 0, normalRate: 0,
-            _ownerId: tenantId, _tenantNs: data._tenantNs
+            _localDirty: true, _ownerId: tenantId, _tenantNs: data._tenantNs
           }, data);
           if (window.vbkClearTombstoneForProduct) window.vbkClearTombstoneForProduct(np);
           list.push(np);
@@ -70661,12 +70705,26 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
         }
       }
 
-      // Immediately cut link to remaining unimported rows if cancelled!
       if (job.cancelled) {
         batchRows = null;
+        job.awaitCloud = false;
       }
 
-      // Final save strictly under this tenant's isolated IndexedDB namespace!
+      // Deduplicate cleanly before persisting so Current Stocks count is exact
+      if (window.__v138Test && typeof window.__v138Test.dedupe === 'function') {
+        try {
+          var _ddFin = window.__v138Test.dedupe(list);
+          if (_ddFin && _ddFin.removed) {
+            list = _ddFin.list;
+            job.merged += _ddFin.removed;
+            if (_ddFin.removedIds && _ddFin.removedIds.length && typeof window.vbkDeleteCloudIdsBatch === 'function') {
+              window.vbkDeleteCloudIdsBatch(_ddFin.removedIds, tenantId).catch(function () {});
+            }
+          }
+        } catch (_) {}
+      }
+
+      job.storeTotal = list.length;
       u.products = list;
       if (window.__vbkIdbKv && tenantId) {
         await window.__vbkIdbKv('p:' + tenantId, list).catch(function () {});
@@ -70676,17 +70734,29 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
         }).catch(function () {});
       }
       try { if (typeof window.saveUser === 'function') window.saveUser(); } catch (_) {}
-      try { window.dispatchEvent(new CustomEvent('vbk:import-complete', { detail: { added: job.added, updated: job.merged, skipped: job.skipped, total: list.length, cancelled: job.cancelled } })); } catch (_) {}
-      try { window.dispatchEvent(new CustomEvent('vbk:products-updated')); } catch (_) {}
-      try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
       if (window.__v153SyncExactCount) window.__v153SyncExactCount(list.length);
+      try { window.dispatchEvent(new CustomEvent('vbk:import-complete', { detail: { added: job.added, updated: job.merged, skipped: job.skipped, total: list.length, cancelled: job.cancelled } })); } catch (_) {}
+      try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
       renderDashboard();
+      if (!job.cancelled) {
+        if (!navigator.onLine) {
+          job.awaitCloud = false;
+          job.offlineWait = true;
+        }
+        try { window.dispatchEvent(new CustomEvent('vbk:products-updated')); } catch (_) {}
+      }
     } catch (ex) {
       job.error = (ex && ex.message) || String(ex);
+      job.awaitCloud = false;
     } finally {
       job.running = false;
       job.paused = false;
+      job.storeTotal = (Array.isArray(u.products) ? u.products.length : job.storeTotal);
       if (window.__v153UpdateStocksPanel) window.__v153UpdateStocksPanel(job);
+      if (!job.awaitCloud || job.cancelled || !navigator.onLine) {
+        window.__v178BulkBusy = false;
+        try { document.body.classList.remove('v169-uploading'); } catch (_) {}
+      }
       batchRows = null;
     }
   }
@@ -70928,9 +70998,9 @@ function updateStats(all){
   var money=function(v){return'₹'+Math.round(v).toLocaleString('en-IN')};
   set('advStkValBuy',money(valBuy));set('advStkValSell',money(valSell));
   set('advStkValProfit',(profit<0?'-':'')+money(Math.abs(profit)));set('advStkMarginPct',margin+'% Margin');
-  set('advStkValRisk',money(valRisk));set('cntStkAll',all.length+' items');set('cntStkLow',low+' Low');
+  set('advStkValRisk',money(valRisk));set('cntStkAll',all.length.toLocaleString('en-IN')+' items');set('cntStkLow',low.toLocaleString('en-IN')+' Low');
   set('cntStkEmpty',String(empty));set('cntStkExp',String(exp));
-  var cnt=$('vbkStockCount');if(cnt){cnt.textContent='📦 Total Stocks: '+all.length.toLocaleString('en-IN')+' items';cnt.style.cssText='font-size:14px;font-weight:900;color:#06070a;background:linear-gradient(90deg,#fbf2d0,#f5d076);padding:6px 12px;border-radius:999px;white-space:nowrap'}
+  var cnt=$('vbkStockCount');if(cnt){cnt.textContent='📦 Current Stocks: '+all.length.toLocaleString('en-IN')+' items';cnt.style.cssText='font-size:14px;font-weight:900;color:#06070a;background:linear-gradient(90deg,#fbf2d0,#f5d076);padding:6px 12px;border-radius:999px;white-space:nowrap'}
 }
 function populateCategories(all){
   var sel=$('v94StockCategoryFilter');if(!sel)return;
@@ -71015,16 +71085,18 @@ function appendStockChunk(token){
   var list=$('proStockList');if(!list)return;
   var sentinel=list.querySelector('.v118-sentinel');if(sentinel)sentinel.remove();
   var start=stockState.shown,end=Math.min(stockState.rows.length,start+chunkSize());
-  if(start>=end){setStockStatus('✅ Stocks ready','📦 Total: '+stockState.total.toLocaleString('en-IN')+' items · '+stockState.rows.length.toLocaleString('en-IN')+' shown');return}
+  var isFiltered=(stockState.rows.length<stockState.total)||stockState.mode!=='all';
+  var rightLbl=isFiltered?('🔍 Showing '+stockState.rows.length.toLocaleString('en-IN')+' of '+stockState.total.toLocaleString('en-IN')+' current stocks'):('📦 Current Stocks: '+stockState.total.toLocaleString('en-IN')+' items');
+  if(start>=end){setStockStatus(isFiltered?'🔍 Filtered Stocks':'✅ Stocks Ready',rightLbl);return}
   var html='';
   for(var i=start;i<end;i++)html+=(stockState.mode==='reorder'||stockState.mode==='audit')?tableRowHtml(stockState.rows[i],i):tileHtml(stockState.rows[i],i);
   if(stockState.mode==='reorder'||stockState.mode==='audit'){
     var tb=list.querySelector('[data-v118-tbody]');if(tb)tb.insertAdjacentHTML('beforeend',html);
   }else list.insertAdjacentHTML('beforeend',html);
   stockState.shown=end;
-  setStockStatus(end<stockState.rows.length?'Loading stocks… scroll for more':'✅ Stocks ready',end.toLocaleString('en-IN')+' / '+stockState.rows.length.toLocaleString('en-IN')+' shown · 📦 Total '+stockState.total.toLocaleString('en-IN')+' items');
+  setStockStatus(isFiltered?'🔍 Filtered Stocks':'✅ Stocks Ready',rightLbl);
   if(end<stockState.rows.length){
-    var s=document.createElement('div');s.className='v118-sentinel';s.innerHTML='<i></i>Next stocks load aagudhu…';
+    var s=document.createElement('div');s.className='v118-sentinel';s.innerHTML='<i></i>Loading more stocks as you scroll…';
     list.appendChild(s);
     if(stockState.observer)stockState.observer.disconnect();
     if('IntersectionObserver' in window){
@@ -71064,7 +71136,7 @@ function renderStocksSmooth(force){
   if(!data.rows.length){
     var msg=data.mode==='expiry'?'✅ No expiring/expired items right now.':data.mode==='dead'?'🎉 Zero dead stock!':data.mode==='reorder'?'🎉 All stocks are well-stocked!':'No stock items match.';
     list.innerHTML='<div class="v76-stock-tile" style="grid-column:1/-1;text-align:center;font-weight:900;padding:24px">'+msg+'</div>';
-    setStockStatus('✅ Stocks ready','📦 Total: '+data.all.length.toLocaleString('en-IN')+' items');return;
+    setStockStatus('✅ Stocks Ready','📦 Current Stocks: '+data.all.length.toLocaleString('en-IN')+' items');return;
   }
   if(data.mode==='reorder'||data.mode==='audit')list.insertAdjacentHTML('beforeend',tableHead(data.mode));
   appendStockChunk(token);
@@ -71974,7 +72046,10 @@ function enforce(){
  if(!operationActive&&!inIo){hideBadge(false);return}
  if(operationActive&&!inIo&&activeKind==='export'){hideBadge(true);return}
  if(operationActive&&!inIo&&now-startedAt>15000&&st.state!=='syncing'&&now-lastSyncingAt>6000){hideBadge(true);return}
- if(b&&badgeText){
+ var unifiedPanel=document.getElementById('v153StocksImportPanel');
+ var advStocks=document.getElementById('advSec_stocks');
+ var suppressLegacy=!!(unifiedPanel&&(unifiedPanel.classList.contains('open')||visible(advStocks)));
+ if(b&&badgeText&&!suppressLegacy){
   document.body.classList.add('v136-io-upload-badge');
   b.style.display='block';
  }else{
@@ -72032,19 +72107,20 @@ function put(p,del,id,force){
 function paint(n){
   var txt=n.toLocaleString('en-IN');
   var set=function(el,v){if(el&&el.textContent!==v)el.textContent=v};
-  set(document.getElementById('vbkStockCount'),'📦 Total Stocks: '+txt+' items');
+  set(document.getElementById('vbkStockCount'),'📦 Current Stocks: '+txt+' items');
   set(document.getElementById('cntStkAll'),txt+' items');
-  set(document.getElementById('v119ProdCount'),txt+' Products on Device');
+  set(document.getElementById('v119ProdCount'),txt+' Current Products');
   set(document.getElementById('simStkCnt_all'),txt);
   set(document.querySelector('[data-v135-count="all"]'),txt);
   var sc=document.getElementById('v118StockStatusCount');
-  if(sc&&/Total/.test(sc.textContent)){
-    var nv=sc.textContent.replace(/Total\s+[\d,]+\s+items/,'Total '+txt+' items');
+  if(sc&&/Current Stocks:|Total/i.test(sc.textContent)&&!/Showing/.test(sc.textContent)){
+    var nv='📦 Current Stocks: '+txt+' items';
     if(nv!==sc.textContent)sc.textContent=nv;
   }
 }
 var lastInRef=null,lastInLen=-1,lastDelLen=-1;
 function tick(){
+  if(window.__v178BulkBusy)return;
   var u=user();if(!u||!u.uniqueId||!Array.isArray(u.products))return;
   var id=String(u.uniqueId),delArr=(u.pendingDeletedProductIds||[]),inRef=u.products;
   if(ownerId===id&&inRef===lastInRef&&inRef.length===lastInLen&&delArr.length===lastDelLen&&lastN===inRef.length)return;
@@ -73434,8 +73510,42 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   @keyframes v153Dot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: .5; } }
   .v153-p-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(148,163,184,.2); overflow: hidden; }
   .v153-p-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#10b981,#fde68a); transition: width .16s linear; }
-  .v153-p-stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; font-weight: 800; color: #cbd5e1; }
+  .v153-p-stats { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11.5px; font-weight: 800; color: #cbd5e1; }
   .v153-p-stats b { color: #6ee7b7; }
+  .v178-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0; }
+  .v178-step-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; border: 1px solid rgba(148,163,184,.28);
+    background: rgba(15,23,42,.72); color: #94a3b8; transition: background .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .v178-step-pill.active {
+    background: rgba(14,165,233,.2); border-color: rgba(56,189,248,.75); color: #e0f2fe;
+    box-shadow: 0 0 12px -2px rgba(56,189,248,.45);
+  }
+  .v178-step-pill.done {
+    background: rgba(16,185,129,.22); border-color: rgba(52,211,153,.72); color: #a7f3d0;
+  }
+  .v178-step-pill.offline {
+    background: rgba(245,158,11,.2); border-color: rgba(251,191,36,.7); color: #fde68a;
+  }
+  .v178-step-pill.err {
+    background: rgba(244,63,94,.22); border-color: rgba(251,113,133,.7); color: #fecdd3;
+  }
+  .v178-step-arr { color: #64748b; font-weight: 900; font-size: 11px; }
+  .v153-p-bar { position: relative; }
+  .v153-p-bar.active i::after {
+    content: ""; position: absolute; inset: 0; width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: v178BarSweep 1.2s linear infinite;
+  }
+  @keyframes v178BarSweep { from { transform: translateX(-110%); } to { transform: translateX(240%); } }
+  #v153PClose {
+    display: none; background: rgba(148,163,184,.18); color: #e2e8f0; border: 1px solid rgba(148,163,184,.3);
+    border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  #v153PClose.show { display: inline-flex; align-items: center; }
+  body.v169-uploading #mainApp .v76-stock-tile,
+  body.v169-uploading #mainApp .v118-row-in { animation: none !important; transition: none !important; }
 
   /* Pause / Cancel controls RIGHT NEXT TO Batch Up inside #v139StockTools */
   #v153StkPauseBtn, #v153StkCancelBtn {
@@ -73476,14 +73586,16 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
     }
   }
 
-  // 2. Exact Total Products Counter Sync (strictly live unique product count)
+  // 2. Exact Current Stocks Counter Sync (strictly live unique product count)
   window.__v153SyncExactCount = function (n) {
     var u = window.currentUser;
     var cnt = (typeof n === 'number') ? n : (u && Array.isArray(u.products) ? u.products.length : 0);
     var fmt = cnt.toLocaleString('en-IN');
     var a = document.getElementById('cntStkAll'); if (a) a.textContent = fmt + ' items';
-    var b = document.getElementById('vbkStockCount'); if (b) b.textContent = '📦 Total Stocks: ' + fmt + ' items';
-    var c = document.getElementById('v119ProdCount'); if (c) c.textContent = fmt + ' Products on Device';
+    var b = document.getElementById('vbkStockCount'); if (b) b.textContent = '📦 Current Stocks: ' + fmt + ' items';
+    var c = document.getElementById('v119ProdCount'); if (c) c.textContent = fmt + ' Current Products';
+    var d = document.getElementById('simStkCnt_all'); if (d) d.textContent = fmt;
+    var e = document.querySelector('[data-v135-count="all"]'); if (e) e.textContent = fmt;
   };
 
   // 3. "Process Started" animated splash toast
@@ -73512,16 +73624,32 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
       var pBtn = document.createElement('button');
       pBtn.id = 'v153StkPauseBtn'; pBtn.type = 'button'; pBtn.textContent = '⏸ Pause';
       pBtn.onclick = function () {
-        var j = window.__v153ImportJob; if (!j || !j.running) return;
-        j.paused = !j.paused;
-        window.__v153UpdateStocksPanel(j);
+        var j = window.__v153ImportJob;
+        if (j && j.running) {
+          j.paused = !j.paused;
+          window.__v153UpdateStocksPanel(j);
+          return;
+        }
+        var c = window.__v152UploadCtrl;
+        if (c && window.__v178UploadState.phase && (window.__v178UploadState.phase === 'cloud' || window.__v178UploadState.phase === 'paused_cloud')) {
+          c.paused = !c.paused;
+          window.__v178OnCloudBatch(window.__v178UploadState.cloudDone, window.__v178UploadState.cloudTotal, window.__v178UploadState.storeTotal, c.paused ? 'paused' : 'syncing');
+        }
       };
       var cBtn = document.createElement('button');
       cBtn.id = 'v153StkCancelBtn'; cBtn.type = 'button'; cBtn.textContent = '✖ Cancel';
       cBtn.onclick = function () {
-        var j = window.__v153ImportJob; if (!j || !j.running) return;
-        j.cancelled = true; j.paused = false;
-        window.__v153UpdateStocksPanel(j);
+        var j = window.__v153ImportJob;
+        if (j && j.running) {
+          j.cancelled = true; j.paused = false;
+          window.__v153UpdateStocksPanel(j);
+          return;
+        }
+        var c = window.__v152UploadCtrl;
+        if (c) {
+          c.cancelled = true; c.paused = false;
+          window.__v178OnCloudBatch(window.__v178UploadState.cloudDone, window.__v178UploadState.cloudTotal, window.__v178UploadState.storeTotal, 'cancelled');
+        }
       };
       var anchor = document.getElementById('v149BatchUpBtn') || document.getElementById('v139SelectBtn');
       if (anchor && anchor.nextSibling) {
@@ -73537,63 +73665,218 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
       panel.id = 'v153StocksImportPanel';
       panel.innerHTML =
         '<div class="v153-p-head">' +
-          '<div class="v153-p-title"><span class="v153-pulse" id="v153Pulse"></span><span id="v153PTitle">Background Import Active</span></div>' +
-          '<b id="v153PPct" style="color:#fde68a;font-size:13px">0%</b>' +
+          '<div class="v153-p-title"><span class="v153-pulse" id="v153Pulse"></span><span id="v153PTitle">Preparing Upload...</span></div>' +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+            '<b id="v153PPct" style="color:#fde68a;font-size:13px">0%</b>' +
+            '<button type="button" id="v153PClose" title="Close">✕</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="v153-p-bar"><i id="v153PBar"></i></div>' +
-        '<div class="v153-p-stats" id="v153PStats">Batch Total: 0 · Saved So Far: 0</div>';
+        '<div class="v178-steps">' +
+          '<span class="v178-step-pill" id="v178Step1">💾 1. Save on Device</span>' +
+          '<span class="v178-step-arr">━━▶</span>' +
+          '<span class="v178-step-pill" id="v178Step2">☁️ 2. Upload to Cloud</span>' +
+        '</div>' +
+        '<div class="v153-p-bar" id="v153PTrack"><i id="v153PBar"></i></div>' +
+        '<div class="v153-p-stats" id="v153PStats">Batch: 0 · Current Stocks: 0</div>';
       var list = document.getElementById('proStockList');
       if (list && list.parentNode) list.parentNode.insertBefore(panel, list);
       else sec.appendChild(panel);
+      var closeBtn = document.getElementById('v153PClose');
+      if (closeBtn) closeBtn.onclick = function () { panel.classList.remove('open'); };
     }
   }
 
-  window.__v153UpdateStocksPanel = function (job) {
+  var hideTimer178 = 0;
+  var uState = window.__v178UploadState = {
+    phase: 'idle', batchTotal: 0, localDone: 0, saved: 0, added: 0, merged: 0, skipped: 0,
+    cloudDone: 0, cloudTotal: 0, storeTotal: 0, err: '', awaitCloud: false, cloudStarted: false
+  };
+
+  function paintUnifiedPanel() {
     ensureStocksPanelAndControls();
     var panel = document.getElementById('v153StocksImportPanel');
     var pBtn = document.getElementById('v153StkPauseBtn');
     var cBtn = document.getElementById('v153StkCancelBtn');
-    if (!panel || !job) return;
+    if (!panel || uState.phase === 'idle') return;
+    clearTimeout(hideTimer178);
     panel.classList.add('open');
-    var pct = job.total > 0 ? Math.round((job.processed / job.total) * 100) : 100;
+
     var pulse = document.getElementById('v153Pulse');
     var title = document.getElementById('v153PTitle');
     var pctEl = document.getElementById('v153PPct');
     var bar = document.getElementById('v153PBar');
+    var track = document.getElementById('v153PTrack');
     var stats = document.getElementById('v153PStats');
-    if (bar) bar.style.width = Math.max(2, Math.min(100, pct)) + '%';
-    if (pctEl) pctEl.textContent = pct + '%';
-    if (stats) {
-      stats.innerHTML =
-        '<span>Batch Total: <b>' + job.total.toLocaleString('en-IN') + '</b></span>' +
-        '<span>Saved So Far: <b>' + job.saved.toLocaleString('en-IN') + '</b></span>' +
-        '<span>Added: <b>' + job.added.toLocaleString('en-IN') + '</b></span>' +
-        '<span>Merged Dupes: <b>' + job.merged.toLocaleString('en-IN') + '</b></span>' +
-        (job.skipped ? '<span>Skipped: <b>' + job.skipped.toLocaleString('en-IN') + '</b></span>' : '');
+    var s1 = document.getElementById('v178Step1');
+    var s2 = document.getElementById('v178Step2');
+    var closeBtn = document.getElementById('v153PClose');
+
+    var curTotal = Number(uState.storeTotal || (window.currentUser && Array.isArray(window.currentUser.products) ? window.currentUser.products.length : 0));
+    var pct = 0, isRunning = false, isPaused = false, ph = uState.phase;
+
+    if (ph === 'local' || ph === 'paused_local') {
+      isRunning = true; isPaused = (ph === 'paused_local');
+      var lp = uState.batchTotal > 0 ? (uState.localDone / uState.batchTotal) : 1;
+      pct = Math.max(2, Math.min(40, Math.round(lp * 40)));
+      if (s1) { s1.className = 'v178-step-pill active'; s1.textContent = isPaused ? '⏸ 1. Device Save Paused' : '💾 1. Saving on Device...'; }
+      if (s2) { s2.className = 'v178-step-pill'; s2.textContent = '☁️ 2. Cloud Upload (Next)'; }
+      if (title) title.textContent = isPaused ? 'Step 1/2 Paused — Tap Resume' : 'Step 1/2 · Saving to This Device...';
+      if (pulse) pulse.className = 'v153-pulse' + (isPaused ? ' paused' : '');
+    } else if (ph === 'cloud_wait' || ph === 'cloud' || ph === 'paused_cloud') {
+      isRunning = true; isPaused = (ph === 'paused_cloud');
+      var cp = (ph === 'cloud_wait') ? 0 : (uState.cloudTotal > 0 ? (uState.cloudDone / uState.cloudTotal) : 0);
+      pct = uState.batchTotal > 0 ? Math.max(42, Math.min(99, 40 + Math.round(cp * 60))) : Math.max(2, Math.min(99, Math.round(cp * 100)));
+      if (s1) { s1.className = 'v178-step-pill done'; s1.textContent = '✓ 1. Saved on Device'; }
+      if (s2) { s2.className = 'v178-step-pill active'; s2.textContent = isPaused ? '⏸ 2. Cloud Upload Paused' : '☁️ 2. Uploading to Cloud...'; }
+      if (title) title.textContent = isPaused ? 'Step 2/2 Paused — Tap Resume' : (ph === 'cloud_wait' ? 'Step 2/2 · Preparing Cloud Upload...' : 'Step 2/2 · Uploading to Cloud Server...');
+      if (pulse) pulse.className = 'v153-pulse' + (isPaused ? ' paused' : '');
+    } else if (ph === 'offline') {
+      pct = 45;
+      if (s1) { s1.className = 'v178-step-pill done'; s1.textContent = '✓ 1. Saved on Device'; }
+      if (s2) { s2.className = 'v178-step-pill offline'; s2.textContent = '📴 2. Waiting for Internet'; }
+      if (title) title.textContent = '📴 Saved on Device — Auto-Uploads to Cloud When Online';
+      if (pulse) pulse.className = 'v153-pulse paused';
+    } else if (ph === 'cancelled') {
+      pct = Math.max(5, Math.min(99, uState.cloudTotal > 0 ? Math.round((uState.cloudDone / uState.cloudTotal) * 100) : Math.round((uState.localDone / Math.max(1, uState.batchTotal)) * 100)));
+      if (s1) { s1.className = 'v178-step-pill done'; s1.textContent = '💾 1. Kept Saved Items'; }
+      if (s2) { s2.className = 'v178-step-pill err'; s2.textContent = '✖ 2. Stopped by User'; }
+      if (title) title.textContent = 'Upload Stopped — Already Saved Items Kept Safely';
+      if (pulse) pulse.className = 'v153-pulse cancelled';
+    } else if (ph === 'error') {
+      pct = 50;
+      if (s1) { s1.className = 'v178-step-pill done'; s1.textContent = '✓ 1. Saved on Device'; }
+      if (s2) { s2.className = 'v178-step-pill err'; s2.textContent = '↻ 2. Retrying Cloud Upload'; }
+      if (title) title.textContent = 'Saved on Device · Cloud Retry Scheduled';
+      if (pulse) pulse.className = 'v153-pulse paused';
+    } else if (ph === 'done') {
+      pct = 100;
+      if (s1) { s1.className = 'v178-step-pill done'; s1.textContent = '✓ 1. Saved on Device'; }
+      if (s2) { s2.className = 'v178-step-pill done'; s2.textContent = '✓ 2. Uploaded to Cloud'; }
+      if (title) title.textContent = '✅ Upload Complete! Saved on Device & Cloud';
+      if (pulse) pulse.className = 'v153-pulse done';
     }
-    if (job.running) {
-      if (pBtn) { pBtn.classList.add('show'); pBtn.textContent = job.paused ? '▶ Resume' : '⏸ Pause'; }
-      if (cBtn) cBtn.classList.add('show');
-      if (pulse) pulse.className = 'v153-pulse' + (job.paused ? ' paused' : '');
-      if (title) title.textContent = job.paused ? 'Import Paused — Tap Resume to Continue' : 'Importing Stocks in Background...';
-    } else {
-      if (pBtn) pBtn.classList.remove('show');
-      if (cBtn) cBtn.classList.remove('show');
-      if (job.cancelled) {
-        if (pulse) pulse.className = 'v153-pulse cancelled';
-        if (title) title.textContent = 'Import Cancelled — Unimported Rows Dropped (' + job.saved.toLocaleString('en-IN') + ' Saved)';
-      } else if (job.error) {
-        if (pulse) pulse.className = 'v153-pulse cancelled';
-        if (title) title.textContent = 'Import Error: ' + job.error;
-      } else {
-        if (pulse) pulse.className = 'v153-pulse done';
-        if (title) title.textContent = '✅ Import Complete — ' + job.saved.toLocaleString('en-IN') + ' Products Saved!';
+
+    if (bar) bar.style.width = pct + '%';
+    if (track) track.classList.toggle('active', isRunning && !isPaused);
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (closeBtn) closeBtn.classList.toggle('show', !isRunning);
+
+    if (pBtn) { pBtn.classList.toggle('show', isRunning); pBtn.textContent = isPaused ? '▶ Resume' : '⏸ Pause'; }
+    if (cBtn) cBtn.classList.toggle('show', isRunning);
+
+    if (stats) {
+      var parts = [];
+      if (uState.batchTotal > 0) parts.push('<span>📤 This Upload: <b>' + uState.batchTotal.toLocaleString('en-IN') + '</b></span>');
+      if (ph === 'local' || ph === 'paused_local') {
+        parts.push('<span>💾 Device Saved: <b>' + uState.localDone.toLocaleString('en-IN') + ' / ' + uState.batchTotal.toLocaleString('en-IN') + '</b></span>');
+      } else if (ph === 'cloud_wait') {
+        parts.push('<span>✅ Saved on Device</span><span>☁️ Starting Cloud Sync...</span>');
+      } else if (ph === 'cloud' || ph === 'paused_cloud') {
+        var rem = Math.max(0, uState.cloudTotal - uState.cloudDone);
+        parts.push('<span>☁️ Cloud Uploaded: <b>' + uState.cloudDone.toLocaleString('en-IN') + ' / ' + uState.cloudTotal.toLocaleString('en-IN') + '</b> (' + rem.toLocaleString('en-IN') + ' left)</span>');
       }
-      setTimeout(function () { if (!window.__v153ImportJob || !window.__v153ImportJob.running) panel.classList.remove('open'); }, 9000);
+      if (uState.batchTotal > 0) {
+        parts.push('<span>🆕 Added: <b>' + uState.added.toLocaleString('en-IN') + '</b></span>');
+        parts.push('<span>🔄 Merged: <b>' + uState.merged.toLocaleString('en-IN') + '</b></span>');
+        if (uState.skipped) parts.push('<span>⚠️ Skipped: <b>' + uState.skipped.toLocaleString('en-IN') + '</b></span>');
+      }
+      parts.push('<span>📦 Current Stocks: <b>' + curTotal.toLocaleString('en-IN') + '</b></span>');
+      stats.innerHTML = parts.join('');
+    }
+
+    if (ph === 'done' || ph === 'cancelled') {
+      hideTimer178 = setTimeout(function () {
+        if (uState.phase === ph) { panel.classList.remove('open'); uState.phase = 'idle'; uState.batchTotal = 0; }
+      }, 12000);
+    }
+  }
+
+  window.__v153UpdateStocksPanel = function (job) {
+    if (!job) return;
+    uState.batchTotal = job.total || 0;
+    uState.localDone = job.processed || 0;
+    uState.saved = job.saved || 0;
+    uState.added = job.added || 0;
+    uState.merged = job.merged || 0;
+    uState.skipped = job.skipped || 0;
+    if (typeof job.storeTotal === 'number') uState.storeTotal = job.storeTotal;
+    if (job.running) {
+      uState.phase = job.paused ? 'paused_local' : 'local';
+      uState.awaitCloud = true;
+      uState.cloudStarted = false;
+    } else if (job.cancelled) {
+      uState.phase = 'cancelled';
+      uState.awaitCloud = false;
+      uState.cloudStarted = false;
+    } else if (job.error) {
+      uState.phase = 'error';
+      uState.err = job.error;
+      uState.awaitCloud = false;
+      uState.cloudStarted = false;
+    } else if (!navigator.onLine || job.offlineWait) {
+      uState.phase = 'offline';
+      uState.awaitCloud = true;
+    } else if (uState.cloudStarted && uState.phase === 'cloud') {
+      /* Cloud upload already running from synchronous trigger; keep cloud phase */
+    } else {
+      uState.phase = 'cloud_wait';
+      uState.cloudDone = 0;
+      uState.cloudTotal = Math.max(1, job.saved || job.total || 1);
+      uState.awaitCloud = true;
+    }
+    paintUnifiedPanel();
+  };
+
+  window.__v178OnCloudBatch = function (done, total, storeTotal, state, errMsg) {
+    if (typeof storeTotal === 'number') uState.storeTotal = storeTotal;
+    if (uState.phase === 'local' || uState.phase === 'paused_local') return;
+    if (state === 'syncing') {
+      var showOnStocks = uState.awaitCloud || uState.batchTotal > 0 || total > 15;
+      if (!showOnStocks) return;
+      uState.cloudStarted = true;
+      uState.phase = 'cloud';
+      uState.cloudDone = done || 0;
+      uState.cloudTotal = Math.max(total || 0, done || 0, 1);
+      paintUnifiedPanel();
+    } else if (state === 'paused') {
+      uState.phase = 'paused_cloud';
+      uState.cloudDone = done || 0;
+      if (total) uState.cloudTotal = total;
+      paintUnifiedPanel();
+    } else if (state === 'offline') {
+      if (uState.awaitCloud || uState.batchTotal > 0) { uState.phase = 'offline'; paintUnifiedPanel(); }
+    } else if (state === 'cancelled') {
+      uState.phase = 'cancelled';
+      uState.awaitCloud = false;
+      uState.cloudStarted = false;
+      paintUnifiedPanel();
+    } else if (state === 'error') {
+      if (uState.awaitCloud || uState.batchTotal > 0 || uState.phase === 'cloud' || uState.phase === 'cloud_wait') {
+        uState.phase = 'error';
+        uState.err = errMsg || '';
+        paintUnifiedPanel();
+      }
+    } else if (state === 'done') {
+      if ((uState.awaitCloud && (uState.phase === 'cloud_wait' || uState.phase === 'cloud' || uState.phase === 'paused_cloud')) || uState.cloudStarted) {
+        uState.phase = 'done';
+        uState.awaitCloud = false;
+        uState.cloudStarted = false;
+        uState.cloudDone = uState.cloudTotal || total || uState.batchTotal;
+        paintUnifiedPanel();
+      }
     }
   };
 
+  window.addEventListener('vbk:cloud-status', function (ev) {
+    var st = (ev && ev.detail) || window.__vbkCloudStatus || {};
+    if (st.state === 'offline' && (uState.phase === 'cloud' || uState.phase === 'cloud_wait')) {
+      uState.phase = 'offline';
+      paintUnifiedPanel();
+    }
+  });
+
   function tick() {
+    if (window.__v178BulkBusy) return;
     enforceTenantIsolation();
     ensureStocksPanelAndControls();
     window.__v153SyncExactCount();
