@@ -3,7 +3,8 @@
    The app registers it as './sw.js'. Without this file an offline refresh
    shows a blank page. */
 
-const CACHE = 'vsmart-v1';
+const CACHE = 'vsmart-v2';
+const STORAGE_CACHE = 'vbk-storage-v1';
 const SHELL = [
   './',
   './index.html',
@@ -25,7 +26,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== STORAGE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -36,6 +37,20 @@ self.addEventListener('fetch', (e) => {
 
   const url = new URL(req.url);
   const sameSite = url.origin === self.location.origin;
+
+  // Cache public Storage files (product/chat images) to cut egress.
+  if (/\/storage\/v1\/object\/public\//.test(url.pathname)) {
+    e.respondWith(
+      caches.open(STORAGE_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      })
+    );
+    return;
+  }
 
   // Never cache Supabase / API traffic — bills and stock must always be live.
   if (!sameSite) return;

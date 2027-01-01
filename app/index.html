@@ -11026,6 +11026,37 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
             }
 
+
+            async function compressImageForStorage(file, category) {
+                try {
+                    if (!file || !String(file.type || '').startsWith('image/') || /gif|svg/.test(file.type)) return file;
+                    const maxDim = /product/.test(category || '') ? 640 : (category === 'chat' ? 1280 : 1600);
+                    let source = null, width = 0, height = 0, objectUrl = '';
+                    if (window.createImageBitmap) {
+                        source = await createImageBitmap(file).catch(() => null);
+                        if (source) { width = source.width; height = source.height; }
+                    }
+                    if (!source) {
+                        objectUrl = URL.createObjectURL(file);
+                        source = await new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = objectUrl; });
+                        width = source.naturalWidth; height = source.naturalHeight;
+                    }
+                    const scale = Math.min(1, maxDim / Math.max(width || 1, height || 1));
+                    if (scale >= 1 && file.size < 300000) { if (objectUrl) URL.revokeObjectURL(objectUrl); return file; }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(width * scale));
+                    canvas.height = Math.max(1, Math.round(height * scale));
+                    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+                    if (objectUrl) URL.revokeObjectURL(objectUrl);
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+                    if (blob && blob.size < file.size) {
+                        const name = String(file.name || 'image').replace(/\.[^.]+$/, '') + '.jpg';
+                        return new File([blob], name, { type: 'image/jpeg' });
+                    }
+                    return file;
+                } catch (_) { return file; }
+            }
+
             async function uploadFileToStorage(file, category = 'general') {
                 if (!file) return { error: new Error('No file provided') };
                 try {
@@ -11034,16 +11065,20 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     if (!client || !authUser) {
                         return { error: new Error('Please sign in again to save this file.') };
                     }
-                    const rawName = String(file.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
+                    if (String(file.type || '').startsWith('video/') && file.size > 10 * 1024 * 1024) {
+                        return { error: new Error('Video is too large. Please choose a video under 10 MB.') };
+                    }
+                    const uploadFile = await compressImageForStorage(file, category);
+                    const rawName = String(uploadFile.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
                     const safeFolder = String(category || 'general').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const storagePath = `${authUser.id}/${safeFolder}/${Date.now()}_${rawName}`;
 
                     const { error: upErr } = await client.storage
                         .from('vbk-media')
-                        .upload(storagePath, file, {
-                            cacheControl: '3600',
+                        .upload(storagePath, uploadFile, {
+                            cacheControl: '31536000',
                             upsert: true,
-                            contentType: file.type || undefined
+                            contentType: uploadFile.type || undefined
                         });
                     if (upErr) {
                         console.error('[VBK Supabase] Storage upload error:', upErr);
@@ -11057,9 +11092,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         user_id: authUser.id,
                         bucket_id: 'vbk-media',
                         storage_path: storagePath,
-                        file_name: file.name || rawName,
-                        mime_type: file.type || '',
-                        size_bytes: Number(file.size || 0),
+                        file_name: uploadFile.name || rawName,
+                        mime_type: uploadFile.type || '',
+                        size_bytes: Number(uploadFile.size || 0),
                         category: safeFolder,
                         public_url: publicUrl
                     }, { onConflict: 'storage_path' });

@@ -5,7 +5,8 @@
  * - Local xlsx.full.min.js: Cache-First (instant offline load)
  * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v186-v1';
+const CACHE_NAME = 'vsmart-store-v187-v1';
+const STORAGE_CACHE = 'vbk-storage-v1';
 const CORE_ASSETS = ['./', './index.html', './xlsx.full.min.js'];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== STORAGE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -28,6 +29,19 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = req.url || '';
+  // Cache public Storage files (product/chat images) to cut egress. API/Auth/DB stays network-only.
+  if (/\/storage\/v1\/object\/public\//.test(url)) {
+    event.respondWith(
+      caches.open(STORAGE_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      })
+    );
+    return;
+  }
   if (/supabase\.co|googleapis\.com|generativelanguage/i.test(url)) return;
 
   // Local SheetJS: Cache-First for instant 100% offline Excel import/export
