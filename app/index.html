@@ -9525,7 +9525,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         <div class="text-center text-xs text-slate-400">Powered by VBK — Your Wish Your Platform</div>
     </div>
 
-    <script id="vbkSuperSuiteV34" src="./assets/app-05.3fb5f506.js"></script>
+    <script id="vbkSuperSuiteV34" src="./assets/app-05.abd9d9fd.js"></script>
 
 
     <!-- SELF-BILLING MODAL (EDITABLE QR + OWNER PASSWORD LOCK) -->
@@ -35366,6 +35366,53 @@ html body #v2LogoDrawerBtn img,html body #vsmartHdrLogoSvg{
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);
   else arm();
+})();
+</script>
+
+<!-- VBK POLISH: Barcode + Photo AI neat layout (CSS only, handlers unchanged) -->
+<style id="vbkPolishBcPhoto">
+/* ===== PHOTO AI ===== */
+@keyframes vbkPolishBeam{0%{top:66%;opacity:.25}50%{top:92%;opacity:.7}100%{top:66%;opacity:.25}}
+#vbkPhotoBillingModal #photoBillHeroStage{padding:18px 16px 20px}
+#vbkPhotoBillingModal #photoBillHeroStage .vbk-vision-beam{left:16px;right:16px;z-index:0;animation:vbkPolishBeam 2.2s ease-in-out infinite}
+#vbkPhotoBillingModal #photoBillHeroStage>*{position:relative;z-index:1}
+#vbkPhotoBillingModal #photoBillHeroStage .flex.flex-wrap{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
+#vbkPhotoBillingModal #photoBillHeroStage .font-black.text-xs{font-size:14px}
+#vbkPhotoBillingModal #photoBillHeroStage .text-emerald-200\/90{font-size:12.5px;line-height:1.5;text-align:center}
+#vbkPhotoBillingModal p.text-slate-300{font-size:12.5px;line-height:1.45}
+#vbkPhotoBillingModal .grid.grid-cols-2{gap:10px}
+#vbkPhotoBillingModal .grid.grid-cols-2>button,#vbkPhotoBillingModal .grid.grid-cols-2>label{min-height:54px;white-space:nowrap;font-size:12.5px;padding:10px 6px;background:rgba(16,185,129,.14)!important;border:1px solid rgba(52,211,153,.45)!important;color:#a7f3d0!important;box-shadow:none!important}
+#vbkPhotoBillingModal button[onclick="triggerPhotoTakeWithExtSupport()"]{background:linear-gradient(135deg,#fff1be,#e5c168)!important;color:#06090e!important;border-color:#e5c168!important}
+#vbkPhotoBillingModal .text-cyan-200.bg-cyan-500\/10{display:none}
+#vbkPhotoBillingModal #photoBillStatusBox{font-size:13px;line-height:1.55;text-align:center}
+#vbkPhotoBillingModal #photoBillExtCamBadge{font-size:11px;padding:4px 10px}
+/* ===== BARCODE SCAN ===== */
+#vbkBarcodeModal .overflow-x-auto.no-scrollbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible}
+#vbkBarcodeModal .overflow-x-auto.no-scrollbar>button,#vbkBarcodeModal .overflow-x-auto.no-scrollbar>select{min-height:46px;width:100%;white-space:normal;font-size:11.5px;line-height:1.25;text-align:center;background:rgba(16,185,129,.13)!important;border:1px solid rgba(52,211,153,.4)!important;color:#a7f3d0!important}
+#vbkBarcodeModal #btnBcMachinePanel{background:linear-gradient(135deg,#fff1be,#e5c168)!important;color:#06090e!important;border-color:#e5c168!important}
+#vbkBarcodeModal #barcodeCamStatus{font-size:12.5px;white-space:normal;line-height:1.4}
+#vbkBarcodeModal #barcodeCamStatus.vbk-cam-warn{color:#fbbf24!important;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);border-radius:10px;padding:6px 9px;margin-top:4px}
+#vbkBarcodeModal .vbk-bc-reticle{width:min(84vw,330px)}
+#vbkBarcodeModal .grid.grid-cols-2{gap:10px}
+#vbkBarcodeModal .grid.grid-cols-2>label{min-height:52px;font-size:12.5px;padding:10px 6px;box-shadow:none!important}
+#vbkBarcodeModal #manualBarcodeInput{min-height:50px;font-size:14px}
+#vbkBarcodeModal #manualBarcodeInput+button,#vbkBarcodeModal #btnBcAutoLookup{min-height:50px;font-size:12.5px;padding-left:14px;padding-right:14px}
+#vbkBarcodeModal #btnBcAutoLookup{background:rgba(16,185,129,.14)!important;border-color:rgba(52,211,153,.45)!important;color:#a7f3d0!important}
+/* ===== BARCODE MAKER ===== */
+#advToolPanel:has(#bcProdSel){min-height:0!important;height:auto!important;gap:12px}
+#advToolPanel:has(#bcProdSel) #bcStickerPreview:empty,#advToolPanel:has(#bcProdSel) #bcStickerPreview.hidden{display:none!important;margin:0!important;padding:0!important}
+#advToolPanel #bcProdSel,#advToolPanel #bcCustomName,#advToolPanel #bcCustomMrp{font-size:13.5px;text-align:left}
+#advToolPanel #bcCustomName::placeholder,#advToolPanel #bcCustomMrp::placeholder{color:#94a3b8;opacity:1;font-size:13px}
+#advToolPanel:has(#bcProdSel) select,#advToolPanel:has(#bcProdSel) input{width:100%}
+</style>
+<script id="vbkPolishBcPhotoJs">
+(function(){'use strict';
+function sync(){var s=document.getElementById('barcodeCamStatus'),b=document.getElementById('bcHwActiveBadge');if(!s)return;
+var warn=/⚠|error|denied|unavailable|offline|could not|no usable|busy/i.test(s.textContent||'');
+s.classList.toggle('vbk-cam-warn',warn);if(b)b.style.display=warn?'none':'';}
+function init(){var s=document.getElementById('barcodeCamStatus');if(!s||s.dataset.vbkPolish)return;s.dataset.vbkPolish='1';
+new MutationObserver(sync).observe(s,{childList:true,characterData:true,subtree:true});sync();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
