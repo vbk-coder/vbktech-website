@@ -91,7 +91,9 @@ function startObserver(){
     var obs=new MutationObserver(function(muts){
       for(var i=0;i<muts.length;i++){
         var m=muts[i];
-        for(var j=0;j<m.addedNodes.length;j++){if(pending.length<80)pending.push(m.addedNodes[j])}
+        var tgt=m.target&&m.target.id||'';
+        if(/^(simpleProductGrid|simpleAllStocksList|proStockList|fsStocksGridList|billingHistoryList|cartItemsList|looseProductSelect)$/.test(tgt))continue;
+        for(var j=0;j<m.addedNodes.length;j++){if(pending.length<40)pending.push(m.addedNodes[j])}
       }
       if(!queued&&pending.length){queued=true;setTimeout(flush,400)}
     });
@@ -9871,38 +9873,53 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
                 try {
                     let accountExistsInSupabase = null;
+                    let hasServerEmail = false;
                     if (!opts.isSignup && uid) {
-                        try {
-                            const verRes = await client.rpc('verify_login_account', {
-                                p_login_id: String(uid).trim()
-                            });
-                            if (!verRes.error && verRes.data && typeof verRes.data === 'object') {
-                                accountExistsInSupabase = Boolean(verRes.data.exists && verRes.data.has_auth);
-                                if (!accountExistsInSupabase) {
-                                    await client.auth.signOut({ scope: 'local' }).catch(() => { });
-                                    return { noMatch: true, error: new Error('No matches in data') };
-                                }
-                                if (verRes.data.auth_email && String(verRes.data.auth_email).includes('@')) {
-                                    email = String(verRes.data.auth_email).trim();
-                                }
-                            } else {
-                                const { data: resolvedEmail, error: resErr } = await client.rpc('resolve_login_auth_email', {
+                        const pv = opts.preVerified;
+                        if (pv && typeof pv === 'object') {
+                            accountExistsInSupabase = Boolean(pv.exists && pv.has_auth);
+                            if (!accountExistsInSupabase) {
+                                await client.auth.signOut({ scope: 'local' }).catch(() => { });
+                                return { noMatch: true, error: new Error('No matches in data') };
+                            }
+                            if (pv.auth_email && String(pv.auth_email).includes('@')) {
+                                email = String(pv.auth_email).trim();
+                                hasServerEmail = true;
+                            }
+                        } else {
+                            try {
+                                const verRes = await client.rpc('verify_login_account', {
                                     p_login_id: String(uid).trim()
                                 });
-                                if (!resErr && resolvedEmail && String(resolvedEmail).includes('@')) {
-                                    accountExistsInSupabase = true;
-                                    email = String(resolvedEmail).trim();
-                                } else if (!resErr && (resolvedEmail === null || resolvedEmail === '')) {
-                                    accountExistsInSupabase = false;
+                                if (!verRes.error && verRes.data && typeof verRes.data === 'object') {
+                                    accountExistsInSupabase = Boolean(verRes.data.exists && verRes.data.has_auth);
+                                    if (!accountExistsInSupabase) {
+                                        await client.auth.signOut({ scope: 'local' }).catch(() => { });
+                                        return { noMatch: true, error: new Error('No matches in data') };
+                                    }
+                                    if (verRes.data.auth_email && String(verRes.data.auth_email).includes('@')) {
+                                        email = String(verRes.data.auth_email).trim();
+                                        hasServerEmail = true;
+                                    }
+                                } else {
+                                    const { data: resolvedEmail, error: resErr } = await client.rpc('resolve_login_auth_email', {
+                                        p_login_id: String(uid).trim()
+                                    });
+                                    if (!resErr && resolvedEmail && String(resolvedEmail).includes('@')) {
+                                        accountExistsInSupabase = true;
+                                        email = String(resolvedEmail).trim();
+                                        hasServerEmail = true;
+                                    } else if (!resErr && (resolvedEmail === null || resolvedEmail === '')) {
+                                        accountExistsInSupabase = false;
+                                    }
                                 }
-                            }
-                        } catch (_) { }
+                            } catch (_) { }
+                        }
                     }
 
-                    /* v173 SECURITY: On manual Login, NEVER reuse a cached session without verifying password! */
+                    /* v174: Local-only session reset (<1ms) + single signInWithPassword when server resolved exact email! */
                     const { data: sessData } = await client.auth.getSession();
-                    const existingUser = sessData?.session?.user;
-                    if (existingUser) {
+                    if (sessData?.session?.user) {
                         await client.auth.signOut({ scope: 'local' }).catch(() => { });
                     }
 
@@ -9915,7 +9932,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             _authUid = signInData.user.id;
                             return { user: signInData.user, session: signInData.session };
                         }
-                        if (String(uid || '').includes('@') && email.toLowerCase() !== String(uid || '').trim().toLowerCase()) {
+                        if (!hasServerEmail && String(uid || '').includes('@') && email.toLowerCase() !== String(uid || '').trim().toLowerCase()) {
                             const directRes = await client.auth.signInWithPassword({
                                 email: String(uid).trim(),
                                 password: authPwd
@@ -9925,15 +9942,17 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                 return { user: directRes.data.user, session: directRes.data.session };
                             }
                         }
-                        const compactSlugEmail = `${String(uid || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '') || 'user'}@users.vbk.app`;
-                        if (compactSlugEmail !== email.toLowerCase()) {
-                            const compactRes = await client.auth.signInWithPassword({
-                                email: compactSlugEmail,
-                                password: authPwd
-                            });
-                            if (!compactRes.error && compactRes.data?.user && compactRes.data?.session) {
-                                _authUid = compactRes.data.user.id;
-                                return { user: compactRes.data.user, session: compactRes.data.session };
+                        if (!hasServerEmail) {
+                            const compactSlugEmail = `${String(uid || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '') || 'user'}@users.vbk.app`;
+                            if (compactSlugEmail !== email.toLowerCase()) {
+                                const compactRes = await client.auth.signInWithPassword({
+                                    email: compactSlugEmail,
+                                    password: authPwd
+                                });
+                                if (!compactRes.error && compactRes.data?.user && compactRes.data?.session) {
+                                    _authUid = compactRes.data.user.id;
+                                    return { user: compactRes.data.user, session: compactRes.data.session };
+                                }
                             }
                         }
                         const signInMsg = String(signInErr?.message || '').toLowerCase();
@@ -12501,7 +12520,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
             const info = evaluateUserAccessState(window.currentUser);
             if (info.accessType === 'permanent' && info.allowed) {
-                if (drawerPill) {
+                if (drawerPill && drawerPill.textContent !== '✓ Permanent Access Active') {
                     drawerPill.textContent = '✓ Permanent Access Active';
                     drawerPill.className = 'mt-1 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
                 }
@@ -12557,7 +12576,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 }
             };
             checkTick();
-            _trialWatchdogInterval = setInterval(checkTick, 1000);
+            _trialWatchdogInterval = setInterval(checkTick, 5000);
             const initInfo = evaluateUserAccessState(window.currentUser);
             if (initInfo.allowed && initInfo.accessType === 'trial' && Number.isFinite(initInfo.remainingMs) && initInfo.remainingMs > 0 && initInfo.remainingMs <= 3600000) {
                 _trialExactTimeout = setTimeout(checkTick, initInfo.remainingMs + 25);
@@ -12939,48 +12958,61 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
 
             try {
+                // v174 FAST AUTH: Run Admin RPC check & verify_login_account IN PARALLEL (~50% faster login!)
+                const sbClient = window.vbkSupabaseSync && typeof window.vbkSupabaseSync.getClient === 'function'
+                    ? await window.vbkSupabaseSync.getClient().catch(() => null)
+                    : null;
+                const adminPromise = (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.verifyAdminLogin === 'function')
+                    ? _withTimeout(window.vbkSupabaseSync.verifyAdminLogin(uid, pwd), 7000).catch(() => null)
+                    : Promise.resolve(null);
+                const verifyAcctPromise = (sbClient && typeof sbClient.rpc === 'function')
+                    ? _withTimeout(sbClient.rpc('verify_login_account', { p_login_id: uid }), 5000)
+                        .then(r => (!r.error && r.data && typeof r.data === 'object') ? r.data : null)
+                        .catch(() => null)
+                    : Promise.resolve(null);
+
+                const [adminRes, preVerified] = await Promise.all([adminPromise, verifyAcctPromise]);
+
                 // 1) Server-side Admin verification via Supabase RPC (admin_accounts table)
-                if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.verifyAdminLogin === 'function') {
-                    const adminRes = await _withTimeout(window.vbkSupabaseSync.verifyAdminLogin(uid, pwd),12000);
-                    if (adminRes && adminRes.valid === true) {
-                        const adminId = adminRes.admin_id || uid;
-                        const mappedRole = resolvePortalRole({ role: adminRes.role, unique_id: adminId });
-                        setActiveAdminSession({
-                            adminId,
-                            role: mappedRole === 'wholesale_admin' ? 'official' : mappedRole,
-                            displayName: adminRes.display_name || 'VBK Hub Admin',
-                            token: adminRes.session_token
-                        });
-                        currentUser = null;
-                        localStorage.removeItem(KEYS.activeId);
-                        localStorage.setItem('vbk_logged_in_user', adminId);
+                if (adminRes && adminRes.valid === true) {
+                    const adminId = adminRes.admin_id || uid;
+                    const mappedRole = resolvePortalRole({ role: adminRes.role, unique_id: adminId });
+                    setActiveAdminSession({
+                        adminId,
+                        role: mappedRole === 'wholesale_admin' ? 'official' : mappedRole,
+                        displayName: adminRes.display_name || 'VBK Hub Admin',
+                        token: adminRes.session_token
+                    });
+                    currentUser = null;
+                    localStorage.removeItem(KEYS.activeId);
+                    localStorage.setItem('vbk_logged_in_user', adminId);
 
-                        const idInput = document.getElementById('loginIdInput') || document.getElementById('loginUserId');
-                        const passInput = document.getElementById('loginPassInput') || document.getElementById('loginPassword');
-                        if (idInput) idInput.value = '';
-                        if (passInput) passInput.value = '';
-                        document.getElementById('loginOverlay')?.classList.add('hidden');
-                        document.getElementById('authScreen')?.classList.add('hidden');
-                        document.getElementById('mainApp')?.classList.add('hidden');
+                    const idInput = document.getElementById('loginIdInput') || document.getElementById('loginUserId');
+                    const passInput = document.getElementById('loginPassInput') || document.getElementById('loginPassword');
+                    if (idInput) idInput.value = '';
+                    if (passInput) passInput.value = '';
+                    document.getElementById('loginOverlay')?.classList.add('hidden');
+                    document.getElementById('authScreen')?.classList.add('hidden');
+                    document.getElementById('mainApp')?.classList.add('hidden');
 
-                        if (mappedRole === 'wholesale_admin' || adminRes.role === 'official') {
-                            openOfficialPortal();
-                        } else if (mappedRole === 'admin' || adminRes.role === 'admin') {
-                            openCustomerAdminPortal();
-                        } else {
-                            alert('Authenticated admin role is not configured.');
-                            return;
-                        }
-                        console.info('[VBK Supabase] Server-verified admin login active for role:', mappedRole);
+                    if (mappedRole === 'wholesale_admin' || adminRes.role === 'official') {
+                        openOfficialPortal();
+                    } else if (mappedRole === 'admin' || adminRes.role === 'admin') {
+                        openCustomerAdminPortal();
+                    } else {
+                        alert('Authenticated admin role is not configured.');
                         return;
                     }
+                    console.info('[VBK Supabase] Server-verified admin login active for role:', mappedRole);
+                    return;
                 }
 
-                // 2) v173: Authenticate STRICTLY against Supabase (never read/store login IDs or passwords in localStorage!)
+                // 2) v174: Fast strict Supabase authentication with preVerified result
                 const authRes = await _withTimeout(window.vbkSupabaseSync.ensureAuthSession(uid, pwd, {
                     allowAutoProvision: false,
-                    name: uid
-                }),15000);
+                    name: uid,
+                    preVerified
+                }), 9000);
 
                 if (authRes.error || !authRes.user) {
                     console.error('[VBK Supabase] Auth error:', authRes.error);
@@ -13159,7 +13191,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (window.__v173ClearLoggedOut) window.__v173ClearLoggedOut();
                 if (window.__v164Unblock) window.__v164Unblock();
                 window.__v156LoginGraceUntil = Date.now() + 12000;
-                await _withTimeout(window.vbkSupabaseSync.claimDeviceSession(undefined, true), 8000).catch(() => {});
+                await _withTimeout(window.vbkSupabaseSync.claimDeviceSession(undefined, true), 2200).catch(() => {});
 
                 usersDb = {};
                 usersDb[canonicalUid] = bootUser;
@@ -15588,7 +15620,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const q = (document.getElementById('billHistorySearch').value || '').toLowerCase();
             const sales = (currentUser.sales || []).filter(s => !q || s.id.toLowerCase().includes(q) || s.mode.toLowerCase().includes(q) || s.items.some(it => it.name.toLowerCase().includes(q)));
             document.getElementById('historyTotalCount').textContent = `${sales.length} Bills`;
-            document.getElementById('billingHistoryList').innerHTML = sales.length ? sales.map(s => `<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">${s.id} • <span class="text-slate-500 font-normal">${s.time}</span></span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">₹${s.total} (${s.mode})</span></div><div class="text-slate-700">${s.items.map(i => `${i.name} ×${i.qty} (₹${i.customSubtotal || Math.round(i.qty * i.price)})`).join(', ')}</div>${s.billPhoto ? `<details class="mt-2"><summary class="cursor-pointer text-indigo-700 font-bold">🖼️ Bill Photo</summary><img src="${s.billPhoto}" class="mt-2 max-h-48 rounded-xl border" alt="Bill photo" /></details>` : ''}</div>`).join('') : `<div class="py-8 text-center text-xs text-slate-400">No billing history yet.</div>`;
+            const _bhCap = sales.length > 120 ? sales.slice(0, 120) : sales;
+            document.getElementById('billingHistoryList').innerHTML = _bhCap.length ? _bhCap.map(s => `<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">${s.id} • <span class="text-slate-500 font-normal">${s.time}</span></span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">₹${s.total} (${s.mode})</span></div><div class="text-slate-700">${s.items.map(i => `${i.name} ×${i.qty} (₹${i.customSubtotal || Math.round(i.qty * i.price)})`).join(', ')}</div>${s.billPhoto ? `<details class="mt-2"><summary class="cursor-pointer text-indigo-700 font-bold">🖼️ Bill Photo</summary><img src="${s.billPhoto}" class="mt-2 max-h-48 rounded-xl border" alt="Bill photo" /></details>` : ''}</div>`).join('') : `<div class="py-8 text-center text-xs text-slate-400">No billing history yet.</div>`;
         }
 
         function openIdentitySessionModal() {
@@ -16116,15 +16149,30 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         }
         window.jumpToLiveBillCartHdr = jumpToLiveBillCartHdr;
 
+        function _vbkElVis(id) {
+            const el = document.getElementById(id);
+            return Boolean(el && !el.classList.contains('hidden') && el.offsetParent !== null);
+        }
         function renderAll() {
             if (!currentUser) return;
-            renderSimpleProducts(); populateLooseDropdown(); renderCart(); renderSimpleAllStocks();
-            renderSimpleProfit(); renderProAnalytics(); renderStockHistory(); renderProStocks(); renderBillingHistory(); renderB2BMarketplace();
+            /* v174 PERFORMANCE: Render ONLY currently visible views + lightweight cart/badges!
+               Switching tabs automatically triggers renderAll() for the newly visible tab. */
+            if (_vbkElVis('simSec_billing')) renderSimpleProducts();
+            if (_vbkElVis('simSec_loose')) populateLooseDropdown();
+            renderCart();
+            if (_vbkElVis('simSec_stocks_ai')) renderSimpleAllStocks();
+            if (_vbkElVis('simSec_profit')) renderSimpleProfit();
+            if (_vbkElVis('advSec_analysis')) renderProAnalytics();
+            if (_vbkElVis('advSec_stock_update') || _vbkElVis('advSec_stocks')) renderStockHistory();
+            if (_vbkElVis('advSec_stocks')) renderProStocks();
+            if (_vbkElVis('advSec_history')) renderBillingHistory();
+            if (_vbkElVis('advSec_b2b')) renderB2BMarketplace();
             updateNotificationDots(); updateChatUnreadDot();
-            document.getElementById('btnRecallBill').textContent = `Recall (${(currentUser.heldBills || []).length})`;
+            const rcBtn = document.getElementById('btnRecallBill');
+            if (rcBtn) rcBtn.textContent = `Recall (${(currentUser.heldBills || []).length})`;
             renderChatAiAlertsAndB2BRecs();
             updateAllTopCartCounters(false);
-            if (typeof updateBulkProdDatalist === 'function') updateBulkProdDatalist();
+            if (_vbkElVis('advSec_stock_update') && typeof updateBulkProdDatalist === 'function') updateBulkProdDatalist();
             if (typeof window.vbkRenderQuickRestockList === 'function') window.vbkRenderQuickRestockList();
         }
         window.toggleBillManualSelect = function (forceShow) {
@@ -16176,7 +16224,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const arr = prods.filter(p => (activeCat === 'All' || inferLooseProductCategory(p) === activeCat) && p.name.toLowerCase().includes(q));
             const grid = document.getElementById('simpleProductGrid');
             if (!grid) return;
-            grid.innerHTML = arr.length ? arr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart(${p.id}, 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${p.name}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
+            const _visGridArr = arr.length > 120 ? arr.slice(0, 120) : arr;
+            grid.innerHTML = _visGridArr.length ? (_visGridArr.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; return `<button type="button" onclick="addToCart(${p.id}, 1)" class="text-left p-2.5 rounded-xl border bg-slate-50 hover:border-emerald-500 flex items-center gap-2"><img src="${getProductImageSrc(p)}" loading="lazy" decoding="async" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200/70" /><div class="min-w-0 flex-1"><div class="font-bold text-xs truncate">${p.name}</div><div class="flex justify-between items-center mt-1"><span class="font-black text-sm text-emerald-700">₹${p.sell}<span class="text-[9px] font-semibold text-slate-400">${uLbl}</span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-bold">${formatStockBadge(p.stock, u)}</span></div></div></button>`; }).join('') + (arr.length > 120 ? `<div class="col-span-full py-2 text-center text-[11px] font-bold text-amber-400">Showing 120 of ${arr.length.toLocaleString('en-IN')} items — type in Search to filter</div>` : '')) : `<div class="col-span-3 py-5 text-center text-xs text-slate-400">No items in this category yet.</div>`;
         }
         function toggleLooseCalc() { setSimpleTab('loose'); populateLooseDropdown(); }
         window._looseCatFilter = 'All';
@@ -16239,7 +16288,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
             const filtered = activeCat === 'All' ? prods : prods.filter(p => inferLooseProductCategory(p) === activeCat);
             const prev = sel.value;
-            sel.innerHTML = `<option value="">-- Select ${activeCat === 'All' ? 'Item' : activeCat} from Stock (${filtered.length}) --</option>` + filtered.map(p => {
+            const _looseCap = filtered.length > 250 ? filtered.slice(0, 250) : filtered;
+            sel.innerHTML = `<option value="">-- Select ${activeCat === 'All' ? 'Item' : activeCat} from Stock (${filtered.length}) --</option>` + _looseCap.map(p => {
                 const r = Number(p.ratePerKg || 0) > 0 ? p.ratePerKg : p.sell;
                 const u = typeof getProductUnit === 'function' ? getProductUnit(p) : (p.unit || 'kg');
                 return `<option value="${p.id}">${p.name} (₹${r}/${u === 'kg' ? 'kg' : u} • Stock: ${p.stock})</option>`;
@@ -16657,7 +16707,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (q) arr = arr.filter(p => String(p.name || '').toLowerCase().includes(q) || String(p.serialNo || '').toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q));
             const host = document.getElementById('simpleAllStocksList');
             if (host) {
-                host.innerHTML = arr.length ? arr.map(p => {
+                const _simCap = arr.length > 120 ? arr.slice(0, 120) : arr;
+                host.innerHTML = _simCap.length ? (_simCap.map(p => {
                     const u = getProductUnit(p);
                     const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc';
                     const catLbl = typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59(p) : (p.category || 'General');
@@ -16665,7 +16716,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const safePid = String(p.id).replace(/'/g, "\\'");
                     const snClean = String(p.serialNo || '').replace(/\|\|BC:[\s\S]*$/, '').trim();
                     return `<div class="p-3 rounded-2xl border ${b2bInline ? 'border-amber-300' : 'border-slate-200'} bg-gradient-to-br from-white to-slate-50 text-xs shadow-sm flex flex-col justify-between"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><img src="${getProductImageSrc(p)}" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200" /><div class="min-w-0"><div class="font-bold truncate">${p.name} ${snClean ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono">#${snClean}</span>` : ''}</div><div class="text-[10.5px] text-slate-500 truncate">${catLbl} • ₹${p.sell}${uLbl} ${p.expiry ? '• Exp ' + p.expiry : ''}</div></div></div><div class="flex items-center gap-1 shrink-0"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] bg-slate-200">${formatStockBadge(p.stock, u)}</span><label title="Change Photo" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" onchange="uploadProductImageForExisting('${safePid}', event)" class="hidden" /></label><button type="button" onclick="deleteStockProduct('${safePid}')" title="Remove Stock" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[10px] active:scale-95 transition">✕</button></div></div>${b2bInline}</div>`;
-                }).join('') : `<div class="col-span-full py-6 text-center text-xs text-slate-400">No items match this filter.</div>`;
+                }).join('') + (arr.length > 120 ? `<div class="col-span-full py-2.5 text-center text-[11px] font-bold text-slate-500">Showing 120 of ${arr.length.toLocaleString('en-IN')} items — use Search to narrow down</div>` : '')) : `<div class="col-span-full py-6 text-center text-xs text-slate-400">No items match this filter.</div>`;
             }
             if (typeof window.renderSimB2bComparePanel === 'function') window.renderSimB2bComparePanel();
         }
@@ -17155,7 +17206,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             renderAll();
         }
         function setStockFilter(f) { stockFilter = f; renderProStocks(); }
-        function renderProStocks() { const b = getStockBuckets(); document.getElementById('cntStkAll').textContent = b.all.length; document.getElementById('cntStkLow').textContent = b.low.length; document.getElementById('cntStkEmpty').textContent = b.empty.length; document.getElementById('cntStkExp').textContent = b.expiring.length + b.expired.length; const list = b[stockFilter] || b.all; document.getElementById('proStockList').innerHTML = list.length ? list.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; const b2bInline = renderLowStockB2bInlineBadge(p); return `<div class="bg-white p-3 rounded-2xl border ${b2bInline ? 'border-amber-300' : ''} text-xs"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><img src="${getProductImageSrc(p)}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200" /><div class="min-w-0"><div class="font-bold truncate">${p.name} <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-extrabold uppercase ml-1">${u}</span></div><div class="text-slate-400">Buy ₹${p.buy} • Sell ₹${p.sell}${uLbl} ${p.expiry ? '• Exp ' + p.expiry : ''}</div></div></div><div class="flex items-center gap-1.5 shrink-0"><span class="px-2.5 py-1 rounded-full font-extrabold bg-slate-100">${formatStockBadge(p.stock, u)}</span><label title="Change Photo" class="px-2 py-1 rounded-xl bg-indigo-100 text-indigo-800 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" onchange="uploadProductImageForExisting(${p.id}, event)" class="hidden" /></label><button type="button" onclick="deleteStockProduct(${p.id})" title="Remove Stock" class="px-2.5 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[10px] active:scale-95 transition">Remove</button></div></div>${b2bInline}</div>`; }).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400 border">No items.</div>`; }
+        function renderProStocks() { const b = getStockBuckets(); document.getElementById('cntStkAll').textContent = b.all.length; document.getElementById('cntStkLow').textContent = b.low.length; document.getElementById('cntStkEmpty').textContent = b.empty.length; document.getElementById('cntStkExp').textContent = b.expiring.length + b.expired.length; const list = b[stockFilter] || b.all; const _proCap = list.length > 120 ? list.slice(0, 120) : list; document.getElementById('proStockList').innerHTML = _proCap.length ? _proCap.map(p => { const u = getProductUnit(p); const uLbl = u === 'kg' ? '/kg' : u === 'l' ? '/L' : '/pc'; const b2bInline = renderLowStockB2bInlineBadge(p); return `<div class="bg-white p-3 rounded-2xl border ${b2bInline ? 'border-amber-300' : ''} text-xs"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><img src="${getProductImageSrc(p)}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200" /><div class="min-w-0"><div class="font-bold truncate">${p.name} <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-extrabold uppercase ml-1">${u}</span></div><div class="text-slate-400">Buy ₹${p.buy} • Sell ₹${p.sell}${uLbl} ${p.expiry ? '• Exp ' + p.expiry : ''}</div></div></div><div class="flex items-center gap-1.5 shrink-0"><span class="px-2.5 py-1 rounded-full font-extrabold bg-slate-100">${formatStockBadge(p.stock, u)}</span><label title="Change Photo" class="px-2 py-1 rounded-xl bg-indigo-100 text-indigo-800 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" onchange="uploadProductImageForExisting(${p.id}, event)" class="hidden" /></label><button type="button" onclick="deleteStockProduct(${p.id})" title="Remove Stock" class="px-2.5 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[10px] active:scale-95 transition">Remove</button></div></div>${b2bInline}</div>`; }).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400 border">No items.</div>`; }
 
         // =========================================================================
         // VBK SMART LIVE MIC BILLING v7 (TAMIL + TANGLISH + PHONETIC FUZZY MATCH + KG/GRAM + MINUS + FULL-SCREEN BILL)
@@ -68166,7 +68217,7 @@ html body #vbkLoadLogo{border-radius:22%!important;object-fit:cover!important}
  [0,300,1000,3000].forEach(function(t){setTimeout(apply,t);});
  var queued=false;
  function queue(){if(queued)return;queued=true;setTimeout(function(){requestAnimationFrame(function(){queued=false;apply();})},320);}
- try{new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});}catch(_){}
+ /* v174: Removed global src/href MutationObserver loop */
  window.__v108Test={src:SRC,apply:apply,stats:stats};
 })();
 </script>
@@ -68986,8 +69037,8 @@ function fixEnglish(root){
  stats.langFix+=n;return n;
 }
 var langTimer=0;
-function scheduleLang(){clearTimeout(langTimer);langTimer=setTimeout(function(){idle(function(){fixEnglish(document.body)})},350)}
-document.addEventListener('click',scheduleLang,false);
+function scheduleLang(){clearTimeout(langTimer);langTimer=setTimeout(function(){idle(function(){if(document.body)fixEnglish(document.body)})},1500)}
+setTimeout(scheduleLang,1200);
 /* 4 VTeam database connection check + safe retry (no popup, no data change) */
 function sb(){return window.supabaseClient||window.vbkSupabase||null}
 async function checkVTeam(tries){
@@ -69003,7 +69054,7 @@ async function checkVTeam(tries){
  }catch(e){stats.vteamOk=false;if(tries<2)setTimeout(function(){checkVTeam(tries+1)},3000*(tries+1));return false}
 }
 window.addEventListener('online',function(){checkVTeam(0);scheduleLang()});
-document.addEventListener('visibilitychange',function(){if(!document.hidden){checkVTeam(0);scheduleLang()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkVTeam(0)});
 /* 5 Storage check: estimate + persist + corrupt guard, delete nothing */
 async function checkStorage(){
  try{
@@ -71642,10 +71693,7 @@ window.addEventListener('vbk:cloud-status',function(ev){
  if(activeUntil&&st.state==='ok'&&!st.pending)finishSoon(700);
  enforce();
 });
-try{
- var moQueued=false;var mo=new MutationObserver(function(){if(moQueued)return;moQueued=true;setTimeout(function(){moQueued=false;enforce()},90)});
- mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style'],characterData:true});
-}catch(e){}
+/* v174: Removed global documentElement {style,characterData} MutationObserver that froze UI during animations/clocks */
 setInterval(function(){if(!document.hidden)enforce()},4000); enforce();
 window.__v136UploadBadgeTest={start:start,hide:hideBadge,enforce:enforce,state:function(){return{activeUntil:activeUntil,activeKind:activeKind,ioVisible:ioVisible(),loginVisible:loginVisible()}}};
 })();
