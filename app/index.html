@@ -19798,8 +19798,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             try {
                 window.supabaseClient = createClient(supabaseUrl.trim(), supabaseAnonKey.trim(), {
                     auth: {
-                        persistSession: true,
-                        storageKey: 'vbk-auth-session',
+                        persistSession: false, // safety: web page login every time (owner decision)
                         autoRefreshToken: true,
                         detectSessionInUrl: false
                     }
