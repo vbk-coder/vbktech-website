@@ -8068,6 +8068,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             <button type="button" id="advTile_notification" onclick="openAdvTool('notification')"
                                 class="tool-tile px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center gap-2 font-bold text-teal-900 text-[11px]">
                                 <span class="text-base">🔔</span><span>Notification</span>
+                                <span id="notifDotBadge"
+                                    class="hidden ml-auto w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-200"></span>
                             </button>
                             <button type="button" id="advTile_zreport" onclick="openAdvTool('zreport')"
                                 class="tool-tile px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center gap-2 font-bold text-amber-900 text-[11px]">
@@ -8793,7 +8795,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.8eed5b45.js"></script>
+    <script src="./assets/app-01.361a06f2.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -8833,6 +8835,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         <span class="flex items-center gap-2"><span>🔐</span><span>Secret Door</span></span>
                         <span
                             class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[9px] font-black">LOCKED</span>
+                    </button>
+                    <button type="button" id="lhTile_photo_vault" onclick="closeLeftHubDrawer(); vbkOpenControlCenter()"
+                        class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-500/15 to-emerald-500/15 border border-sky-300/35 flex items-center justify-between font-extrabold text-sky-100 text-[11px]">
+                        <span class="flex items-center gap-2"><span>📷</span><span>Photo Vault</span></span>
+                        <span
+                            class="px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-200 text-[9px] font-black">PRIVATE</span>
                     </button>
                     <button type="button" id="lhTile_ops_suite" onclick="closeLeftHubDrawer(); openVsmartOpsSuite('loyalty')"
                         class="tool-tile col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-400/25 via-emerald-500/20 to-cyan-500/20 border border-amber-300/55 flex items-center justify-between font-extrabold text-[#fff4cc] text-[11px]">
@@ -9348,7 +9356,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV31" src="./assets/app-02.743fb7fb.js"></script>
+    <script id="vbkSuperSuiteV31" src="./assets/app-02.d805c9f2.js"></script>
 
     <script id="vbkSuperSuiteV32" src="./assets/app-03.78b852e4.js"></script>
 
@@ -9517,7 +9525,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         <div class="text-center text-xs text-slate-400">Powered by VBK — Your Wish Your Platform</div>
     </div>
 
-    <script id="vbkSuperSuiteV34" src="./assets/app-05.2e3bd7b1.js"></script>
+    <script id="vbkSuperSuiteV34" src="./assets/app-05.843aa4fb.js"></script>
 
 
     <!-- SELF-BILLING MODAL (EDITABLE QR + OWNER PASSWORD LOCK) -->
@@ -9572,7 +9580,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV35" src="./assets/app-06.b31c0771.js"></script>
+    <script id="vbkSuperSuiteV35" src="./assets/app-06.b3cf397a.js"></script>
 
 
     <!-- SCHEDULED B2B WHOLESALE & DEALER ORDERS MODAL -->
@@ -9596,7 +9604,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV37" src="./assets/app-07.6f2e7c84.js"></script>
+    <script id="vbkSuperSuiteV37" src="./assets/app-07.0810cbbd.js"></script>
 
     <script id="vbkSuperSuiteV38">
         // =========================================================================
@@ -11903,7 +11911,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkMasterUpgradesV54" src="./assets/app-12.7225f2ae.js"></script>
+    <script id="vbkMasterUpgradesV54" src="./assets/app-12.de0e127c.js"></script>
 
 
     <!-- =========================================================================
@@ -16232,7 +16240,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
     </script>
 
     <!-- VBK V83: PHOTO OBJECT-COUNT + BILLING VOICE CONTINUITY / CONFIDENCE FIX -->
-    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.c05a5072.js"></script>
+    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.d7096510.js"></script>
 
 
     <!-- VBK V86/V100: Verified Offline Photo Store + Hybrid Multi-Object Photo Billing AI -->
@@ -16717,7 +16725,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                                 <div style="color:#64748b" class="text-[9px] font-semibold truncate">${admEscHtml(catLbl)}${p.barcode ? ' • ' + p.barcode : ''}</div>
                                 <div class="grid grid-cols-2 gap-1 mt-2">
                                     <button type="button" onclick="event.stopPropagation(); addToCart('${safeId}', 1); if(typeof playQuickAddBeep==='function') playQuickAddBeep();" class="py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[9.5px] font-black active:scale-95 transition">+ Bill</button>
-                                    <button type="button" onclick="event.stopPropagation(); if(typeof window.vbkQuickRestock==='function'){ window.vbkQuickRestock('${safeId}', 5); }" class="py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[9.5px] font-black active:scale-95 transition">+5 Stk</button>
+                                    <button type="button" onclick="event.stopPropagation(); if(typeof window.vbkQuickRestockProduct==='function'){ window.vbkQuickRestockProduct('${safeId}', 5); }" class="py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[9.5px] font-black active:scale-95 transition">+5 Stk</button>
                                 </div>
                             </div>
                         </div>
@@ -17871,6 +17879,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             const $ = id => document.getElementById(id);
             const safe = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             window.vbkOpenControlCenter = function () {
+                if (typeof window.vbkIsStaffSession === 'function' && window.vbkIsStaffSession()) { alert('Photo Vault is Owner-only.'); return; }
                 const m = $('vbkShakeControlCenter'); if (!m) return;
                 m.classList.add('vbk-open'); m.setAttribute('aria-hidden', 'false');
                 vbkRenderControlCenter(); vbkRenderPhotos();
@@ -17902,6 +17911,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
                     if (window.vbkSupabaseSync) {
                         const up = await window.vbkSupabaseSync.uploadFileToStorage(f, 'photo_vault');
                         if (up && up.publicUrl) { storedUrl = up.publicUrl; storagePath = up.storagePath || ''; }
+                        else if (up && up.error) alert((up.error.message || 'Private Photo Vault upload failed.') + ' Keeping a copy on this device only.');
                     }
                     const data = storedUrl || await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(f) });
                     arr.unshift({ name: f.name, data, storagePath, at: Date.now() });
@@ -17913,7 +17923,20 @@ function appendLoginHelpBubble(sender, htmlMsg) {
                 const box = $('vbkSavedPhotoGrid'); if (!box) return;
                 const key = 'vbk_cc_photos_' + ((window.currentUser && currentUser.uniqueId) || 'guest'); let arr = [];
                 try { arr = JSON.parse(localStorage.getItem(key) || '[]') } catch (e) { }
-                box.innerHTML = arr.length ? arr.map((p, i) => `<div class="relative"><img src="${p.data}" alt="${safe(p.name)}"><button class="absolute top-1 right-1 rounded-full bg-black/80 px-2 py-1 text-[9px]" onclick="vbkCcDeletePhoto(${i})">✕</button><div class="text-[9px] truncate mt-1">${safe(p.name)}</div></div>`).join('') : '<div class="col-span-3 text-[10px] text-slate-500 py-2">No saved photos yet.</div>';
+                box.innerHTML = arr.length ? arr.map((p, i) => `<div class="relative"><img src="${safe(p.data)}" data-vbk-storage-path="${safe(p.storagePath || '')}" alt="${safe(p.name)}"><button class="absolute top-1 right-1 rounded-full bg-black/80 px-2 py-1 text-[9px]" onclick="vbkCcDeletePhoto(${i})">✕</button><div class="text-[9px] truncate mt-1">${safe(p.name)}</div></div>`).join('') : '<div class="col-span-3 text-[10px] text-slate-500 py-2">No saved photos yet.</div>';
+                // Refresh expired/near-expiry private signed URLs on view and persist.
+                if (window.vbkSupabaseSync && window.vbkSupabaseSync.refreshSignedUrl) {
+                    let dirty = false;
+                    Promise.all(arr.map(async (p) => {
+                        if (!p.storagePath) return;
+                        const fresh = await window.vbkSupabaseSync.refreshSignedUrl(p.storagePath, p.data || '');
+                        if (fresh && fresh !== p.data) { p.data = fresh; dirty = true; }
+                    })).then(() => {
+                        if (!dirty) return;
+                        try { localStorage.setItem(key, JSON.stringify(arr.slice(0, 24))); } catch (e) { }
+                        box.querySelectorAll('img[data-vbk-storage-path]').forEach((img, i) => { if (arr[i] && arr[i].data) img.src = arr[i].data; });
+                    }).catch(() => { });
+                }
             }
             window.vbkCcDeletePhoto = function (i) { const key = 'vbk_cc_photos_' + ((window.currentUser && currentUser.uniqueId) || 'guest'); let a = []; try { a = JSON.parse(localStorage.getItem(key) || '[]') } catch (e) { } const removed = a.splice(i, 1)[0]; if (removed && removed.storagePath && window.vbkSupabaseSync) window.vbkSupabaseSync.deleteStorageFile(removed.storagePath); localStorage.setItem(key, JSON.stringify(a)); vbkRenderPhotos(); };
             function vbkRenderControlCenter() {
@@ -17970,15 +17993,25 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             if (typeof _saveQuick === 'function') window.saveQuickStoreBrandEditor = function () { const r = _saveQuick.apply(this, arguments); vbkSyncHeaderStoreName(); return r; };
             const _open = window.openMainApp;
             if (typeof _open === 'function') window.openMainApp = function () { const r = _open.apply(this, arguments); vbkSyncHeaderStoreName(); return r; };
-            // Remove Secret Door entry point and prevent the secret panel from being opened from the hub.
-            function removeSecretDoorEntry() {
-                document.querySelectorAll('#leftHubDrawer button').forEach(b => { if (/Secret Door/i.test(b.textContent || '')) b.remove(); });
-                const t = $('secretDoorFullScreenNotesModal'); if (t) t.remove();
+            // Secret Door + Photo Vault are Owner-only: hide/block only for staff sessions.
+            function vbkIsStaffSession() {
+                try {
+                    const sess = JSON.parse(localStorage.getItem('vbk_v2_team_session_v1') || 'null');
+                    return Boolean(sess && sess.vteam_id && !sess.owner_preview && !sess.is_cashier_mode);
+                } catch (e) { return false; }
             }
-            // Actual modal ID in this build is also guarded by text-based hub removal.
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', removeSecretDoorEntry, { once: true }); else removeSecretDoorEntry();
+            window.vbkIsStaffSession = vbkIsStaffSession;
+            function syncVaultTilesForRole() {
+                const staff = vbkIsStaffSession();
+                ['lhTile_secret', 'lhTile_photo_vault'].forEach(id => { const el = $(id); if (el) el.style.display = staff ? 'none' : ''; });
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncVaultTilesForRole, { once: true }); else syncVaultTilesForRole();
+            setInterval(syncVaultTilesForRole, 3000);
             const _left = window.openLeftHubTool;
-            if (typeof _left === 'function') window.openLeftHubTool = function (tool) { if (tool === 'secret') return; return _left.apply(this, arguments); };
+            if (typeof _left === 'function') window.openLeftHubTool = function (tool) {
+                if (tool === 'secret' && vbkIsStaffSession()) { alert('Secret Door is Owner-only.'); return; }
+                return _left.apply(this, arguments);
+            };
             // Language coverage: expand frequently used store/billing words, and fix the word-boundary regex.
             const taWords = {
                 'Billing': 'பில்லிங்', 'Bill Cart': 'பில் கார்ட்', 'Cart': 'கார்ட்', 'Voice AI': 'குரல் AI', 'Barcode': 'பார்கோடு', 'Photo': 'புகைப்படம்', 'Stocks': 'சரக்குகள்', 'Stock': 'சரக்கு', 'Store': 'கடை', 'Store Name': 'கடை பெயர்', 'Category': 'வகை', 'Search': 'தேடல்', 'Filter': 'வடிகட்டி', 'Payment': 'பணம் செலுத்துதல்', 'Cash': 'ரொக்கம்', 'Card': 'அட்டை', 'UPI': 'UPI', 'Quantity': 'அளவு', 'Price': 'விலை', 'Rate': 'விலை', 'Total': 'மொத்தம்', 'Add': 'சேர்', 'Remove': 'நீக்கு', 'Save': 'சேமி', 'Update': 'புதுப்பி', 'Settings': 'அமைப்புகள்', 'Reminder': 'நினைவூட்டல்', 'Alarm': 'அலாரம்', 'Special Access': 'சிறப்பு அணுகல்', 'Device': 'சாதனம்', 'Devices': 'சாதனங்கள்', 'Logout': 'வெளியேறு', 'Language Change': 'மொழி மாற்றம்', 'Simple': 'எளியது', 'Advance': 'மேம்பட்டது', 'No special access': 'சிறப்பு அணுகல் இல்லை', 'Recently Added': 'சமீபத்தில் சேர்த்தவை', 'Low to High': 'குறைவிலிருந்து அதிகம்', 'High to Low': 'அதிகத்திலிருந்து குறைவு', 'Ascending': 'ஏறுவரிசை', 'Descending': 'இறங்குவரிசை', 'Customer': 'வாடிக்கையாளர்', 'Product': 'பொருள்', 'Products': 'பொருட்கள்', 'Profit': 'லாபம்', 'Sales': 'விற்பனை', 'History': 'வரலாறு', 'Camera': 'கேமரா', 'Upload': 'பதிவேற்று', 'Photo Vault': 'புகைப்பட சேமிப்பு', 'Active': 'செயலில்', 'Expired': 'காலாவதியானது'
@@ -18153,7 +18186,10 @@ function appendLoginHelpBubble(sender, htmlMsg) {
 
     <!-- VBK V9 focused refinements -->
     <style>
-        #vbkShakeControlCenter {
+        /* Photo Vault lives in the Control Center: keep it reachable (hub tile),
+           hidden only while closed via the base #vbkShakeControlCenter rules. */
+        body.v2-role-mode #lhTile_secret,
+        body.v2-role-mode #lhTile_photo_vault {
             display: none !important
         }
 
@@ -18180,8 +18216,8 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             if ($('hdrBrandName')) $('hdrBrandName').textContent = (window.currentUser && currentUser.brandPrefs && currentUser.brandPrefs.headerTitle) ? currentUser.brandPrefs.headerTitle : 'VSmart';
             if (window.currentUser) { currentUser.brandName = 'VSmart Store'; currentUser.appBrandName = 'VSmart Store'; }
             if (typeof window.syncBrandHeader === 'function') { try { window.syncBrandHeader = function () { if (typeof window.vbkSyncHeaderStoreName === 'function') window.vbkSyncHeaderStoreName(); }; window.syncBrandHeader(); } catch (e) { } }
-            // Remove shake settings and its shortcut entirely. Device name belongs in About.
-            $('vbkShakeControlCenter')?.remove();
+            // Control Center (with Photo Vault) stays available from the hub tile;
+            // only the shake shortcut hint is retired. Device name belongs in About.
             // Add device name to About & Updates and persist locally per browser/device.
             const about = $('psec_about');
             if (about && !$('vbkAboutDeviceName')) {
@@ -29296,7 +29332,7 @@ window.vbkCreateLiveMic = function (o) {
   }
   @media print { .v2-no-print { display: none !important; } }
 </style>
-<script id="vsmartV2SuiteJs" src="./assets/app-20.9f8b0ea9.js"></script>
+<script id="vsmartV2SuiteJs" src="./assets/app-20.6ad9e686.js"></script>
 
 <style id="vbkDec29">
 #v2SoftUpdateBtn,#billingTopSalesTodayBar{display:none!important}
@@ -29420,7 +29456,7 @@ html body #authScreen .vbk-login-card{margin:0 auto auto!important}
 .v76-bill-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.18);font-size:12px}
 @media(prefers-reduced-motion:reduce){#vbkBoards .vb-tile,.v76-stock-tile,.v76-an-card{transition:none}.v76-added,.v76-cart-bump{animation:none}}
 </style>
-<script id="v76-js" src="./assets/app-21.8363903a.js"></script>
+<script id="v76-js" src="./assets/app-21.34b873c6.js"></script>
 
 <!-- V77 ONLY: palagai board left alignment + Quick Guide/Backup/Help remove -->
 <style id="v77-css">
@@ -29550,30 +29586,20 @@ async function client(){
   return null;
 }
 function warm(){client()}
-function localMember(vid,pwd){
-  var low=vid.toLowerCase(),enc='';try{enc=btoa(pwd)}catch(e){}
-  try{
-    var keys=Object.keys(localStorage);
-    for(var i=0;i<keys.length;i++){
-      var k=keys[i];
-      if(k.indexOf('vbk_v2_team_members_v1:')!==0&&k.indexOf('vbk_vteam_members_v1:')!==0)continue;
-      var arr=[];try{arr=JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){}
-      for(var j=0;j<arr.length;j++){
-        var m=arr[j];if(!m)continue;
-        if(str(m.vteam_id).trim().toLowerCase()===low&&((m.pass&&m.pass===enc)||(m.password&&m.password===pwd)))
-          return m;
-      }
-    }
-  }catch(e){}
-  return null;
+function stripPw(m){
+  if(!m||typeof m!=='object')return m;
+  var c=Object.assign({},m);delete c.pass;delete c.password;return c;
 }
-function saveCloudMember(mem,pwd){
+function saveCloudMember(mem){
   try{
     var owner=str(mem.owner_uid||mem.owner_id||'default');
     var key='vbk_v2_team_members_v1:'+owner,list=[];
     try{list=JSON.parse(localStorage.getItem(key)||'[]')||[]}catch(e){}
+    list=list.map(stripPw);
     var ex=list.find(function(x){return str(x.vteam_id).toLowerCase()===str(mem.vteam_id).toLowerCase()});
-    var rec=Object.assign({},ex||{},mem,{pass:btoa(pwd),owner_uid:owner});
+    /* Never store the password (reversible or otherwise) or session token in the member list. */
+    var rec=stripPw(Object.assign({},ex||{},mem,{owner_uid:owner}));
+    delete rec.token;delete rec.session_token;
     if(ex)Object.assign(ex,rec);else list.push(rec);
     localStorage.setItem(key,JSON.stringify(list));
   }catch(e){}
@@ -29633,26 +29659,6 @@ function openWorkspace(form){
     form.onsubmit({preventDefault:function(){},target:form});
   }
 }
-async function backgroundToken(vid,pwd,shift){
-  /* Local fast-open apram cloud token silent-a attach; screen refresh/jump illa */
-  try{
-    if(!navigator.onLine)return;
-    var sb=await client();if(!sb||!sb.rpc)return;
-    var r=await withTimeout(sb.rpc('vteam_login',{
-      p_vteam_id:vid,p_password:pwd,p_shift_code:shift||null,
-      p_device_label:/iPhone|iPad/i.test(navigator.userAgent)?'Mobile':(/Android/i.test(navigator.userAgent)?'Android':'PC')
-    }),8000);
-    if(r&&!r.error&&r.data&&r.data.ok&&r.data.session_token){
-      var s=null;try{s=JSON.parse(localStorage.getItem(SESS)||'null')}catch(e){}
-      if(s){
-        s.cloud=true;s.token=r.data.session_token;s.session_token=r.data.session_token;
-        localStorage.setItem(SESS,JSON.stringify(s));
-      }
-      if(r.data.member)saveCloudMember(Object.assign({},r.data.member,{cloud:true,session_token:r.data.session_token,token:r.data.session_token}),pwd);
-      scheduleMainDataPull();
-    }
-  }catch(e){}
-}
 /* Staff Login button: press aanavudane modal, click duplicate open illa */
 window.addEventListener('pointerdown',function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest('#btnAreYouVTeam'):null;
@@ -29666,7 +29672,8 @@ window.addEventListener('click',function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest('#btnAreYouVTeam'):null;
   if(b&&Date.now()-openedAt<700){ev.preventDefault();ev.stopPropagation()}
 },true);
-/* Submit: local member-na odane open; illana ore cloud RPC mattum, timeout-oda */
+/* Submit: cloud verification ONLY. Local member records never authenticate,
+   so deleted/revoked staff cannot open the workspace offline or from cache. */
 window.addEventListener('submit',async function(ev){
   var f=ev.target;
   if(!f||f.id!=='v2TeamLoginForm')return;
@@ -29676,44 +29683,51 @@ window.addEventListener('submit',async function(ev){
       shift=str(f.shift_id&&f.shift_id.value).trim();
   var btn=f.querySelector('button[type="submit"]'),err=f.querySelector('#v2VtLoginErr');
   if(err)err.classList.add('hidden');
-  var local=localMember(vid,pwd);
-  if(local){
-    ensureOwnerRecord(local);
-    openWorkspace(f);
-    backgroundToken(vid,pwd,shift);
-    return;
-  }
   busy=true;
   var oldTxt=btn?btn.textContent:'';
   if(btn){btn.disabled=true;btn.textContent='Logging in…'}
   var mem=null,netErr=false;
-  try{
-    var sb=navigator.onLine?await client():null;
-    if(sb&&sb.rpc){
-      var r=await withTimeout(sb.rpc('vteam_login',{
-        p_vteam_id:vid,p_password:pwd,p_shift_code:shift||null,
-        p_device_label:/iPhone|iPad/i.test(navigator.userAgent)?'Mobile':(/Android/i.test(navigator.userAgent)?'Android':'PC')
-      }),8000);
-      if(!r)netErr=true;
-      else if(!r.error&&r.data&&r.data.ok&&r.data.member)
-        mem=Object.assign({},r.data.member,{cloud:true,session_token:r.data.session_token,token:r.data.session_token});
-    }else netErr=true;
-  }catch(e){netErr=true}
+  var hand=window.__vbkVtCloudVerified;
+  if(hand&&hand.member&&hand.vid===vid.toLowerCase()&&(Date.now()-hand.at)<30000){
+    mem=stripPw(hand.member);window.__vbkVtCloudVerified=null;
+  }else{
+    try{
+      var sb=navigator.onLine?await client():null;
+      if(sb&&sb.rpc){
+        var label=/iPhone|iPad/i.test(navigator.userAgent)?'Mobile':(/Android/i.test(navigator.userAgent)?'Android':'PC');
+        var attempts=[
+          {p_vteam_id:vid,p_password:pwd,p_shift_code:shift||null,p_device_label:label},
+          {p_vteam_id:vid,p_password:pwd,p_shift_id:shift||null,p_device_label:label}
+        ];
+        for(var ai=0;ai<attempts.length&&!mem;ai++){
+          var r=await withTimeout(sb.rpc('vteam_login',attempts[ai]),8000);
+          if(!r){netErr=true;break}
+          if(!r.error&&r.data&&r.data.ok&&r.data.member)
+            mem=stripPw(Object.assign({},r.data.member,{cloud:true,session_token:r.data.session_token,token:r.data.session_token}));
+          else if(!r.error)break; /* server rejected credentials */
+          else if(ai===attempts.length-1)netErr=true;
+        }
+      }else netErr=true;
+    }catch(e){netErr=true}
+  }
   busy=false;
   if(btn){btn.disabled=false;btn.textContent=oldTxt}
   if(mem){
-    saveCloudMember(mem,pwd);
+    saveCloudMember(mem);
     ensureOwnerRecord(mem);
+    /* Hand the cloud-verified member to the workspace opener (app-20) so it
+       does not need a second login round-trip. */
+    window.__vbkVtCloudVerified={vid:vid.toLowerCase(),member:mem,at:Date.now()};
     openWorkspace(f);
     scheduleMainDataPull();
     return;
   }
   if(err){
-    err.textContent=netErr?'Network slow — try again':'Incorrect VTeam ID or Password';
+    err.textContent=netErr?'Internet connection required for VTeam login. Please check network and try again.':'Incorrect VTeam ID or Password';
     err.classList.remove('hidden');
   }
 },true);
-window.__v79Test={localMember:localMember,withTimeout:withTimeout};
+window.__v79Test={stripPw:stripPw,withTimeout:withTimeout};
 })();
 </script>
 
@@ -32395,10 +32409,70 @@ var payWatch=null;
 function digits(v){return String(v==null?'':v).replace(/\D/g,'')}
 function num(v,d){var n=Number(v);return Number.isFinite(n)?n:(d||0)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function readJson(k,fb){try{var v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch(_){return fb}}
-function writeJson(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
-function getCustomers(){var a=readJson(K_CUSTOMERS,[]);return Array.isArray(a)?a:[]}
-function saveCustomers(a){writeJson(K_CUSTOMERS,a)}
+/* ONE canonical per-account Customer Book key, shared with app-20:
+   K_CUSTOMERS + ':' + accountId. Legacy unscoped + alias-scoped lists are
+   merged in once, then removed so deletes cannot resurrect. */
+function accountIds(){
+ var ids=[];
+ try{var sess=JSON.parse(localStorage.getItem('vbk_v2_team_session_v1')||'null');if(sess&&sess.owner_uid)ids.push(String(sess.owner_uid))}catch(_){}
+ var u=getUser();
+ if(u){[u.uniqueId,u.supabaseUserId,u.id].forEach(function(x){if(x)ids.push(String(x))})}
+ return Array.from(new Set(ids.filter(Boolean)));
+}
+function accountId(){var ids=accountIds();return ids.length?ids[0]:'default'}
+function hasAccount(){return accountIds().length>0}
+function readRawList(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return Array.isArray(v)?v:[]}catch(_){return[]}}
+function mergeLists(lists){
+ if(typeof window.__v2MergeCustomerLists==='function')return window.__v2MergeCustomerLists(lists);
+ var out=[],seen={};
+ (lists||[]).forEach(function(list){(Array.isArray(list)?list:[]).forEach(function(c){
+  if(!c)return;var key=c.id?'id:'+c.id:(digits(c.phone)?'ph:'+digits(c.phone):'');if(!key||seen[key])return;
+  seen[key]=1;var copy=Object.assign({},c);if(!copy.id)copy.id='CUST-'+(digits(c.phone)||Date.now());
+  if(!Array.isArray(copy.history))copy.history=[];out.push(copy);
+ })});
+ return out;
+}
+function getCustomers(){
+ var canon=K_CUSTOMERS+':'+accountId();
+ var lists=[readRawList(canon)];
+ accountIds().forEach(function(id){if(K_CUSTOMERS+':'+id!==canon)lists.push(readRawList(K_CUSTOMERS+':'+id))});
+ lists.push(readRawList(K_CUSTOMERS));
+ var merged=mergeLists(lists);
+ if(hasAccount()){
+  try{
+   var legacy=localStorage.getItem(K_CUSTOMERS);
+   var alt=accountIds().some(function(id){return K_CUSTOMERS+':'+id!==canon&&localStorage.getItem(K_CUSTOMERS+':'+id)});
+   if(legacy||alt||localStorage.getItem(canon)!==JSON.stringify(merged)){
+    localStorage.setItem(canon,JSON.stringify(merged));
+    localStorage.removeItem(K_CUSTOMERS);
+    accountIds().forEach(function(id){if(K_CUSTOMERS+':'+id!==canon)localStorage.removeItem(K_CUSTOMERS+':'+id)});
+   }
+  }catch(_){}
+ }
+ return merged;
+}
+function saveCustomers(a){
+ var clean=mergeLists([Array.isArray(a)?a:[]]);
+ try{
+  localStorage.setItem(K_CUSTOMERS+':'+accountId(),JSON.stringify(clean));
+  localStorage.removeItem(K_CUSTOMERS);
+  accountIds().forEach(function(id){if(id!==accountId())localStorage.removeItem(K_CUSTOMERS+':'+id)});
+ }catch(_){}
+ return clean;
+}
+function readJson(k,fb){
+ /* Loyalty rules share the canonical scoped key with app-20. */
+ try{
+  var canon=JSON.parse(localStorage.getItem(k+':'+accountId())||'null');
+  if(canon&&typeof canon==='object')return canon;
+  var legacy=JSON.parse(localStorage.getItem(k)||'null');
+  if(legacy&&typeof legacy==='object'){
+   if(hasAccount()){localStorage.setItem(k+':'+accountId(),JSON.stringify(legacy));localStorage.removeItem(k)}
+   return legacy;
+  }
+ }catch(_){}
+ return fb;
+}
 function displayName(c){return (c&&String(c.name||'').trim())||'Customer'}
 function relatedNumbers(customers,typed){
  var q=digits(typed);if(!q)return[];
@@ -32507,9 +32581,13 @@ function enhanceCustomerBook(){
  var sec=document.getElementById('v2CustomerBookSec');
  if(!sec||sec.classList.contains('hidden'))return;
  var custs=getCustomers();
+ var staff=false;
+ try{var _sess=JSON.parse(localStorage.getItem('vbk_v2_team_session_v1')||'null');staff=Boolean(_sess&&_sess.vteam_id&&!_sess.owner_preview&&!_sess.is_cashier_mode)}catch(_){}
  var cards=sec.querySelectorAll('.v2-grid > .v2-card');
  cards.forEach(function(card,i){
-  var c=custs[i];if(!c)return;
+  var cid=card.getAttribute('data-cust-id');
+  var c=(cid?custs.find(function(x){return String(x.id)===String(cid)}):custs[i]);if(!c)return;
+  if(staff)return;
   var nameEl=card.querySelector('b');
   if(nameEl&&!nameEl.textContent.trim())nameEl.textContent='Customer';
   if(card.querySelector('.v96-del-btn'))return;
@@ -32517,7 +32595,7 @@ function enhanceCustomerBook(){
   btn.type='button';btn.className='v96-del-btn';btn.textContent='🗑 Delete Customer';
   btn.onclick=function(){
    if(!confirm('Delete '+displayName(c)+' ('+c.phone+') from Customer Book?'))return;
-   saveCustomers(getCustomers().filter(function(x){return String(x.id)!==String(c.id)&&digits(x.phone)!==digits(c.phone)}));
+   saveCustomers(getCustomers().filter(function(x){return String(x.id)!==String(c.id)}));
    if(pendingCustomer&&digits(pendingCustomer.phone)===digits(c.phone))discardPending();
    toast('Customer deleted.');
    if(typeof window.v2RenderCustomerBook==='function')window.v2RenderCustomerBook();
@@ -35149,7 +35227,7 @@ html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#
 </script>
 
 <script src="./assets/tamil.248730f6.js"></script>
-<script src="./assets/voice-modes.26e508b8.js"></script>
+<script src="./assets/voice-modes.c75532c5.js"></script>
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
 
