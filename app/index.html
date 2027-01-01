@@ -136,6 +136,9 @@ window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#03130d" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <!-- v149: removed startup auth-clearing script so login persists cleanly without reload loops -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -156,7 +159,7 @@ window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
 
     
     
-    <style type="text/css">@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:600;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:600;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:600;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:600;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:600;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:700;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:700;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:700;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:700;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Cormorant Garamond';font-style:normal;font-weight:700;src:url(/cf-fonts/v/cormorant-garamond/5.2.11/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.2.8/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.2.8/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.2.8/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:800;src:url(/cf-fonts/v/inter/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:800;src:url(/cf-fonts/v/inter/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:800;src:url(/cf-fonts/v/inter/5.2.8/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:800;src:url(/cf-fonts/v/inter/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:800;src:url(/cf-fonts/v/inter/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:800;src:url(/cf-fonts/v/inter/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:800;src:url(/cf-fonts/v/inter/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:900;src:url(/cf-fonts/v/inter/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:900;src:url(/cf-fonts/v/inter/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:900;src:url(/cf-fonts/v/inter/5.2.8/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:900;src:url(/cf-fonts/v/inter/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:900;src:url(/cf-fonts/v/inter/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:900;src:url(/cf-fonts/v/inter/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Inter';font-style:normal;font-weight:900;src:url(/cf-fonts/v/inter/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:500;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:500;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:500;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:500;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:500;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:500;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:700;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:700;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:700;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:700;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:700;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:700;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:800;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:800;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:800;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:800;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:800;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:800;src:url(/cf-fonts/v/jetbrains-mono/5.2.8/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:500;src:url(/cf-fonts/v/outfit/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:500;src:url(/cf-fonts/v/outfit/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:600;src:url(/cf-fonts/v/outfit/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:600;src:url(/cf-fonts/v/outfit/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:700;src:url(/cf-fonts/v/outfit/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:700;src:url(/cf-fonts/v/outfit/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:800;src:url(/cf-fonts/v/outfit/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:800;src:url(/cf-fonts/v/outfit/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:900;src:url(/cf-fonts/v/outfit/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Outfit';font-style:normal;font-weight:900;src:url(/cf-fonts/v/outfit/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;src:url(/cf-fonts/v/plus-jakarta-sans/5.2.8/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Syne';font-style:normal;font-weight:700;src:url(/cf-fonts/v/syne/5.2.7/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Syne';font-style:normal;font-weight:700;src:url(/cf-fonts/v/syne/5.2.7/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Syne';font-style:normal;font-weight:700;src:url(/cf-fonts/v/syne/5.2.7/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'Syne';font-style:normal;font-weight:800;src:url(/cf-fonts/v/syne/5.2.7/greek/wght/normal.woff2);unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;font-display:swap;}@font-face {font-family:'Syne';font-style:normal;font-weight:800;src:url(/cf-fonts/v/syne/5.2.7/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Syne';font-style:normal;font-weight:800;src:url(/cf-fonts/v/syne/5.2.7/latin-ext/wght/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <style>
         * {
             -webkit-tap-highlight-color: transparent;
@@ -4028,7 +4031,6 @@ window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
 @media(max-height:820px){#authScreen{gap:8px!important;padding:10px!important}.vbk-login-logo-wrap{width:78px!important;height:78px!important}#authBrandHeader{font-size:1.55rem!important}#authScreen .vbk-login-card{max-height:calc(100dvh - 132px);padding:16px!important}.vbk-login-title{font-size:1.35rem!important}}
 @media(max-width:640px){#authScreen .vbk-login-card{max-height:calc(100dvh - 150px)}}
 </style>
-<link id="v11Manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22VSmart%20Store%22%2C%22short_name%22%3A%22VSmart%20Store%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%230b1220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520120%2520120%2522%253E%253Crect%2520x%253D%25224%2522%2520y%253D%25224%2522%2520width%253D%2522112%2522%2520height%253D%2522112%2522%2520rx%253D%252228%2522%2520fill%253D%2522%2523ffffff%2522%2520stroke%253D%2522%25230b1220%2522%2520stroke-width%253D%25225%2522%252F%253E%253Cpath%2520d%253D%2522M26%252046%2520L60%252022%2520L94%252046%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523d97706%2522%2520stroke-width%253D%25229.5%2522%2520stroke-linecap%253D%2522round%2522%2520stroke-linejoin%253D%2522round%2522%252F%253E%253Cpath%2520d%253D%2522M36%252056%2520L60%252096%2520L84%252056%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%25230b1220%2522%2520stroke-width%253D%252212.5%2522%2520stroke-linecap%253D%2522round%2522%2520stroke-linejoin%253D%2522round%2522%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
 <style id="vbkSignupVisibilityV133">
 #authTab_login,#authTab_signup{font-size:15px!important;font-weight:900!important;color:#ffffff!important;background:#1e293b!important;border:1.5px solid rgba(245,208,118,.55)!important;padding:13px 0!important;opacity:1!important}
 #authTab_login.bg-emerald-500,#authTab_signup.bg-emerald-500{background:linear-gradient(180deg,#ffe9a8,#f5d076 55%,#d4af37)!important;color:#231a04!important}
@@ -4208,7 +4210,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         </div>
                         <div class="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07]">
                             <div class="text-lg sm:text-xl font-black text-white">4.9 ★</div>
-                            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">42+ Shop Reviews</div>
+                            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Shop Reviews</div>
                         </div>
                         <div class="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07]">
                             <div class="text-lg sm:text-xl font-black text-cyan-300">₹0</div>
@@ -4731,7 +4733,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div class="space-y-1.5">
                         <div class="text-[10.5px] font-black uppercase tracking-[0.22em] text-[#f5d076]">Ratings &amp; Customers · Verified Feedback</div>
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">Trusted by 42+ Active Retail Shops &amp; Wholesale Traders</h2>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">Built for Retail Shops &amp; Wholesale Traders</h2>
                     </div>
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <span class="px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-black">★ 4.9 / 5.0 Average (42 Verified Reviews)</span>
@@ -5163,7 +5165,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     <div>
                         <label class="block text-[11px] text-slate-300 mb-1">New Password * <span
                                 class="text-[10px] text-amber-300">(Min 5 • No symbols)</span></label>
-                        <input id="fpNewPassword" type="password" minlength="5"
+                        <input id="fpNewPassword" type="password" minlength="8"
                             oninput="sanitizePasswordField(this, 'fpPassHint')"
                             placeholder="New password (min 5)"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
@@ -11078,7 +11080,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const storagePath = `${authUser.id}/${safeFolder}/${Date.now()}_${rawName}`;
 
                     // Private categories go to the private bucket with signed URLs.
-                    const PRIVATE_CATS = ['secret_vault', 'photo_vault', 'bank_qr', 'stock_bills'];
+                    const PRIVATE_CATS = ['secret_vault', 'photo_vault', 'bank_qr', 'stock_bills', 'chat'];
                     let bucketId = PRIVATE_CATS.includes(safeFolder) ? 'vbk-private' : 'vbk-media';
                     let upErr = null;
                     ({ error: upErr } = await client.storage
@@ -12687,24 +12689,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         p_ledger_balance: Number(payload.ledgerBalance || 0)
                     });
                     if (!error) return { ok: true, data };
-                    // Graceful fallback if only legacy admin_update_customer exists
-                    const legacy = await client.rpc('admin_update_customer', {
-                        p_token: token,
-                        p_target_id: payload.targetUniqueId,
-                        p_new_unique_id: payload.newUniqueId || payload.targetUniqueId,
-                        p_name: payload.name || '',
-                        p_shop_name: payload.shopName || '',
-                        p_place: payload.place || '',
-                        p_state: payload.state || 'Tamil Nadu',
-                        p_ledger_balance: Number(payload.ledgerBalance || 0),
-                        p_notes: payload.notes || '',
-                        p_deactivated: Boolean(payload.deactivated)
-                    });
-                    if (legacy.error) {
-                        console.warn('[VBK Supabase] admin_update_customer warning:', legacy.error.message);
-                        return { ok: false, error: legacy.error };
-                    }
-                    return { ok: true, data: legacy.data };
+                    console.warn('[VBK Supabase] admin_update_customer_profile warning:', error.message);
+                    return { ok: false, error };
                 } catch (err) {
                     return { ok: false, error: err };
                 }
@@ -13446,7 +13432,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const val = (pwd || '').trim();
             if (!val) return { ok: false, msg: 'Enter a password (minimum 5 characters, no symbols).' };
             if (/[^A-Za-z0-9]/.test(val)) return { ok: false, msg: 'Symbols and spaces are not allowed in password. Use letters and numbers only.' };
-            if (val.length < 5) return { ok: false, msg: 'Password must be at least 5 characters/digits long.' };
+            if (val.length < 8) return { ok: false, msg: 'Password must be at least 8 characters/digits long.' };
             return { ok: true, val };
         }
 
@@ -13464,7 +13450,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             } else if (cleaned.length === 0) {
                 hint.textContent = 'Minimum 5 characters • Letters & numbers only (symbols not allowed)';
                 hint.className = 'text-[10px] text-slate-400 mt-1';
-            } else if (cleaned.length < 5) {
+            } else if (cleaned.length < 8) {
                 hint.textContent = `Enter ${5 - cleaned.length} more character(s) (minimum 5)`;
                 hint.className = 'text-[10px] text-amber-300 font-bold mt-1';
             } else {
@@ -17856,8 +17842,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             }
             const safeTag = (rule.tag || 'ITEM').slice(0, 7);
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${rule.bg1}"/><stop offset="100%" stop-color="${rule.bg2}"/></linearGradient></defs>
-        <rect width="120" height="120" rx="24" fill="url(#g)"/>
+        <defs><linearGradient id="vbkProdGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${rule.bg1}"/><stop offset="100%" stop-color="${rule.bg2}"/></linearGradient></defs>
+        <rect width="120" height="120" rx="24" fill="url(#vbkProdGrad)"/>
         <text x="60" y="68" font-size="52" text-anchor="middle" dominant-baseline="middle">${rule.icon}</text>
         <rect x="26" y="92" width="68" height="20" rx="10" fill="rgba(15,23,42,0.78)"/>
         <text x="60" y="105" font-family="sans-serif" font-size="10" font-weight="800" fill="#ffffff" text-anchor="middle">${safeTag}</text>
@@ -25464,8 +25450,8 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
                 panel.innerHTML = `
           <div class="font-extrabold text-amber-200">📒 Kadan Kanakku (Total: ₹${total})</div>
           <div class="grid grid-cols-2 gap-1.5 text-xs">
-            <input id="advKadanName" type="text" placeholder="Customer Name *" class="px-2.5 py-1.5 rounded-lg border" />
-            <input id="advKadanAmt" type="number" placeholder="Amount ₹ *" class="px-2.5 py-1.5 rounded-lg border" />
+            <input id="advKadanName2" type="text" placeholder="Customer Name *" class="px-2.5 py-1.5 rounded-lg border" />
+            <input id="advKadanAmt2" type="number" placeholder="Amount ₹ *" class="px-2.5 py-1.5 rounded-lg border" />
             <input id="advKadanPhone" type="tel" placeholder="WhatsApp Phone (Opt)" class="px-2.5 py-1.5 rounded-lg border" />
             <input id="advKadanDue" type="date" class="px-2.5 py-1.5 rounded-lg border" />
           </div>
@@ -25592,8 +25578,8 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
         };
 
         function addAdvKadanV34() {
-            const n = (document.getElementById('advKadanName')?.value || '').trim();
-            const a = Number(document.getElementById('advKadanAmt')?.value || 0);
+            const n = (document.getElementById('advKadanName2')?.value || '').trim();
+            const a = Number(document.getElementById('advKadanAmt2')?.value || 0);
             const ph = (document.getElementById('advKadanPhone')?.value || '').trim();
             const due = document.getElementById('advKadanDue')?.value || '';
             if (!n || !a) return alert('Enter Customer Name and Amount');
@@ -26521,7 +26507,7 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
           <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center space-y-3">
             <div id="btScaleReadout" class="text-4xl font-black font-mono text-emerald-300">0.000 kg</div>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="if(navigator.bluetooth){navigator.bluetooth.requestDevice({acceptAllDevices:true}).then(()=>alert('Scale Paired!')).catch(()=>{});}else{alert('Use Chrome on Android/Desktop for Web Bluetooth.');}" class="py-2.5 rounded-xl bg-indigo-500 text-white font-black">📡 Pair BT Scale</button>
+              <button type="button" onclick="if(!navigator.bluetooth){alert('Bluetooth scale/printer iPhone-la work aagaadhu. Android Chrome or Windows Chrome use pannunga.');}else if(typeof connectLooseWeighingScale==='function'){connectLooseWeighingScale();}else{alert('Scale connect function not ready. Loose-item weighing section-la irundhu connect pannunga.');}" class="py-2.5 rounded-xl bg-indigo-500 text-white font-black">📡 Connect BT Scale (Live)</button>
               <button type="button" onclick="const w=(0.25+Math.random()*2).toFixed(3);btScaleReadout.textContent=w+' kg';document.getElementById('looseGrams').value=Math.round(Number(w)*1000);" class="py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">⚖️ Simulate Weight</button>
             </div>
           </div>`;
@@ -26961,8 +26947,8 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
 
         // Talented VBK Business & B2B Advisor
         async function askTalentedVbkAdvisor() {
-            const inp = document.getElementById('vbkAdvInp');
-            const out = document.getElementById('vbkAdvOut');
+            const inp = [document.getElementById('vbkAdvInp'), document.getElementById('vbkAdvInp2')].find(el => el && el.offsetParent !== null) || document.getElementById('vbkAdvInp') || document.getElementById('vbkAdvInp2');
+            const out = (inp && inp.id === 'vbkAdvInp2') ? document.getElementById('vbkAdvOut2') : document.getElementById('vbkAdvOut');
             const q = (inp?.value || '').trim();
             if (!q || !out) return;
             out.innerHTML = `<div class="text-emerald-300 animate-pulse">🧠 Analyzing your store stocks, sales &amp; B2B market...</div>`;
@@ -27704,22 +27690,22 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
 
           <div class="p-3 rounded-2xl bg-white/[0.04] border border-amber-300/30 space-y-2">
             <div class="text-[11px] font-extrabold text-amber-200">2. Shareable Mini Online Shop Link</div>
-            <input id="miniShopLinkInp" readonly value="${shopUrl}" class="w-full px-3 py-2 rounded-xl border text-[10px] font-mono" />
+            <input id="miniShopLinkInp2" readonly value="${shopUrl}" class="w-full px-3 py-2 rounded-xl border text-[10px] font-mono" />
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="window.vbkCopyTextSafe?window.vbkCopyTextSafe(miniShopLinkInp.value).then(()=>alert('✅ Mini Online Shop Link copied! Share with customers.')):(navigator.clipboard?.writeText(miniShopLinkInp.value));" class="py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">📋 Copy Link</button>
-              <button type="button" onclick="const menu=(currentUser.products||[]).filter(p=>(currentUser.onlineShopItemIds||[]).includes(p.id)).map(p=>'• '+p.name+' — ₹'+p.sell).join('\\n');window.open('https://wa.me/?text='+encodeURIComponent('🛒 *'+currentUser.shopName+' — Online Order*\\n'+menu+'\\n\\nOrder Link: '+miniShopLinkInp.value),'_blank')" class="py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">📲 Share WhatsApp</button>
+              <button type="button" onclick="window.vbkCopyTextSafe?window.vbkCopyTextSafe(miniShopLinkInp2.value).then(()=>alert('✅ Mini Online Shop Link copied! Share with customers.')):(navigator.clipboard?.writeText(miniShopLinkInp2.value));" class="py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">📋 Copy Link</button>
+              <button type="button" onclick="const menu=(currentUser.products||[]).filter(p=>(currentUser.onlineShopItemIds||[]).includes(p.id)).map(p=>'• '+p.name+' — ₹'+p.sell).join('\\n');window.open('https://wa.me/?text='+encodeURIComponent('🛒 *'+currentUser.shopName+' — Online Order*\\n'+menu+'\\n\\nOrder Link: '+miniShopLinkInp2.value),'_blank')" class="py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">📲 Share WhatsApp</button>
             </div>
           </div>
 
           <div class="p-3 rounded-2xl bg-white/[0.04] border border-cyan-400/25 space-y-2">
             <div class="text-[11px] font-extrabold text-cyan-300">3. Customer Online Order Form (Link Order Entry)</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <input id="olCustName" placeholder="Customer Name *" class="px-2.5 py-2 rounded-xl border text-xs" />
-              <input id="olCustPhone" type="tel" placeholder="Customer Phone *" class="px-2.5 py-2 rounded-xl border text-xs" />
-              <input id="olCustAddr" placeholder="Door No / Street / Area *" class="col-span-2 px-2.5 py-2 rounded-xl border text-xs" />
-              <input id="olCustItems" placeholder="Ordered Items & Qty (e.g. Tomato 1kg, Oil 1L)" class="col-span-2 px-2.5 py-2 rounded-xl border text-xs" />
+              <input id="olCustName2" placeholder="Customer Name *" class="px-2.5 py-2 rounded-xl border text-xs" />
+              <input id="olCustPhone2" type="tel" placeholder="Customer Phone *" class="px-2.5 py-2 rounded-xl border text-xs" />
+              <input id="olCustAddr2" placeholder="Door No / Street / Area *" class="col-span-2 px-2.5 py-2 rounded-xl border text-xs" />
+              <input id="olCustItems2" placeholder="Ordered Items & Qty (e.g. Tomato 1kg, Oil 1L)" class="col-span-2 px-2.5 py-2 rounded-xl border text-xs" />
             </div>
-            <button type="button" onclick="if(!olCustName.value||!olCustPhone.value)return alert('Enter Customer Name & Phone');currentUser.onlineShopOrders.unshift({id:Date.now(),name:olCustName.value,phone:olCustPhone.value,addr:olCustAddr.value,items:olCustItems.value,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),status:'New Order'});saveUser();openProSuiteTool('wa_catalog');" class="w-full py-2.5 rounded-xl bg-indigo-500 text-white font-black text-xs">✓ Place / Save Customer Online Order</button>
+            <button type="button" onclick="if(!olCustName2.value||!olCustPhone2.value)return alert('Enter Customer Name & Phone');currentUser.onlineShopOrders.unshift({id:Date.now(),name:olCustName2.value,phone:olCustPhone2.value,addr:olCustAddr2.value,items:olCustItems2.value,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),status:'New Order'});saveUser();openProSuiteTool('wa_catalog');" class="w-full py-2.5 rounded-xl bg-indigo-500 text-white font-black text-xs">✓ Place / Save Customer Online Order</button>
           </div>
 
           <div class="space-y-2">
@@ -27760,10 +27746,10 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             <button type="button" onclick="vbkAdvInp.value='How to clear my slow-moving stock fast?';askTalentedVbkAdvisor();" class="px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">🐢 Clear Slow Stock</button>
           </div>
           <div class="flex gap-1.5">
-            <input id="vbkAdvInp" onkeydown="if(event.key==='Enter') askTalentedVbkAdvisor()" placeholder="Ask any business, stock or B2B question..." class="flex-1 px-3 py-2 rounded-xl border text-xs" />
+            <input id="vbkAdvInp2" onkeydown="if(event.key==='Enter') askTalentedVbkAdvisor()" placeholder="Ask any business, stock or B2B question..." class="flex-1 px-3 py-2 rounded-xl border text-xs" />
             <button type="button" onclick="askTalentedVbkAdvisor()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">Ask</button>
           </div>
-          <div id="vbkAdvOut" class="p-3 rounded-xl bg-black/40 border border-white/10 text-xs max-h-48 overflow-y-auto text-slate-300">Tap any quick chip above or type your question!</div>`;
+          <div id="vbkAdvOut2" class="p-3 rounded-xl bg-black/40 border border-white/10 text-xs max-h-48 overflow-y-auto text-slate-300">Tap any quick chip above or type your question!</div>`;
                 return;
             }
             _origOpenLeftV39(tool);
@@ -44130,7 +44116,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
         }
 
         #authScreen:not(.hidden) {
-            max-width: 100vw;
+            max-width: 100%;
             overflow-x: hidden;
         }
 
@@ -44148,7 +44134,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             display: flex;
             flex-direction: column;
             height: 100dvh;
-            max-width: 100vw;
+            max-width: 100%;
             overflow: hidden;
         }
 
@@ -45146,6 +45132,7 @@ let out = esc(msg);
 /* Restore only the fixed markup our own canned replies use; everything else stays escaped. */
 out = out.replace(/&lt;(\/?)(b|i|strong)&gt;/g, '<$1$2>')
 .replace(/&lt;br\s*\/?&gt;/g, '<br/>')
+.replace(/&lt;b class=&quot;text-\[#f5d076\]&quot;&gt;/g, '<b class="text-[#f5d076]">')
 .replace(/&lt;span class=&quot;text-\[#f5d076\] font-bold&quot;&gt;/g, '<span class="text-[#f5d076] font-bold">')
 .replace(/&lt;span class=&quot;text-\[#f5d076\]&quot;&gt;/g, '<span class="text-[#f5d076]">')
 .replace(/&lt;\/span&gt;/g, '</span>');
@@ -45189,7 +45176,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             if (/forgot|password|maranthu|reset|pass/.test(q) && !/change/.test(q)) {
                 return {
                     summary: 'Forgot Password recovery steps shared',
-                    reply: '🔑 <b>Forgot Password Solution:</b><br/>1. Login card-la <b>"Forgot Password?"</b> button-a press pannunga.<br/>2. Ungal registered <b>10-digit Phone Number</b> or <b>Gmail</b> enter panni OTP verify pannunga.<br/>3. Pudhu password (min 5 letters/numbers, no symbols) set panni login pannalam.<br/>4. Phone/Gmail marandhurundha, unga details-a inga type panni <b>"Send Report Directly to VBK Support Admin"</b> press pannunga or mail <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>.'
+                    reply: '🔑 <b>Forgot Password Solution:</b><br/>1. Login card-la <b>"Forgot Password?"</b> button-a press pannunga.<br/>2. Ungal registered <b>10-digit Phone Number</b> or <b>Gmail</b> enter panni OTP verify pannunga.<br/>3. Pudhu password (min 8 letters/numbers) set panni login pannalam.<br/>4. Phone/Gmail marandhurundha, unga details-a inga type panni <b>"Send Report Directly to VBK Support Admin"</b> press pannunga or mail <b class="text-[#f5d076]">vbktechautomations@gmail.com</b>.'
                 };
             }
             if (/change id|change pass|id change|unique id|edit id/.test(q)) {
@@ -45219,7 +45206,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             if (/new|create|sign up|account|register/.test(q)) {
                 return {
                     summary: 'New account setup instructions shared',
-                    reply: '🏪 <b>New Store Account Setup:</b><br/>1. Top-la <b>Sign Up</b> tab select pannunga.<br/>2. Name, Shop Name, State, District, City &amp; 10-digit Phone enter panni OTP verify pannunga.<br/>3. Ungalukku auto-generated <b>Unique ID</b> kidaikum — 5+ character password set panni account create pannunga!'
+                    reply: '🏪 <b>New Store Account Setup:</b><br/>1. Top-la <b>Sign Up</b> tab select pannunga.<br/>2. Name, Shop Name, State, District, City &amp; 10-digit Phone enter panni OTP verify pannunga.<br/>3. Ungalukku auto-generated <b>Unique ID</b> kidaikum — 8+ character password set panni account create pannunga!'
                 };
             }
             return {
@@ -47720,7 +47707,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             const baseAppend = window.appendCheckAiMsg;
             window.triggerCheckAiQuestion = async function (qid) {
                 if (typeof unlockCheckAiAudio === 'function') unlockCheckAiAudio();
-                // Pre-unlock the persistent <audio id="vbkCheckAiAudioEl"> synchronously inside the user tap gesture!
+                // Pre-unlock the persistent audio element (vbkCheckAiAudioEl) synchronously inside the user tap gesture!
                 if (typeof primeCheckAiAudioEl === 'function') primeCheckAiAudioEl();
                 if (qid === 'tamil_joke' || qid === 'another_joke') {
                     window.triggerRandomTamilJoke();
@@ -48035,7 +48022,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
     <style id="vbk-v16-responsive-master">
         html,
         body {
-            max-width: 100vw;
+            max-width: 100%;
             overflow-x: clip !important;
         }
 
@@ -48043,12 +48030,12 @@ function appendLoginHelpBubble(sender, htmlMsg) {
         #mainApp,
         #officialPortalView,
         #customerAdminPortalView {
-            max-width: 100vw;
+            max-width: 100%;
             overflow-x: clip;
         }
 
         .vbk-aurora-ribbon {
-            max-width: 100vw !important;
+            max-width: 100% !important;
             overflow: hidden !important;
             pointer-events: none;
         }
@@ -48122,7 +48109,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             #profileDrawerPanel,
             #leftHubPanel {
                 width: min(100vw, 380px) !important;
-                max-width: 100vw !important;
+                max-width: 100% !important;
                 padding-bottom: env(safe-area-inset-bottom);
             }
 
@@ -52795,7 +52782,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
                     </div>
                     <div id="uhPersStatus" class="text-[10.5px] font-bold text-emerald-300"></div>`;
                 } else if (kind === 'logout') {
-                    box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-black text-rose-200">🚪 Confirm logout from VSmart Store?</span><div class="flex gap-2"><button type="button" onclick="document.getElementById('vbkRopeUtilityBox').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">Cancel</button><button type="button" onclick="closeVbkRopeHub(); if(typeof logoutUser==='function') logoutUser(); else location.reload();" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">Yes, Logout</button></div></div>`;
+                    box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-black text-rose-200">🚪 Confirm logout from VSmart Store?</span><div class="flex gap-2"><button type="button" onclick="document.getElementById('vbkRopeUtilityBox').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">Cancel</button><button type="button" onclick="closeVbkRopeHub(); if(typeof logoutToAuth==='function') logoutToAuth(); else { try{localStorage.removeItem('vbk_logged_in_user');}catch(_){} location.reload(); }" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">Yes, Logout</button></div></div>`;
                 }
             }
             window.applyVbkRopeLanguage = function (lang) {
@@ -54814,11 +54801,11 @@ html body #vbkMainBillCartCard #vbkStocksBillingLaunch{display:none!important}
 
 /* Full-screen shell: every device uses the whole viewport, no centred narrow column */
 html body #splashScreen{padding:0!important;justify-content:stretch!important;align-items:stretch!important}
-html body #splashScreen #vbkLoadWrap{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:max(12px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))!important;gap:clamp(2px,1vh,10px)!important;justify-content:space-between!important;overflow:hidden!important}
+html body #splashScreen #vbkLoadWrap{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:max(12px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))!important;gap:clamp(2px,1vh,10px)!important;justify-content:space-between!important;overflow:hidden!important}
 html body #splashScreen #vbkLoadLogoBox{flex:0 0 auto!important;width:clamp(132px,30vmin,212px)!important;margin:0!important}
 html body #splashScreen #vbkLoadName{flex:0 0 auto!important;font-size:clamp(44px,10vw,92px)!important;line-height:1!important}
 html body #splashScreen #vbkLoadQuote{flex:0 0 auto!important}
-html body #splashScreen #vbkLoadScene{order:4!important;flex:0 1 auto!important;width:100vw!important;max-width:100vw!important;min-height:210px!important;height:clamp(220px,36dvh,380px)!important;margin:0!important;overflow:hidden!important}
+html body #splashScreen #vbkLoadScene{order:4!important;flex:0 1 auto!important;width:100%!important;max-width:100%!important;min-height:210px!important;height:clamp(220px,36dvh,380px)!important;margin:0!important;overflow:hidden!important}
 html body #splashScreen #vbkLoadBarWrap{order:5!important;flex:0 0 auto!important;width:min(72vw,540px)!important;margin-top:4px!important}
 html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
 
@@ -55383,7 +55370,7 @@ html body #splashScreen #vbkLoadLogo{filter:drop-shadow(0 26px 30px rgba(0,0,0,.
 @keyframes vbkCargoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 html body #splashScreen #vbkLoadLogoBox{width:clamp(104px,22vmin,168px)!important}
 html body #splashScreen #vbkLoadName{font-size:clamp(38px,7.6vw,72px)!important}
-html body #splashScreen #vbkLoadScene{flex:1 1 auto!important;width:100vw!important;max-width:100vw!important;min-height:250px!important;height:auto!important;overflow:hidden!important}
+html body #splashScreen #vbkLoadScene{flex:1 1 auto!important;width:100%!important;max-width:100%!important;min-height:250px!important;height:auto!important;overflow:hidden!important}
 html body #splashScreen #vbkTrainWrap{left:.5%!important;bottom:30px!important;width:min(99vw,138dvh,1580px)!important}
 html body #splashScreen .vbkCargo{transform-box:fill-box;transform-origin:50% 100%;animation:vbkCargoBob .42s ease-in-out infinite alternate!important;animation-play-state:running!important}
 html body #splashScreen #vbkTrainScene::before{width:min(60vw,520px);margin-left:calc(min(60vw,520px)/-2);font-size:clamp(18px,3.4vw,32px);padding:8px 12px 7px}
@@ -55440,14 +55427,14 @@ html body #splashScreen #vbkLoadWrap{height:100%!important;max-height:100dvh!imp
 html body #splashScreen #vbkLoadLogoBox{order:1!important;width:clamp(78px,15vmin,118px)!important;flex:0 0 auto!important}
 html body #splashScreen #vbkLoadName{order:2!important;font-size:clamp(34px,6.4vw,60px)!important;flex:0 0 auto!important;line-height:1!important}
 html body #splashScreen #vbkLoadQuote{order:3!important;flex:0 0 auto!important}
-html body #splashScreen #vbkLoadScene{order:4!important;flex:1 1 auto!important;width:100vw!important;max-width:100vw!important;min-height:240px!important;height:auto!important;overflow:hidden!important;display:block!important;visibility:visible!important;opacity:1!important}
+html body #splashScreen #vbkLoadScene{order:4!important;flex:1 1 auto!important;width:100%!important;max-width:100%!important;min-height:240px!important;height:auto!important;overflow:hidden!important;display:block!important;visibility:visible!important;opacity:1!important}
 html body #splashScreen #vbkTrainScene{display:block!important;visibility:visible!important;opacity:1!important}
 html body #splashScreen #vbkTrainWrap{left:.5%!important;right:auto!important;bottom:34px!important;width:min(99vw,150dvh,1600px)!important;margin-left:0!important;opacity:1!important;visibility:visible!important;animation:vbkTrainFirstFrame 1.55s cubic-bezier(.3,.7,.35,1) 0s both!important;animation-play-state:running!important;will-change:transform}
 html body #splashScreen #vbkTrainWrap svg{display:block!important;width:100%!important;height:auto!important;opacity:1!important;visibility:visible!important}
 html body #splashScreen #vbkTrainScene::before{opacity:1!important}
 html body #splashScreen #vbkLoadBarWrap{order:5!important;flex:0 0 auto!important}
 html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
-@media(max-width:700px){html body #splashScreen #vbkTrainWrap{left:0!important;width:100vw!important;bottom:30px!important}html body #splashScreen #vbkLoadScene{min-height:220px!important}html body #splashScreen #vbkLoadLogoBox{width:clamp(72px,22vw,104px)!important}}
+@media(max-width:700px){html body #splashScreen #vbkTrainWrap{left:0!important;width:100%!important;bottom:30px!important}html body #splashScreen #vbkLoadScene{min-height:220px!important}html body #splashScreen #vbkLoadLogoBox{width:clamp(72px,22vw,104px)!important}}
 @media(max-height:620px){html body #splashScreen #vbkLoadLogoBox{width:64px!important}html body #splashScreen #vbkLoadName{font-size:30px!important}html body #splashScreen #vbkLoadScene{min-height:170px!important}}
 @media(prefers-reduced-motion:reduce){html body #splashScreen #vbkTrainWrap{animation:vbkTrainFirstFrame 1.55s cubic-bezier(.3,.7,.35,1) 0s both!important;animation-play-state:running!important}}
 </style>
@@ -55665,7 +55652,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
   html body #splashScreen::before { animation: none !important; opacity: 0.65 !important; }
   html body #splashScreen #vbkLoadWrap {
-    width: 100vw !important; max-width: 100vw !important; height: 100% !important;
+    width: 100% !important; max-width: 100% !important; height: 100% !important;
     display: flex !important; flex-direction: column !important; align-items: center !important;
     justify-content: space-between !important; gap: 4px !important; padding: 0 !important;
     opacity: 1 !important;
@@ -55685,7 +55672,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     order: 4 !important;
     flex: 1 1 auto !important;
     position: relative !important;
-    width: 100vw !important; max-width: 100vw !important;
+    width: 100% !important; max-width: 100% !important;
     min-height: 280px !important; height: auto !important;
     overflow: hidden !important;
     perspective: none !important;
@@ -55730,7 +55717,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   /* BIG FULL-WIDTH RAZOR-SHARP TRAIN */
   html body #splashScreen #vbkTrainWrap {
     left: 0 !important; right: auto !important; bottom: 26px !important;
-    width: 100vw !important; max-width: 100vw !important;
+    width: 100% !important; max-width: 100% !important;
     margin: 0 !important; padding: 0 1vw !important;
     display: flex !important; justify-content: center !important; align-items: flex-end !important;
     will-change: transform;
@@ -56397,7 +56384,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   #u3dConfettiCanvas {
     position: fixed;
     inset: 0;
-    width: 100vw;
+    width: 100%;
     height: 100vh;
     pointer-events: none;
     z-index: 999996;
@@ -61281,7 +61268,7 @@ window.vbkCreateLiveMic = function (o) {
   /* Full-Screen Stocks & Billing + Voice Billing AI ALWAYS ABOVE Role Sidebar (zero clipping in Sub-IDs!) */
   html body #vbkAllStocksFsModal,
   html body #vbkFullBillingAiModal {
-    position: fixed !important; inset: 0 !important; width: 100vw !important; max-width: 100vw !important;
+    position: fixed !important; inset: 0 !important; width: 100% !important; max-width: 100% !important;
     height: 100dvh !important; max-height: 100dvh !important; z-index: 99940 !important;
     margin: 0 !important; box-sizing: border-box !important;
   }
@@ -62825,11 +62812,11 @@ window.vbkCreateLiveMic = function (o) {
         '<div id="v183InstantCodeBar" class="v2-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;border-color:rgba(52,211,153,.45);background:linear-gradient(135deg,rgba(6,78,59,.45),rgba(15,23,42,.88))">' +
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
             '<span style="font-size:12px;font-weight:900;color:#cbd5e1">🔑 Your VTeam Sector Code:</span>' +
-            '<span id="v155CodeVal" style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:10px;font-family:monospace;font-size:15px;font-weight:950;letter-spacing:.12em;color:#fff4cc;background:linear-gradient(135deg,#064e3b,#0f172a);border:1.5px solid #f5d076">' + (vtCode || 'NOT SET') + '</span>' +
+            '<span id="v155CodeValLegacy" style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:10px;font-family:monospace;font-size:15px;font-weight:950;letter-spacing:.12em;color:#fff4cc;background:linear-gradient(135deg,#064e3b,#0f172a);border:1.5px solid #f5d076">' + (vtCode || 'NOT SET') + '</span>' +
           '</div>' +
           (vtCode
             ? '<span style="font-size:11px;font-weight:800;color:#6ee7b7">✓ Active · Auto-prefixed: ' + esc(vtCode) + '_</span>'
-            : '<button type="button" id="v155GenCodeBtn" class="v2-btn v2-btn-gold v2-btn-sm">Generate Your Code</button>') +
+            : '<button type="button" id="v155GenCodeBtnLegacy" class="v2-btn v2-btn-gold v2-btn-sm">Generate Your Code</button>') +
         '</div>' +
         '<form id="v2CreateMemForm" class="v2-card" style="margin-bottom:14px;border-color:rgba(245,208,118,.35)">' +
           '<b style="font-size:13.5px;color:#fde68a;display:block;margin-bottom:10px">➕ Add New VTeam Member' + (capFull ? ' <span style="color:#fda4af;font-size:11px">(Limit Reached: ' + mems.length + '/' + effCap + ')</span>' : '') + '</b>' +
@@ -62877,7 +62864,7 @@ window.vbkCreateLiveMic = function (o) {
         })() +
       '</div>';
 
-    var igb = sec.querySelector('#v155GenCodeBtn');
+    var igb = sec.querySelector('#v155GenCodeBtnLegacy');
     if (igb) igb.onclick = async function () {
       if (typeof window.__v155GenerateVteamCode === 'function') {
         await window.__v155GenerateVteamCode();
@@ -63688,7 +63675,7 @@ window.vbkCreateLiveMic = function (o) {
       content =
         '<form id="v2PersonalForm" style="display:grid;gap:10px">' +
           '<div class="v2-card" style="display:flex;align-items:center;gap:12px;border-color:rgba(245,208,118,.35)">' +
-            (pPhoto ? '<img id="v2PersAvatarPrev" src="' + esc(pPhoto) + '" class="v2-pers-avatar" alt="Profile" />' : '<div id="v2PersAvatarPrev" class="v2-pers-avatar">' + esc((pName || shop || 'V').slice(0, 1).toUpperCase()) + '</div>') +
+            (pPhoto ? '<img id="v2PersAvatarPrev" src="' + esc(pPhoto) + '" class="v2-pers-avatar" alt="Profile" />' : '<div id="v2PersAvatarPrevFallback" class="v2-pers-avatar">' + esc((pName || shop || 'V').slice(0, 1).toUpperCase()) + '</div>') +
             '<div style="min-width:0;flex:1">' +
               '<div style="font-size:13px;font-weight:900;color:#fff4cc">' + esc(pName || 'Store Owner') + '</div>' +
               '<div style="font-size:10.5px;font-family:monospace;color:#6ee7b7;margin-bottom:6px">ID: ' + esc(myId) + '</div>' +
@@ -65671,7 +65658,7 @@ async function pushFull(op){
   }catch(e){}
   if(sess&&sess.token&&sb&&sb.rpc){
     var full=fullPayload(op.product,sess.token);
-    var r=await sb.rpc('vteam_upsert_product_v3',full).catch(function(e){return{error:e}});
+    var r={error:{message:'skip v3'}}; /* Phase5: v3 RPC not in DB, go straight to v2 below */
     if(isMissingRpc(r)){
       var v2={p_session_token:sess.token,p_name:full.p_name,p_stock:full.p_stock,p_sell_price:full.p_sell_price,p_buy_price:full.p_buy_price,p_unit:full.p_unit,p_category:full.p_category,p_barcode:full.p_barcode,p_client_prod_id:full.p_client_prod_id,p_dealer_price:full.p_dealer_price,p_agent_price:full.p_agent_price,p_wholesale_price:full.p_wholesale_price,p_vic_price:full.p_vic_price};
       r=await sb.rpc('vteam_upsert_product_v2',v2).catch(function(e){return{error:e}});
@@ -69165,14 +69152,7 @@ html body #vbkLoadLogo{border-radius:22%!important;object-fit:cover!important}
  var SRC=(document.querySelector("#authScreen .vbk-login-logo-wrap img")||{}).src||"";
  var stats={apply:0,login:0,header:0,sub:0,icons:0,manifest:0,intro:0,splash:0,png:0};
  function setImg(img,key){if(!img)return;if(img.getAttribute('src')!==SRC){img.setAttribute('src',SRC);if(key)stats[key]++;}img.classList.add('v108-logo');if(!img.getAttribute('alt'))img.setAttribute('alt','VSmart Store');}
- function setManifest(iconSrc,type){
-  try{
-   var m=document.querySelector('link[rel="manifest"]');if(!m)return;
-   var data={name:'VSmart Store',short_name:'VSmart Store',start_url:'./',display:'standalone',background_color:'#04120c',theme_color:'#04120c',icons:[{src:iconSrc,sizes:'512x512',type:type,purpose:'any maskable'}]};
-   var href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(data));
-   if(m.getAttribute('href')!==href){m.setAttribute('href',href);stats.manifest++;}
-  }catch(_){}
- }
+ function setManifest(iconSrc,type){ return; /* Phase5: real ./manifest.webmanifest wins */ }
  function apply(){
   stats.apply++;
   try{
@@ -69437,7 +69417,7 @@ async function pushProductTeam(op,sb,tok){
     p_image_url:/^data:/.test(str(p.image))?'':str(p.image||''),p_photo_url:/^data:/.test(str(p.image))?'':str(p.image||''),
     p_expiry:str(p.expiry||''),p_gst_pct:num(p.gstPct||p.gst_pct),p_rate_per_kg:num(p.ratePerKg),
     p_serial_no:str(p.serialNo||p.serial_no||''),p_brand:str(p.brand||''),p_grade:str(p.grade||''),p_product:p};
-  var r=await rpc(sb,'vteam_upsert_product_v3',v3);
+  var r={error:{message:'skip v3'}}; /* Phase5: v3 RPC not in DB, go straight to v2 below */
   if(missingRpc(r)){
     var v2={p_session_token:tok,p_name:v3.p_name,p_stock:v3.p_stock,p_sell_price:v3.p_sell_price,p_buy_price:v3.p_buy_price,
       p_unit:v3.p_unit,p_category:v3.p_category,p_barcode:v3.p_barcode,p_client_prod_id:v3.p_client_prod_id,
@@ -70413,6 +70393,18 @@ window.__v169Test={canonicalStore:canonicalStore,clearBanner:clearBanner,tick:ti
   else setTimeout(syncNetIndicators, 150);
 })();
 </script>
+
+<style id="vbk-phase5-css">
+/* Phase5: tiny-text floor, contrast, touch targets, help chips */
+html body [class*="text-[9px]"],html body [class*="text-[10px]"]{font-size:11px!important}
+html body [class*="text-[11px]"]{font-size:12px!important}
+html body #loginHelpAiModal .help-chip-row{display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;overflow-y:visible!important}
+html body #loginHelpAiModal .help-chip-row>button{min-height:40px!important;padding-top:8px!important;padding-bottom:8px!important}
+html body #vbkHelpBtn{min-height:44px!important;height:auto!important}
+html body #authScreen button,html body #authScreen a{min-height:40px}
+html body #authScreen .text-slate-500{color:#334155!important}
+html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#1e293b!important}
+</style>
 </body>
 
 
@@ -72624,7 +72616,7 @@ window.__v118Test={setAdvanceTab:setAdvanceTabSmooth,renderStocks:renderStocksSm
 
 <style id="v128-auth-fix">
 /* v128: motha size restore. Horizontal overflow guard + signup tab visibility mattum. Size/font/padding change illa. */
-html body #authScreen{overflow-x:hidden!important;max-width:100vw!important;box-sizing:border-box!important}
+html body #authScreen{overflow-x:hidden!important;max-width:100%!important;box-sizing:border-box!important}
 html body #authScreen .vbk-login-hero,html body #authScreen .vbk-login-card,html body #authScreen .vbk-auth-card{max-width:100%!important;box-sizing:border-box!important}
 html body #authScreen input,html body #authScreen select,html body #authScreen button{max-width:100%!important;box-sizing:border-box!important}
 html body #authTab_login,html body #authTab_signup{min-width:0!important;white-space:nowrap!important}
@@ -74976,15 +74968,15 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   window.__v153ShowStartedToast = function (total) {
     if (!stEl) {
       stEl = document.createElement('div');
-      stEl.id = 'v153StartedToast';
+      stEl.id = 'v153StartedToastLegacy';
       stEl.innerHTML =
         '<div class="v153-st-ring">🚀</div>' +
         '<div style="font-size:18px;font-weight:950;color:#fff4cc">Process Started</div>' +
-        '<div style="font-size:12.5px;font-weight:700;color:#6ee7b7" id="v153StSub">Importing in background...</div>';
+        '<div style="font-size:12.5px;font-weight:700;color:#6ee7b7" id="v153StSubLegacy">Importing in background...</div>';
       document.body.appendChild(stEl);
     }
     clearTimeout(stT);
-    document.getElementById('v153StSub').textContent = 'Importing ' + Number(total || 0).toLocaleString('en-IN') + ' products in background...';
+    document.getElementById('v153StSubLegacy').textContent = 'Importing ' + Number(total || 0).toLocaleString('en-IN') + ' products in background...';
     stEl.classList.add('open');
     stT = setTimeout(function () { stEl.classList.remove('open'); }, 1400);
   };
@@ -75974,7 +75966,7 @@ window.__v168LogoutImportTest={
     justify-content: center !important;
     min-height: 100dvh !important;
     width: 100% !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
     padding: max(18px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
