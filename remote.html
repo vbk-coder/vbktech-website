@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>VSmart Store — External Device Connect</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./logo-512.png" />
@@ -24,6 +25,9 @@
     #h5QrReader { width: 100% !important; height: 100% !important; border: 0 !important; }
     #h5QrReader video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
     #h5QrReader__scan_region img, #h5QrReader__dashboard { display: none !important; }
+      @media (max-height:500px) and (orientation:landscape){ body{font-size:14px} button,input,label{min-height:40px} #h5QrReader{max-height:100dvh} }
+    @media (min-width:700px){ body{max-width:900px;margin:0 auto} button,input,label{min-height:44px} }
+    @media (max-width:380px){ button,input,label{min-height:44px;font-size:15px} }
   </style>
 </head>
 <body class="flex flex-col" style="height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);">
