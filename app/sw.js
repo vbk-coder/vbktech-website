@@ -5,7 +5,7 @@
  * - Local xlsx.full.min.js: Cache-First (instant offline load)
  * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v150-v1';
+const CACHE_NAME = 'vsmart-store-v175-v1';
 const CORE_ASSETS = ['./', './index.html', './xlsx.full.min.js'];
 
 self.addEventListener('install', (event) => {
