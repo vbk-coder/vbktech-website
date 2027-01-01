@@ -8795,7 +8795,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.361a06f2.js"></script>
+    <script src="./assets/app-01.beb59ee0.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -10002,7 +10002,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         const _origRenderAllV39 = renderAll;
         renderAll = function () {
             _origRenderAllV39();
-            renderStockSalesVision();
+            /* Hangfix: quadratic scan into hidden analysis tab on every renderAll */
+            const _vis = document.getElementById('advSec_analysis');
+            if (_vis && !_vis.closest('.hidden')) renderStockSalesVision();
         };
 
         // --- 3. NEAT, SECTIONED PREMIUM PRO STORE SUITE GRID (43 TOOLS — ZERO CLUTTER!) ---
@@ -16699,8 +16701,22 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 if (!m) { m = document.createElement('div'); m.id = 'v94StockDetail'; m.className = 'fixed inset-0 z-[210] bg-slate-950/90 backdrop-blur-sm p-4 flex items-center justify-center'; m.onclick = (e) => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
                 m.innerHTML = `<div style="background:#ffffff;color:#0f172a;" class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200"><img src="${vbkSafeUrl(getProductImageSrc(p))}" class="w-full h-52 object-cover bg-slate-100"/><div class="p-4 space-y-3"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><h2 style="color:#0f172a" class="text-xl font-black break-words">${admEscHtml(p.name)}</h2><p style="color:#475569" class="text-xs font-semibold">${admEscHtml(p.category || 'Other')} • ${admEscHtml(p.brand || 'No brand')}</p></div><button type="button" onclick="document.getElementById('v94StockDetail').remove()" style="background:#f1f5f9;color:#0f172a" class="rounded-xl px-3.5 py-2 font-black text-sm shrink-0">✕</button></div><div class="grid grid-cols-2 gap-2"><div class="rounded-xl bg-slate-100 p-3"><div style="color:#475569" class="text-[10px] font-bold">Sell Rate</div><b style="color:#0f172a">₹${p.sell}</b></div><div class="rounded-xl bg-slate-100 p-3"><div style="color:#475569" class="text-[10px] font-bold">Available Stock</div><b style="color:#0f172a">${p.stock} ${getProductUnit(p)}</b></div><div class="rounded-xl bg-slate-100 p-3"><div style="color:#475569" class="text-[10px] font-bold">Buy Rate</div><b style="color:#0f172a">₹${p.buy || 0}</b></div><div class="rounded-xl bg-slate-100 p-3"><div style="color:#475569" class="text-[10px] font-bold">Barcode</div><b style="color:#0f172a" class="font-mono break-all">${admEscHtml(p.barcode || 'Not set')}</b></div><div class="rounded-xl bg-slate-100 p-3"><div style="color:#475569" class="text-[10px] font-bold">Serial / SKU</div><b style="color:#0f172a">${admEscHtml(p.serialNo || 'Not set')}</b></div><div class="rounded-xl bg-slate-100 p-3"><div style="color:#475569" class="text-[10px] font-bold">Expiry</div><b style="color:#0f172a">${admEscHtml(p.expiry || 'Not set')}</b></div></div><div class="flex flex-wrap gap-2"><button type="button" onclick="addToCart('${safeId}', 1);document.getElementById('v94StockDetail').remove()" style="background:#020617;color:#ffffff" class="flex-1 rounded-xl py-3 px-3 text-xs font-black">Add to Bill</button><button type="button" onclick="document.getElementById('v94StockDetail').remove(); if(typeof openEditStockModal==='function') openEditStockModal('${safeId}');" style="background:#fef3c7;color:#78350f" class="rounded-xl px-4 py-3 text-xs font-black border border-amber-300">✏️ Edit</button><button type="button" onclick="document.getElementById('v94StockDetail').remove()" style="background:#f1f5f9;color:#0f172a" class="rounded-xl px-4 py-3 text-xs font-bold">Close</button></div></div></div>`;
             };
+            window.v94GalleryMore = function (hostId) {
+                const host = document.getElementById(hostId); const c = (window.__v94GalCache || {})[hostId];
+                if (!host || !c) return;
+                host.dataset.v94Cap = String(Number(host.dataset.v94Cap || 120) + 240);
+                v94StockGallery(c.list, hostId, c.opts);
+            };
             function v94StockGallery(list, hostId, opts) {
                 const host = document.getElementById(hostId); if (!host) return;
+                /* Hangfix: was rendering ALL 1590 cards (~22k elements) per call,
+                   incl. into hidden tabs. Cap + show-more + skip when hidden. */
+                if (host.closest && host.closest('.hidden')) return;
+                window.__v94GalCache = window.__v94GalCache || {};
+                window.__v94GalCache[hostId] = { list, opts };
+                const _cap = Number(host.dataset.v94Cap || 120);
+                const _total = list.length;
+                if (_total > _cap) list = list.slice(0, _cap);
                 const flatRanked = Boolean(opts && opts.ranked);
                 const cardHtml = (p, idx) => {
                     const b2bHit = (typeof window.findSingleB2BMatchForStock === 'function') ? window.findSingleB2BMatchForStock(p) : null;
@@ -16712,7 +16728,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     return `<div onclick="v94OpenStockDetails('${safeId}')" role="button" tabindex="0" style="background:#ffffff;color:#0f172a;" class="cursor-pointer text-left rounded-2xl overflow-hidden border ${b2bHit ? 'border-amber-400 ring-1 ring-amber-300/60' : 'border-slate-200'} shadow-sm flex flex-col justify-between min-w-0">
                         <div>
                             <div class="relative">
-                                <img src="${vbkSafeUrl(getProductImageSrc(p))}" class="w-full h-24 object-cover bg-slate-100"/>
+                                <img loading="lazy" decoding="async" src="${vbkSafeUrl(getProductImageSrc(p))}" class="w-full h-24 object-cover bg-slate-100"/>
                                 <span title="Stock status" class="w-3 h-3 rounded-full ${dotCol} ring-2 ring-white absolute top-1.5 right-1.5 shadow"></span>
                                 ${soldBadge ? `<div class="absolute top-1.5 left-1.5">${soldBadge}</div>` : ''}
                             </div>
@@ -16739,6 +16755,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     const cats = [...new Set(list.map(getCat))].sort();
                     host.innerHTML = cats.map(c => `<div class="col-span-full text-[10px] font-black uppercase tracking-widest text-slate-500 mt-2">${c}</div>` + list.filter(p => getCat(p) === c).map((p, i) => cardHtml(p, i)).join('')).join('') || '<div class="col-span-full text-center text-xs text-slate-400 py-6">No stock items</div>';
                 }
+                if (_total > _cap) host.innerHTML += `<button type="button" onclick="v94GalleryMore('${hostId}')" class="col-span-full py-3 rounded-xl bg-slate-900 text-amber-300 text-xs font-black">⬇ Show More Stocks (${_cap} / ${_total})</button>`;
                 host.classList.add('grid', 'grid-cols-2', 'sm:grid-cols-3', 'gap-2');
             }
             const _v94RenderPro = window.renderProStocks;
@@ -20219,8 +20236,13 @@ function appendLoginHelpBubble(sender, htmlMsg) {
     <style id="vsmartExtraStyles">
         /* Miniature Non-Disturbing Animated B2B Live Product Train (L -> R) */
         @keyframes vbkB2bTrainL2R {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
+            /* hangfix: content duplicated in JS; -50%->0 = seamless, never blank */
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #b2bTrainWrapSimple .b2b-train-track,
+            #b2bTrainWrapAdvance .b2b-train-track { animation: none !important; }
         }
         @keyframes vbkSmokePuff {
             0% { transform: translate(0, 0) scale(0.7); opacity: 0.7; }
@@ -20361,7 +20383,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             border-color: #6ee7b7;
         }
     </style>
-    <script id="vsmartExtraEngines" src="./assets/app-18.9fab536f.js"></script>
+    <script id="vsmartExtraEngines" src="./assets/app-18.62fc6711.js"></script>
     <!-- FULL-SCREEN DESKTOP FLUIDITY + CRISP HIGH-CONTRAST STOCK TABS & VISIBILITY -->
     <style id="vsmartFullscreenContrastFix">
         /* 1. FULL-SCREEN LAPTOP / WINDOWS PC OPTIMIZATION (Zero empty side gaps!) */
@@ -29332,7 +29354,7 @@ window.vbkCreateLiveMic = function (o) {
   }
   @media print { .v2-no-print { display: none !important; } }
 </style>
-<script id="vsmartV2SuiteJs" src="./assets/app-20.6ad9e686.js"></script>
+<script id="vsmartV2SuiteJs" src="./assets/app-20.7330f36c.js"></script>
 
 <style id="vbkDec29">
 #v2SoftUpdateBtn,#billingTopSalesTodayBar{display:none!important}
@@ -34718,8 +34740,12 @@ window.__v169Test={canonicalStore:canonicalStore,clearBanner:clearBanner,tick:ti
       if (idx >= 0) u.products[idx] = Object.assign({}, u.products[idx], item);
       else u.products.push(item);
       if (window.__v153SyncExactCount) window.__v153SyncExactCount(u.products.length);
-      try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
-      try { if (typeof window.renderSimpleAllStocks === 'function') window.renderSimpleAllStocks(); } catch (_) {}
+      /* Hangfix: was full gallery rebuild per row (60 rows = 60 rebuilds) */
+      clearTimeout(window.__v182RowRenderT);
+      window.__v182RowRenderT = setTimeout(function () {
+        try { if (typeof window.renderProStocks === 'function') window.renderProStocks(); } catch (_) {}
+        try { if (typeof window.renderSimpleAllStocks === 'function') window.renderSimpleAllStocks(); } catch (_) {}
+      }, 400);
     } catch (_) {}
   };
 
@@ -35226,8 +35252,8 @@ html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#
 })();
 </script>
 
-<script src="./assets/tamil.248730f6.js"></script>
-<script src="./assets/voice-modes.c75532c5.js"></script>
+<script src="./assets/tamil.63f1cd95.js"></script>
+<script src="./assets/voice-modes.18340291.js"></script>
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
 
@@ -37022,7 +37048,7 @@ setInterval(function(){
  var result=compute(products());
  if(result.sig!==lastSig)refresh({force:true,lists:true});
  else paintCounts(result);
-},1600); })(); </script>
+},15000); /* hangfix: was 1600ms full 1590-product compute forever */ })(); </script>
 
 <!-- V135 ONLY: Phone login ulla poitu veliya pogadhu + intro apram blank illa smooth. Vera thodala. -->
 <style id="v135-login-intro-smooth">
