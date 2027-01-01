@@ -24844,7 +24844,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       setMicBanner('⚠️ Live Mic support illa — Google Chrome / Edge use pannunga', true, false);
       return false;
     }
-    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+    if (!SR && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
       try {
         var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         // Immediately release probe stream so SpeechRecognition gets exclusive mic access!
@@ -24875,21 +24875,17 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     if (typeof window.openFullBillingAiV62 === 'function' && !window.openFullBillingAiV62._v3Wrapped) {
       var orig = window.openFullBillingAiV62;
       window._origOpenFullBillingAiV62 = orig;
-      var wrapped = async function () {
-        if (typeof window.isVbkIosDevice === 'function' ? window.isVbkIosDevice() : /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          if (window.vbkUnlockVoiceAudioSession) window.vbkUnlockVoiceAudioSession();
-          return orig.apply(this, arguments);
-        }
-        var ok = await vbkRequestAndStartMic(false);
-        var r = orig.apply(this, arguments);
-        if (!ok) {
-          setTimeout(function () {
+      var wrapped = function () {
+        if (window.vbkUnlockVoiceAudioSession) { try { window.vbkUnlockVoiceAudioSession(); } catch (_) {} }
+        var r = orig.apply(this, arguments); // open + listen immediately, no await
+        vbkRequestAndStartMic(false).then(function (ok) {
+          if (!ok) {
             var m = document.getElementById('vbkFullBillingAiModal');
             if (m && !m.classList.contains('hidden')) {
               setMicBanner('🔒 Mic permission allow panni Retry press pannunga (URL bar lock icon → Mic → Allow).', true, true);
             }
-          }, 250);
-        }
+          }
+        }).catch(function () {});
         return r;
       };
       wrapped._v3Wrapped = true;
@@ -35412,6 +35408,7 @@ html body #v2LogoDrawerBtn img,html body #vsmartHdrLogoSvg{
 <script src="./assets/tamil.7f118121.js"></script>
 <script src="./assets/voice-modes.88a1a220.js"></script>
 <script src="./assets/search-debounce.320a24c8.js"></script>
+<script src="./assets/mic-fix.e0af4854.js"></script>
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
 
