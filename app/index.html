@@ -8795,7 +8795,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.68ef1b3f.js"></script>
+    <script src="./assets/app-01.f0dfc806.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -34509,11 +34509,12 @@ document.addEventListener('submit',function(ev){
  if(!ev.target||!ev.target.querySelector||!ev.target.querySelector('#btnMainLoginSubmit'))return;
  var uid=(document.getElementById('loginIdInput')||{}).value||'',pwd=(document.getElementById('loginPassInput')||{}).value||'';
  if(!String(uid).trim()||!String(pwd).trim())return;
- setTimeout(function(){var b=document.getElementById('btnMainLoginSubmit'),a=document.getElementById('authScreen');
+ var _chk142=function(n){setTimeout(function(){var b=document.getElementById('btnMainLoginSubmit'),a=document.getElementById('authScreen');
+  if((window.__v173LoginInFlight||window.__vbkLoginWrapperBusy)&&n<12){_chk142(n+1);return;}
   if(b&&b.classList.contains('is-loading')&&a&&!a.classList.contains('hidden')){
    b.disabled=false;b.classList.remove('is-loading');b.removeAttribute('aria-busy');b.innerHTML='<span>Login</span>';
    var e=document.getElementById('v2LoginErrorBanner');if(e){e.textContent='Login timeout. Please try again.';e.classList.remove('hidden');}
-  }},20000);
+  }},n?5000:20000);};_chk142(0);
 },true);
 })();
 </script>
@@ -35309,7 +35310,8 @@ html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#
   document.addEventListener('click',function(ev){
     var btn=ev.target&&ev.target.closest?ev.target.closest('#btnMainLoginSubmit'):null;
     if(!btn)return;
-    setTimeout(function(){
+    var _chk145=function(n){setTimeout(function(){
+      if((window.__v173LoginInFlight||window.__vbkLoginWrapperBusy)&&n<12){_chk145(n+1);return;}
       var b=document.getElementById('btnMainLoginSubmit');
       var a=document.getElementById('authScreen');
       var m=document.getElementById('mainApp');
@@ -35318,7 +35320,7 @@ html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#
         var e=document.getElementById('v2LoginErrorBanner');
         if(e){e.textContent='Connection slow — please try again.';e.classList.remove('hidden');}
       }
-    },18000);
+    },n?5000:18000);};_chk145(0);
   },true);
 })();
 </script>
