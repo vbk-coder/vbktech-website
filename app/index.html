@@ -8795,7 +8795,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.f0dfc806.js"></script>
+    <script src="./assets/app-01.c57b0089.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -10900,7 +10900,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkEnterpriseOpsV47" src="./assets/app-10.34dbd27c.js"></script>
+    <script id="vbkEnterpriseOpsV47" src="./assets/app-10.5db267a1.js"></script>
 
 
     <!-- FULL-SCREEN CALCULATOR MODAL -->
@@ -12211,7 +12211,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const box = document.getElementById('dailyRateListBox');
                 if (!box || !window.currentUser) return;
                 const q = (document.getElementById('dailyRateSearchInp')?.value || '').trim().toLowerCase();
-                const prods = (currentUser.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q));
+                const prods = window.vbkRankSearchResults((currentUser.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q)), q);
 
                 if (!prods.length) {
                     box.innerHTML = '<div class="py-8 text-center text-slate-400">No products in stock yet. Add stocks under Advance → Stock Update.</div>';
@@ -12797,8 +12797,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const q = (document.getElementById('pin30SearchInp')?.value || '').trim().toLowerCase();
                 if (window.__pin30LastQ !== q) { window.__pin30LastQ = q; window.__pin30Limit = 120; }
                 const pinSet = new Set(pinned.map(id => String(id)));
-                const prods = (currentUser.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q))
-                    .sort((a, b) => (pinSet.has(String(b.id)) ? 1 : 0) - (pinSet.has(String(a.id)) ? 1 : 0));
+                const prods = window.vbkRankSearchResults((currentUser.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q))
+                    .sort((a, b) => (pinSet.has(String(b.id)) ? 1 : 0) - (pinSet.has(String(a.id)) ? 1 : 0)), q);
                 const pinLimit = window.__pin30Limit || 120;
                 const shownProds = prods.slice(0, pinLimit);
 
@@ -13203,6 +13203,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (sortMode === 'stockLow') filtered.sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
                 if (sortMode === 'priceLow') filtered.sort((a, b) => Number(a.sell || 0) - Number(b.sell || 0));
                 if (sortMode === 'priceHigh') filtered.sort((a, b) => Number(b.sell || 0) - Number(a.sell || 0));
+                if (q) filtered = window.vbkRankSearchResults(filtered, q);
                 if (sortMode === 'recent') filtered.sort((a, b) => Number(b.createdAt || b.updatedAt || b.id || 0) - Number(a.createdAt || a.updatedAt || a.id || 0));
                 if (sortMode === 'serial') filtered.sort((a, b) => String(a.serialNo || '').localeCompare(String(b.serialNo || ''), undefined, { numeric: true }));
 
@@ -14881,13 +14882,14 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const bc = String(p.barcode || '').toLowerCase();
                     return String(p.name || '').toLowerCase().includes(q) || sn.includes(q) || bc.includes(q) || cat.toLowerCase().includes(q);
                 });
+                const filteredRanked = window.vbkRankSearchResults(filtered, q);
                 const metaEl = document.getElementById('fsAiStocksDrawerMeta');
                 if (metaEl) metaEl.textContent = `${filtered.length} of ${products.length} stock items shown`;
-                if (!filtered.length) {
+                if (!filteredRanked.length) {
                     list.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">No matching saved stock items.</div>`;
                     return;
                 }
-                list.innerHTML = filtered.slice(0, 80).map(p => {
+                list.innerHTML = filteredRanked.slice(0, 80).map(p => {
                     const u = typeof getProductUnit === 'function' ? getProductUnit(p) : (p.unit || 'pcs');
                     const sn = String(p.serialNo || '').replace(/\|\|BC:[\s\S]*$/, '').trim();
                     const cat = typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59(p) : (p.category || 'General');
@@ -15351,9 +15353,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const grid = $('vbkVaultGridV72');
                 if (!grid || !currentUser) return;
                 const q = ($('vbkVaultSearchV72')?.value || '').trim().toLowerCase();
-                const list = (currentUser.products || []).filter(p =>
+                const list = window.vbkRankSearchResults((currentUser.products || []).filter(p =>
                     !q || (p.name || '').toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q)
-                );
+                ), q);
                 grid.innerHTML = list.length ? list.map(p => {
                     const img = typeof getProductImageSrc === 'function' ? getProductImageSrc(p) : (p.image || '');
                     return `<div class="rounded-2xl bg-white/[0.05] border border-white/10 p-2 space-y-1.5">
@@ -16772,7 +16774,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             const _v94RenderPro = window.renderProStocks;
             if (typeof _v94RenderPro === 'function') window.renderProStocks = function () { _v94RenderPro.apply(this, arguments); const b = getStockBuckets(); let a = (b[stockFilter] || b.all).slice(); v94StockGallery(a, 'proStockList'); if (document.getElementById('v94StockCategoryFilter')) v94ApplyStockCategory(); };
             const _v94RenderSimple = window.renderSimpleAllStocks;
-            if (typeof _v94RenderSimple === 'function') window.renderSimpleAllStocks = function () { _v94RenderSimple.apply(this, arguments); const q = (document.getElementById('simStockSearch')?.value || '').toLowerCase().trim(), catF = (document.getElementById('simStockCatFilter')?.value || '').trim(), b = getStockBuckets(); const isTop = /^top_/.test(String(simpleStockFilter || '')); let a = (b[simpleStockFilter] || b.all).filter(p => { const pCat = (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59(p) : (p.category || 'General')); if (catF && pCat !== catF) return false; if (!q) return true; return String(p.name || '').toLowerCase().includes(q) || String(p.serialNo || '').toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q) || String(pCat || '').toLowerCase().includes(q); }); v94StockGallery(a, 'simpleAllStocksList', { ranked: isTop }); };
+            if (typeof _v94RenderSimple === 'function') window.renderSimpleAllStocks = function () { _v94RenderSimple.apply(this, arguments); const q = (document.getElementById('simStockSearch')?.value || '').toLowerCase().trim(), catF = (document.getElementById('simStockCatFilter')?.value || '').trim(), b = getStockBuckets(); const isTop = /^top_/.test(String(simpleStockFilter || '')); let a = (b[simpleStockFilter] || b.all).filter(p => { const pCat = (typeof window.inferStockCategoryV59 === 'function' ? window.inferStockCategoryV59(p) : (p.category || 'General')); if (catF && pCat !== catF) return false; if (!q) return true; return String(p.name || '').toLowerCase().includes(q) || String(p.serialNo || '').toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q) || String(pCat || '').toLowerCase().includes(q); }); if (q && !isTop) a = window.vbkRankSearchResults(a, q); v94StockGallery(a, 'simpleAllStocksList', { ranked: isTop }); };
             // Add stock sorting / category filters without removing the existing stock status filters.
             const advStock = document.getElementById('advSec_stocks'); if (advStock && !document.getElementById('v94StockCategoryFilter')) { const f = document.createElement('div'); f.className = 'grid grid-cols-2 gap-2'; f.innerHTML = `<select id="v94StockCategoryFilter" onchange="v94ApplyStockCategory()" class="rounded-xl bg-white border p-2 text-xs"><option value="">All Categories</option></select><select id="v94StockSort" onchange="v94ApplyStockCategory()" class="rounded-xl bg-white border p-2 text-xs"><option value="name">Name A–Z</option><option value="stockHigh">High Stock</option><option value="stockLow">Low Stock</option><option value="rateHigh">High Rate</option><option value="rateLow">Low Rate</option><option value="serial">Serial No.</option></select>`; advStock.insertBefore(f, document.getElementById('advLowStockB2BAlert')); }
             window.v94ApplyStockCategory = function () { const sel = document.getElementById('v94StockCategoryFilter'), sort = document.getElementById('v94StockSort'); if (!sel || !currentUser) return; const catCounts = {}; (currentUser.products || []).forEach(p => { const c = window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General'); catCounts[c] = (catCounts[c] || 0) + 1; }); const cats = Object.keys(catCounts).sort(), v = sel.value; sel.innerHTML = '<option value="">All Categories (' + (currentUser.products || []).length + ')</option>' + cats.map(c => `<option value="${String(c).replace(/"/g, '&quot;')}">${c} (${catCounts[c]})</option>`).join(''); sel.value = cats.includes(v) ? v : ''; const b = getStockBuckets(); let a = (b[stockFilter] || b.all).filter(p => !sel.value || (window.vbkExplicitStockCategory ? window.vbkExplicitStockCategory(p) : (String(p.category || '').trim() || 'General')) === sel.value); const s = sort.value; if (s === 'stockHigh') a.sort((x, y) => y.stock - x.stock); if (s === 'stockLow') a.sort((x, y) => x.stock - y.stock); if (s === 'rateHigh') a.sort((x, y) => y.sell - x.sell); if (s === 'rateLow') a.sort((x, y) => x.sell - y.sell); if (s === 'serial') a.sort((x, y) => String(x.serialNo || '').localeCompare(String(y.serialNo || ''))); v94StockGallery(a, 'proStockList'); };
@@ -20394,7 +20396,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             border-color: #6ee7b7;
         }
     </style>
-    <script id="vsmartExtraEngines" src="./assets/app-18.b59045bc.js"></script>
+    <script id="vsmartExtraEngines" src="./assets/app-18.49f03a20.js"></script>
     <!-- FULL-SCREEN DESKTOP FLUIDITY + CRISP HIGH-CONTRAST STOCK TABS & VISIBILITY -->
     <style id="vsmartFullscreenContrastFix">
         /* 1. FULL-SCREEN LAPTOP / WINDOWS PC OPTIMIZATION (Zero empty side gaps!) */
@@ -21334,7 +21336,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
         </div>
     </div>
 
-    <script id="vsmartGrowthOpsSuiteEngine" src="./assets/app-19.0b5ac249.js"></script>
+    <script id="vsmartGrowthOpsSuiteEngine" src="./assets/app-19.ec3f5efd.js"></script>
 <script>
 /* Quick Launch restore: post-login home dashboard (original) */
 (function(){var prev=window.openMainApp;if(typeof prev==='function'&&!prev.__ql){var w=function(){var r=prev.apply(this,arguments);try{if(window.currentUser&&typeof showRoyalHomeDashboard==='function'){showRoyalHomeDashboard();setTimeout(showRoyalHomeDashboard,120);}}catch(e){}return r;};w.__ql=1;window.openMainApp=w;}})();
@@ -21591,6 +21593,7 @@ window.renderProStocks=function(){
   if(s==='expiry')return String(a.expiry||'9999').localeCompare(String(b.expiry||'9999'));
   return String(a.name||'').localeCompare(String(b.name||''));
  });
+ if(q&&window.vbkRankSearchResults)rows=window.vbkRankSearchResults(rows,q);
  var cnt=document.getElementById('vbkStockCount');if(cnt)cnt.textContent=rows.length+' / '+products.length+' items';
  listEl.classList.add('vbk-grid');
  if(!rows.length){listEl.innerHTML='<div style="grid-column:1/-1;background:#fff;padding:24px;border-radius:18px;text-align:center;font-size:12px;color:#64748b;font-weight:700">No stock items match. Search/filter maathunga.</div>';return}
@@ -29491,7 +29494,7 @@ html body #authScreen .vbk-login-card{margin:0 auto auto!important}
 .v76-bill-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.18);font-size:12px}
 @media(prefers-reduced-motion:reduce){#vbkBoards .vb-tile,.v76-stock-tile,.v76-an-card{transition:none}.v76-added,.v76-cart-bump{animation:none}}
 </style>
-<script id="v76-js" src="./assets/app-21.0d10fa57.js"></script>
+<script id="v76-js" src="./assets/app-21.2074d1b2.js"></script>
 
 <!-- V77 ONLY: palagai board left alignment + Quick Guide/Backup/Help remove -->
 <style id="v77-css">
@@ -35638,7 +35641,7 @@ window.__v111Test={stats:stats,micPreflight:micPreflight,camPreflight:camPreflig
 
 <!-- V112: storage silent + camera clarity/design + stock clear + photo fast warm + iPhone mic motha recorder -->
 <style id="v112-css">
-.vbk-cart-stock-red-mark{display:flex!important;width:fit-content;max-width:100%;margin-top:6px!important;padding:6px 10px!important;border-radius:10px!important;border:2px solid #fda4af!important;background:#be123c!important;color:#fff!important;font-size:12.5px!important;font-weight:900!important;line-height:1.25!important;box-shadow:0 4px 14px rgba(190,18,60,.45)}
+.vbk-cart-stock-red-mark{display:inline-flex!important;width:fit-content;max-width:100%;margin-top:2px!important;padding:1px 6px!important;border-radius:999px!important;border:1px solid #fda4af!important;background:#be123c!important;color:#fff!important;font-size:10px!important;font-weight:800!important;line-height:1.3!important;box-shadow:none!important}
 .vbk-badge{font-size:11.5px!important;font-weight:900!important;padding:3px 8px!important;border-radius:999px!important}
 #vbkBarcodeVideo{object-fit:cover!important;filter:contrast(1.08) saturate(1.06) brightness(1.03)}
 #vbkBarcodeModal .vbk-bc-reticle{width:min(88vw,430px)!important;height:min(34vh,230px)!important;border-width:2px!important;box-shadow:0 0 0 9999px rgba(0,0,0,.28),0 18px 50px rgba(0,0,0,.45)}
@@ -36347,6 +36350,7 @@ function stockRowsFast(){
     if(sort==='serial')return str(a.serialNo).localeCompare(str(b.serialNo),undefined,{numeric:true,sensitivity:'base'});
     return str(a.name).localeCompare(str(b.name),undefined,{numeric:true,sensitivity:'base'});
   });
+  if(q&&window.vbkRankSearchResults)rows=window.vbkRankSearchResults(rows,q);
   return{all:all,rows:rows,mode:mode};
 }
 function tileHtml(p,idx){
