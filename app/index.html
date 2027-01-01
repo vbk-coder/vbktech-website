@@ -9356,7 +9356,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV31" src="./assets/app-02.c4258940.js"></script>
+    <script id="vbkSuperSuiteV31" src="./assets/app-02.26be079b.js"></script>
 
     <script id="vbkSuperSuiteV32" src="./assets/app-03.78b852e4.js"></script>
 
@@ -9604,7 +9604,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script id="vbkSuperSuiteV37" src="./assets/app-07.d6969294.js"></script>
+    <script id="vbkSuperSuiteV37" src="./assets/app-07.4dc5bfa8.js"></script>
 
     <script id="vbkSuperSuiteV38">
         // =========================================================================
@@ -9826,6 +9826,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             if (abQr && currentUser && currentUser.masterBankQrImg) {
                 abQr.src = currentUser.masterBankQrImg;
                 abQr.classList.remove('hidden');
+                if (window.vbkRefreshBankQr) window.vbkRefreshBankQr(abQr);
             }
         };
     </script>
@@ -10162,6 +10163,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             const cdQr = document.getElementById('cdQrImg');
             if (currentUser && currentUser.masterBankQrImg && cdQr) {
                 cdQr.src = currentUser.masterBankQrImg;
+                if (window.vbkRefreshBankQr) window.vbkRefreshBankQr(cdQr);
             }
         };
     </script>
@@ -10301,7 +10303,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             <div class="space-y-1.5 max-h-44 overflow-y-auto">${notes.map(n => `<div onclick="openSecretFullNote(${vbkIdArg(n.id)})" class="p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer"><div class="font-bold text-amber-200">${admEscHtml(n.title)} <span class="text-[9px] text-slate-400">${admEscHtml(n.date)}</span></div><div class="text-[11px] text-slate-300 truncate">${admEscHtml(n.body)}</div></div>`).join('') || '<div class="text-slate-400 text-center py-3">No private notes yet.</div>'}</div>
           ` : sub === 'docs' ? `
             <label class="block w-full py-2.5 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black text-xs text-center cursor-pointer">+ Upload Private Bill / Document<input type="file" accept="image/*,.pdf" onchange="uploadSecretVaultDoc(event)" class="hidden" /></label>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto">${docs.map(d => `<div class="p-2 rounded-xl bg-white/5 flex justify-between items-center text-[11px]"><span class="truncate">${admEscHtml(d.name)} (${admEscHtml(d.date)})</span><a href="${admEscHtml(d.data)}" download="${admEscHtml(d.name)}" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">Open</a></div>`).join('') || '<div class="text-slate-400 text-center py-3">No documents stored.</div>'}</div>
+            <div class="space-y-1.5 max-h-44 overflow-y-auto">${docs.map(d => `<div class="p-2 rounded-xl bg-white/5 flex justify-between items-center text-[11px]"><span class="truncate">${admEscHtml(d.name)} (${admEscHtml(d.date)})</span><a href="${admEscHtml(d.data)}" data-vbk-secret-doc="${admEscHtml(d.id)}" download="${admEscHtml(d.name)}" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">Open</a></div>`).join('') || '<div class="text-slate-400 text-center py-3">No documents stored.</div>'}</div>
           ` : `
             <div class="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-amber-500/15 border border-emerald-400/35 space-y-1">
               <div class="text-[10px] font-extrabold uppercase text-emerald-300">Auto-Synced Bill Profit (லாபம்)</div>
@@ -10309,9 +10311,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
               <div class="text-[10px] text-slate-300">Automatically increases every time you complete a bill!</div>
             </div>
             <div class="space-y-1 max-h-36 overflow-y-auto">
-              ${recentBillProfits.map(b => `<div class="p-2 rounded-lg bg-white/5 flex justify-between text-[11px]"><span>🧾 ${b.id} (Bill ₹${b.total})</span><b class="text-emerald-300">+₹${b.profit || 0}</b></div>`).join('') || '<div class="text-slate-400 text-center py-2">Complete bills to auto-track லாபம் here.</div>'}
+              ${recentBillProfits.map(b => `<div class="p-2 rounded-lg bg-white/5 flex justify-between text-[11px]"><span>🧾 ${admEscHtml(b.id)} (Bill ₹${Number(b.total) || 0})</span><b class="text-emerald-300">+₹${Number(b.profit) || 0}</b></div>`).join('') || '<div class="text-slate-400 text-center py-2">Complete bills to auto-track லாபம் here.</div>'}
             </div>
           `}`;
+                if (window.vbkRefreshSecretDocLinks) window.vbkRefreshSecretDocLinks(panel);
                 return;
             }
             _origOpenLeftV40(tool);
