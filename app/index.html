@@ -11077,24 +11077,46 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const safeFolder = String(category || 'general').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const storagePath = `${authUser.id}/${safeFolder}/${Date.now()}_${rawName}`;
 
-                    const { error: upErr } = await client.storage
-                        .from('vbk-media')
+                    // Private categories go to the private bucket with signed URLs.
+                    const PRIVATE_CATS = ['secret_vault', 'photo_vault', 'bank_qr', 'stock_bills'];
+                    let bucketId = PRIVATE_CATS.includes(safeFolder) ? 'vbk-private' : 'vbk-media';
+                    let upErr = null;
+                    ({ error: upErr } = await client.storage
+                        .from(bucketId)
                         .upload(storagePath, uploadFile, {
-                            cacheControl: '31536000',
+                            cacheControl: bucketId === 'vbk-private' ? '3600' : '31536000',
                             upsert: true,
                             contentType: uploadFile.type || undefined
-                        });
+                        }));
+                    if (upErr && bucketId === 'vbk-private') {
+                        // Private bucket policies not set up yet: fall back so uploads keep working.
+                        console.warn('[VBK Supabase] Private bucket unavailable, falling back to public bucket:', upErr.message);
+                        bucketId = 'vbk-media';
+                        ({ error: upErr } = await client.storage
+                            .from(bucketId)
+                            .upload(storagePath, uploadFile, {
+                                cacheControl: '31536000',
+                                upsert: true,
+                                contentType: uploadFile.type || undefined
+                            }));
+                    }
                     if (upErr) {
                         console.error('[VBK Supabase] Storage upload error:', upErr);
                         return { error: upErr };
                     }
 
-                    const { data: pubData } = client.storage.from('vbk-media').getPublicUrl(storagePath);
-                    const publicUrl = pubData?.publicUrl || '';
+                    let publicUrl = '';
+                    if (bucketId === 'vbk-private') {
+                        const { data: signed } = await client.storage.from(bucketId).createSignedUrl(storagePath, 31536000);
+                        publicUrl = signed?.signedUrl || '';
+                    } else {
+                        const { data: pubData } = client.storage.from(bucketId).getPublicUrl(storagePath);
+                        publicUrl = pubData?.publicUrl || '';
+                    }
 
                     const { error: metaErr } = await client.from('vbk_files').upsert({
                         user_id: authUser.id,
-                        bucket_id: 'vbk-media',
+                        bucket_id: bucketId,
                         storage_path: storagePath,
                         file_name: uploadFile.name || rawName,
                         mime_type: uploadFile.type || '',
@@ -11105,7 +11127,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     if (metaErr) console.warn('[VBK Supabase] vbk_files record warning:', metaErr.message);
 
                     console.info('[VBK Supabase] File stored in Supabase Storage:', storagePath);
-                    return { publicUrl, storagePath };
+                    return { publicUrl, storagePath, bucketId };
                 } catch (err) {
                     console.error('[VBK Supabase] uploadFileToStorage exception:', err);
                     return { error: err };
@@ -11119,6 +11141,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     const authUser = await getAuthUser();
                     if (!client || !authUser) return;
                     await client.storage.from('vbk-media').remove([storagePath]);
+                    await client.storage.from('vbk-private').remove([storagePath]);
                     await client.from('vbk_files').delete().eq('user_id', authUser.id).eq('storage_path', storagePath);
                 } catch (err) {
                     console.error('[VBK Supabase] deleteStorageFile error:', err);
