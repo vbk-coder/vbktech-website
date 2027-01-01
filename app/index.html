@@ -12661,7 +12661,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
        2. 0.5-SECOND LIVE BARCODE CAMERA (Native 20fps + ZXing Live Stream)
           - Point camera at product barcode -> 0.5s auto-detect -> auto Bill Cart!
        ========================================================================= -->
-    <script id="vbkFastBarcodeAndMultiPhotoV57" src="./assets/app-13.00628a1a.js"></script>
+    <script id="vbkFastBarcodeAndMultiPhotoV57" src="./assets/app-13.566036f2.js"></script>
 
 
     <!-- =========================================================================
@@ -16219,7 +16219,9 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     try {
                         const hits = await window.vbkSearchSupabaseInventory(code, 5);
                         if (Array.isArray(hits) && hits.length) {
-                            found = hits.find(p => p && (norm(p.barcode) === clean || strip0(norm(p.barcode)) === no0)) || hits[0];
+                            /* Exact barcode only: fuzzy hits[0] could pick an unrelated
+                               stock-0 product and block the tab in confirm() below. */
+                            found = hits.find(p => p && (norm(p.barcode) === clean || strip0(norm(p.barcode)) === no0)) || null;
                         }
                     } catch (_) {}
                 }
@@ -16234,9 +16236,10 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const st = document.getElementById('barcodeCamStatus');
                 const banner = document.getElementById('barcodeDetectedBanner');
                 const availStock = Number(found.stock || 0);
-                if (availStock <= 0 && !confirm(found.name + ' stock is 0. Add it to the bill?')) {
-                    if (st) st.textContent = '⚠️ ' + found.name + ' stock is 0 — not added';
-                    return;
+                /* No native confirm() in scan path: it blocks the whole tab
+                   (timers/panel can never run) and looks like a hang. */
+                if (availStock <= 0 && st) {
+                    st.textContent = '⚠️ ' + found.name + ' stock is 0 — added to bill anyway';
                 }
 
                 addToCart(found.id, 1);
@@ -35462,9 +35465,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/loose-smart.70c79cc2.js"></script>
 <script src="./assets/cart-loose.b7e367a5.js"></script>
 <script src="./assets/mode-switch.64d8f11d.js"></script>
-<script src="./assets/devices.2a690181.js"></script>
-<script src="./assets/super-cart.7baf6364.js"></script>
-<script src="./assets/gun-guard.c6300a7f.js"></script>
+<script src="./assets/devices.77e742c7.js"></script>
+<script src="./assets/super-cart.9ba6c1e5.js"></script>
+<script src="./assets/gun-guard.8223b121.js"></script>
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
 
