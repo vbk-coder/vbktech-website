@@ -8793,7 +8793,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.56a4f82a.js"></script>
+    <script src="./assets/app-01.8eed5b45.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -19798,7 +19798,8 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             try {
                 window.supabaseClient = createClient(supabaseUrl.trim(), supabaseAnonKey.trim(), {
                     auth: {
-                        persistSession: false,
+                        persistSession: true,
+                        storageKey: 'vbk-auth-session',
                         autoRefreshToken: true,
                         detectSessionInUrl: false
                     }
@@ -35765,6 +35766,9 @@ async function push(){
     window.__v178BulkBusy = todo.length > 50;
     if(window.__v178BulkBusy){try{document.body.classList.add('v169-uploading')}catch(_){}}
     async function upsertPart(part){
+      var _delNow=deletedSet();
+      part=part.filter(function(t){return t&&t[0]&&!_delNow[String(t[0].id)]});
+      if(!part.length)return;
       var m=new Map();part.forEach(function(t){m.set(String(t[0].id),row(t[0],uid))});
       var res=await c.from('vbk_inventory').upsert(Array.from(m.values()),{onConflict:'user_id,client_product_id'});
       if(res.error){
@@ -36020,7 +36024,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
   }
 </style>
 
-<script id="v119-io-js" src="./assets/app-22.b4475317.js"></script>
+<script id="v119-io-js" src="./assets/app-22.f8cbcac7.js"></script>
 
 <!-- V118 ONLY: Advance tabs hang/empty fix + Stocks animated smooth chunk render + Import odane Stocks page update. Vera thodala. -->
 <style id="v118-css">
@@ -37201,7 +37205,7 @@ if(window.__v137StableTotal)return;window.__v137StableTotal=true;
 var ownerId='',canon={},order=[],lastN=-1,lastSig='';
 function user(){try{if(typeof currentUser!=='undefined'&&currentUser)return currentUser}catch(e){}return window.currentUser||null}
 function ts(p){var v=p&&(p.updatedAt||p.updated_at);var t=typeof v==='number'?v:Date.parse(v||'');return isFinite(t)?t:0}
-function deleted(u){var d={};((u&&u.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1});return d}
+function deleted(u){var d={};((u&&u.pendingDeletedProductIds)||[]).forEach(function(x){d[String(x)]=1});try{Object.keys((u&&u.stockTombstones)||{}).forEach(function(k){d[String(k)]=1})}catch(e){}try{Object.keys(window.__v156Tomb||{}).forEach(function(k){d[String(k)]=1})}catch(e){}return d}
 function put(p,del,id,force){
   if(!p||p.id==null)return;
   var k=String(p.id);
@@ -37631,6 +37635,7 @@ function removeIds(ids){
   return cloudOk;
  })();
  window.__v179PendingCloudClearPromise=cloudPromise;
+ if(!isClearAll){cloudPromise.then(function(ok){if(!ok)alert('Cloud delete failed — product may reappear after refresh. Check internet and try again.');});}
  selected={};setSelectMode(false);
  try{if(typeof saveUser==='function')saveUser()}catch(e){}
  if(window.__v153SyncExactCount)window.__v153SyncExactCount(u.products.length);
