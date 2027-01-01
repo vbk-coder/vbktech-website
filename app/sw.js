@@ -5,7 +5,8 @@
  * - Local xlsx.full.min.js: Cache-First (instant offline load)
  * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v188-v1';
+const CACHE_NAME = 'vsmart-store-v189-v1';
+const CDN_CACHE = 'vbk-cdn-v1';
 const STORAGE_CACHE = 'vbk-storage-v2';
 const STORAGE_CACHE_MAX = 200;
 async function trimStorageCache(cache) {
@@ -34,7 +35,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== STORAGE_CACHE).map((k) => caches.delete(k))))
+      // Keep root-site cache (vsmart-v3 etc.) — Cache Storage is shared per origin,
+      // deleting it here would break the root site's offline shell and vice versa.
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== STORAGE_CACHE && k !== CDN_CACHE && !/^vsmart-v\d+$/.test(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -55,6 +58,25 @@ self.addEventListener('fetch', (event) => {
           cache.put(req, res.clone()).then(() => trimStorageCache(cache)).catch(() => {});
         }
         return res;
+      })
+    );
+    return;
+  }
+  // CDN scripts/styles/fonts: stale-while-revalidate so offline reload works
+  // after first online load. Exact host whitelist only — Gemini/API hosts
+  // (generativelanguage.googleapis.com) are NOT cached.
+  let host = '';
+  try { host = new URL(url).hostname; } catch (_) {}
+  const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+  if (CDN_HOSTS.includes(host)) {
+    event.respondWith(
+      caches.open(CDN_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        const net = fetch(req).then((res) => {
+          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+          return res;
+        }).catch(() => hit);
+        return hit || net;
       })
     );
     return;
@@ -87,6 +109,21 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // Same-origin static assets (JS/CSS/images/fonts): stale-while-revalidate.
+  if (['script', 'style', 'image', 'font'].includes(req.destination)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const hit = await cache.match(req);
+        const net = fetch(req).then((res) => {
+          if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+          return res;
+        }).catch(() => hit);
+        return hit || net;
+      })
     );
   }
 });
