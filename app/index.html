@@ -22659,7 +22659,7 @@ CRITICAL PRODUCT MATCHING RULES:
             alert('🎉 +25 VBK Reward Points credited!');
         }
 
-        async function exportUserDataJson() { return alert('All store data is synced directly with Supabase.');
+        async function exportUserDataJson() {
             if (!currentUser) return alert('Please log in first.');
             let payload = null;
             if (window.vbkSupabaseSync && navigator.onLine) {
@@ -70405,6 +70405,83 @@ html body #authScreen button,html body #authScreen a{min-height:40px}
 html body #authScreen .text-slate-500{color:#334155!important}
 html body #authScreen [class*="authTab"],html body #authScreen .auth-tab{color:#1e293b!important}
 </style>
+
+<style id="vbk-alignment-css">
+/* Alignment + betterment layer */
+:root{--vbk-pad:16px;--vbk-pad-sm:10px;--vbk-radius:16px;--vbk-btn-h:44px;--vbk-nav-h:72px}
+#mainApp{padding-bottom:calc(var(--vbk-nav-h) + env(safe-area-inset-bottom,0px) + 24px)!important}
+#mainApp main,#mainApp section{scroll-margin-top:76px}
+#royalBottomNav{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}
+#royalBottomNav>div{max-width:560px!important}
+.vbk-chat-fab,.vbk-checkai-fab{bottom:calc(var(--vbk-nav-h) + env(safe-area-inset-bottom,0px) + 12px)!important}
+#mainApp button{min-height:36px}
+@media (max-width:380px){
+  #mainApp .grid-cols-3,#mainApp .grid-cols-4,#mainApp .grid-cols-5,#mainApp .grid-cols-6,#mainApp .grid-cols-7,#mainApp .grid-cols-9{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #royalBottomNav .grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  #mainApp{--vbk-pad:10px}
+  #mainApp main{padding-left:8px!important;padding-right:8px!important}
+  #royalBottomNav span{font-size:10px!important;white-space:nowrap}
+}
+@media (min-width:700px) and (max-width:1100px){
+  #mainApp>main,#mainApp>section,#mainApp .vbk-page{max-width:980px!important;margin-left:auto!important;margin-right:auto!important;width:100%}
+  #royalBottomNav>div{max-width:720px!important}
+  #mainApp [id*="Grid" i].grid,#mainApp [id*="grid"].grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media (min-width:1101px){
+  #mainApp>main,#mainApp>section,#mainApp .vbk-page{max-width:1280px!important;margin-left:auto!important;margin-right:auto!important;width:100%}
+  #royalBottomNav>div{max-width:760px!important}
+}
+</style>
+<script id="vbk-betterment-js">
+(function(){
+  'use strict';
+  if(window.__vbkBetterment)return; window.__vbkBetterment=true;
+  function logErr(msg,src){
+    try{
+      var key='vbk_error_log'; var arr=[];
+      try{arr=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}
+      arr.unshift({at:new Date().toISOString(),message:String(msg||'').slice(0,300),source:String(src||'').slice(0,200),page:location.pathname});
+      localStorage.setItem(key,JSON.stringify(arr.slice(0,20)));
+    }catch(_){}
+  }
+  window.addEventListener('error',function(e){logErr(e.message,e.filename+':'+e.lineno)});
+  window.addEventListener('unhandledrejection',function(e){logErr(e.reason&&e.reason.message||e.reason,'promise')});
+  window.vbkDownloadBackup=function(){
+    var u=window.currentUser;
+    if(!u){alert('Please log in first.');return;}
+    var payload={version:3,exportedAt:new Date().toISOString(),app:'VSmart Store',shopName:u.shopName||'',uniqueId:u.uniqueId||'',
+      products:u.products||[],sales:u.sales||[],customers:u.customers||u.kadan||[],stockHistory:u.stockHistory||[],
+      expenses:u.expenses||[],returns:u.returns||[],notes:u.notes||[]};
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob); var a=document.createElement('a');
+    a.href=url; a.download='VBK_Backup_'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  };
+  window.vbkShowErrorLog=function(){
+    var arr=[]; try{arr=JSON.parse(localStorage.getItem('vbk_error_log')||'[]')}catch(_){}
+    if(!arr.length){alert('No errors recorded on this device.');return;}
+    var text=arr.map(function(e){return e.at+' '+e.message}).join('\n');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).catch(function(){});}
+    alert(arr.length+' error(s) recorded and copied:\n'+text.slice(0,600));
+  };
+  function inject(){
+    var panel=document.getElementById('profileDrawerPanel');
+    if(!panel||document.getElementById('vbkBackupBtn'))return;
+    var wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;gap:8px;padding:12px;flex-wrap:wrap';
+    var b1=document.createElement('button'); b1.id='vbkBackupBtn'; b1.type='button';
+    b1.textContent='⬇️ Download Backup'; b1.style.cssText='flex:1;min-height:44px;border-radius:12px;background:#059669;color:#fff;font-weight:800;padding:10px';
+    b1.onclick=window.vbkDownloadBackup;
+    var b2=document.createElement('button'); b2.type='button';
+    b2.textContent='🐞 Error Log'; b2.style.cssText='flex:1;min-height:44px;border-radius:12px;background:#334155;color:#fff;font-weight:800;padding:10px';
+    b2.onclick=window.vbkShowErrorLog;
+    wrap.appendChild(b1); wrap.appendChild(b2); panel.appendChild(wrap);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject); else inject();
+  setTimeout(inject,2000); setTimeout(inject,5000);
+})();
+</script>
 </body>
 
 
