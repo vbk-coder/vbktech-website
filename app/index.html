@@ -5916,11 +5916,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 <div id="billingAiHeroStage"
                     class="vbk-billing-ai-card rounded-3xl p-4 sm:p-5 text-white space-y-3.5 relative overflow-hidden">
                     <div class="relative z-10 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0 flex-wrap">
                             <span id="billingAiDot" class="w-2.5 h-2.5 rounded-full bg-teal-400 shrink-0"></span>
                             <span
                                 class="text-[11px] uppercase tracking-[0.16em] font-black text-[#fff4cc] truncate">Interactive
                                 Voice Billing AI</span>
+                            <span id="v183SimpleNetBadge" class="px-2 py-0.5 rounded-full text-[9.5px] font-black bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 whitespace-nowrap">🟢 Online</span>
                             <div class="vbk-lang-selector-bar inline-flex flex-wrap items-center gap-0.5 bg-black/60 p-0.5 rounded-full border border-[#f5d076]/35 text-[9.5px] font-black">
                                 <button type="button" id="billMicLang_auto" onclick="setBillingMicLang('auto')"
                                     class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 transition">🌐
@@ -5938,8 +5939,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" id="btnBillingAiStart" onclick="toggleBillingAiStart()"
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                            <button type="button" id="btnOfflineVoiceStart" onclick="window.__v183StartOfflineVoice && window.__v183StartOfflineVoice()"
+                                class="px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-amber-300/60 text-[#fde68a] font-black text-[11px] flex items-center gap-1 shadow transition active:scale-95 whitespace-nowrap">
+                                <span>📴</span><span>Offline Voice</span>
+                            </button>
+                            <button type="button" id="btnBillingAiStart" onclick="if(window.__v183OfflineVoiceMode&&navigator.onLine)window.__v183OfflineVoiceMode=false;toggleBillingAiStart()" 
                                 class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#fff4cc] via-[#f5d076] to-[#2dd4bf] text-[#05060a] font-black text-xs flex items-center gap-1.5 shadow-[0_6px_20px_rgba(245,208,118,0.45)] transition active:scale-95">
                                 <span id="btnBillingAiIcon">🎙️</span>
                                 <span id="btnBillingAiLabel">Start</span>
@@ -10376,7 +10381,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         await window.__v179ExecuteCloudClear(client, authUser.id, uid).catch(() => {});
                     }
                     const [uRes, invRes] = await Promise.all([
-                        client.from('vbk_users').select('stocks_cleared_at,app_data,vteam_access_mode,vteam_trial_expires_at,vteam_code').eq('id', authUser.id).maybeSingle(),
+                        client.from('vbk_users').select('stocks_cleared_at,app_data,vteam_allow,vteam_multibranch_connect,vteam_sub_id_limit,vteam_total_capacity,vteam_code').eq('id', authUser.id).maybeSingle(),
                         window.__v182FetchDeltaOrFull
                             ? window.__v182FetchDeltaOrFull(client, authUser.id, uid, force, r => {
                                 const cid = Number(r.client_product_id);
@@ -10396,10 +10401,18 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     ]);
                     if ((invRes.error || (invRes.ok === false)) || window.__v178BulkBusy || window.__v156ClearInProgress) return false;
                     const uRow = uRes && uRes.data;
-                    if (uRow && uRow.vteam_access_mode) {
-                        currentUser.vteam_access_mode = uRow.vteam_access_mode;
-                        currentUser.vteam_trial_expires_at = uRow.vteam_trial_expires_at || null;
-                        if (uRow.vteam_code) currentUser.vteam_code = uRow.vteam_code;
+                    if (uRow) {
+                        if (typeof uRow.vteam_allow === 'boolean') currentUser.vteam_allow = uRow.vteam_allow;
+                        if (typeof uRow.vteam_multibranch_connect === 'boolean') currentUser.vteam_multibranch_connect = uRow.vteam_multibranch_connect;
+                        if (uRow.vteam_sub_id_limit != null) currentUser.vteam_sub_id_limit = Math.max(0, Math.min(4, Number(uRow.vteam_sub_id_limit)));
+                        if (uRow.vteam_total_capacity != null) currentUser.vteam_total_capacity = Math.max(0, Math.min(4, Number(uRow.vteam_total_capacity)));
+                        if (uRow.vteam_code) {
+                            currentUser.vteam_code = String(uRow.vteam_code).toUpperCase().trim();
+                            try { localStorage.setItem('vbk_vteam_code_' + uid, currentUser.vteam_code); } catch (_) {}
+                        }
+                        if (typeof window.vbkSetVTeamAccess === 'function' && typeof uRow.vteam_allow === 'boolean') {
+                            window.vbkSetVTeamAccess(Boolean(uRow.vteam_allow), uid);
+                        }
                     }
                     const ad = (uRow && uRow.app_data && typeof uRow.app_data === 'object') ? uRow.app_data : {};
                     const srvClr = Math.max(
@@ -10552,7 +10565,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         userPayload.session_version = 1;
                         userPayload.deactivated = false;
                         userPayload.disabled = false;
-                        userPayload.vteam_access_mode = 'not_allow'; /* v166: not-null column */
+                        userPayload.vteam_allow = false;
+                        userPayload.vteam_multibranch_connect = false;
+                        userPayload.vteam_sub_id_limit = 4;
+                        userPayload.vteam_total_capacity = 4;
                     } else if (opts.role) {
                         userPayload.role = opts.role;
                     }
@@ -11264,8 +11280,15 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             sessionVersion: rawSessVer,
                             activeSessionToken: rawActiveToken,
                             disabled: rawDisabled,
-                            deactivated: Boolean(row.deactivated)
+                            deactivated: Boolean(row.deactivated),
+                            vteam_allow: typeof row.vteam_allow === 'boolean' ? row.vteam_allow : (typeof existingLocal.vteam_allow === 'boolean' ? existingLocal.vteam_allow : false),
+                            vteam_multibranch_connect: typeof row.vteam_multibranch_connect === 'boolean' ? row.vteam_multibranch_connect : Boolean(existingLocal.vteam_multibranch_connect),
+                            vteam_sub_id_limit: row.vteam_sub_id_limit != null ? Math.max(0, Math.min(4, Number(row.vteam_sub_id_limit))) : (existingLocal.vteam_sub_id_limit != null ? Math.max(0, Math.min(4, Number(existingLocal.vteam_sub_id_limit))) : 4),
+                            vteam_total_capacity: row.vteam_total_capacity != null ? Math.max(0, Math.min(4, Number(row.vteam_total_capacity))) : (existingLocal.vteam_total_capacity != null ? Math.max(0, Math.min(4, Number(existingLocal.vteam_total_capacity))) : 4),
+                            vteam_code: row.vteam_code ? String(row.vteam_code).toUpperCase().trim() : (existingLocal.vteam_code || undefined)
                         });
+                        if (mergedUser.vteam_code) { try { localStorage.setItem('vbk_vteam_code_' + targetUid, mergedUser.vteam_code); } catch (_) {} }
+                        if (typeof window.vbkSetVTeamAccess === 'function') window.vbkSetVTeamAccess(Boolean(mergedUser.vteam_allow), targetUid);
 
                         /* v177: Sync server stocks_cleared_at & appData.stockTombstones BEFORE loading any products */
                         const _srvClrMs = Math.max(
@@ -11943,10 +11966,13 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             try {
                                 const appData = (row.app_data && typeof row.app_data === 'object') ? row.app_data : {};
                                 const _keepProductsV123 = Array.isArray(currentUser.products) ? currentUser.products.slice() : [];
-                                const _prevVtMode = String(currentUser.vteam_access_mode || 'not_allow').toLowerCase();
-                                const _nextVtMode = String(row.vteam_access_mode || _prevVtMode || 'not_allow').toLowerCase();
-                                const _nextVtExp = row.vteam_trial_expires_at || null;
-                                const _nextVtCode = row.vteam_code || currentUser.vteam_code || '';
+                                const _prevVtAllow = Boolean(currentUser.vteam_allow);
+                                const _prevMb = Boolean(currentUser.vteam_multibranch_connect);
+                                const _nextVtAllow = typeof row.vteam_allow === 'boolean' ? row.vteam_allow : _prevVtAllow;
+                                const _nextMb = typeof row.vteam_multibranch_connect === 'boolean' ? row.vteam_multibranch_connect : _prevMb;
+                                const _nextSubLim = row.vteam_sub_id_limit != null ? Math.max(0, Math.min(4, Number(row.vteam_sub_id_limit))) : (currentUser.vteam_sub_id_limit ?? 4);
+                                const _nextTotCap = row.vteam_total_capacity != null ? Math.max(0, Math.min(4, Number(row.vteam_total_capacity))) : (currentUser.vteam_total_capacity ?? 4);
+                                const _nextVtCode = String(row.vteam_code || currentUser.vteam_code || '').toUpperCase().trim();
                                 Object.assign(currentUser, appData, {
                                     uniqueId: row.unique_id || currentUser.uniqueId,
                                     name: row.name || currentUser.name,
@@ -11956,17 +11982,18 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                     status: nextStatus,
                                     accessType: nextType,
                                     trialExpiresAt: nextExp,
-                                    vteam_access_mode: _nextVtMode,
-                                    vteam_trial_expires_at: _nextVtExp,
+                                    vteam_allow: _nextVtAllow,
+                                    vteam_multibranch_connect: _nextMb,
+                                    vteam_sub_id_limit: _nextSubLim,
+                                    vteam_total_capacity: _nextTotCap,
                                     vteam_code: _nextVtCode || undefined,
                                     sessionVersion: Number(row.session_version || 1),
                                     deactivated: false
                                 });
-                                if (_nextVtCode) { try { localStorage.setItem('vbk_vteam_code_' + currentUser.uniqueId, String(_nextVtCode).toUpperCase()); } catch (_) {} }
-                                const _vtUnlockedNow = (_nextVtMode === 'allow') || (_nextVtMode === 'trial' && (!_nextVtExp || Date.parse(_nextVtExp) > Date.now()));
-                                if (_prevVtMode !== _nextVtMode || row.vteam_access_mode) {
-                                    if (typeof window.vbkSetVTeamAccess === 'function') window.vbkSetVTeamAccess(_vtUnlockedNow, currentUser.uniqueId);
-                                    try { window.dispatchEvent(new CustomEvent('vbk:vteam-access-changed', { detail: { mode: _nextVtMode, allowed: _vtUnlockedNow, vteam_code: _nextVtCode } })); } catch (_) {}
+                                if (_nextVtCode) { try { localStorage.setItem('vbk_vteam_code_' + currentUser.uniqueId, _nextVtCode); } catch (_) {} }
+                                if (_prevVtAllow !== _nextVtAllow || _prevMb !== _nextMb || typeof row.vteam_allow === 'boolean' || _nextVtCode) {
+                                    if (typeof window.vbkSetVTeamAccess === 'function') window.vbkSetVTeamAccess(_nextVtAllow, currentUser.uniqueId);
+                                    try { window.dispatchEvent(new CustomEvent('vbk:vteam-access-changed', { detail: { allowed: _nextVtAllow, multibranch: _nextMb, sub_id_limit: _nextSubLim, total_capacity: _nextTotCap, vteam_code: _nextVtCode } })); } catch (_) {}
                                 }
                                 /* v177: Remote Clear-Epoch AND server stockTombstones propagate across all devices! */
                                 try {
@@ -12868,10 +12895,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
             function rebuildBarcodeCache(products) {
                 const map = new Map();
+                const compactList = [];
                 const norm = s => String(s || '').trim().replace(/[^0-9a-z]/gi, '').toLowerCase();
                 const strip0 = s => s.replace(/^0+/, '') || '0';
                 (Array.isArray(products) ? products : []).forEach(p => {
                     if (!p) return;
+                    let addedProd = false;
                     [p.barcode, p.serialNo].forEach(field => {
                         if (!field) return;
                         String(field).split(/[\s,;]+/).forEach(part => {
@@ -12879,10 +12908,30 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             if (!c) return;
                             map.set(c, p);
                             map.set(strip0(c), p);
+                            if (!addedProd) {
+                                compactList.push({
+                                    c, s0: strip0(c),
+                                    id: p.id, name: String(p.name || 'Item'),
+                                    sell: Number(p.sell || 0), buy: Number(p.buy || 0),
+                                    unit: String(p.unit || 'pcs'), category: String(p.category || ''),
+                                    barcode: String(p.barcode || part), stock: Number(p.stock || 0)
+                                });
+                                addedProd = true;
+                            }
                         });
                     });
                 });
                 window.vbkBarcodeLookupCache = map;
+                try {
+                    const uid = (window.currentUser && window.currentUser.uniqueId) || localStorage.getItem('vbk_active_id_v9') || '';
+                    if (uid) {
+                        localStorage.setItem('vbk_offline_bc_meta_' + uid, JSON.stringify({ count: compactList.length, at: Date.now() }));
+                        if (typeof window.__vbkIdbKv === 'function') {
+                            window.__vbkIdbKv('barcodes:' + uid, compactList).catch(() => {});
+                        }
+                        if (typeof window.__v183RefreshBarcodeSyncUi === 'function') window.__v183RefreshBarcodeSyncUi();
+                    }
+                } catch (_) {}
                 return map;
             }
 
@@ -14071,7 +14120,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 trialExpiresAt: null,
                 sessionVersion: 1,
                 deactivated: false,
-                vteam_access_mode: 'not_allow',
+                vteam_allow: false,
+                vteam_multibranch_connect: false,
+                vteam_sub_id_limit: 4,
+                vteam_total_capacity: 4,
                 createdAt: new Date().toISOString(),
                 lastSeenChatCount: (b2bStore.chats || []).length,
                 products: [],
@@ -14833,8 +14885,10 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                             lastDeviceInfo: String(r.last_device_info || ''),
                             deactivated: Boolean(r.deactivated),
                             disabled: Boolean(r.disabled),
-                            vteam_access_mode: r.vteam_access_mode || existing.vteam_access_mode || 'not_allow',
-                            vteam_trial_expires_at: r.vteam_trial_expires_at || existing.vteam_trial_expires_at || null,
+                            vteam_allow: typeof r.vteam_allow === 'boolean' ? r.vteam_allow : Boolean(existing.vteam_allow),
+                            vteam_multibranch_connect: typeof r.vteam_multibranch_connect === 'boolean' ? r.vteam_multibranch_connect : Boolean(existing.vteam_multibranch_connect),
+                            vteam_sub_id_limit: r.vteam_sub_id_limit != null ? Math.max(0, Math.min(4, Number(r.vteam_sub_id_limit))) : (existing.vteam_sub_id_limit ?? 4),
+                            vteam_total_capacity: r.vteam_total_capacity != null ? Math.max(0, Math.min(4, Number(r.vteam_total_capacity))) : (existing.vteam_total_capacity ?? 4),
                             vteam_code: r.vteam_code || existing.vteam_code || '',
                             createdAt: r.created_at || existing.createdAt || null,
                             lastLogin: r.last_login || existing.lastLogin || null
@@ -18395,8 +18449,11 @@ CRITICAL PRODUCT MATCHING RULES:
             lastBillingSpokenKey = cleanKey;
             lastBillingSpokenTime = now;
 
+            if (window.__v183OfflineVoiceMode || !navigator.onLine) {
+                if (typeof window.__v183HandleOfflineVoiceText === 'function' && window.__v183HandleOfflineVoiceText(chosen)) return;
+            }
             // 1. Try VBK AI Smart Parser first when online
-            if (navigator.onLine) {
+            if (navigator.onLine && !window.__v183OfflineVoiceMode) {
                 setBillingAiStatus('✨ VBK AI understanding "' + chosen + '"...');
                 const aiActions = await parseBillingWithGeminiAI(chosen);
                 if (aiActions && aiActions.length > 0) {
@@ -26582,12 +26639,14 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             }
             currentUser.sales = currentUser.sales || [];
             const existingIds = new Set(currentUser.sales.map(s => String(s.id)));
+            const touchedIds = new Set();
             let cnt = 0;
             q.forEach(b => {
                 const newId = 'BILL-' + (currentUser.sales.length + 1);
                 if (!existingIds.has(newId)) {
                     b.id = newId;
                     b.mode = String(b.mode || 'Cash').replace(' (Offline)', ' (Synced)');
+                    if (Array.isArray(b.items)) b.items.forEach(it => { if (it && it.productId != null) touchedIds.add(String(it.productId)); });
                     currentUser.sales.unshift(b);
                     existingIds.add(newId);
                     cnt++;
@@ -26596,8 +26655,15 @@ Return ONLY valid raw JSON (no markdown): {"isBill":true,"items":[{"name":"Sakth
             currentUser.offlineBillsQueue = [];
             currentUser.pendingCloudSync = true;
             saveUser();
-            if (!silent && window.vbkSupabaseSync && typeof window.vbkSupabaseSync.flushPendingOfflineData === 'function') {
+            if (touchedIds.size > 0 && typeof window.vbkUpsertProductsDirect === 'function') {
+                const touchedProds = (currentUser.products || []).filter(p => p && touchedIds.has(String(p.id)));
+                if (touchedProds.length) { try { await window.vbkUpsertProductsDirect(touchedProds, true); } catch (_) {} }
+            }
+            if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.flushPendingOfflineData === 'function') {
                 await window.vbkSupabaseSync.flushPendingOfflineData(true);
+            }
+            if (window.vbkSupabaseSync && typeof window.vbkSupabaseSync.flushUserSync === 'function') {
+                try { await window.vbkSupabaseSync.flushUserSync(); } catch (_) {}
             }
             renderAll();
             refreshOfflineSyncBanner();
@@ -37685,6 +37751,7 @@ Instructions:
                                 AI</span>
                             <span id="fsAiStatusLine" class="text-[10.5px] font-extrabold text-teal-300 truncate">🟢
                                 Live</span>
+                            <span id="v183ModalNetBadge" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 whitespace-nowrap">🟢 Online</span>
                         </div>
                         <div class="text-[9.5px] text-slate-400 truncate">EN · தமிழ் · हिन्दी · മലയാളം · ಕನ್ನಡ</div>
                     </div>
@@ -37697,6 +37764,10 @@ Instructions:
                     <button type="button" id="fsAiReadModeBtn" onclick="cycleFsAiReadMode()" title="Voice Readout: Beep / Short / Full"
                         class="hidden sm:inline-flex px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-200 font-black text-[10.5px] whitespace-nowrap active:scale-95 transition">
                         🔔 Beep
+                    </button>
+                    <button type="button" id="fsAiOfflineVoiceBtn" onclick="window.__v183ToggleOfflineVoiceMode && window.__v183ToggleOfflineVoiceMode()"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-300/50 text-[#fde68a] font-black text-[10.5px] whitespace-nowrap active:scale-95 transition">
+                        📴 Offline
                     </button>
                     <button type="button" id="fsAiMicPauseHeaderBtn" onclick="toggleFsAiMicPauseV62()"
                         class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/55 text-amber-200 font-black text-[10.5px] sm:text-[11px] whitespace-nowrap active:scale-95 transition">
@@ -39500,7 +39571,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             // BARCODE: per-code debounce, strict whitespace/leading-zero normalization, and accurate stock validation
             const seen = new Map();
             const previousBarcodeHandler = window.handleScannedBarcodeValue;
-            window.handleScannedBarcodeValue = function (raw) {
+            window.handleScannedBarcodeValue = async function (raw) {
                 const code = String(raw || '').trim(); if (!code) return;
                 if (typeof vbkBarcodeTargetInputId !== 'undefined' && vbkBarcodeTargetInputId) {
                     if (typeof previousBarcodeHandler === 'function') previousBarcodeHandler(code);
@@ -39527,10 +39598,27 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 };
 
                 const _prods = currentUser.products || [];
-                const found = _prods.find(p => norm(p.barcode) === clean)
+                let found = _prods.find(p => norm(p.barcode) === clean)
                     || _prods.find(p => matchesCode(p.barcode))
                     || _prods.find(p => matchesCode(p.serialNo));
+                if (!found && window.vbkBarcodeLookupCache instanceof Map) {
+                    found = window.vbkBarcodeLookupCache.get(clean) || window.vbkBarcodeLookupCache.get(no0) || null;
+                }
+                if (!found && navigator.onLine && typeof window.vbkSearchSupabaseInventory === 'function') {
+                    try {
+                        const hits = await window.vbkSearchSupabaseInventory(code, 5);
+                        if (Array.isArray(hits) && hits.length) {
+                            found = hits.find(p => p && (norm(p.barcode) === clean || strip0(norm(p.barcode)) === no0)) || hits[0];
+                        }
+                    } catch (_) {}
+                }
+                if (!found && typeof window.__v183LookupOfflineBarcode === 'function') {
+                    try { found = await window.__v183LookupOfflineBarcode(code); } catch (_) {}
+                }
                 if (!found) { if (typeof previousBarcodeHandler === 'function') previousBarcodeHandler(code); return; }
+                if (!_prods.some(x => x && String(x.id) === String(found.id))) {
+                    currentUser.products = _prods.concat([found]);
+                }
 
                 const st = document.getElementById('barcodeCamStatus');
                 const banner = document.getElementById('barcodeDetectedBanner');
@@ -42661,6 +42749,13 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     window.handleBillingVoiceSpoken(seg);
                     return;
                 }
+                if (window.__v183OfflineVoiceMode || !navigator.onLine) {
+                    if (typeof window.__v183HandleOfflineVoiceText === 'function' && window.__v183HandleOfflineVoiceText(seg)) {
+                        if (typeof renderFsAiCartV62 === 'function') renderFsAiCartV62();
+                        v83UpdateVoiceDiagUi();
+                        return;
+                    }
+                }
                 const nowMs = Date.now();
                 const inEdgeCooldown = window._vbkVoiceEdgeCooldownUntil && nowMs < window._vbkVoiceEdgeCooldownUntil;
                 if (!inEdgeCooldown && typeof window._vbkInvokeEdgeAiBilling === 'function' && window.supabaseClient) {
@@ -42917,12 +43012,12 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     const activeMicLang = (typeof billingMicLang !== 'undefined' && billingMicLang) ? billingMicLang : 'auto';
                     const normBcpLang = (l) => (l === 'ta' ? 'ta-IN' : (l === 'en' ? 'en-IN' : l));
                     const userIndianPref = (window.currentUser && currentUser.lang && ['ta-IN', 'hi-IN', 'ml-IN', 'kn-IN'].includes(currentUser.lang)) ? currentUser.lang : '';
-                    if (androidMode) {
-                        // Never pass empty rec.lang on Android (<html lang="en"> overrides empty string to English only!).
-                        // Default 'auto' to ta-IN (which recognizes Tamil + English mixed billing natively on Android).
-                        rec.lang = activeMicLang === 'auto' ? (userIndianPref || 'ta-IN') : normBcpLang(activeMicLang);
+                    if (v83Mic._forceEnInFallback) {
+                        rec.lang = 'en-IN';
+                    } else if (androidMode) {
+                        rec.lang = activeMicLang === 'auto' ? (userIndianPref || 'en-IN') : normBcpLang(activeMicLang);
                     } else if (iosMode) {
-                        rec.lang = (activeMicLang === 'auto' || activeMicLang === 'tanglish') ? (userIndianPref || 'ta-IN') : normBcpLang(activeMicLang);
+                        rec.lang = (activeMicLang === 'auto' || activeMicLang === 'tanglish') ? (userIndianPref || 'en-IN') : normBcpLang(activeMicLang);
                     } else {
                         const rawPref = (window.currentUser && currentUser.lang && currentUser.lang !== 'tanglish') ? currentUser.lang : 'en-IN';
                         const userPreferred = normBcpLang(rawPref) || 'en-IN';
@@ -43106,12 +43201,34 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                                 if (typeof window.setVsmartMicStateBadge === 'function') window.setVsmartMicStateBadge('live', 'LIVE');
                                 v83ScheduleRestart(180);
                             }
-                        } else if (speechError === 'network' || speechError === 'audio-capture' || speechError === 'language-not-supported') {
-                            // Keep browser SpeechRecognition alive cleanly instead of locking out on temporary Chrome blips!
+                        } else if (speechError === 'language-not-supported') {
                             v83Mic.srServiceFailures = (v83Mic.srServiceFailures || 0) + 1;
-                            v83MicStatus('🟢 Live');
-                            if (typeof window.setVsmartMicStateBadge === 'function') window.setVsmartMicStateBadge('live', 'LIVE');
-                            const backoff = Math.min(420, 140 + (v83Mic.srServiceFailures * 60));
+                            v83Mic._forceEnInFallback = true;
+                            v83MicStatus('🔄 Switching mic language to en-IN...');
+                            v83ScheduleRestart(180);
+                        } else if (speechError === 'network' || speechError === 'audio-capture') {
+                            v83Mic.srServiceFailures = (v83Mic.srServiceFailures || 0) + 1;
+                            if (!navigator.onLine && speechError === 'network') {
+                                if (v83Mic.srServiceFailures >= 2) {
+                                    v83Mic.active = false;
+                                    v83Mic.paused = true;
+                                    clearTimeout(v83Mic.restart);
+                                    v83MicStatus('📴 Offline speech pack unavailable in this browser — type or use Offline Barcode / Search');
+                                    v83UpdateVoiceDiagUi();
+                                    if (typeof window.vbkSyncVoicePauseButtonsUi === 'function') window.vbkSyncVoicePauseButtonsUi();
+                                    return;
+                                }
+                            } else if (navigator.onLine && speechError === 'network' && !androidMode && v83Mic.srServiceFailures >= 2 && typeof v83StartRecorderFallback === 'function') {
+                                v83Mic.forceRecorder = true;
+                                v83MicStatus('🔄 Switching to Direct Audio AI mic...');
+                                clearTimeout(v83Mic.restart);
+                                v83StartRecorderFallback();
+                                return;
+                            } else if (speechError === 'audio-capture' && typeof window.__v183EnsureMicPermission === 'function') {
+                                window.__v183EnsureMicPermission(true);
+                            }
+                            v83MicStatus('🔄 Reconnecting Mic...');
+                            const backoff = Math.min(700, 180 + (v83Mic.srServiceFailures * 100));
                             v83ScheduleRestart(backoff);
                         } else if (speechError === 'not-allowed' || speechError === 'permission-denied') {
                             v83Mic.permRetryCount = (v83Mic.permRetryCount || 0) + 1;
@@ -43320,6 +43437,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
             };
             window.openFullBillingAiV62 = async function () {
                 try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) { }
+                if (typeof window.__v183EnsureMicPermission === 'function') await window.__v183EnsureMicPermission(false);
                 if (typeof window.vbkUnlockVoiceAudioSession === 'function') window.vbkUnlockVoiceAudioSession();
                 if (typeof window.vbkReleaseAllActiveMics === 'function') window.vbkReleaseAllActiveMics('billing');
                 if (typeof stopBillingAi === 'function') { try { stopBillingAi(); } catch (_) { } }
@@ -55570,10 +55688,11 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     pages.forEach(function (pg, pi) {
       html += '<span class="vbk-nt-coupler"></span>';
       if (!pg.length) {
+        var _tCnt = (window.currentUser && Array.isArray(window.currentUser.products)) ? window.currentUser.products.length : 0;
         html += '<div class="vbk-nt-car ok">'
-          + '<div class="vbk-nt-pg"><span>✅ STOCK STATUS</span><span>1/1</span></div>'
-          + '<div class="vbk-nt-item"><span class="nm">All stocks healthy!</span></div>'
-          + '<div class="vbk-nt-item" style="font-size:10px;opacity:.85"><span class="nm">Tap to inspect stocks →</span></div>'
+          + '<div class="vbk-nt-pg"><span>' + (_tCnt ? '✅ STOCK STATUS' : '📦 STOCK STATUS') + '</span><span>1/1</span></div>'
+          + '<div class="vbk-nt-item"><span class="nm">' + (_tCnt ? 'All stocks healthy!' : 'There is no stock') + '</span></div>'
+          + '<div class="vbk-nt-item" style="font-size:10px;opacity:.85"><span class="nm">' + (_tCnt ? 'Tap to inspect stocks →' : '0 items in inventory') + '</span></div>'
           + '</div>';
       } else {
         var rows = pg.map(function (p) {
@@ -57612,7 +57731,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       var st = Number(p.stock || 0);
       var nm = String(p.name || 'Item').slice(0, 18);
       return '<div class="v4-tb-row"><span>• ' + nm.replace(/</g, '&lt;') + '</span><span class="v4-tb-badge">' + (st <= 0 ? 'EMPTY' : st + ' left') + '</span></div>';
-    }).join('') : '<div class="v4-tb-row"><span>✅ All stocks healthy!</span><span class="v4-tb-badge ok">OK</span></div>';
+    }).join('') : '<div class="v4-tb-row"><span>' + ((window.currentUser && Array.isArray(currentUser.products) && currentUser.products.length) ? '✅ All stocks healthy!' : '📦 There is no stock') + '</span><span class="v4-tb-badge ok">' + ((window.currentUser && Array.isArray(currentUser.products) && currentUser.products.length) ? 'OK' : '0') + '</span></div>';
 
     var carSvg =
       '<svg class="v4-car-svg" viewBox="0 0 120 56" shape-rendering="geometricPrecision">' +
@@ -62001,12 +62120,16 @@ window.vbkCreateLiveMic = function (o) {
     m.classList.remove('hidden');
   }
   async function checkMultiBranchAccess() {
+    var u = getUser();
+    if (u && typeof u.vteam_multibranch_connect === 'boolean') {
+      branchState.enabled = Boolean(u.vteam_allow) && Boolean(u.vteam_multibranch_connect);
+    }
     try {
       var c = window.supabaseClient || (window.vbkSupabaseSync && await window.vbkSupabaseSync.getClient());
-      if (c && typeof c.rpc === 'function') {
+      if (c && typeof c.rpc === 'function' && navigator.onLine) {
         var r = await c.rpc('vbk_get_branch_access');
         if (r && r.data && r.data.ok) {
-          branchState.enabled = Boolean(r.data.enabled);
+          branchState.enabled = Boolean(r.data.enabled) && (!(u && typeof u.vteam_multibranch_connect === 'boolean') || Boolean(u.vteam_multibranch_connect));
           branchState.branches = Array.isArray(r.data.branches) ? r.data.branches : [];
         }
       }
@@ -62539,30 +62662,48 @@ window.vbkCreateLiveMic = function (o) {
   function saveTeamMembers(arr) { writeJson(K_VTEAM_MEM, arr); }
 
   function renderVTeamTopView() {
+    window.__v2GetTeamMembers = getTeamMembers;
     var sec = document.getElementById('v2VTeamSec');
     if (!sec) return;
+    var u = getUser() || {};
+    var vtCode = String(u.vteam_code || (u.uniqueId ? localStorage.getItem('vbk_vteam_code_' + u.uniqueId) : '') || (typeof window.__v155GetActiveVteamCode === 'function' ? window.__v155GetActiveVteamCode() : '') || '').toUpperCase().trim();
+    if (vtCode && u.uniqueId) { try { u.vteam_code = vtCode; localStorage.setItem('vbk_vteam_code_' + u.uniqueId, vtCode); } catch (_) {} }
+    var subLimit = Math.max(0, Math.min(4, Number(u.vteam_sub_id_limit != null ? u.vteam_sub_id_limit : 4)));
+    var totCap = Math.max(0, Math.min(4, Number(u.vteam_total_capacity != null ? u.vteam_total_capacity : 4)));
+    var effCap = Math.min(4, subLimit, totCap);
+    var mbOn = Boolean(u.vteam_allow) && Boolean(u.vteam_multibranch_connect);
     var mems = getTeamMembers();
     var cCount = mems.filter(function (m) { return m.role === 'cashier'; }).length;
     var mCount = mems.filter(function (m) { return m.role === 'cashier_manager'; }).length;
     var sCount = mems.filter(function (m) { return m.role === 'stock_updater'; }).length;
+    var capFull = mems.length >= effCap;
 
     sec.innerHTML =
       '<div class="v2-vt-hero v2-3d-card">' +
         '<div class="v2-row" style="margin-bottom:12px">' +
-          '<div><h2 style="margin:0;font-size:20px;font-weight:900;color:#fff4cc">🧑‍🤝‍🧑 VTeam Command Center</h2><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">Owner can tap <b>Enter</b> to access any sub-ID from here. On other devices, staff log in via <b>Are you VTeam?</b> (1 sub-ID per device).</div></div>' +
-          '<span class="v2-badge v2-badge-amber">' + mems.length + ' Active IDs</span>' +
+          '<div><h2 style="margin:0;font-size:20px;font-weight:900;color:#fff4cc">🧑‍🤝‍🧑 VTeam Command Center</h2><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px">Max <b>' + effCap + ' / 4</b> Sub-IDs · Multi-Branch: <b>' + (mbOn ? 'ON' : 'OFF') + '</b> · Tap <b>Enter</b> to open any role.</div></div>' +
+          '<span class="v2-badge v2-badge-amber">' + mems.length + ' / ' + effCap + ' IDs</span>' +
         '</div>' +
         '<div class="v2-grid" style="margin-bottom:14px">' +
-          '<div class="v2-card"><div class="v2-kpi-lbl">Total Team</div><div class="v2-kpi-val" style="color:#fff4cc">' + mems.length + '</div></div>' +
+          '<div class="v2-card"><div class="v2-kpi-lbl">Capacity Used</div><div class="v2-kpi-val" style="color:#fff4cc">' + mems.length + ' / ' + effCap + '</div></div>' +
           '<div class="v2-card"><div class="v2-kpi-lbl">Cashiers</div><div class="v2-kpi-val" style="color:#22d3ee">' + cCount + '</div></div>' +
           '<div class="v2-card"><div class="v2-kpi-lbl">Managers</div><div class="v2-kpi-val" style="color:#fbbf24">' + mCount + '</div></div>' +
           '<div class="v2-card"><div class="v2-kpi-lbl">Stock Updaters</div><div class="v2-kpi-val" style="color:#34d399">' + sCount + '</div></div>' +
         '</div>' +
+        '<div id="v183InstantCodeBar" class="v2-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;border-color:rgba(52,211,153,.45);background:linear-gradient(135deg,rgba(6,78,59,.45),rgba(15,23,42,.88))">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+            '<span style="font-size:12px;font-weight:900;color:#cbd5e1">🔑 Your VTeam Sector Code:</span>' +
+            '<span id="v155CodeVal" style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:10px;font-family:monospace;font-size:15px;font-weight:950;letter-spacing:.12em;color:#fff4cc;background:linear-gradient(135deg,#064e3b,#0f172a);border:1.5px solid #f5d076">' + (vtCode || 'NOT SET') + '</span>' +
+          '</div>' +
+          (vtCode
+            ? '<span style="font-size:11px;font-weight:800;color:#6ee7b7">✓ Active · Auto-prefixed: ' + esc(vtCode) + '_</span>'
+            : '<button type="button" id="v155GenCodeBtn" class="v2-btn v2-btn-gold v2-btn-sm">Generate Your Code</button>') +
+        '</div>' +
         '<form id="v2CreateMemForm" class="v2-card" style="margin-bottom:14px;border-color:rgba(245,208,118,.35)">' +
-          '<b style="font-size:13.5px;color:#fde68a;display:block;margin-bottom:10px">➕ Add New VTeam Member</b>' +
+          '<b style="font-size:13.5px;color:#fde68a;display:block;margin-bottom:10px">➕ Add New VTeam Member' + (capFull ? ' <span style="color:#fda4af;font-size:11px">(Limit Reached: ' + mems.length + '/' + effCap + ')</span>' : '') + '</b>' +
           '<div class="v2-grid">' +
             '<input name="name" class="v2-input" placeholder="Member Name *" required />' +
-            '<input name="vteam_id" id="v2CreateVidInp" class="v2-input" placeholder="Sub-ID (auto-prefixed with Sector Code) *" required />' +
+            '<input name="vteam_id" id="v2CreateVidInp" class="v2-input" value="' + (vtCode ? esc(vtCode) + '_' : '') + '" placeholder="' + (vtCode ? 'Sub-ID (e.g. ' + esc(vtCode) + '_RS) *' : 'Sub-ID (auto-prefixed with Sector Code) *') + '" required />' +
             '<input name="password" type="password" class="v2-input" placeholder="Password *" required />' +
             '<input name="shift_id" class="v2-input" placeholder="Shift ID (Optional)" />' +
             '<select name="role" id="v2CreateRoleSel" class="v2-input">' +
@@ -62604,6 +62745,13 @@ window.vbkCreateLiveMic = function (o) {
         })() +
       '</div>';
 
+    var igb = sec.querySelector('#v155GenCodeBtn');
+    if (igb) igb.onclick = async function () {
+      if (typeof window.__v155GenerateVteamCode === 'function') {
+        await window.__v155GenerateVteamCode();
+        renderVTeamTopView();
+      }
+    };
     sec.onclick = function (ev) {
       var t = ev.target.closest('[data-vt-del],[data-vt-open],[data-vt-pay]');
       if (!t) return;
@@ -63434,6 +63582,11 @@ window.vbkCreateLiveMic = function (o) {
           '<button type="button" class="v2-ud-item" data-ud-act="cashiermode"><span class="v2-ud-item-l"><span>🧑‍💼</span><span>Lock Cashier Mode</span></span><span>→</span></button>' +
           '<div style="font-size:10.5px;color:#94a3b8;padding:0 4px">Encrypted session · Data isolated per Store ID · Zero cross-shop access.</div>' +
         '</div>' +
+        '<div class="v2-card" style="display:grid;gap:7px;border-color:rgba(52,211,153,.38)">' +
+          '<div class="v2-row"><b style="font-size:11.5px;color:#6ee7b7">📷 Offline Barcode Syncing</b><span class="v2-badge v2-badge-green" id="v183BarcodeSyncCount">' + (typeof window.__v183GetBarcodeSyncCount === 'function' ? window.__v183GetBarcodeSyncCount() : 0).toLocaleString('en-IN') + ' Synced</span></div>' +
+          '<div style="font-size:10.5px;color:#cbd5e1">Auto-caches barcodes locally for instant offline scanning (supports 10,000+ products).</div>' +
+          '<button type="button" class="v2-btn v2-btn-ok" style="width:100%" onclick="window.__v183SyncOfflineBarcodes && window.__v183SyncOfflineBarcodes()">🔄 Sync Barcodes Now</button>' +
+        '</div>' +
         '<div class="v2-card" style="display:grid;gap:7px;border-color:' + (hasUpd ? 'rgba(16,185,129,.6)' : 'rgba(245,208,118,.3)') + '">' +
           '<div class="v2-row"><b style="font-size:11.5px;color:#fde68a">🔄 Software Update</b><span class="v2-badge ' + (hasUpd ? 'v2-badge-green' : '') + '">v' + esc(window.VSMART_APP_VERSION) + '</span></div>' +
           '<div id="v2PersUpdStatus" style="font-size:10.5px;color:#cbd5e1">' + (hasUpd ? ('New version v' + esc(window._v2RemoteUpdate.version) + ' ready — update without uninstall!') : 'Checks vbktech.in directly — no Play Store needed.') + '</div>' +
@@ -64021,7 +64174,7 @@ window.vbkCreateLiveMic = function (o) {
   // =========================================================================
   // 15. SOFTWARE UPDATE (NO PLAY STORE / NO UNINSTALL) + LOW STOCK CAR + GLOBAL SYNC
   // =========================================================================
-  window.VSMART_APP_VERSION = '2026.12.29.8';
+  window.VSMART_APP_VERSION = '2026.12.29.9';
   window._v2RemoteUpdate = { checked: false, hasUpdate: false, version: window.VSMART_APP_VERSION, notes: '' };
 
   function cmpVer(a, b) {
@@ -64104,10 +64257,11 @@ window.vbkCreateLiveMic = function (o) {
     }
     var prods = (getUser() && Array.isArray(getUser().products)) ? getUser().products : [];
     var lows = prods.filter(function (p) { return num(p.stock, 0) <= num(p.minStock || 5, 5); });
-    var isOk = lows.length === 0;
-    var summary = isOk
-      ? 'All stocks healthy! (' + prods.length + ' items)'
-      : (lows.length + ' Low Stock: ' + lows.slice(0, 6).map(function (p) { return p.name + ' (' + num(p.stock, 0) + ')'; }).join(' · '));
+    var isZero = prods.length === 0;
+    var isOk = lows.length === 0 && !isZero;
+    var summary = isZero
+      ? 'There is no stock (0 items)'
+      : (isOk ? 'All stocks healthy! (' + prods.length + ' items)' : (lows.length + ' Low Stock: ' + lows.slice(0, 6).map(function (p) { return p.name + ' (' + num(p.stock, 0) + ')'; }).join(' · ')));
     var carSvg = '<svg width="58" height="32" viewBox="0 0 74 38" fill="none" aria-hidden="true">' +
       '<polygon points="65,18 74,11 74,29 65,24" fill="rgba(254,240,138,.45)"/>' +
       '<rect x="6" y="10" width="38" height="18" rx="4" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>' +
@@ -64118,7 +64272,7 @@ window.vbkCreateLiveMic = function (o) {
       '<circle class="v2-wheel-spin" cx="53" cy="29" r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>' +
       '<line class="v2-wheel-spin" x1="53" y1="24" x2="53" y2="34" stroke="#94a3b8" stroke-width="1.4"/>' +
     '</svg>';
-    bar.innerHTML = '<div class="v2-car-track"><span class="v2-car-banner ' + (isOk ? 'ok' : '') + '">' + (isOk ? '✅ ' : '⚠️ ') + esc(summary) + '</span><span><span class="v2-puff"></span><span class="v2-puff"></span></span><span class="v2-car-rig">' + carSvg + '</span></div>';
+    bar.innerHTML = '<div class="v2-car-track"><span class="v2-car-banner ' + (isOk ? 'ok' : '') + '">' + (isZero ? '📦 ' : (isOk ? '✅ ' : '⚠️ ')) + esc(summary) + '</span><span><span class="v2-puff"></span><span class="v2-puff"></span></span><span class="v2-car-rig">' + carSvg + '</span></div>';
   }
   window.v2RenderLowStockCar = renderLowStockCarBar;
 
@@ -64205,6 +64359,14 @@ window.vbkCreateLiveMic = function (o) {
     setNavActive('btnSimpleMode');
     window.v2ConsolidateDuplicateProducts();
     checkMultiBranchAccess();
+    if (!window._v183VtEvtBound) {
+      window._v183VtEvtBound = true;
+      window.addEventListener('vbk:vteam-access-changed', function () {
+        checkMultiBranchAccess();
+        var s = document.getElementById('v2VTeamSec');
+        if (s && !s.classList.contains('hidden')) renderVTeamTopView();
+      });
+    }
     setTimeout(function () { window.v2CheckOrRunUpdate && window.v2CheckOrRunUpdate(false); }, 2500);
     // Reset login button automatically whenever authScreen becomes visible!
     var authEl = document.getElementById('authScreen');
@@ -64468,7 +64630,7 @@ var loginBypass=false;
 document.addEventListener('submit',async function(ev){var f=ev.target;if(!f||f.id!=='v2TeamLoginForm'||loginBypass)return;ev.preventDefault();ev.stopImmediatePropagation();var vid=str(f.vid&&f.vid.value).trim(),pwd=str(f.pwd&&f.pwd.value).trim(),shift=str(f.shift_id&&f.shift_id.value).trim(),name=str(f.name&&f.name.value).trim();var sb=await sbClient(),mem=null,token='';if(sb&&navigator.onLine){var attempts=[{p_vteam_id:vid,p_password:pwd,p_shift_id:shift||null,p_device_label:/iPhone|iPad|Android/i.test(navigator.userAgent)?'Mobile':'PC'},{p_vteam_id:vid,p_password:pwd,p_shift_code:shift||null,p_device_label:/iPhone|iPad|Android/i.test(navigator.userAgent)?'Mobile':'PC'}];for(var i=0;i<attempts.length&&!mem;i++){var r=await rpc(sb,'vteam_login',attempts[i]);if(r&&!r.error&&r.data&&r.data.ok&&r.data.member){mem=Object.assign({},r.data.member,{cloud:true,session_token:r.data.session_token,token:r.data.session_token});token=r.data.session_token}}}if(mem){if(name&&!mem.name)mem.name=name;mergeMembers([mem]);pullCloud(true)}loginBypass=true;try{f.requestSubmit()}finally{setTimeout(function(){loginBypass=false;var s=session();if(token&&s){s.raw.cloud=true;s.raw.token=token;s.raw.session_token=token;writeJ(SESS_KEY,s.raw)}pullCloud(true);processQueue()},350)}},true);
 /* Cloud-first member create */
 var createBypass=false;
-document.addEventListener('submit',async function(ev){var f=ev.target;if(!f||f.id!=='v2CreateMemForm'||createBypass)return;ev.preventDefault();ev.stopImmediatePropagation();var sb=await sbClient();if(!sb||!navigator.onLine){alert('Internet connection required to create VTeam members in Supabase.');return;}var subBtn=f.querySelector('button[type="submit"]');var origBtnTxt=subBtn?subBtn.textContent:'Create Member';if(subBtn){subBtn.disabled=true;subBtn.textContent='Saving...';}try{var item={name:str(f.name.value).trim(),vid:str(f.vteam_id.value).trim(),password:str(f.password.value).trim(),shift:str(f.shift_id&&f.shift_id.value).trim(),role:f.role.value,allowPay:!!(f.can_view_payments&&f.can_view_payments.checked)};var r=await rpc(sb,'vteam_owner_create_member',{p_name:item.name,p_password:item.password,p_role:item.role,p_shift_id:item.shift||null,p_allow_no_shift:item.role==='cashier'||!item.shift,p_can_view_payments:item.allowPay,p_vteam_id:item.vid});if(rpcOk(r)&&r.data&&r.data.member){var _srvVid=str(r.data.member.vteam_id||item.vid);var _srvCode=str(r.data.vteam_code||r.data.member.vteam_code||'').toUpperCase();if(_srvCode&&window.currentUser){window.currentUser.vteam_code=_srvCode;try{localStorage.setItem('vbk_vteam_code_'+window.currentUser.uniqueId,_srvCode)}catch(_){}}mergeMembers([Object.assign({},r.data.member,{name:item.name,vteam_id:_srvVid,vteam_code:_srvCode||undefined,role:item.role,shift_id:item.shift,can_view_payments:item.allowPay})]);if(typeof window.v2RenderVTeam==='function')window.v2RenderVTeam();renderAnalysis(true);pullCloud(true);alert('✅ Created '+item.name+' ('+_srvVid+') in Supabase.');}else{var errDetail=(r&&r.data&&r.data.error)||(r&&r.error&&r.error.message)||'Could not save member. Please run SQL v182 and verify VTeam is unlocked.';alert('❌ '+errDetail);}}finally{if(subBtn){subBtn.disabled=false;subBtn.textContent=origBtnTxt;}}},true);
+document.addEventListener('submit',async function(ev){var f=ev.target;if(!f||f.id!=='v2CreateMemForm'||createBypass)return;ev.preventDefault();ev.stopImmediatePropagation();var _uCap=window.currentUser||{};if(_uCap.vteam_allow===false){alert('VTeam is not enabled for this account. Ask Admin to enable VTeam Allow.');return;}var _effCap=Math.max(0,Math.min(4,Number(_uCap.vteam_sub_id_limit!=null?_uCap.vteam_sub_id_limit:4),Number(_uCap.vteam_total_capacity!=null?_uCap.vteam_total_capacity:4)));var _curMems=(typeof window.__v2GetTeamMembers==='function'?window.__v2GetTeamMembers():JSON.parse(localStorage.getItem('vbk_v2_team_members_v1:'+(_uCap.uniqueId||''))||localStorage.getItem('vbk_v2_team_members_v1')||'[]'));if(Array.isArray(_curMems)&&_curMems.length>=_effCap){alert('Maximum VTeam limit reached ('+_curMems.length+' / '+_effCap+'). Maximum allowed is 4 members.');return;}var sb=await sbClient();if(!sb||!navigator.onLine){alert('Internet connection required to create VTeam members in Supabase.');return;}var subBtn=f.querySelector('button[type="submit"]');var origBtnTxt=subBtn?subBtn.textContent:'Create Member';if(subBtn){subBtn.disabled=true;subBtn.textContent='Saving...';}try{var item={name:str(f.name.value).trim(),vid:str(f.vteam_id.value).trim(),password:str(f.password.value).trim(),shift:str(f.shift_id&&f.shift_id.value).trim(),role:f.role.value,allowPay:!!(f.can_view_payments&&f.can_view_payments.checked)};var r=await rpc(sb,'vteam_owner_create_member',{p_name:item.name,p_password:item.password,p_role:item.role,p_shift_id:item.shift||null,p_allow_no_shift:item.role==='cashier'||!item.shift,p_can_view_payments:item.allowPay,p_vteam_id:item.vid});if(rpcOk(r)&&r.data&&r.data.member){var _srvVid=str(r.data.member.vteam_id||item.vid);var _srvCode=str(r.data.vteam_code||r.data.member.vteam_code||'').toUpperCase();if(_srvCode&&window.currentUser){window.currentUser.vteam_code=_srvCode;try{localStorage.setItem('vbk_vteam_code_'+window.currentUser.uniqueId,_srvCode)}catch(_){}}mergeMembers([Object.assign({},r.data.member,{name:item.name,vteam_id:_srvVid,vteam_code:_srvCode||undefined,role:item.role,shift_id:item.shift,can_view_payments:item.allowPay})]);if(typeof window.v2RenderVTeam==='function')window.v2RenderVTeam();renderAnalysis(true);pullCloud(true);alert('✅ Created '+item.name+' ('+_srvVid+') in Supabase.');}else{var errDetail=(r&&r.data&&r.data.error)||(r&&r.error&&r.error.message)||'Could not save member. Please run SQL v182 and verify VTeam is unlocked.';alert('❌ '+errDetail);}}finally{if(subBtn){subBtn.disabled=false;subBtn.textContent=origBtnTxt;}}},true);
 /* Member delete/payment cloud follow-up */
 document.addEventListener('click',async function(ev){var del=ev.target&&ev.target.closest?ev.target.closest('[data-vt-del]'):null,pay=ev.target&&ev.target.closest?ev.target.closest('[data-vt-pay]'):null;if(!del&&!pay)return;var id=(del||pay).getAttribute(del?'data-vt-del':'data-vt-pay');var mem=allMembers().find(function(m){return str(m.id)===str(id)});setTimeout(async function(){var sb=await sbClient();if(!sb||!mem)return;if(del)await rpc(sb,'vteam_owner_delete_member',{p_member_id:mem.id});if(pay){var now=allMembers().find(function(m){return str(m.id)===str(id)});await rpc(sb,'vteam_owner_update_member',{p_member_id:mem.id,p_can_view_payments:!!(now&&now.can_view_payments)})}pullCloud(true)},250)},false);
 window.renderProStocks=function(){renderStocksBoard(true)};
@@ -65696,30 +65858,14 @@ function parseAccess(v){
  return null;
 }
 function explicitAccess(u){
- /* v151: Clean 3-state VTeam check (vteam_access_mode: 'allow' | 'trial' | 'not_allow') */
- if(u){
-  var _m=String(u.vteam_access_mode||u.vteamAccessMode||'').toLowerCase().trim();
-  if(_m==='allow')return true;
-  if(_m==='not_allow')return false;
-  if(_m==='trial'){
-   var _e=u.vteam_trial_expires_at||u.vteamTrialExpiresAt;
-   var _ms=_e?Date.parse(_e):NaN;
-   return Number.isFinite(_ms)&&Date.now()<_ms;
-  }
- }
+ /* v183: Strict VTeam Allow boolean rule */
+ if(u && typeof u.vteam_allow === 'boolean') return u.vteam_allow;
  var vals=[];
  try{vals.push(window.__vbkVTeamAccess)}catch(_){}
- if(u){
-  ['vteamAccess','vteam_access','vteamEnabled','vteam_enabled','allowVTeam','allow_vteam','vTeamAccess','vteamUnlocked'].forEach(function(k){vals.push(u[k])});
-  [u.features,u.featureFlags,u.settings,u.permissions].forEach(function(o){
-   if(o&&typeof o==='object')['vteam','vTeam','VTeam','vteamAccess','vteam_access'].forEach(function(k){vals.push(o[k])});
-  });
- }
  var stored=readJ(ACCESS_KEY,null);
  if(stored&&typeof stored==='object'&&!Array.isArray(stored)){
   userIds(u).forEach(function(id){vals.push(stored[id])});
-  vals.push(stored['*']);
- }else vals.push(stored);
+ }else if(typeof stored==='boolean'){vals.push(stored);}
  for(var i=0;i<vals.length;i++){var p=parseAccess(vals[i]);if(p!==null)return p}
  return null;
 }
@@ -65757,8 +65903,7 @@ function isAllowed(){
  var u=user(),explicit=explicitAccess(u);
  if(explicit!==null)return explicit;
  if(hasAdminOrTeamSession())return true;
- /* Access already given / members already created-na pazhaya VTeam lock aagadhu. */
- return hasExistingMembers(u);
+ return false;
 }
 function lockHtml(){
  var links='';for(var i=0;i<8;i++)links+='<i class="v86-link"></i>';
@@ -69889,6 +70034,225 @@ window.__v169Test={canonicalStore:canonicalStore,clearBanner:clearBanner,tick:ti
   setInterval(bindSearches, 4000);
 })();
 </script>
+
+<!-- V183 COMPREHENSIVE OFFLINE VOICE + BARCODE CACHE + MIC PERMISSION + EMPTY STOCK GUARD -->
+<script id="v183-offline-voice-barcode-js">
+(function () {
+  'use strict';
+  if (window.__v183Booted) return;
+  window.__v183Booted = true;
+  window.__v183OfflineVoiceMode = window.__v183OfflineVoiceMode || false;
+
+  // 1. Live Online / Offline Status Indicator across Simple Card & Voice Modal
+  function syncNetIndicators() {
+    var online = navigator.onLine !== false;
+    var offMode = Boolean(window.__v183OfflineVoiceMode) || !online;
+    ['v183SimpleNetBadge', 'v183ModalNetBadge'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!online) {
+        el.textContent = '📴 Offline Mode';
+        el.style.background = 'rgba(245,158,11,.22)';
+        el.style.borderColor = 'rgba(251,191,36,.65)';
+        el.style.color = '#fde68a';
+      } else if (offMode) {
+        el.textContent = '📴 Offline Voice Active';
+        el.style.background = 'rgba(245,158,11,.22)';
+        el.style.borderColor = 'rgba(251,191,36,.65)';
+        el.style.color = '#fde68a';
+      } else {
+        el.textContent = '🟢 Online';
+        el.style.background = 'rgba(16,185,129,.2)';
+        el.style.borderColor = 'rgba(52,211,153,.5)';
+        el.style.color = '#a7f3d0';
+      }
+    });
+    var sBtn = document.getElementById('btnOfflineVoiceStart');
+    if (sBtn) sBtn.style.outline = offMode ? '2px solid #f59e0b' : 'none';
+    var mBtn = document.getElementById('fsAiOfflineVoiceBtn');
+    if (mBtn) {
+      mBtn.style.outline = offMode ? '2px solid #f59e0b' : 'none';
+      mBtn.textContent = offMode ? '📴 Offline ON' : '📴 Offline';
+    }
+  }
+  window.__v183SyncNetIndicators = syncNetIndicators;
+  window.addEventListener('online', function () {
+    syncNetIndicators();
+    if (typeof window.syncOfflineBillsToHistory === 'function' && window.currentUser && Array.isArray(window.currentUser.offlineBillsQueue) && window.currentUser.offlineBillsQueue.length) {
+      window.syncOfflineBillsToHistory(true);
+    }
+  });
+  window.addEventListener('offline', syncNetIndicators);
+
+  // 2. Android & Windows Browser Microphone Permission Unlock
+  var _micPermChecked = false;
+  window.__v183EnsureMicPermission = async function (force) {
+    if (_micPermChecked && !force) return true;
+    try {
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+        var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+        _micPermChecked = true;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+
+  window.__v183ToggleOfflineVoiceMode = async function () {
+    window.__v183OfflineVoiceMode = !window.__v183OfflineVoiceMode;
+    syncNetIndicators();
+    await window.__v183EnsureMicPermission(false);
+  };
+  window.__v183StartOfflineVoice = async function () {
+    window.__v183OfflineVoiceMode = true;
+    syncNetIndicators();
+    await window.__v183EnsureMicPermission(false);
+    if (typeof window.toggleBillingAiStart === 'function') window.toggleBillingAiStart();
+  };
+
+  // 3. On-Device Offline Voice Item+Qty+Price Parser
+  // Example: "Tomato 1 kg 15 rupees, Onion 5 kg 35 rupees" -> adds Tomato (1kg, ₹15) + Onion (5kg, ₹35)
+  // Saying "Bill" triggers standard animated checkout!
+  function parseOfflineVoiceSegments(rawText) {
+    var txt = String(rawText || '').trim();
+    if (!txt) return { billCommand: false, items: [] };
+    if (/\b(make bill|print bill|checkout|complete bill|bill pannu|bill podu|bill please|bill)\b/i.test(txt) && txt.split(/[,;]/).length === 1 && !/\d+\s*(?:rs|rupees|rupee|₹)/i.test(txt)) {
+      return { billCommand: true, items: [] };
+    }
+    var parts = txt.split(/[,;\n]+|\band\b/i).map(function (s) { return s.trim(); }).filter(Boolean);
+    var parsed = [];
+    var billCmd = false;
+    parts.forEach(function (seg) {
+      if (/^\s*(make bill|print bill|checkout|bill)\s*$/i.test(seg)) { billCmd = true; return; }
+      var priceMatch = seg.match(/(?:₹|rs\.?|rupees|rupee)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:rupees|rupee|rs\.?|₹|only)\b/i);
+      var totalPrice = priceMatch ? Number(priceMatch[1] || priceMatch[2] || 0) : 0;
+      var withoutPrice = priceMatch ? (seg.slice(0, priceMatch.index) + ' ' + seg.slice(priceMatch.index + priceMatch[0].length)).trim() : seg;
+
+      var qtyMatch = withoutPrice.match(/(\d+(?:\.\d+)?)\s*(kg|g|gm|gms|grams|gram|l|ltr|litre|litres|liter|liters|ml|pcs|pc|pkt|packet|packets|box|dozen|nos)?\b/i);
+      var rawQty = qtyMatch ? Number(qtyMatch[1] || 1) : 1;
+      var spUnit = (qtyMatch && qtyMatch[2]) ? qtyMatch[2].toLowerCase() : '';
+      var cleanName = qtyMatch ? (withoutPrice.slice(0, qtyMatch.index) + ' ' + withoutPrice.slice(qtyMatch.index + qtyMatch[0].length)).trim() : withoutPrice;
+      cleanName = cleanName.replace(/\b(add|for|of|rate|price)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+      if (!cleanName) return;
+
+      var prods = (window.currentUser && Array.isArray(window.currentUser.products)) ? window.currentUser.products : [];
+      var cl = cleanName.toLowerCase();
+      var prod = prods.find(function (p) { return p && String(p.name || '').toLowerCase() === cl; })
+        || prods.find(function (p) { return p && (String(p.name || '').toLowerCase().indexOf(cl) >= 0 || cl.indexOf(String(p.name || '').toLowerCase()) >= 0); });
+
+      var unit = prod ? String(prod.unit || 'pcs').toLowerCase() : (spUnit || 'pcs');
+      var qty = rawQty;
+      if ((spUnit === 'g' || spUnit === 'gm' || spUnit === 'gms' || spUnit === 'gram' || spUnit === 'grams') && unit === 'kg') qty = Number((rawQty / 1000).toFixed(3));
+      else if (spUnit === 'ml' && (unit === 'l' || unit === 'ltr' || unit === 'litre' || unit === 'liters')) qty = Number((rawQty / 1000).toFixed(3));
+
+      parsed.push({
+        prod: prod || null,
+        name: prod ? prod.name : cleanName.replace(/\b\w/g, function (m) { return m.toUpperCase(); }),
+        qty: qty,
+        unit: unit,
+        rawQty: rawQty,
+        spUnit: spUnit || unit,
+        totalPrice: totalPrice > 0 ? Math.round(totalPrice) : (prod ? Math.round(qty * Number(prod.sell || 0)) : 0)
+      });
+    });
+    return { billCommand: billCmd, items: parsed };
+  }
+  window.__v183ParseOfflineVoiceItems = parseOfflineVoiceSegments;
+
+  window.__v183HandleOfflineVoiceText = function (rawText) {
+    var u = window.currentUser;
+    if (!u) return false;
+    var res = parseOfflineVoiceSegments(rawText);
+    if (!res.items.length && !res.billCommand) return false;
+    u.cart = u.cart || [];
+    var msgs = [];
+    res.items.forEach(function (it, idx) {
+      var unitPrice = it.qty > 0 && it.totalPrice > 0 ? Number((it.totalPrice / it.qty).toFixed(2)) : (it.prod ? Number(it.prod.sell || 0) : 0);
+      if (it.prod) {
+        var existing = u.cart.find(function (c) { return String(c.productId) === String(it.prod.id); });
+        if (existing) {
+          existing.qty = Number((Number(existing.qty || 0) + it.qty).toFixed(3));
+          if (it.totalPrice > 0) existing.customSubtotal = Math.round(Number(existing.customSubtotal || Math.round((existing.qty - it.qty) * existing.price)) + it.totalPrice);
+        } else {
+          u.cart.push({
+            productId: it.prod.id,
+            name: it.prod.name,
+            price: unitPrice || Number(it.prod.sell || 0),
+            buy: Number(it.prod.buy || 0),
+            qty: it.qty,
+            unit: it.unit,
+            customSubtotal: it.totalPrice > 0 ? it.totalPrice : undefined
+          });
+        }
+      } else {
+        u.cart.push({
+          productId: 'off_' + Date.now() + '_' + idx,
+          name: it.name,
+          price: unitPrice,
+          buy: 0,
+          qty: it.qty,
+          unit: it.unit,
+          customSubtotal: it.totalPrice > 0 ? it.totalPrice : undefined
+        });
+      }
+      msgs.push(it.name + ' (' + it.rawQty + ' ' + it.spUnit + ') ₹' + it.totalPrice);
+    });
+    if (typeof window.saveUser === 'function') window.saveUser();
+    if (typeof window.renderCart === 'function') window.renderCart();
+    if (typeof window.renderFsAiCartV62 === 'function') window.renderFsAiCartV62();
+    if (typeof window.playQuickAddBeep === 'function') window.playQuickAddBeep();
+    if (msgs.length) {
+      var msg = '📴 Offline Added: ' + msgs.join(' | ');
+      if (typeof window.setBillingAiStatus === 'function') window.setBillingAiStatus(msg);
+      var st = document.getElementById('fsAiStatusLine'); if (st) st.textContent = msg;
+    }
+    if (res.billCommand && typeof window.checkoutBill === 'function') {
+      setTimeout(function () { window.checkoutBill('Cash'); }, 60);
+    }
+    return true;
+  };
+
+  // 4. Persistent Offline Barcode Lookup & Syncing
+  window.__v183GetBarcodeSyncCount = function () {
+    try {
+      var uid = (window.currentUser && window.currentUser.uniqueId) || localStorage.getItem('vbk_active_id_v9') || '';
+      if (!uid) return 0;
+      var meta = JSON.parse(localStorage.getItem('vbk_offline_bc_meta_' + uid) || 'null');
+      return (meta && Number(meta.count)) || 0;
+    } catch (_) { return 0; }
+  };
+  window.__v183RefreshBarcodeSyncUi = function () {
+    var el = document.getElementById('v183BarcodeSyncCount');
+    if (el) el.textContent = window.__v183GetBarcodeSyncCount().toLocaleString('en-IN') + ' Synced';
+  };
+  window.__v183LookupOfflineBarcode = async function (rawCode) {
+    var uid = (window.currentUser && window.currentUser.uniqueId) || localStorage.getItem('vbk_active_id_v9') || '';
+    if (!uid || typeof window.__vbkIdbKv !== 'function') return null;
+    var norm = String(rawCode || '').trim().replace(/[^0-9a-z]/gi, '').toLowerCase();
+    var strip0 = norm.replace(/^0+/, '') || '0';
+    var list = await window.__vbkIdbKv('barcodes:' + uid);
+    if (!Array.isArray(list)) return null;
+    var hit = list.find(function (x) { return x && (x.c === norm || x.s0 === strip0); });
+    return hit ? { id: hit.id, name: hit.name, sell: hit.sell, buy: hit.buy, unit: hit.unit, category: hit.category, barcode: hit.barcode, stock: hit.stock } : null;
+  };
+  window.__v183SyncOfflineBarcodes = async function () {
+    var u = window.currentUser;
+    if (!u || !u.uniqueId) return 0;
+    if (navigator.onLine && window.vbkSupabaseSync && typeof window.vbkSupabaseSync.refreshInventoryFromCloud === 'function') {
+      try { await window.vbkSupabaseSync.refreshInventoryFromCloud(true); } catch (_) {}
+    }
+    var prods = Array.isArray(u.products) ? u.products : [];
+    var withBc = prods.filter(function (p) { return p && (p.barcode || p.serialNo); }).length;
+    if (typeof window.showVbkToast === 'function') window.showVbkToast('📷 ' + withBc.toLocaleString('en-IN') + ' offline barcodes synced!', 'success');
+    window.__v183RefreshBarcodeSyncUi();
+    return withBc;
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncNetIndicators);
+  else setTimeout(syncNetIndicators, 150);
+})();
+</script>
 </body>
 
 
@@ -71778,10 +72142,10 @@ function animateSection(sec){if(!sec)return;sec.classList.remove('v118-enter');v
 function ensureStockStatus(){
   var sec=$('advSec_stocks'),list=$('proStockList');if(!sec||!list)return null;
   var st=$('v118StockStatus');
-  if(!st){st=document.createElement('div');st.id='v118StockStatus';st.innerHTML='<span><i class="v118-dot"></i><span id="v118StockStatusTxt">Stocks ready</span></span><span id="v118StockStatusCount"></span>';list.parentNode.insertBefore(st,list)}
+  if(!st){st=document.createElement('div');st.id='v118StockStatus';st.innerHTML='<span><i class="v118-dot"></i><span id="v118StockStatusTxt"></span></span><span id="v118StockStatusCount"></span>';list.parentNode.insertBefore(st,list)}
   return st;
 }
-function setStockStatus(txt,count){ensureStockStatus();var a=$('v118StockStatusTxt'),b=$('v118StockStatusCount');if(a)a.textContent=txt;if(b&&count!=null)b.textContent=count}
+function setStockStatus(txt,count){var st=ensureStockStatus();var u=window.currentUser;var n=(u&&Array.isArray(u.products))?u.products.length:0;if(st){st.style.display=(n<=0||!txt)?'none':'flex';}var a=$('v118StockStatusTxt'),b=$('v118StockStatusCount');if(a)a.textContent=n<=0?'':txt;if(b&&count!=null)b.textContent=n<=0?'':count}
 function stockStatus(p){
   if(window.vbkStockPrimaryStatus)return window.vbkStockPrimaryStatus(p);
   var st=num(p&&p.stock),now=new Date();now.setHours(0,0,0,0);
@@ -71949,9 +72313,11 @@ function renderStocksSmooth(force){
     else ctx.innerHTML='';
   }
   if(!data.rows.length){
-    var msg=data.mode==='expiry'?'✅ No expiring/expired items right now.':data.mode==='dead'?'🎉 Zero dead stock!':data.mode==='reorder'?'🎉 All stocks are well-stocked!':'No stock items match.';
+    var noProds = data.all.length === 0;
+    var msg = noProds ? '📦 There is no stock' : (data.mode==='expiry'?'✅ No expiring/expired items right now.':data.mode==='dead'?'🎉 Zero dead stock!':data.mode==='reorder'?'🎉 All stocks are well-stocked!':'No stock items match.');
     list.innerHTML='<div class="v76-stock-tile" style="grid-column:1/-1;text-align:center;font-weight:900;padding:24px">'+msg+'</div>';
-    setStockStatus('✅ Stocks Ready','📦 Current Stocks: '+data.all.length.toLocaleString('en-IN')+' items');return;
+    if(noProds) setStockStatus('',''); else setStockStatus('✅ Stocks Ready','📦 Current Stocks: '+data.all.length.toLocaleString('en-IN')+' items');
+    return;
   }
   if(data.mode==='reorder'||data.mode==='audit')list.insertAdjacentHTML('beforeend',tableHead(data.mode));
   appendStockChunk(token);
@@ -72272,9 +72638,9 @@ function refresh(){
     pages.forEach(function(pg,pi){
      html+='<span class="vbk-nt-coupler"></span>';
      if(!pg.length){
-      html+='<div class="vbk-nt-car ok"><div class="vbk-nt-pg"><span>✅ STOCK STATUS</span><span>1/1</span></div>'
-       +'<div class="vbk-nt-item"><span class="nm">All stocks healthy!</span></div>'
-       +'<div class="vbk-nt-item" style="font-size:10px;opacity:.85"><span class="nm">0 low · 0 empty · '+c.total+' items</span></div></div>';
+      html+='<div class="vbk-nt-car ok"><div class="vbk-nt-pg"><span>'+(c.total?'✅ STOCK STATUS':'📦 STOCK STATUS')+'</span><span>1/1</span></div>'
+       +'<div class="vbk-nt-item"><span class="nm">'+(c.total?'All stocks healthy!':'There is no stock')+'</span></div>'
+       +'<div class="vbk-nt-item" style="font-size:10px;opacity:.85"><span class="nm">'+(c.total?('0 low · 0 empty · '+c.total+' items'):'0 items in inventory')+'</span></div></div>';
      }else{
       html+='<div class="vbk-nt-car"><div class="vbk-nt-pg"><span>⚠️ '+esc(pill.toUpperCase())+'</span><span>'+(pi+1)+'/'+pages.length+'</span></div>'
        +pg.map(rowHtml).join('')+'</div>';
@@ -72307,10 +72673,12 @@ function refresh(){
  if(bar){
   var banner=bar.querySelector('.v2-car-banner');
   if(banner){
-   var txt=c.items.length
-    ?(c.low.length+' Low · '+c.empty.length+' Empty: '+c.items.slice(0,6).map(function(p){return str(p.name)+' ('+fmtQ(qtyOf(p))+')'}).join(' · '))
-    :('All stocks healthy! ('+c.total+' items · 0 low · 0 empty)');
-   var full=(c.items.length?'⚠️ ':'✅ ')+txt;
+   var txt=c.total===0
+    ?'There is no stock (0 items)'
+    :(c.items.length
+      ?(c.low.length+' Low · '+c.empty.length+' Empty: '+c.items.slice(0,6).map(function(p){return str(p.name)+' ('+fmtQ(qtyOf(p))+')'}).join(' · '))
+      :('All stocks healthy! ('+c.total+' items · 0 low · 0 empty)'));
+   var full=(c.total===0?'📦 ':(c.items.length?'⚠️ ':'✅ '))+txt;
    if(banner.textContent!==full)banner.textContent=full;
    banner.classList.toggle('ok',!c.items.length);
   }
@@ -74081,20 +74449,32 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
     return (r.data && typeof r.data === 'object') ? r.data : { ok: true, data: r.data };
   }
 
-  window.__v151AdminSetVTeam = async function (uid, mode, days) {
+  window.__v151AdminSetVTeamRules = async function (uid, allow, multibranch, subLimit, totCap) {
     var tok = await getAdmToken();
-    var res = await callAdmRpc('admin_set_vteam_access', { p_token: tok, p_target_unique_id: uid, p_mode: mode, p_trial_days: Number(days) || 7 });
+    var res = await callAdmRpc('admin_set_vteam_rules', {
+      p_token: tok,
+      p_target_unique_id: uid,
+      p_allow: Boolean(allow),
+      p_multibranch: Boolean(multibranch),
+      p_sub_id_limit: Math.max(0, Math.min(4, Number(subLimit || 0))),
+      p_total_capacity: Math.max(0, Math.min(4, Number(totCap || 0)))
+    });
     if (res && res.ok) {
       if (window.usersDb && window.usersDb[uid]) {
-        window.usersDb[uid].vteam_access_mode = mode;
-        window.usersDb[uid].vteam_trial_expires_at = res.vteam_trial_expires_at || null;
+        window.usersDb[uid].vteam_allow = Boolean(res.vteam_allow);
+        window.usersDb[uid].vteam_multibranch_connect = Boolean(res.vteam_multibranch_connect);
+        window.usersDb[uid].vteam_sub_id_limit = Number(res.vteam_sub_id_limit ?? subLimit);
+        window.usersDb[uid].vteam_total_capacity = Number(res.vteam_total_capacity ?? totCap);
         try { if (typeof window.saveUsers === 'function') window.saveUsers(); } catch (_) {}
       }
-      alert('✅ VTeam set to "' + mode.toUpperCase() + '" for ' + uid);
+      alert('✅ Saved VTeam 4-Rules for ' + uid + ' (Allow: ' + (res.vteam_allow ? 'YES' : 'NO') + ', MultiBranch: ' + (res.vteam_multibranch_connect ? 'YES' : 'NO') + ', Max: ' + res.vteam_sub_id_limit + '/' + res.vteam_total_capacity + ')');
       if (typeof window.renderCustomerAdminDirectory === 'function') window.renderCustomerAdminDirectory();
     } else {
-      alert('VTeam access could not be updated. Please try again.');
+      alert('VTeam rules could not be updated: ' + ((res && res.error) || 'Please run SQL v183 first.'));
     }
+  };
+  window.__v151AdminSetVTeam = function (uid, mode) {
+    return window.__v151AdminSetVTeamRules(uid, mode === 'allow' || mode === true, false, 4, 4);
   };
 
   window.__v151AdminEditUser = async function (uid) {
@@ -74164,23 +74544,39 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
       }
       if (!matchUid) return;
       var u = window.usersDb[matchUid] || {};
-      var curMode = String(u.vteam_access_mode || 'not_allow').toLowerCase();
+      var vtOn = Boolean(u.vteam_allow);
+      var mbOn = Boolean(u.vteam_multibranch_connect);
+      var sLim = Math.max(0, Math.min(4, Number(u.vteam_sub_id_limit != null ? u.vteam_sub_id_limit : 4)));
+      var tCap = Math.max(0, Math.min(4, Number(u.vteam_total_capacity != null ? u.vteam_total_capacity : 4)));
       var bar = document.createElement('div');
       bar.className = 'v151-adm-vtbar';
-      var safeUid = String(matchUid).replace(/'/g, "\\'");
       bar.innerHTML =
         '<b style="color:#fde68a">VTeam:</b>' +
-        '<select data-v151-mode>' +
-          '<option value="not_allow"' + (curMode === 'not_allow' ? ' selected' : '') + '>🔒 Not Allow</option>' +
-          '<option value="allow"' + (curMode === 'allow' ? ' selected' : '') + '>✅ Allow</option>' +
-          '<option value="trial"' + (curMode === 'trial' ? ' selected' : '') + '>⏱ Allow Trial</option>' +
+        '<select data-v151-allow title="VTeam Allow">' +
+          '<option value="0"' + (!vtOn ? ' selected' : '') + '>🔒 Not Allow</option>' +
+          '<option value="1"' + (vtOn ? ' selected' : '') + '>✅ Allow</option>' +
         '</select>' +
-        '<input type="number" min="1" max="365" value="7" style="width:52px" title="Trial days" data-v151-days />' +
+        '<select data-v151-mb title="Multi-Branch Connect">' +
+          '<option value="0"' + (!mbOn ? ' selected' : '') + '>🏪 MB: OFF</option>' +
+          '<option value="1"' + (mbOn ? ' selected' : '') + '>🏪 MB: ON</option>' +
+        '</select>' +
+        '<select data-v151-sub title="Sub-ID Limit (Max 4)">' +
+          [0,1,2,3,4].map(function (n) { return '<option value="' + n + '"' + (sLim === n ? ' selected' : '') + '>Sub:' + n + '</option>'; }).join('') +
+        '</select>' +
+        '<select data-v151-cap title="Total Capacity (Max 4)">' +
+          [0,1,2,3,4].map(function (n) { return '<option value="' + n + '"' + (tCap === n ? ' selected' : '') + '>Cap:' + n + '</option>'; }).join('') +
+        '</select>' +
         '<button type="button" style="background:#059669;color:#fff" data-v151-save>Save</button>' +
         '<button type="button" style="background:#1e3a8a;color:#dbeafe" data-v151-edit>✎ Edit</button>' +
         '<button type="button" style="background:#991b1b;color:#fee2e2" data-v151-del>🗑 Delete</button>';
       bar.querySelector('[data-v151-save]').onclick = function () {
-        window.__v151AdminSetVTeam(matchUid, bar.querySelector('[data-v151-mode]').value, bar.querySelector('[data-v151-days]').value);
+        window.__v151AdminSetVTeamRules(
+          matchUid,
+          bar.querySelector('[data-v151-allow]').value === '1',
+          bar.querySelector('[data-v151-mb]').value === '1',
+          Number(bar.querySelector('[data-v151-sub]').value),
+          Number(bar.querySelector('[data-v151-cap]').value)
+        );
       };
       bar.querySelector('[data-v151-edit]').onclick = function () { window.__v151AdminEditUser(matchUid); };
       bar.querySelector('[data-v151-del]').onclick = function () { window.__v151AdminDeleteUser(matchUid); };
@@ -74922,6 +75318,12 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   function renderCodeBar() {
     var form = document.getElementById('v2CreateMemForm');
     if (!form) return;
+    if (document.getElementById('v183InstantCodeBar')) {
+      var oldBar = document.getElementById('v155CodeBar'); if (oldBar) oldBar.remove();
+      var code0 = window.__v155GetActiveVteamCode();
+      if (form.vteam_id && code0 && !form.vteam_id.value.trim()) form.vteam_id.value = code0 + '_';
+      return;
+    }
     var bar = document.getElementById('v155CodeBar');
     var code = window.__v155GetActiveVteamCode();
     if (!bar) {
