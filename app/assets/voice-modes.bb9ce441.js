@@ -1,0 +1,614 @@
+/* VBK Voice Billing modes: VM (Voice Manual) / VAUTO (Voice Auto).
+   One simple flow — no offline/online distinction in voice billing UI.
+   VM:    spoken name + qty + rate added to bill cart, stock la irukkanum nu illa.
+   VAUTO: stocks la irukura product mattum, rate stocks lendhu.
+          Illana "Product stocks la illa — add pannunga" prompt, manual add illa. */
+(function () {
+  'use strict';
+  if (window.__vbkVoiceModes) return;
+  window.__vbkVoiceModes = true;
+
+  var KEY = 'vbk_voice_billing_mode';
+  function getMode() {
+    try { return localStorage.getItem(KEY) === 'vm' ? 'vm' : 'vauto'; } catch (_) { return 'vauto'; }
+  }
+  function setMode(m) {
+    try { localStorage.setItem(KEY, m === 'vm' ? 'vm' : 'vauto'); } catch (_) {}
+    syncToggleUi();
+    status(m === 'vm'
+      ? '✋ VM — Voice Manual: product peru, qty, rate sollunga'
+      : '🤖 VAUTO — Voice Auto: stocks la irukura product mattum');
+  }
+  window.vbkGetVoiceBillingMode = getMode;
+  window.vbkSetVoiceBillingMode = setMode;
+
+  function status(msg) {
+    var st = document.getElementById('fsAiStatusLine');
+    if (st) st.textContent = msg;
+    if (typeof window.setBillingAiStatus === 'function') {
+      try { window.setBillingAiStatus(msg); } catch (_) {}
+    }
+  }
+
+  /* ---------- UI: aligned VM / VAUTO toggle (44px targets, phone-safe) ---------- */
+  function toggleHtml(idPrefix) {
+    return '' +
+    '<div id="' + idPrefix + 'Wrap" role="group" aria-label="Voice billing mode" ' +
+      'style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;box-sizing:border-box;padding:4px;' +
+      'border-radius:14px;background:rgba(0,0,0,.55);border:1px solid rgba(245,208,118,.35)">' +
+      '<button type="button" id="' + idPrefix + 'Vm" data-vbk-vmode="vm" ' +
+        'style="min-height:44px;border-radius:10px;border:1px solid transparent;background:transparent;color:#cbd5e1;' +
+        'font-weight:900;font-size:12px;line-height:1.15;padding:6px 4px;cursor:pointer;text-align:center">' +
+        '✋ VM · Voice Manual<br><span style="font-size:10px;font-weight:700;opacity:.85">Peru + Qty + Rate neenga sollunga</span></button>' +
+      '<button type="button" id="' + idPrefix + 'Vauto" data-vbk-vmode="vauto" ' +
+        'style="min-height:44px;border-radius:10px;border:1px solid transparent;background:transparent;color:#cbd5e1;' +
+        'font-weight:900;font-size:12px;line-height:1.15;padding:6px 4px;cursor:pointer;text-align:center">' +
+        '🤖 VAUTO · Voice Auto<br><span style="font-size:10px;font-weight:700;opacity:.85">Stocks la irundha mattum</span></button>' +
+    '</div>';
+  }
+  function paintBtn(btn, active) {
+    if (!btn) return;
+    btn.style.background = active ? 'linear-gradient(90deg,#fff4cc,#f5d076,#2dd4bf)' : 'transparent';
+    btn.style.color = active ? '#05060a' : '#cbd5e1';
+    btn.style.borderColor = active ? 'rgba(245,208,118,.9)' : 'transparent';
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+  function syncToggleUi() {
+    var m = getMode();
+    document.querySelectorAll('[data-vbk-vmode]').forEach(function (b) {
+      paintBtn(b, b.getAttribute('data-vbk-vmode') === m);
+    });
+  }
+  function injectToggles() {
+    // Full-screen voice studio: full-width row under the header, above mobile switcher.
+    var mobRow = document.getElementById('fsAiMobSectionRow');
+    if (mobRow && !document.getElementById('vbkVmodeFsWrap')) {
+      var host = document.createElement('div');
+      host.innerHTML = toggleHtml('vbkVmodeFs');
+      host.firstChild.style.position = 'relative';
+      host.firstChild.style.zIndex = '10';
+      mobRow.parentNode.insertBefore(host.firstChild, mobRow);
+    }
+    // Simple billing card: under the header row of the voice card.
+    var card = document.getElementById('billingAiHeroStage');
+    if (card && !document.getElementById('vbkVmodeSimpleWrap')) {
+      var host2 = document.createElement('div');
+      host2.innerHTML = toggleHtml('vbkVmodeSimple');
+      host2.firstChild.style.position = 'relative';
+      host2.firstChild.style.zIndex = '10';
+      var headerRow = card.querySelector(':scope > div');
+      if (headerRow && headerRow.nextSibling) card.insertBefore(host2.firstChild, headerRow.nextSibling);
+      else card.appendChild(host2.firstChild);
+    }
+    document.querySelectorAll('[data-vbk-vmode]').forEach(function (b) {
+      if (!b.__vbkVmodeBound) {
+        b.__vbkVmodeBound = true;
+        b.addEventListener('click', function () { setMode(b.getAttribute('data-vbk-vmode')); });
+      }
+    });
+    syncToggleUi();
+  }
+
+  /* ---------- Remove offline/online distinction from voice billing UI ---------- */
+  function hideOfflineUi() {
+    ['fsAiOfflineVoiceBtn', 'v183SimpleNetBadge', 'v183ModalNetBadge', 'btnOfflineVoiceStart'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    var inp = document.getElementById('fsAiOfflineCmdInp');
+    if (inp && /offline/i.test(inp.placeholder || '')) {
+      inp.placeholder = '⌨️ Type item (e.g. 2 milk, venkayam 200, serial 109)...';
+    }
+    // One simple flow: never route voice through the old offline-mode flag.
+    window.__v183OfflineVoiceMode = false;
+  }
+  // Old offline toggle entry points now just start normal voice billing.
+  window.__v183ToggleOfflineVoiceMode = function () {};
+  window.__v183StartOfflineVoice = function () {
+    if (typeof window.toggleBillingAiStart === 'function') window.toggleBillingAiStart();
+  };
+
+  /* ---------- Parsing helpers ---------- */
+  var CMD_RE = /\b(bill|checkout|clear|empty|cancel|undo|discount|hold|recall|stop mic|podhum|niruthu|remove|minus|delete|vendam|venam|expense|selavu|closing|vandhuruchu|stock add|add stock)\b/i;
+  function parseItems(text) {
+    if (typeof window.__v183ParseOfflineVoiceItems === 'function') {
+      try { return window.__v183ParseOfflineVoiceItems(text); } catch (_) {}
+    }
+    return { billCommand: false, items: [] };
+  }
+  function refreshCart() {
+    if (typeof window.saveUser === 'function') window.saveUser();
+    if (typeof window.renderCart === 'function') window.renderCart();
+    if (typeof window.renderAll === 'function') window.renderAll();
+    if (typeof window.renderFsAiCartV62 === 'function') window.renderFsAiCartV62();
+    if (typeof window.playQuickAddBeep === 'function') window.playQuickAddBeep();
+  }
+  function promptNotInStock(name) {
+    var msg = '❌ "' + name + '" product stocks la illa — muthalla stocks la add pannunga';
+    status(msg);
+    if (typeof window.showBillingAiToast === 'function') {
+      try { window.showBillingAiToast(msg, false); } catch (_) {}
+    }
+    // Mirror name into quick-add panel so user can add it to stock easily.
+    var ln = document.getElementById('billLeftCustomName');
+    if (ln) ln.value = name;
+    var lb = document.getElementById('billLeftUnmatchedBadge');
+    if (lb) lb.classList.remove('hidden');
+  }
+
+  /* ---------- Language-agnostic parsing + stock matching ----------
+     User endha language la pesunalum (Tamil script / Tanglish / Hindi /
+     English) stock la English peru oda match aaganum.
+     Order: exact > alias > phonetic > fuzzy. */
+  var NUM_WORDS = {
+    zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10,
+    eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19,
+    twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90, hundred:100, thousand:1000,
+    oru:1, onnu:1, rendu:2, moonu:3, moonru:3, mundru:3, naalu:4, nalu:4, anju:5, aindhu:5, aaru:6, ezhu:7, ettu:8,
+    onbadhu:9, onpathu:9, pathu:10, padhinonnu:11, pannendu:12, padhimuunu:13, padhinaalu:14, padhainju:15,
+    padhinaaru:16, padhinezhu:17, padhinettu:18, pathonbadhu:19, irubadhu:20, iruvathu:20, muppadhu:30, muppathu:30,
+    naapadhu:40, narpathu:40, aimbadhu:50, aimpathu:50, arubadhu:60, ezhubadhu:70, enbadhu:80, thonnooru:90,
+    nooru:100, aayiram:1000, arai:0.5, kaal:0.25, mukkaal:0.75, half:0.5, quarter:0.25,
+    ek:1, do:2, teen:3, char:4, paanch:5, panch:5, chhe:6, cheh:6, saat:7, aath:8, nau:9, das:10,
+    bees:20, tees:30, chaalees:40, chalis:40, pachaas:50, pachas:50, saath:60, sattar:70, assi:80, nabbe:90, sau:100, hazaar:1000
+  };
+  /* canonical English -> spoken variants (Tanglish / Hindi / Tamil-translit) */
+  var ALIASES = {
+    rice:['arisi','chawal','chaval'], sugar:['sakkarai','sarkkarai','cheeni','chini'],
+    milk:['paal','doodh','dudh'], oil:['ennai','tel'], dal:['paruppu','parippu','dhal'],
+    chilli:['milagai','mirchi','mirch','chili'], onion:['vengayam','venkayam','pyaaz','pyaz'],
+    garlic:['poondu','lahsun','lasun'], ginger:['inji','adrak'], flour:['maavu','mavu'],
+    salt:['uppu','namak'], tea:['theneer','chai','thayilai','theilai'], coffee:['kaapi','kapi'],
+    egg:['muttai','anda'], potato:['urulaikizhangu','aloo','alu'], tomato:['thakkali','tamatar'],
+    turmeric:['manjal','haldi'], mustard:['kadugu','sarson'], cumin:['seeragam','jeera'],
+    pepper:['milagu'], coconut:['thengai','nariyal'], banana:['vazhaipazham','kela'],
+    lemon:['elumichai','elumitchai','nimbu'], tamarind:['puli','imli'], jaggery:['vellam','gud'],
+    ghee:['nei'], curd:['thayir','dahi'], butter:['vennai','makkhan'], soap:['sabun'],
+    wheat:['godhumai','gehun'], rava:['sooji','suji'], maida:['maida'], atta:['atta'],
+    groundnut:['verkadalai','moongphali'], peanut:['verkadalai'], cashew:['mundhiri','kaju'],
+    almond:['badam'], raisin:['dhiratchai','kishmish'], dates:['perichai','khajoor'],
+    honey:['then','shahad'], vinegar:['sirka'], soda:['soda'], biscuit:['biskut'],
+    chocolate:['choklet'], shampoo:['shampoo'], toothpaste:['palpodi'], brush:['brush'],
+    powder:['podi'], masala:['masala'], coriander:['kothamalli','dhaniya'], mint:['pudhina'],
+    curry:['karuveppilai'], leaf:['ilai'], seed:['vidhai'], water:['thanneer','paani','pani'],
+    bottle:['bottle'], packet:['packet','pocket'], box:['petti','dabba'], bag:['pai','thaila'],
+    rose:['rose','roses','roja'], roses:['rose','roja'], gold:['thangam','sona'], diamond:['vairam','heera']
+  };
+  var ALIAS_REV = {};
+  Object.keys(ALIASES).forEach(function (canon) {
+    ALIASES[canon].forEach(function (v) { if (!ALIAS_REV[v]) ALIAS_REV[v] = canon; });
+  });
+  /* Tamil-script whole words -> Tanglish/English (recognizer ta-IN output) */
+  var TAMIL_WORDS = {
+    'அரிசி':'arisi','சர்க்கரை':'sakkarai','பால்':'paal','எண்ணெய்':'ennai','பருப்பு':'paruppu',
+    'மிளகாய்':'milagai','வெங்காயம்':'vengayam','பூண்டு':'poondu','இஞ்சி':'inji','மாவு':'maavu',
+    'உப்பு':'uppu','தேநீர்':'theneer','டீ':'tea','காபி':'kaapi','முட்டை':'muttai','தக்காளி':'thakkali',
+    'மஞ்சள்':'manjal','கடுகு':'kadugu','சீரகம்':'seeragam','மிளகு':'milagu','தேங்காய்':'thengai',
+    'வாழைப்பழம்':'vazhaipazham','எலுமிச்சை':'elumichai','புளி':'puli','வெல்லம்':'vellam','நெய்':'nei',
+    'தயிர்':'thayir','வெண்ணெய்':'vennai','கோதுமை':'godhumai','வேர்க்கடலை':'verkadalai','முந்திரி':'mundhiri',
+    'தேன்':'then','ரோஜா':'roja','ரோஸஸ்':'roses','ரோஸ்':'rose','த்ரீ':'three','ஒன்று':'onnu','ஒரு':'oru',
+    'இரண்டு':'rendu','மூன்று':'moonu','நான்கு':'naalu','ஐந்து':'anju','ஆறு':'aaru','ஏழு':'ezhu',
+    'எட்டு':'ettu','ஒன்பது':'onbadhu','பத்து':'pathu','இருபது':'irubadhu','முப்பது':'muppadhu',
+    'நாற்பது':'naapadhu','ஐம்பது':'aimbadhu','அறுபது':'arubadhu','எழுபது':'ezhubadhu','எண்பது':'enbadhu',
+    'தொண்ணூறு':'thonnooru','நூறு':'nooru','ஆயிரம்':'aayiram','அரை':'arai','கால்':'kaal',
+    'ரூபாய்':'rupees','ரூபா':'rupees','விலை':'rate','கிலோ':'kg','கிராம்':'gram','லிட்டர்':'litre',
+    'பாக்கெட்':'packet','பெட்டி':'box','சேர்':'add','போடு':'podu','வேணும்':'venum','கொடுங்க':'kudunga'
+  };
+  var TAMIL_CONS = {'க':'k','ங':'ng','ச':'s','ஞ':'ny','ட':'t','ண':'n','த':'th','ந':'n','ப':'p','ம':'m','ய':'y','ர':'r','ல':'l','வ':'v','ழ':'zh','ள':'l','ற':'r','ன':'n','ஜ':'j','ஷ':'sh','ஸ':'s','ஹ':'h','க்ஷ':'ksh'};
+  var TAMIL_VOW = {'அ':'a','ஆ':'aa','இ':'i','ஈ':'ee','உ':'u','ஊ':'oo','எ':'e','ஏ':'ae','ஐ':'ai','ஒ':'o','ஓ':'oo','ஔ':'au'};
+  var TAMIL_SIGN = {'ா':'aa','ி':'i','ீ':'ee','ு':'u','ூ':'oo','ெ':'e','ே':'ae','ை':'ai','ொ':'o','ோ':'oo','ௌ':'au','்':''};
+  function translitTamilWord(w) {
+    if (TAMIL_WORDS[w]) return TAMIL_WORDS[w];
+    var out = '', i = 0, chars = Array.from(w);
+    while (i < chars.length) {
+      var c = chars[i];
+      if (TAMIL_VOW[c]) { out += TAMIL_VOW[c]; i++; continue; }
+      if (TAMIL_CONS[c]) {
+        out += TAMIL_CONS[c];
+        var nxt = chars[i + 1];
+        if (nxt !== undefined && TAMIL_SIGN[nxt] !== undefined) { out += TAMIL_SIGN[nxt]; i += 2; }
+        else { out += 'a'; i++; }
+        continue;
+      }
+      if (c >= '௦' && c <= '௯') { out += String(c.charCodeAt(0) - 0x0BE6); i++; continue; }
+      i++;
+    }
+    return out || w;
+  }
+  function translitText(text) {
+    return String(text || '').split(/(\s+)/).map(function (tok) {
+      return /[\u0B80-\u0BFF]/.test(tok) ? translitTamilWord(tok.replace(/[.,!?]/g, '')) : tok;
+    }).join('');
+  }
+  function canonToken(tok) {
+    tok = String(tok || '').toLowerCase().replace(/[^a-z0-9.]/g, '');
+    if (!tok) return '';
+    if (NUM_WORDS[tok] !== undefined) return String(NUM_WORDS[tok]);
+    if (ALIAS_REV[tok]) return ALIAS_REV[tok];
+    return tok;
+  }
+  function canonTokens(name) {
+    return translitText(String(name || '')).toLowerCase().split(/[^a-z0-9.]+/)
+      .map(canonToken).filter(Boolean);
+  }
+  function phonetic(s) {
+    s = String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    s = s.replace(/zh/g, 'l').replace(/th/g, 't').replace(/dh/g, 'd').replace(/ph/g, 'f')
+      .replace(/sh/g, 's').replace(/ch/g, 'c').replace(/([kgcjtdpb])h/g, '$1')
+      .replace(/w/g, 'v').replace(/z/g, 'j').replace(/ee/g, 'i').replace(/oo/g, 'u')
+      .replace(/aa/g, 'a').replace(/ai/g, 'e').replace(/au/g, 'o');
+    s = s.replace(/(.)\1+/g, '$1');
+    return s;
+  }
+  function lev(a, b) {
+    var m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      var t = prev; prev = cur; cur = t;
+    }
+    return prev[n];
+  }
+  function tokenSim(a, b) {
+    if (a === b) return 1;
+    if (phonetic(a) === phonetic(b)) return 0.92;
+    var d = lev(phonetic(a), phonetic(b));
+    return 1 - d / Math.max(phonetic(a).length, phonetic(b).length, 1);
+  }
+  /* Best stock match for a spoken name. Returns {prod, score} or null. */
+  function matchStock(spokenName, prods) {
+    var q = canonTokens(spokenName);
+    if (!q.length || !Array.isArray(prods) || !prods.length) return null;
+    var qStr = q.join(' '), qPhon = q.map(phonetic).join(' ');
+    var best = null;
+    prods.forEach(function (p) {
+      if (!p || !p.name) return;
+      var pt = canonTokens(p.name);
+      if (!pt.length) return;
+      var pStr = pt.join(' '), score = 0;
+      if (pStr === qStr) score = 100;
+      else if (q.every(function (t) { return pt.indexOf(t) >= 0; })) score = 90 - (pt.length - q.length) * 2;
+      else if (pt.every(function (t) { return q.indexOf(t) >= 0; })) score = 84 - (q.length - pt.length) * 2;
+      else if (pt.map(phonetic).join(' ') === qPhon) score = 80;
+      else {
+        var sum = 0;
+        q.forEach(function (t) {
+          var bs = 0;
+          pt.forEach(function (x) { bs = Math.max(bs, tokenSim(t, x)); });
+          sum += bs;
+        });
+        var avg = sum / q.length;
+        if (avg >= 0.72) score = 40 + avg * 35 - Math.abs(pt.length - q.length) * 2;
+      }
+      if (score <= 0) return;
+      if (Number(p.qty != null ? p.qty : p.stock) > 0) score += 1;
+      if (!best || score > best.score ||
+          (score === best.score && String(p.name).length < String(best.prod.name).length)) {
+        best = { prod: p, score: score };
+      }
+    });
+    return best && best.score >= 62 ? best : null;
+  }
+
+  var FILLER = { add:1, pannu:1, podu:1, please:1, enakku:1, venum:1, kudunga:1, kudu:1, konjam:1,
+    the:1, a:1, an:1, of:1, for:1, rate:1, price:1, vilai:1, rupees:1, rupee:1,
+    rs:1, only:1, total:1, per:1, piece:1, each:1, onnu:0, serthu:1, sethu:1, vaikkalam:1 };
+  var UNIT_WORDS = { kg:'kg', kilo:'kg', g:'g', gm:'g', gram:'g', grams:'g', l:'l', litre:'l', liter:'l',
+    litres:'l', liters:'l', ml:'ml', pcs:'pcs', pc:'pcs', nos:'pcs', packet:'packet', packets:'packet',
+    pkt:'packet', box:'box', dozen:'dozen', bottle:'bottle', bag:'bag' };
+  /* Parse spoken text -> [{name, qty, rate, totalPrice, unit}]
+     Handles: "milk 2 rate 50", "2 milk 50 rupees", "rendu paal aimbadhu rupees",
+     "custom item 3 40", Tamil script, Hindi number words. */
+  function parseVoiceItems(rawText) {
+    var txt = translitText(String(rawText || '')).toLowerCase()
+      .replace(/₹/g, ' rupees ').replace(/,/g, ' , ');
+    if (!txt.trim()) return [];
+    var parts = txt.split(/[,;\n]+|\band\b|\bapram\b|\baur\b/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var items = [];
+    parts.forEach(function (seg) {
+      var rate = 0, totalPrice = 0, unit = '';
+      seg = seg.replace(/\b(?:rate|price|vilai|per\s*(?:piece|pc|kg|litre|liter))\s*(?:is\s*)?(\d+(?:\.\d+)?)/,
+        function (_, n) { rate = Number(n); return ' '; });
+      seg = seg.replace(/(\d+(?:\.\d+)?)\s*(?:rate|vilai)\b/,
+        function (_, n) { rate = Number(n); return ' '; });
+      seg = seg.replace(/\btotal\s*(?:is\s*)?(\d+(?:\.\d+)?)/,
+        function (_, n) { totalPrice = Number(n); return ' '; });
+      seg = seg.replace(/(\d+(?:\.\d+)?)\s*(?:rupees|rupee|rs|only)\b/,
+        function (_, n) { totalPrice = Number(n); return ' '; });
+      seg = seg.replace(/\b(?:rupees|rupee|rs)\s*(\d+(?:\.\d+)?)/,
+        function (_, n) { totalPrice = Number(n); return ' '; });
+      var toks = seg.split(/\s+/).filter(Boolean);
+      /* number words -> digits, compound tens+unit (irubathi anju = 25) */
+      var norm = [];
+      for (var i = 0; i < toks.length; i++) {
+        var t = toks[i].replace(/[^a-z0-9.]/g, '');
+        if (NUM_WORDS[t] !== undefined) {
+          var v = NUM_WORDS[t], nx = (toks[i + 1] || '').replace(/[^a-z0-9.]/g, '');
+          if (v >= 20 && v % 10 === 0 && NUM_WORDS[nx] !== undefined && NUM_WORDS[nx] < 10 && NUM_WORDS[nx] > 0) {
+            v += NUM_WORDS[nx]; i++;
+          } else if (v === 100 && norm.length && /^\d+$/.test(norm[norm.length - 1])) {
+            v = Number(norm.pop()) * 100;
+          }
+          norm.push(String(v));
+        } else if (t) norm.push(t);
+      }
+      var nums = [], nameToks = [];
+      norm.forEach(function (t, idx) {
+        if (UNIT_WORDS[t]) { unit = UNIT_WORDS[t]; return; }
+        if (/^\d+(?:\.\d+)?$/.test(t)) { nums.push({ v: Number(t), idx: idx }); return; }
+        if (FILLER[t]) return;
+        nameToks.push(t);
+      });
+      if (!nameToks.length) return;
+      var qty = 1;
+      if (nums.length >= 2) {
+        qty = nums[0].v;
+        if (!rate && !totalPrice) rate = nums[1].v;
+        else if (!rate && totalPrice) { /* qty + total already known */ }
+      } else if (nums.length === 1) {
+        qty = nums[0].v;
+      }
+      if (rate && !totalPrice) totalPrice = Math.round(qty * rate * 100) / 100;
+      if (totalPrice && !rate && qty > 0) rate = Number((totalPrice / qty).toFixed(2));
+      var name = nameToks.join(' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+      items.push({ name: name, qty: qty || 1, rate: rate, totalPrice: totalPrice, unit: unit || 'pcs' });
+    });
+    return items;
+  }
+
+  /* VM: add spoken name+qty+rate to cart. Stock la irukkanum nu thevai illa. */
+  function handleVm(text) {
+    var u = window.currentUser;
+    if (!u) return false;
+    var items = parseVoiceItems(text);
+    if (!items.length) return false;
+    u.cart = u.cart || [];
+    var prods = Array.isArray(u.products) ? u.products : [];
+    var msgs = [], needRate = [];
+    items.forEach(function (it, idx) {
+      var rate = it.rate;
+      var match = matchStock(it.name, prods);
+      if (!rate && match) rate = Number(match.prod.sell || match.prod.ratePerKg || 0);
+      /* Rate sollalanaalum cart la add pannidu (price 0, cart la edit
+         pannikalam) — add aagama nikka koodadhu. */
+      var existing = u.cart.find(function (c) {
+        return c.isManual && String(c.name).toLowerCase() === it.name.toLowerCase() && Number(c.price) === Number(rate);
+      });
+      if (existing) existing.qty = Number((Number(existing.qty || 0) + it.qty).toFixed(3));
+      else u.cart.push({
+        productId: 'VM-' + Date.now() + '-' + idx,
+        name: it.name,
+        price: rate,
+        buy: match ? Number(match.prod.buy || 0) : 0,
+        qty: it.qty,
+        unit: it.unit || 'pcs',
+        isManual: true,
+        _baseProductName: it.name,
+        customSubtotal: it.totalPrice > 0 ? it.totalPrice : undefined
+      });
+      msgs.push('✅ ' + it.name + ' x' + it.qty + (rate ? ' ₹' + (it.totalPrice > 0 ? it.totalPrice : Math.round(it.qty * rate)) : ''));
+      if (!rate) needRate.push(it.name);
+    });
+    refreshCart();
+    status('✋ VM: ' + msgs.join(' | ') +
+      (needRate.length ? ' — "' + needRate.join(', ') + '" rate sollunga illa cart la rate edit pannunga' : ''));
+    return true;
+  }
+
+  /* VAUTO: alias/phonetic/fuzzy match -> stock product, stock rate.
+     Match illana prompt, manual add illa. */
+  function handleVauto(text) {
+    var u = window.currentUser;
+    if (!u) return false;
+    var items = parseVoiceItems(text);
+    if (!items.length) return false;
+    u.cart = u.cart || [];
+    var prods = Array.isArray(u.products) ? u.products : [];
+    var msgs = [], missing = [];
+    items.forEach(function (it) {
+      var match = matchStock(it.name, prods);
+      /* "3 roses" / "3 roses 2": first number product perula irukalam.
+         Number sertha name better match aana, adhu qty illa. */
+      var cands = [
+        { name: it.qty + ' ' + it.name, qty: it.rate || 1 },
+        { name: it.name + ' ' + it.qty, qty: it.rate || 1 }
+      ];
+      cands.forEach(function (c) {
+        var m2 = matchStock(c.name, prods);
+        if (m2 && (!match || m2.score > match.score)) { match = m2; it.qty = c.qty; it.rate = 0; }
+      });
+      if (!match) { missing.push(it.name); return; }
+      var prod = match.prod, qty = it.qty;
+      var pUnit = String(prod.unit || 'pcs').toLowerCase();
+      if (it.unit === 'g' && pUnit === 'kg') qty = Number((qty / 1000).toFixed(3));
+      if (it.unit === 'ml' && (pUnit === 'l' || pUnit === 'litre')) qty = Number((qty / 1000).toFixed(3));
+      var existing = u.cart.find(function (c) { return String(c.productId) === String(prod.id); });
+      if (existing) existing.qty = Number((Number(existing.qty || 0) + qty).toFixed(3));
+      else u.cart.push({
+        productId: prod.id, name: prod.name,
+        price: Number(prod.ratePerKg || 0) > 0 ? Number(prod.ratePerKg) : Number(prod.sell || 0),
+        buy: Number(prod.buy || 0), qty: qty, unit: pUnit,
+        _baseProductName: prod.name
+      });
+      msgs.push('✅ ' + prod.name + ' x' + qty);
+    });
+    if (msgs.length) { refreshCart(); status('🤖 VAUTO: ' + msgs.join(' | ')); }
+    if (missing.length) promptNotInStock(missing[0]);
+    return true;
+  }
+  var HARD_CMD_RE = /(clear|empty|cancel|undo|discount|hold|recall|stop mic|podhum|niruthu|remove|minus|delete|vendam|venam|expense|selavu|closing|stock add|add stock)/i;
+  function handleByMode(text) {
+    if (!text || HARD_CMD_RE.test(text)) return false;
+    var billCmd = /(bill|checkout)/i.test(text);
+    var clean = text.replace(/(make bill|print bill|bill pannu|bill podu|bill|checkout)/gi, ' ').trim();
+    var handled = getMode() === 'vm' ? handleVm(clean) : handleVauto(clean);
+    if (handled && billCmd && typeof window.checkoutBill === 'function') {
+      setTimeout(function () { window.checkoutBill('Cash'); }, 60);
+    }
+    return handled;
+  }
+
+  /* ---------- Wrap main voice handler ---------- */
+  function wrapHandler() {
+    var orig = window.handleBillingVoiceSpoken;
+    if (typeof orig !== 'function' || orig.__vbkVmodeWrapped) return;
+    var wrapped = function (raw) {
+      var text = String(raw || '').trim();
+      if (!text || !window.currentUser) return orig.apply(this, arguments);
+      if (handleByMode(text)) return;
+      return orig.apply(this, arguments);
+    };
+    wrapped.__vbkVmodeWrapped = true;
+    wrapped.__vbkVmodeOrig = orig;
+    window.handleBillingVoiceSpoken = wrapped;
+  }
+
+  /* ---------- Wrap old offline parser handler (still called from some paths) ---------- */
+  function wrapOfflineHandler() {
+    var orig = window.__v183HandleOfflineVoiceText;
+    if (typeof orig !== 'function' || orig.__vbkVmodeWrapped) return;
+    var wrapped = function (rawText) {
+      var text = String(rawText || '').trim();
+      if (text && handleByMode(text)) return true;
+      return orig.apply(this, arguments);
+    };
+    wrapped.__vbkVmodeWrapped = true;
+    window.__v183HandleOfflineVoiceText = wrapped;
+  }
+
+  /* Edge/Gemini executor (app-01 global) guard:
+     VM: Gemini stock-match-ku munnaadi manual peru+qty+rate.
+     VAUTO: stock-la illadha productId action drop + prompt; stock action mattum orig. */
+  function wrapGeminiExecutor() {
+    var orig = window.executeGeminiBillingActions;
+    if (typeof orig !== 'function' || orig.__vbkVmodeWrapped) return;
+    var wrapped = function (actions, rawSpoken) {
+      var text = String(rawSpoken || '').trim();
+      if (getMode() === 'vm') {
+        if (text && handleByMode(text)) return true;
+        return orig.apply(this, arguments);
+      }
+      if (text && handleByMode(text)) return true;
+      if (!Array.isArray(actions) || !actions.length) return orig.apply(this, arguments);
+      var prods = (window.currentUser && window.currentUser.products) || [];
+      var dropped = [];
+      var kept = actions.filter(function (act) {
+        if (!act || act.type === 'clear' || act.type === 'bill' || act.type === 'remove') return true;
+        var inStock = prods.some(function (pr) { return String(pr.id) === String(act.productId); });
+        if (!inStock) {
+          var m = matchStock(act.name || text, prods);
+          if (m) { act.productId = m.prod.id; act.name = m.prod.name; return true; }
+          dropped.push(act);
+        }
+        return inStock;
+      });
+      if (dropped.length) promptNotInStock(dropped[0].name || text || 'Item');
+      if (!kept.length) return true; // handled — fallback manual add vendaam
+      return orig.call(this, kept, rawSpoken);
+    };
+    wrapped.__vbkVmodeWrapped = true;
+    window.executeGeminiBillingActions = wrapped;
+  }
+
+  /* Simple-mic utterance processor (app-01/index chain): VM-na Gemini-ku pogama manual handler.
+     VAUTO normal route (executor + local guards stock-only enforce pannum). */
+  function wrapUtteranceProcessor() {
+    var orig = window.processBillingUtteranceOnce;
+    if (typeof orig !== 'function' || orig.__vbkVmodeWrapped) return;
+    var wrapped = function (altsOrText) {
+      if (window.currentUser) {
+        var alts = Array.isArray(altsOrText) ? altsOrText : [altsOrText];
+        /* VAUTO: ella alt-um check panni stock match aagura alt-a first use pannu */
+        var ordered = alts.slice();
+        if (getMode() === 'vauto' && ordered.length > 1) {
+          var prods = (window.currentUser && window.currentUser.products) || [];
+          ordered.sort(function (a, b) {
+            function score(t) {
+              var its = parseVoiceItems(String(t || ''));
+              return its.length && its.every(function (it) { return matchStock(it.name, prods); }) ? 1 : 0;
+            }
+            return score(b) - score(a);
+          });
+        }
+        for (var i = 0; i < ordered.length; i++) {
+          var text = String(ordered[i] || '').trim();
+          if (text && handleByMode(text)) return;
+        }
+      }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__vbkVmodeWrapped = true;
+    window.processBillingUtteranceOnce = wrapped;
+  }
+
+  /* VAUTO unmatched card: manual +Add remove panni, "add pannunga" prompt kaattu. */
+  function fixUnmatchedCards() {
+    if (getMode() !== 'vauto') return;
+    document.querySelectorAll('[data-vu-card]').forEach(function (card) {
+      if (card.__vbkVautoFixed) return;
+      card.__vbkVautoFixed = true;
+      var nameInp = card.querySelector('[data-vu-name]');
+      var name = nameInp ? String(nameInp.value || '').trim() : '';
+      card.innerHTML =
+        '<span style="font-size:12px;color:#fbbf24;flex-shrink:0">❌</span>' +
+        '<span style="flex:1;min-width:0;font-size:11px;font-weight:800;color:#fff"></span>' +
+        '<button type="button" data-vu-stockadd style="min-height:40px;padding:6px 10px;border-radius:9px;border:0;' +
+        'background:#f59e0b;color:#0f172a;font-weight:900;font-size:11px;white-space:nowrap;cursor:pointer">Stocks la Add</button>' +
+        '<button type="button" data-vu-close aria-label="Dismiss" style="min-height:40px;padding:6px 8px;border-radius:9px;' +
+        'border:0;background:rgba(255,255,255,.12);color:#fff;font-size:11px;cursor:pointer">✕</button>';
+      card.querySelector('span:nth-child(2)').textContent =
+        '"' + name + '" product stocks la illa — add pannunga';
+      card.querySelector('[data-vu-close]').onclick = function () { card.remove(); };
+      card.querySelector('[data-vu-stockadd]').onclick = function () {
+        var ln = document.getElementById('billLeftCustomName');
+        if (ln) { ln.value = name; ln.focus(); }
+        if (typeof window.toggleFsAiQuickAddPanel === 'function') {
+          try { window.toggleFsAiQuickAddPanel(true); } catch (_) {}
+        }
+        card.remove();
+      };
+      promptNotInStock(name);
+    });
+  }
+
+  function boot() {
+    injectToggles();
+    hideOfflineUi();
+    wrapHandler();
+    wrapOfflineHandler();
+    wrapGeminiExecutor();
+    wrapUtteranceProcessor();
+    fixUnmatchedCards();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  // Layered app re-renders panels / redefines handlers — keep UI + wraps in place.
+  setInterval(boot, 10000); /* hangfix: was 2500 */
+  if (window.MutationObserver) {
+    /* Hangfix: was undebounced full-DOM scan per mutation task. Now only
+       when an unmatched-voice card actually appears, coalesced via rAF. */
+    var _moQ = false;
+    var mo = new MutationObserver(function (muts) {
+      if (_moQ) return;
+      var hit = false;
+      for (var i = 0; i < muts.length && !hit; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.nodeType === 1 && ((n.matches && n.matches('[data-vu-card]')) ||
+              (n.querySelector && n.querySelector('[data-vu-card]')))) { hit = true; break; }
+        }
+      }
+      if (!hit) return;
+      _moQ = true;
+      requestAnimationFrame(function () { _moQ = false; fixUnmatchedCards(); });
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  }
+  window.vbkVoiceModesTest = { getMode: getMode, setMode: setMode, handleVm: handleVm, handleVauto: handleVauto, handleByMode: handleByMode, parseVoiceItems: parseVoiceItems, matchStock: matchStock, translitText: translitText, parseItems: parseItems, promptNotInStock: promptNotInStock, wrapGeminiExecutor: wrapGeminiExecutor, wrapUtteranceProcessor: wrapUtteranceProcessor, wrapOfflineHandler: wrapOfflineHandler };
+})();
