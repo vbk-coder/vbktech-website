@@ -5,7 +5,7 @@
  * - Local xlsx.full.min.js: Cache-First (instant offline load)
  * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v208-v1';
+const CACHE_NAME = 'vsmart-store-v210-v1';
 const CDN_CACHE = 'vbk-cdn-v1';
 const STORAGE_CACHE = 'vbk-storage-v2';
 const STORAGE_CACHE_MAX = 200;
@@ -22,7 +22,7 @@ function isCacheableProductImage(url) {
   return /\/storage\/v1\/object\/public\/[^/]+\/[^/]+\/(products|product_images)\//.test(url);
 }
 
-const CORE_ASSETS = ['./', './index.html', './assets/app-01.c57b0089.js', './assets/app-02.26be079b.js', './assets/app-03.78b852e4.js', './assets/app-04.0ad29fe2.js', './assets/app-05.3fb5f506.js', './assets/app-06.b93e7650.js', './assets/app-07.4dc5bfa8.js', './assets/app-08.09219fc8.js', './assets/app-09.f3550e24.js', './assets/app-10.5db267a1.js', './assets/app-11.50db1cc0.js', './assets/app-12.905a4226.js', './assets/app-13.a578a4e4.js', './assets/app-14.445d14c5.js', './assets/app-15.d8fc7fe2.js', './assets/app-16.6cc054be.js', './assets/app-17.73c82055.js', './assets/app-18.06c953b0.js', './assets/app-19.ec3f5efd.js', './assets/app-20.8d1d8cc2.js', './assets/app-21.2074d1b2.js', './assets/app-22.6a830970.js', './assets/tailwind.cecfa9ed.css', './assets/tamil.7f118121.js', './assets/voice-modes.88a1a220.js', './assets/search-debounce.320a24c8.js', './assets/mic-fix.e0af4854.js']; // extracted app scripts precached for offline; xlsx lazy
+const CORE_ASSETS = ['./', './index.html', './assets/app-01.c57b0089.js', './assets/app-02.26be079b.js', './assets/app-03.78b852e4.js', './assets/app-04.0ad29fe2.js', './assets/app-05.3fb5f506.js', './assets/app-06.b93e7650.js', './assets/app-07.4dc5bfa8.js', './assets/app-08.09219fc8.js', './assets/app-09.f3550e24.js', './assets/app-10.5db267a1.js', './assets/app-11.50db1cc0.js', './assets/app-12.905a4226.js', './assets/app-13.a578a4e4.js', './assets/app-14.445d14c5.js', './assets/app-15.d8fc7fe2.js', './assets/app-16.6cc054be.js', './assets/app-17.73c82055.js', './assets/app-18.d47a3669.js', './assets/app-19.ec3f5efd.js', './assets/app-20.8d1d8cc2.js', './assets/app-21.2074d1b2.js', './assets/app-22.0b5b351c.js', './assets/tailwind.cecfa9ed.css', './assets/tamil.7f118121.js', './assets/voice-modes.88a1a220.js', './assets/search-debounce.fa7698af.js', './assets/mic-fix.e0af4854.js', './assets/deadstock-price.21250f48.js', './assets/fast-bill.165ca174.js']; // extracted app scripts precached for offline; xlsx lazy
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
