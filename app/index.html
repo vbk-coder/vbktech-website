@@ -8795,7 +8795,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.8a400e3c.js"></script>
+    <script src="./assets/app-01.68ef1b3f.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -30139,7 +30139,7 @@ function canonical(p){
   p.expiry=str(firstVal(p,['expiry','expiry_date','expiryDate','exp'])||'').trim();p.expiry_date=p.expiry;
   var img=str(firstVal(p,['image','image_url','imageUrl','photo','photo_url','photoUrl','_localThumb'])||'').trim();
   if(img){p.image=img;p.image_url=img;p.photo=img}
-  if(p.id==null)p.id=firstVal(p,['client_product_id','client_prod_id','product_id'])||('item-'+Date.now());
+  if(p.id==null)p.id=firstVal(p,['client_product_id','client_prod_id','product_id'])||(window.vbkStableProductId?window.vbkStableProductId(p):('item-'+Date.now()));
   p.client_product_id=str(p.id);
   return p;
 }
@@ -35946,7 +35946,9 @@ async function push(){
       part=part.filter(function(t){return t&&t[0]&&!_delNow[String(t[0].id)]});
       if(!part.length)return;
       var m=new Map();part.forEach(function(t){m.set(String(t[0].id),row(t[0],uid))});
-      var res=await c.from('vbk_inventory').upsert(Array.from(m.values()),{onConflict:'user_id,client_product_id'});
+      var _rows=Array.from(m.values());
+      if(window.vbkDedupeInvRows)_rows=window.vbkDedupeInvRows(_rows);
+      var res=await c.from('vbk_inventory').upsert(_rows,{onConflict:'user_id,client_product_id'});
       if(res.error){
         if(part.length>1){var mid=Math.ceil(part.length/2);await upsertPart(part.slice(0,mid));await upsertPart(part.slice(mid));return}
         /* V139: ore row fail-na minimal row retry — pending clear aagum */
@@ -36200,7 +36202,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
   }
 </style>
 
-<script id="v119-io-js" src="./assets/app-22.6e34a93b.js"></script>
+<script id="v119-io-js" src="./assets/app-22.6a830970.js"></script>
 
 <!-- V118 ONLY: Advance tabs hang/empty fix + Stocks animated smooth chunk render + Import odane Stocks page update. Vera thodala. -->
 <style id="v118-css">
