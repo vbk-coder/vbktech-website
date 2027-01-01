@@ -10042,19 +10042,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 delete copy.activeSessionToken;
                 delete copy.disabled;
                 delete copy.deactivated;
-                /* V123: chinna/empty list cloud app_data-la full stocks-a overwrite panna koodadhu */
-                try { const _c = window.__vbkStockCache; if (_c && _c.id === copy.uniqueId && Array.isArray(_c.list) && _c.list.length > (Array.isArray(copy.products) ? copy.products.length : 0)) { const _m = new Map(); _c.list.forEach(p => { if (p && p.id != null) _m.set(String(p.id), p); }); (Array.isArray(copy.products) ? copy.products : []).forEach(p => { if (p && p.id != null) _m.set(String(p.id), Object.assign({}, _m.get(String(p.id)) || {}, p)); }); copy.products = Array.from(_m.values()); } } catch (_) {}
-                if (Array.isArray(copy.products)) {
-                    copy.products = copy.products.map(p => {
-                        if (!p || typeof p !== 'object') return p;
-                        const cp = Object.assign({}, p);
-                        delete cp._localThumb;
-                        if (typeof cp.image === 'string' && cp.image.startsWith('data:') && cp.image.length > 60000) {
-                            cp.image = '';
-                        }
-                        return cp;
-                    });
-                }
+                /* v176: Canonical stock table is vbk_inventory. Never bloat vbk_users.app_data with stale product lists that resurrect cleared/deduped stocks! */
+                copy.products = [];
                 if (Array.isArray(copy.sales)) {
                     copy.sales = copy.sales.map(s => {
                         if (!s || typeof s !== 'object') return s;
@@ -10385,6 +10374,44 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 if (typeof saveUsers === 'function') saveUsers();
                 if (typeof refreshOfflineSyncBanner === 'function') refreshOfflineSyncBanner();
             }
+
+            async function vbkDeleteCloudIdsBatch(ids, targetUid) {
+                const cleanIds = Array.from(new Set((Array.isArray(ids) ? ids : []).map(x => String(x == null ? '' : x)).filter(Boolean)));
+                if (!cleanIds.length) return { ok: true, deleted: 0, remaining: [] };
+                if (!navigator.onLine) return { ok: false, offline: true, deleted: 0, remaining: cleanIds };
+                try {
+                    const client = await getClient();
+                    const authUser = await getAuthUser();
+                    if (!client || !authUser) return { ok: false, deleted: 0, remaining: cleanIds };
+                    let deleted = 0;
+                    const failed = [];
+                    for (let i = 0; i < cleanIds.length; i += 120) {
+                        const chunk = cleanIds.slice(i, i + 120);
+                        const { error } = await client
+                            .from('vbk_inventory')
+                            .delete()
+                            .eq('user_id', authUser.id)
+                            .in('client_product_id', chunk);
+                        if (error) {
+                            console.warn('[VBK Supabase] batch delete chunk failed:', error.message);
+                            failed.push(...chunk);
+                        } else {
+                            deleted += chunk.length;
+                        }
+                    }
+                    if (failed.length === 0 && window.currentUser && (!targetUid || String(window.currentUser.uniqueId || '') === String(targetUid))) {
+                        const doneSet = new Set(cleanIds);
+                        if (Array.isArray(window.currentUser.pendingDeletedProductIds)) {
+                            window.currentUser.pendingDeletedProductIds = window.currentUser.pendingDeletedProductIds.filter(x => !doneSet.has(String(x)));
+                        }
+                        if (typeof saveUsers === 'function') saveUsers();
+                    }
+                    return { ok: failed.length === 0, deleted, remaining: failed };
+                } catch (err) {
+                    return { ok: false, error: err, deleted: 0, remaining: cleanIds };
+                }
+            }
+            window.vbkDeleteCloudIdsBatch = vbkDeleteCloudIdsBatch;
 
             async function deleteInventoryItem(productId) {
                 if (!navigator.onLine) {
@@ -10927,19 +10954,49 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                                         updatedAt: r.updated_at || (localMatch && localMatch.updatedAt) || ''
                                     });
                                 });
-                            /* V119: cloud-la 500 mattum upload aayirundhaalum local full list (1591) replace aaga koodadhu — union merge, pudhu updatedAt win */
+                            /* v176: vbk_inventory is authoritative when cloud succeeded! Only retain unsynced local additions & NEVER resurrect stale app_data/cache ghosts. */
                             {
-                                const byPid = new Map(cloudProducts.map(p => [String(p.id), p]));
-                                const localAll = [].concat(appProducts, Array.isArray(existingLocal.products) ? existingLocal.products : [], (window.__vbkStockCache && window.__vbkStockCache.id === targetUid && Array.isArray(window.__vbkStockCache.list)) ? window.__vbkStockCache.list : [], (currentUser && currentUser.uniqueId === targetUid && Array.isArray(currentUser.products)) ? currentUser.products : []);
-                                localAll.forEach(lp => {
-                                    if (!lp || lp.id == null || pendingDelSet.has(String(lp.id))) return;
-                                    const cp = byPid.get(String(lp.id));
-                                    if (!cp) { byPid.set(String(lp.id), lp); return; }
+                                const _tomb = window.__v156Tomb || {};
+                                const _clrMs2 = Number(localStorage.getItem('vbk_stocks_cleared_at_' + targetUid) || 0);
+                                const byPid = new Map(cloudProducts.filter(p => p && p.id != null && !_tomb[String(p.id)]).map(p => [String(p.id), p]));
+                                let maxCloudTs = 0;
+                                byPid.forEach(cp => { const t = Date.parse(cp.updatedAt || cp.updated_at || 0) || 0; if (t > maxCloudTs) maxCloudTs = t; });
+                                const localUnsynced = [].concat(
+                                    Array.isArray(existingLocal.products) ? existingLocal.products : [],
+                                    (window.__vbkStockCache && window.__vbkStockCache.id === targetUid && Array.isArray(window.__vbkStockCache.list)) ? window.__vbkStockCache.list : [],
+                                    (currentUser && currentUser.uniqueId === targetUid && Array.isArray(currentUser.products)) ? currentUser.products : []
+                                );
+                                localUnsynced.forEach(lp => {
+                                    if (!lp || lp.id == null) return;
+                                    const lid = String(lp.id);
+                                    if (pendingDelSet.has(lid) || _tomb[lid]) return;
+                                    if (lp._ownerId && String(lp._ownerId) !== String(targetUid)) return;
                                     const lt = Date.parse(lp.updatedAt || lp.updated_at || 0) || 0;
-                                    const ct = Date.parse(cp.updatedAt || cp.updated_at || 0) || 0;
-                                    if (lt > ct) byPid.set(String(lp.id), Object.assign({}, cp, lp));
+                                    if (_clrMs2 > 0 && lt > 0 && lt <= _clrMs2) return;
+                                    const cp = byPid.get(lid);
+                                    if (cp) {
+                                        const ct = Date.parse(cp.updatedAt || cp.updated_at || 0) || 0;
+                                        if (lt > ct) byPid.set(lid, Object.assign({}, cp, lp));
+                                    } else if (existingLocal.pendingCloudSync && lt > 0 && (!maxCloudTs || lt >= maxCloudTs - 60000)) {
+                                        byPid.set(lid, lp);
+                                    }
                                 });
-                                mergedUser.products = Array.from(byPid.values());
+                                let finalProds = Array.from(byPid.values());
+                                if (window.__v138Test && typeof window.__v138Test.dedupe === 'function') {
+                                    const dd = window.__v138Test.dedupe(finalProds);
+                                    if (dd && dd.removed > 0 && Array.isArray(dd.list)) {
+                                        finalProds = dd.list;
+                                        if (Array.isArray(dd.removedIds) && dd.removedIds.length) {
+                                            mergedUser.pendingDeletedProductIds = Array.from(new Set([].concat(mergedUser.pendingDeletedProductIds || [], dd.removedIds).map(String)));
+                                            window.__v156Tomb = window.__v156Tomb || {};
+                                            dd.removedIds.forEach(x => { window.__v156Tomb[String(x)] = 1; });
+                                            if (typeof window.vbkDeleteCloudIdsBatch === 'function') {
+                                                setTimeout(() => { window.vbkDeleteCloudIdsBatch(dd.removedIds, targetUid).catch(() => {}); }, 80);
+                                            }
+                                        }
+                                    }
+                                }
+                                mergedUser.products = finalProds;
                             }
                         }
 
@@ -12352,14 +12409,12 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
                     let deletedCount = 0;
                     if (delIds.length) {
-                        const { error: delErr } = await client
-                            .from('vbk_inventory')
-                            .delete()
-                            .eq('user_id', authUser.id)
-                            .in('client_product_id', delIds.map(String));
-                        if (!delErr) {
-                            deletedCount = delIds.length;
+                        const delRes = await vbkDeleteCloudIdsBatch(delIds, currentUser.uniqueId);
+                        deletedCount = delRes.deleted || 0;
+                        if (delRes.ok) {
                             currentUser.pendingDeletedProductIds = [];
+                        } else if (delRes.remaining && delRes.remaining.length < delIds.length) {
+                            currentUser.pendingDeletedProductIds = delRes.remaining;
                         }
                     }
 
@@ -70252,7 +70307,10 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
         if (hits > bestScore) { bestScore = hits; hi = i; }
       }
       wsState.head = (a[hi] || []).map(String);
-      wsState.src = a.slice(hi + 1);
+      /* v176: drop completely blank/whitespace-only formatted Excel trailing rows */
+      wsState.src = a.slice(hi + 1).filter(function (row) {
+        return Array.isArray(row) && row.some(function (c) { return String(c == null ? '' : c).trim() !== ''; });
+      });
       await nextFrame();
       autoMap();
       renderMapDropdowns();
@@ -70278,21 +70336,43 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
     }).catch(function (err) { done(); hideSheetLoading(0); setProg(0, 'This file could not be read. Please check the file and try again.'); });
   }
 
-  // O(1) Duplicate-free matching: 1) Barcode -> 2) Item Code -> 3) Name + Unit
+  // v176: O(1) Duplicate-free matching with canonical normUnit ('pc'=='pcs'=='pkt'=='nos') + serialNo index!
   function buildProdIndex(list) {
-    var byBarcode = new Map(), byCode = new Map(), byNameUnit = new Map();
+    var byBarcode = new Map(), byCode = new Map(), byNameUnit = new Map(), byNameOnly = new Map();
     function validId(v) { var x = nk(v); return (x.length >= 3 && !/^(y|n|yes|no|0+|na|none|null)$/.test(x)) ? x : ''; }
+    function normUnit(u) {
+      var s = nk(u);
+      if (!s || /^(pc|pcs|piece|pieces|pkt|packet|packets|pack|nos|no|unit|units|ea|each)$/.test(s)) return 'pcs';
+      if (/^(kg|kgs|kilogram|kilograms)$/.test(s)) return 'kg';
+      if (/^(g|gm|gms|gram|grams)$/.test(s)) return 'g';
+      if (/^(l|lt|ltr|ltrs|liter|liters|litre|litres)$/.test(s)) return 'l';
+      if (/^(ml|millilitre|milliliter)$/.test(s)) return 'ml';
+      return s;
+    }
     function add(p) {
-      var bc = validId(p.barcode); if (bc) byBarcode.set(bc, p);
-      var ic = validId(p.itemCode || p.sku); if (ic) byCode.set(ic, p);
-      var nm = nk(p.name) + '||' + nk(p.unit || 'pcs'); if (nk(p.name)) byNameUnit.set(nm, p);
+      if (!p) return;
+      var bc = validId(p.barcode); if (bc && !byBarcode.has(bc)) byBarcode.set(bc, p);
+      var ic = validId(p.itemCode || p.sku || p.serialNo); if (ic && !byCode.has(ic)) byCode.set(ic, p);
+      var baseNm = nk(p.name);
+      if (baseNm) {
+        var nu = normUnit(p.unit);
+        var key = baseNm + '||' + nu;
+        if (!byNameUnit.has(key)) byNameUnit.set(key, p);
+        if (!byNameOnly.has(baseNm)) byNameOnly.set(baseNm, p);
+      }
     }
     list.forEach(add);
     return {
       find: function (obj) {
         var bc = validId(obj.barcode); if (bc && byBarcode.has(bc)) return byBarcode.get(bc);
-        var ic = validId(obj.itemCode); if (ic && byCode.has(ic)) return byCode.get(ic);
-        var nm = nk(obj.name) + '||' + nk(obj.unit || 'pcs'); if (nk(obj.name) && byNameUnit.has(nm)) return byNameUnit.get(nm);
+        var ic = validId(obj.itemCode || obj.serialNo); if (ic && byCode.has(ic)) return byCode.get(ic);
+        var baseNm = nk(obj.name);
+        if (baseNm) {
+          var nu = normUnit(obj.unit);
+          var key = baseNm + '||' + nu;
+          if (byNameUnit.has(key)) return byNameUnit.get(key);
+          if (!obj.unit && byNameOnly.has(baseNm)) return byNameOnly.get(baseNm);
+        }
         return null;
       },
       add: add
@@ -71811,8 +71891,19 @@ function tick(){
       list.forEach(function(p){canon[String(p.id)]=p;order.push(String(p.id))});
       sig=list.length+':'+order.join(',');
       var _u=user();
-      if(_u){_u.pendingDeletedProductIds=Array.isArray(_u.pendingDeletedProductIds)?_u.pendingDeletedProductIds.map(String):[];
-        _dd.removedIds.forEach(function(x){if(_u.pendingDeletedProductIds.indexOf(x)<0)_u.pendingDeletedProductIds.push(x)});}}
+      if(_u){
+        _u.pendingDeletedProductIds=Array.isArray(_u.pendingDeletedProductIds)?_u.pendingDeletedProductIds.map(String):[];
+        window.__v156Tomb=window.__v156Tomb||{};
+        _dd.removedIds.forEach(function(x){var sx=String(x);window.__v156Tomb[sx]=1;if(_u.pendingDeletedProductIds.indexOf(sx)<0)_u.pendingDeletedProductIds.push(sx)});
+        if(window.__vbkStockCache&&String(window.__vbkStockCache.id)===id)window.__vbkStockCache={id:id,list:list.slice()};
+        if(window.__vbkIdbKv){
+          window.__vbkIdbKv('del:'+id,Object.assign({},window.__v156Tomb)).catch(function(){});
+          window.__vbkIdbKv('p:'+id,list.slice()).catch(function(){});
+        }
+        if(typeof window.vbkDeleteCloudIdsBatch==='function'&&_dd.removedIds.length){
+          window.vbkDeleteCloudIdsBatch(_dd.removedIds,id).catch(function(){});
+        }
+      }}
   }
   lastInRef=u.products;lastInLen=u.products.length;lastDelLen=(u.pendingDeletedProductIds||[]).length;
   if(u.products.length!==list.length||sig!==lastSig){
@@ -71940,10 +72031,21 @@ function tick(){
  lastSig=sig(res.list);lastRemoved=res.removed;
  if(!res.removed){return}
  u.products=res.list;
- /* removed duplicate cloud-layum delete, local guard-layum thirumba varaadhu */
+ /* v176: Persist tombstones + IDB + batch-delete duplicates from Supabase vbk_inventory so 5000 never returns! */
  u.pendingDeletedProductIds=arr(u.pendingDeletedProductIds).map(String);
+ window.__v156Tomb=window.__v156Tomb||{};
  res.removedIds.forEach(function(id){
-  if(u.pendingDeletedProductIds.indexOf(id)<0)u.pendingDeletedProductIds.push(id)});
+  var sid=str(id);
+  window.__v156Tomb[sid]=1;
+  if(u.pendingDeletedProductIds.indexOf(sid)<0)u.pendingDeletedProductIds.push(sid);
+ });
+ if(window.__vbkIdbKv&&u.uniqueId){
+  window.__vbkIdbKv('del:'+u.uniqueId,Object.assign({},window.__v156Tomb)).catch(function(){});
+  window.__vbkIdbKv('p:'+u.uniqueId,res.list.slice()).catch(function(){});
+ }
+ if(typeof window.vbkDeleteCloudIdsBatch==='function'&&res.removedIds.length){
+  window.vbkDeleteCloudIdsBatch(res.removedIds,u.uniqueId).catch(function(){});
+ }
  if(Array.isArray(u.cart))u.cart.forEach(function(c){
   var nid=res.idMap[str(c.productId||c.id)];if(nid)c.productId=nid});
  ['pinnedTopSalesIds','quickBoardIds','pinnedIds'].forEach(function(k){
@@ -73199,7 +73301,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
     var cnt = (typeof n === 'number') ? n : (u && Array.isArray(u.products) ? u.products.length : 0);
     var fmt = cnt.toLocaleString('en-IN');
     var a = document.getElementById('cntStkAll'); if (a) a.textContent = fmt + ' items';
-    var b = document.getElementById('vbkStockCount'); if (b) b.textContent = 'Total Products: ' + fmt;
+    var b = document.getElementById('vbkStockCount'); if (b) b.textContent = '📦 Total Stocks: ' + fmt + ' items';
     var c = document.getElementById('v119ProdCount'); if (c) c.textContent = fmt + ' Products on Device';
   };
 
