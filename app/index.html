@@ -5068,9 +5068,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     class="py-2.5 rounded-xl text-slate-300">Sign Up</button>
             </div>
 
-            <button type="button" id="btnInstallApp" hidden
-                class="w-full py-3 rounded-xl bg-[#0a0a0a] text-white font-black text-sm border border-[#0a0a0a] shadow active:scale-[.99] transition">⬇ Install App</button>
-
             <!-- Secret 5-tap dev bypass active on VBK brand logo above -->
 
             <!-- LOGIN FORM + FORGET PASSWORD -->
@@ -40197,9 +40194,6 @@ html body #authScreen #forgotPasswordBox button[onclick*="sendForgotOtp"]{backgr
 /* 8. Login error clearly an error, not grey */
 html body #authScreen #v2LoginErrorBanner{color:#b91c1c!important;-webkit-text-fill-color:#b91c1c!important;background:#fef2f2!important;border:1.5px solid #f87171!important}
 html body #authScreen #v2LoginErrorBanner::before{content:"⚠ "}
-/* 4. Install App button */
-html body #authScreen #btnInstallApp{background:#0a0a0a!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border:1.5px solid #0a0a0a!important;opacity:1!important;cursor:pointer!important}
-html body #authScreen #btnInstallApp[hidden]{display:none!important}
 /* 6. Help modal: subtitle wraps, chip row scrolls horizontally, input left-aligned */
 html body #loginHelpAiModal p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 html body #loginHelpAiModal .help-chip-row{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:6px!important}
@@ -40207,54 +40201,3 @@ html body #loginHelpAiModal .help-chip-row>button{flex:0 0 auto!important;white-
 html body #loginHelpAiModal #loginHelpCustomInp{text-align:left!important;min-width:0!important}
 html body #loginHelpAiModal #loginHelpCustomInp::placeholder{color:#a1a1aa!important;opacity:1!important;text-align:left!important}
 </style>
-<script id="vbk-install-app">
-(function () {
-  if (window.__vbkInstallInit) return;
-  window.__vbkInstallInit = true;
-  var deferred = null;
-  function isStandalone() {
-    return Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
-  }
-  function isIosSafari() {
-    var ua = navigator.userAgent || '';
-    return /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-  }
-  function updateInstallBtn() {
-    var b = document.getElementById('btnInstallApp');
-    if (!b) return;
-    /* Deterministic: show only with a captured install prompt, or on iOS
-       Safari (manual Add to Home Screen). Hide when already installed. */
-    b.hidden = isStandalone() || !(deferred || isIosSafari());
-  }
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferred = e;
-    updateInstallBtn();
-  });
-  window.addEventListener('appinstalled', function () {
-    deferred = null;
-    updateInstallBtn();
-  });
-  document.addEventListener('click', async function (e) {
-    var b = (e.target && e.target.closest) ? e.target.closest('#btnInstallApp') : null;
-    if (!b) return;
-    if (deferred) {
-      var promptEvent = deferred;
-      deferred = null;
-      try {
-        promptEvent.prompt();
-        var choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === 'accepted') { b.hidden = true; return; }
-      } catch (_) { }
-      updateInstallBtn();
-      return;
-    }
-    if (isIosSafari()) {
-      alert('Install App:\n1. Tap the Share button in Safari\n2. Tap "Add to Home Screen"\n3. Tap "Add"');
-    }
-  });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateInstallBtn);
-  else updateInstallBtn();
-  try { window.matchMedia('(display-mode: standalone)').addEventListener('change', updateInstallBtn); } catch (_) { }
-})();
-</script>

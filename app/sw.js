@@ -5,7 +5,7 @@
  * - Local xlsx.full.min.js: Cache-First (instant offline load)
  * - Supabase API calls: Network-Only (never serve stale DB data across accounts)
  */
-const CACHE_NAME = 'vsmart-store-v239-v1';
+const CACHE_NAME = 'vsmart-store-v240-v1';
 const CDN_CACHE = 'vbk-cdn-v1';
 const STORAGE_CACHE = 'vbk-storage-v2';
 const STORAGE_CACHE_MAX = 200;
