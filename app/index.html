@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-<script src="./assets/smooth-fix.48a20270.js"></script>
+<script src="./assets/smooth-fix.95a20270.js"></script>
 <script id="v167-friendly-errors">/* v167: clients-ku technical Supabase/SQL/RLS error kaata kudathu. Ella error-um friendly English. Raw details console-la mattum. */
 (function(){'use strict';
 var GENERIC='Something went wrong. Please try again. If it continues, please contact support.';
@@ -8798,7 +8798,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/app-01.49a20270.js"></script>
+    <script src="./assets/app-01.95a20270.js"></script>
 
 
     <!-- LEFT TOP CORNER HUB DRAWER (REWARDS, NEWS, IMPORT/EXPORT, TRUST SCORE, SECRET DOOR, B2B PARTNERS, COMPANY PARTNERSHIP, FEEDBACK, SCREEN DIMENSIONS, OUR APPS, JOBS, FUN AI, DOUBTS AI) -->
@@ -19889,6 +19889,13 @@ function appendLoginHelpBubble(sender, htmlMsg) {
                 var reloading = false;
                 navigator.serviceWorker.addEventListener('controllerchange', function () {
                     if (!hadController || reloading) return; // first install: no reload
+                    /* step95: app ulla irukumbodhu auto-reload panna
+                       refresh-login naala login-ku thallidum (tab switch
+                       auto-exit root). Pudhu version adutha manual
+                       refresh/login-la varum; login screen-la mattum
+                       odane reload. */
+                    var _main95 = document.getElementById('mainApp');
+                    if ((_main95 && !_main95.classList.contains('hidden')) || window.currentUser) return;
                     var last = 0;
                     try { last = +sessionStorage.getItem('vbk-sw-reload') || 0; } catch (_) { }
                     if (Date.now() - last < 60000) return; // loop guard
@@ -19898,7 +19905,14 @@ function appendLoginHelpBubble(sender, htmlMsg) {
                 });
                 window.addEventListener('load', function () {
                     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
-                        function checkUpdate() { try { reg.update(); } catch (_) { } }
+                        var _lastUpd95 = 0;
+                        function checkUpdate() {
+                            /* step95: focus+visibility rendu-me fire
+                               aagum — 5 min-ku oru update check dhaan. */
+                            if (Date.now() - _lastUpd95 < 300000) return;
+                            _lastUpd95 = Date.now();
+                            try { reg.update(); } catch (_) { }
+                        }
                         checkUpdate();
                         document.addEventListener('visibilitychange', function () {
                             if (document.visibilityState === 'visible') checkUpdate();
@@ -20430,7 +20444,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             border-color: #6ee7b7;
         }
     </style>
-    <script id="vsmartExtraEngines" src="./assets/app-18.76a20270.js"></script>
+    <script id="vsmartExtraEngines" src="./assets/app-18.95a20270.js"></script>
     <!-- FULL-SCREEN DESKTOP FLUIDITY + CRISP HIGH-CONTRAST STOCK TABS & VISIBILITY -->
     <style id="vsmartFullscreenContrastFix">
         /* 1. FULL-SCREEN LAPTOP / WINDOWS PC OPTIMIZATION (Zero empty side gaps!) */
@@ -40247,4 +40261,4 @@ html body #loginHelpAiModal #loginHelpCustomInp::placeholder{color:#a1a1aa!impor
 <script src="assets/step57-rpc.57a20270.js"></script>
 <script src="assets/step58-phone.64a20270.js"></script><script src="assets/step59-voiceold.63a20270.js"></script><script src="assets/step60-track.60a20270.js"></script><script src="assets/step61-mictrain.64a20270.js"></script><script src="assets/step62-boardtabs.62a20270.js"></script><script src="assets/step66-mic.66a20270.js"></script><script src="assets/step69-voicecontrols.70a20270.js"></script><script src="assets/step71-controls.73a20270.js"></script><script src="assets/step72-voiceneat.72a20270.js"></script><script src="assets/step74-miclabel.74a20270.js"></script><script src="assets/step77-voicego.77a20270.js"></script><script src="assets/step78-boardinstant.78a20270.js"></script><script src="assets/step79-loosemic.79a20270.js"></script><script src="assets/voice-modes.93a20270.js"></script><script src="assets/step82-micsection.90a20270.js"></script><script src="assets/step83-loosestock.83a20270.js"></script><script src="assets/step84-livewords.84a20270.js"></script><script src="assets/step86-voicestocktabs.86a20270.js"></script>
 <script src="assets/step87-vm2sec.87a20270.js"></script>
-<script src="assets/step89-stockstable.89a20270.js"></script><script src="assets/step91-micstate.94a20270.js"></script>
+<script src="assets/step89-stockstable.89a20270.js"></script><script src="assets/step91-micstate.94a20270.js"></script><script src="assets/step95-windows.95a20270.js"></script>
