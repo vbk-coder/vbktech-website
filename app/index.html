@@ -24814,7 +24814,9 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
 
   // 3. WEB APP MIC FIX — Preflight Permission Probe + Clear Retry Banner
+  function hideMicBanner(){ var b=document.getElementById('vbkMicFixBanner'); if(b) b.remove(); var lb=document.getElementById('vbkMicLiveBanner'); if(lb) lb.style.display='none'; }
   function setMicBanner(text, isErr, showRetry) {
+    if(!isErr){ hideMicBanner(); return; }
     var modal = document.getElementById('vbkFullBillingAiModal');
     if (!modal) return;
     var b = document.getElementById('vbkMicFixBanner');
@@ -24851,7 +24853,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
         var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         // Immediately release probe stream so SpeechRecognition gets exclusive mic access!
         stream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
-        setMicBanner('🟢 Mic Live & Ready — say the item name & qty!', false, false);
+        hideMicBanner();
       } catch (err) {
         var nm = err && err.name ? err.name : 'Blocked';
         if (nm === 'NotAllowedError' || nm === 'PermissionDeniedError') {
@@ -24864,7 +24866,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
         return false;
       }
     } else if (SR) {
-      setMicBanner('🟢 Mic Live (SpeechRecognition) — speak now!', false, false);
+      hideMicBanner();
     }
     if (forceRetry && typeof window._origOpenFullBillingAiV62 === 'function') {
       try { window._origOpenFullBillingAiV62(); } catch (_) {}
@@ -35458,7 +35460,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/tamil.7f118121.js"></script>
 <script src="./assets/voice-modes.c8844229.js"></script>
 <script src="./assets/search-debounce.fa7698af.js"></script>
-<script src="./assets/mic-fix.8888e58c.js"></script>
+<script src="./assets/mic-fix.0d346e55.js"></script>
 <script src="./assets/deadstock-price.64c20a80.js"></script>
 <script src="./assets/fast-bill.a7dfdf2f.js"></script>
 <script src="./assets/barcode-ux.2c15cf00.js"></script>
