@@ -20391,7 +20391,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             border-color: #6ee7b7;
         }
     </style>
-    <script id="vsmartExtraEngines" src="./assets/app-18.d47a3669.js"></script>
+    <script id="vsmartExtraEngines" src="./assets/app-18.a22c297f.js"></script>
     <!-- FULL-SCREEN DESKTOP FLUIDITY + CRISP HIGH-CONTRAST STOCK TABS & VISIBILITY -->
     <style id="vsmartFullscreenContrastFix">
         /* 1. FULL-SCREEN LAPTOP / WINDOWS PC OPTIMIZATION (Zero empty side gaps!) */
@@ -38896,7 +38896,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   }
   /* trainfix2: clear empty gap between one train's last car and the
      next train's loco head (inside segment, loop math stays exact) */
-  .vsmart-train-gap { flex: 0 0 120px !important; width: 120px !important; }
+  .vsmart-train-gap { flex: 0 0 clamp(240px, 65vw, 440px) !important; width: clamp(240px, 65vw, 440px) !important; }
   @media (prefers-reduced-motion: reduce) {
     .vsmart-train-car, .vsmart-train-loco { animation: none !important; }
   }
