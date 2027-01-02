@@ -3,6 +3,9 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
 <script id="v167-friendly-errors">/* v167: clients-ku technical Supabase/SQL/RLS error kaata kudathu. Ella error-um friendly English. Raw details console-la mattum. */
 (function(){'use strict';
 var GENERIC='Something went wrong. Please try again. If it continues, please contact support.';
@@ -19879,10 +19882,43 @@ function appendLoginHelpBubble(sender, htmlMsg) {
     </script>
 
     <script id="vbkPwaSwReg">
+        /* Step35: iPhone Safari/PWA stale-cache fix — force SW update check,
+           skipWaiting on new version, reload once when new SW takes control. */
         try {
             if ('serviceWorker' in navigator && location.protocol === 'https:') {
-                window.addEventListener('load', () => {
-                    if (/^https?:$/.test(location.protocol)) { navigator.serviceWorker.register('./sw.js').catch(() => { }); }
+                var hadController = !!navigator.serviceWorker.controller;
+                var reloading = false;
+                navigator.serviceWorker.addEventListener('controllerchange', function () {
+                    if (!hadController || reloading) return; // first install: no reload
+                    var last = 0;
+                    try { last = +sessionStorage.getItem('vbk-sw-reload') || 0; } catch (_) { }
+                    if (Date.now() - last < 60000) return; // loop guard
+                    reloading = true;
+                    try { sessionStorage.setItem('vbk-sw-reload', String(Date.now())); } catch (_) { }
+                    location.reload();
+                });
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+                        function checkUpdate() { try { reg.update(); } catch (_) { } }
+                        checkUpdate();
+                        document.addEventListener('visibilitychange', function () {
+                            if (document.visibilityState === 'visible') checkUpdate();
+                        });
+                        window.addEventListener('focus', checkUpdate);
+                        setInterval(checkUpdate, 60000);
+                        reg.addEventListener('updatefound', function () {
+                            var nw = reg.installing;
+                            if (!nw) return;
+                            nw.addEventListener('statechange', function () {
+                                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                                    try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (_) { }
+                                }
+                            });
+                        });
+                        if (reg.waiting && navigator.serviceWorker.controller) {
+                            try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (_) { }
+                        }
+                    }).catch(function () { });
                 }, { once: true });
             }
         } catch (_) { }
