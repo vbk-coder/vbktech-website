@@ -1637,18 +1637,6 @@ window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
             transform: scale(0.962);
         }
 
-        .vbk-ripple-dot {
-            position: absolute;
-            border-radius: 9999px;
-            background: rgba(245, 215, 140, 0.32);
-            pointer-events: none;
-            width: 24px;
-            height: 24px;
-            margin-left: -12px;
-            margin-top: -12px;
-            animation: tapRippleLux 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
         /* Billing AI Hero Card — Haute Champagne + Emerald Acoustic Ribbon */
         .vbk-billing-ai-card {
             position: relative;
@@ -8948,21 +8936,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 card.style.setProperty('--my', (e.clientY - r.top) + 'px');
             }, { passive: true });
 
-            // 2. Tactile Champagne Ripple on Buttons
-            document.addEventListener('pointerdown', function (e) {
-                const btn = e.target && e.target.closest ? e.target.closest('button') : null;
-                if (!btn || btn.disabled) return;
-                const cs = window.getComputedStyle(btn);
-                if (cs.overflow !== 'hidden') return;
-                const r = btn.getBoundingClientRect();
-                const dot = document.createElement('span');
-                dot.className = 'vbk-ripple-dot';
-                dot.style.left = (e.clientX - r.left) + 'px';
-                dot.style.top = (e.clientY - r.top) + 'px';
-                btn.appendChild(dot);
-                setTimeout(function () { dot.remove(); }, 580);
-            }, { passive: true });
-
             // 3. Scroll-Reactive Floating Header Elevation
             window.addEventListener('scroll', function () {
                 const hdr = document.querySelector('.vbk-top-bar');
@@ -9337,7 +9310,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             </div>
             <div class="flex gap-2">
                 <input id="manualBarcodeInput" onkeydown="if(event.key==='Enter') handleScannedBarcodeValue(this.value)"
-                    type="text" placeholder="Type / paste / Bluetooth gun scan..."
+                    type="text" placeholder="Barcode / gun scan"
                     class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#05070d] border border-[#e5c168]/25 font-mono text-xs text-white" />
                 <button type="button" id="btnBcAutoLookup"
                     onclick="vbkLookupUnknownBarcode(document.getElementById('manualBarcodeInput').value)"
@@ -11726,7 +11699,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
     <!-- 2. PHOTO BILLING MODAL — TRANSFERRED FROM VBK_Sovereign_Final_v18.html + STRICT RETAIL PRODUCT VISION -->
     <div id="vbkPhotoBillingModal" onclick="if(event.target===this) closePhotoBillingModal()"
-        class="hidden fixed inset-0 z-[97] bg-[#04060a]/92 backdrop-blur-md p-3 flex items-end sm:items-center justify-center">
+        class="hidden fixed inset-0 z-[97] bg-[#04060a]/92 backdrop-blur-md p-0 flex items-start justify-center">
         <style>
             @keyframes vbkVisionScanLine {
                 0% {
@@ -23407,8 +23380,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-vbk-motion="fast"] .u3d-steam,
   html[data-vbk-motion="fast"] .u3d-signal,
   html[data-vbk-motion="fast"] .u3d-prism-wave,
-  html[data-vbk-motion="fast"] .u3d-ripple,
-  html[data-vbk-motion="fast"] #u3dShutterOverlay { display: none !important; }
+    html[data-vbk-motion="fast"] #u3dShutterOverlay { display: none !important; }
   html[data-vbk-motion="fast"] .u3d-foil::before,
   html[data-vbk-motion="fast"] .u3d-glass-spot::after { display: none !important; }
   html[data-vbk-motion="fast"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card { animation: none !important; }
@@ -23875,7 +23847,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     75% { transform: translate3d(-2px, 1px, 0); }
   }
   @media print {
-    .u3d-stamp, .u3d-ripple, .u3d-shockwave, #u3dConfettiCanvas, #u3dShutterOverlay { display: none !important; }
+    .u3d-stamp, .u3d-shockwave, #u3dConfettiCanvas, #u3dShutterOverlay { display: none !important; }
   }
 
   /* ---------- 10. CONFETTI, RIPPLE, MODAL DEPTH, SETTINGS CARD ---------- */
@@ -23886,18 +23858,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     height: 100vh;
     pointer-events: none;
     z-index: 999996;
-  }
-  .u3d-ripple {
-    position: fixed;
-    border-radius: 999px;
-    pointer-events: none;
-    z-index: 999980;
-    background: radial-gradient(circle, rgba(254, 240, 138, 0.72) 0%, rgba(52, 211, 153, 0.36) 46%, transparent 74%);
-    transform: translate(-50%, -50%) scale(0);
-    animation: u3dRippleOut 0.56s var(--u3d-ease) forwards;
-  }
-  @keyframes u3dRippleOut {
-    to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
   }
   html[data-vbk-motion="cinema"] .u3d-modal-enter {
     animation: u3dModalLift 0.38s var(--u3d-ease) both !important;
@@ -24120,8 +24080,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     lastPointer.y = e.clientY;
     if (currentMode === 'fast') return;
     /* Playing card click spin removed in v5 so native card flip/click stays smooth! */
-    var btn = e.target && e.target.closest ? e.target.closest('button, .vbk-play-card, .tool-tile, .vbk-car-low-btn, #vbkStocksBillingLaunch, [role="button"]') : null;
-    if (btn) spawnRipple(e.clientX, e.clientY, currentMode === 'cinema' ? 128 : 74);
   }, { passive: true, capture: true });
 
   // 5. Rate Mode Switch -> Prism Sweep Wave across Bill Cart!
@@ -24212,15 +24170,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     spot.style.setProperty('--u3d-gy', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
     spot.classList.add('u3d-spot-on');
   }, { passive: true });
-
-  function spawnRipple(x, y, size) {
-    var r = document.createElement('span');
-    r.className = 'u3d-ripple';
-    r.style.width = size + 'px'; r.style.height = size + 'px';
-    r.style.left = x + 'px'; r.style.top = y + 'px';
-    document.body.appendChild(r);
-    setTimeout(function () { r.remove(); }, 620);
-  }
 
   function spawnShockwave(x, y, size) {
     var s = document.createElement('span');
@@ -24948,7 +24897,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-fx-all="0"] .u3d-gyro,
   html[data-fx-all="0"] .u3d-tile-laser,
   html[data-fx-all="0"] .u3d-steam,
-  html[data-fx-all="0"] .u3d-ripple,
   html[data-fx-all="0"] .u3d-shockwave { display: none !important; }
   html[data-fx-cards="0"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card,
   html[data-fx-cards="0"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card::after { animation: none !important; }
@@ -25882,7 +25830,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-fx-hub="0"] .v3-hub-radar::after,
   html[data-fx-hub="0"] #profileDrawerPanel button,
   html[data-fx-hub="0"] #leftHubPanel button { animation: none !important; }
-  html[data-fx-ripples="0"] .u3d-ripple { display: none !important; }
   html[data-fx-scale="0"] #looseScaleCard,
   html[data-fx-scale="0"] #looseScaleLiveReadout { animation: none !important; }
   html[data-fx-conveyor="0"] #vbkBulkGridCard::before { display: none !important; }
@@ -25922,7 +25869,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     ['confetti', '🪙 Gold Coin & Ribbon Fountain'],
     ['cards3d', '📊 History / Profit / B2B 3D Cards'],
     ['hub', '📡 Hub Sonar Radar & Drawer Slide'],
-    ['ripples', '✨ Button Touch Ripples'],
     ['scale', '⚖️ Loose Weight Scale LCD Glow'],
     ['conveyor', '📦 Bulk Stock Conveyor Glow']
   ];
@@ -26576,7 +26522,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-v7-anim="0"] #u3dConfettiCanvas,
   html[data-v7-anim="0"] .u3d-gyro,
   html[data-v7-anim="0"] .u3d-tile-laser,
-  html[data-v7-anim="0"] .u3d-ripple,
   html[data-v7-anim="0"] .u3d-shockwave,
   html[data-v7-anim="0"] .u3d-prism-wave,
   html[data-v7-anim="0"] .u3d-fly-comet,
@@ -26922,7 +26867,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
   html[data-v8-lvl="0"] #u3dConfettiCanvas,
   html[data-v8-lvl="0"] .u3d-fly-comet,
-  html[data-v8-lvl="0"] .u3d-ripple,
   html[data-v8-lvl="0"] .v3-hub-radar::after,
   html[data-v8-lvl="0"] .v4-road-dashes,
   html[data-v8-lvl="0"] .v4-car-wheel,
@@ -26930,7 +26874,6 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-v8-lvl="0"] .v4-rope-link { animation: none !important; }
   html[data-v8-lvl="0"] #u3dConfettiCanvas,
   html[data-v8-lvl="0"] .u3d-fly-comet,
-  html[data-v8-lvl="0"] .u3d-ripple,
   html[data-v8-lvl="0"] .v3-hub-radar::after { display: none !important; }
 
   /* --- LEVEL 1 (Clean): Classic subtle transitions ONLY (no continuous loops!) --- */
@@ -26942,14 +26885,12 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-v8-lvl="1"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card::after { animation: none !important; }
   html[data-v8-lvl="1"] #u3dConfettiCanvas,
   html[data-v8-lvl="1"] .u3d-fly-comet,
-  html[data-v8-lvl="1"] .u3d-ripple,
   html[data-v8-lvl="1"] .v3-hub-radar::after,
   html[data-v8-lvl="1"] .u3d-glass-spot::after { display: none !important; }
 
   /* --- LEVEL 2 (Balanced): Car Tow + Smooth Playing Cards + Classic PAID badge --- */
   html[data-v8-lvl="2"] #u3dConfettiCanvas,
   html[data-v8-lvl="2"] .u3d-fly-comet,
-  html[data-v8-lvl="2"] .u3d-ripple,
   html[data-v8-lvl="2"] .u3d-glass-spot::after,
   html[data-v8-lvl="2"] .v3-hub-radar::after { display: none !important; }
 
@@ -27073,7 +27014,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       btn.title = 'Animations: ' + lbls[lvl];
     });
     if (lvl < 3) {
-      document.querySelectorAll('#u3dConfettiCanvas,.u3d-fly-comet,.u3d-ripple').forEach(function (el) { el.remove(); });
+      document.querySelectorAll('#u3dConfettiCanvas,.u3d-fly-comet').forEach(function (el) { el.remove(); });
     }
     var m = document.getElementById('v8LvlModal');
     if (m) {
@@ -35463,7 +35404,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/barcode-ux.2c15cf00.js"></script>
 <script src="./assets/loose-smart.70d7ea3e.js"></script>
 <script src="./assets/cart-loose.b7e367a5.js"></script>
-<script src="./assets/mode-switch.1e86a565.js"></script>
+<script src="./assets/mode-switch.a570ff79.js"></script>
 <script src="./assets/devices.f033798b.js"></script>
 <script src="./assets/super-cart.72eb7582.js"></script>
 <script src="./assets/gun-guard.8223b121.js"></script>
@@ -36353,6 +36294,7 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
 <script src="./assets/no-side-switch.1559ba79.js"></script>
 <script src="./assets/phone-fix4.92c9ef91.js"></script>
 <script src="./assets/phone-fix5.47217667.js"></script>
+<script src="./assets/phone-fix6.a73af32d.js"></script>
 
 <!-- V118 ONLY: Advance tabs hang/empty fix + Stocks animated smooth chunk render + Import odane Stocks page update. Vera thodala. -->
 <style id="v118-css">
