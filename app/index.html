@@ -1637,6 +1637,18 @@ window.__v140BootTest={ready:ready,loadScanLibs:loadAll,libs:libs.slice()};
             transform: scale(0.962);
         }
 
+        .vbk-ripple-dot {
+            position: absolute;
+            border-radius: 9999px;
+            background: rgba(245, 215, 140, 0.32);
+            pointer-events: none;
+            width: 24px;
+            height: 24px;
+            margin-left: -12px;
+            margin-top: -12px;
+            animation: tapRippleLux 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         /* Billing AI Hero Card — Haute Champagne + Emerald Acoustic Ribbon */
         .vbk-billing-ai-card {
             position: relative;
@@ -5056,6 +5068,9 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                     class="py-2.5 rounded-xl text-slate-300">Sign Up</button>
             </div>
 
+            <button type="button" id="btnInstallApp" hidden
+                class="w-full py-3 rounded-xl bg-[#0a0a0a] text-white font-black text-sm border border-[#0a0a0a] shadow active:scale-[.99] transition">⬇ Install App</button>
+
             <!-- Secret 5-tap dev bypass active on VBK brand logo above -->
 
             <!-- LOGIN FORM + FORGET PASSWORD -->
@@ -5998,7 +6013,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                         <div id="billStockAlertHost" class="hidden space-y-1.5"></div>
                         <div id="billingAiStatusText"
                             class="text-xs font-extrabold text-center text-white leading-snug">
-                            Tap the mic — Voice Billing opens instantly, just speak
+                            Tap Start — Live Full-Screen Voice Billing AI will open
                         </div>
                         <div id="billingLiveSpokenCaption"
                             class="min-h-[30px] text-xs font-extrabold text-[#fff4cc] bg-[#121826]/95 border border-[#f5d076]/40 rounded-2xl px-3.5 py-1.5 flex items-center gap-2 truncate">
@@ -8780,7 +8795,6 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
         </div>
     </div>
 
-    <script src="./assets/manual-barcode-guard.fcbbad1e.js"></script>
     <script src="./assets/app-01.06a236ff.js"></script>
 
 
@@ -8934,6 +8948,21 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
                 const r = card.getBoundingClientRect();
                 card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
                 card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            }, { passive: true });
+
+            // 2. Tactile Champagne Ripple on Buttons
+            document.addEventListener('pointerdown', function (e) {
+                const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+                if (!btn || btn.disabled) return;
+                const cs = window.getComputedStyle(btn);
+                if (cs.overflow !== 'hidden') return;
+                const r = btn.getBoundingClientRect();
+                const dot = document.createElement('span');
+                dot.className = 'vbk-ripple-dot';
+                dot.style.left = (e.clientX - r.left) + 'px';
+                dot.style.top = (e.clientY - r.top) + 'px';
+                btn.appendChild(dot);
+                setTimeout(function () { dot.remove(); }, 580);
             }, { passive: true });
 
             // 3. Scroll-Reactive Floating Header Elevation
@@ -9164,6 +9193,8 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 <button type="button" id="btnBcMachinePanel" onclick="toggleVbkBarcodeMachinePanel()"
                     class="px-2.5 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/50 text-indigo-100 text-[10.5px] font-black whitespace-nowrap shrink-0 active:scale-95 transition">🔫 Connect Barcode Machine</button>
+                <button type="button" onclick="openExternalCameraConnectModal('barcode')"
+                    class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[10.5px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">📡 Ext Cam</button>
                 <button type="button" onclick="snapLiveBarcodeFrameV57()"
                     class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-[10.5px] font-black whitespace-nowrap shrink-0 active:scale-95 transition">⚡ HD Scan</button>
                 <button type="button" id="btnBcZoomToggle" onclick="toggleBarcodeCamZoomV57()"
@@ -9310,7 +9341,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
             </div>
             <div class="flex gap-2">
                 <input id="manualBarcodeInput" onkeydown="if(event.key==='Enter') handleScannedBarcodeValue(this.value)"
-                    type="text" placeholder="Barcode / gun scan"
+                    type="text" placeholder="Type / paste / Bluetooth gun scan..."
                     class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#05070d] border border-[#e5c168]/25 font-mono text-xs text-white" />
                 <button type="button" id="btnBcAutoLookup"
                     onclick="vbkLookupUnknownBarcode(document.getElementById('manualBarcodeInput').value)"
@@ -11699,7 +11730,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
 
     <!-- 2. PHOTO BILLING MODAL — TRANSFERRED FROM VBK_Sovereign_Final_v18.html + STRICT RETAIL PRODUCT VISION -->
     <div id="vbkPhotoBillingModal" onclick="if(event.target===this) closePhotoBillingModal()"
-        class="hidden fixed inset-0 z-[97] bg-[#04060a]/92 backdrop-blur-md p-0 flex items-start justify-center">
+        class="hidden fixed inset-0 z-[97] bg-[#04060a]/92 backdrop-blur-md p-3 flex items-end sm:items-center justify-center">
         <style>
             @keyframes vbkVisionScanLine {
                 0% {
@@ -12630,7 +12661,7 @@ window.vbkVtTag=function(s){try{var m=JSON.parse(localStorage.getItem('vbk_v2_te
        2. 0.5-SECOND LIVE BARCODE CAMERA (Native 20fps + ZXing Live Stream)
           - Point camera at product barcode -> 0.5s auto-detect -> auto Bill Cart!
        ========================================================================= -->
-    <script id="vbkFastBarcodeAndMultiPhotoV57" src="./assets/app-13.566036f2.js"></script>
+    <script id="vbkFastBarcodeAndMultiPhotoV57" src="./assets/app-13.00628a1a.js"></script>
 
 
     <!-- =========================================================================
@@ -16188,9 +16219,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                     try {
                         const hits = await window.vbkSearchSupabaseInventory(code, 5);
                         if (Array.isArray(hits) && hits.length) {
-                            /* Exact barcode only: fuzzy hits[0] could pick an unrelated
-                               stock-0 product and block the tab in confirm() below. */
-                            found = hits.find(p => p && (norm(p.barcode) === clean || strip0(norm(p.barcode)) === no0)) || null;
+                            found = hits.find(p => p && (norm(p.barcode) === clean || strip0(norm(p.barcode)) === no0)) || hits[0];
                         }
                     } catch (_) {}
                 }
@@ -16205,10 +16234,9 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
                 const st = document.getElementById('barcodeCamStatus');
                 const banner = document.getElementById('barcodeDetectedBanner');
                 const availStock = Number(found.stock || 0);
-                /* No native confirm() in scan path: it blocks the whole tab
-                   (timers/panel can never run) and looks like a hang. */
-                if (availStock <= 0 && st) {
-                    st.textContent = '⚠️ ' + found.name + ' stock is 0 — added to bill anyway';
+                if (availStock <= 0 && !confirm(found.name + ' stock is 0. Add it to the bill?')) {
+                    if (st) st.textContent = '⚠️ ' + found.name + ' stock is 0 — not added';
+                    return;
                 }
 
                 addToCart(found.id, 1);
@@ -16227,7 +16255,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
     </script>
 
     <!-- VBK V83: PHOTO OBJECT-COUNT + BILLING VOICE CONTINUITY / CONFIDENCE FIX -->
-    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.1eae0dfc.js"></script>
+    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.604b10ee.js"></script>
 
 
     <!-- VBK V86/V100: Verified Offline Photo Store + Hybrid Multi-Object Photo Billing AI -->
@@ -20368,7 +20396,7 @@ function appendLoginHelpBubble(sender, htmlMsg) {
             border-color: #6ee7b7;
         }
     </style>
-    <script id="vsmartExtraEngines" src="./assets/app-18.a22c297f.js"></script>
+    <script id="vsmartExtraEngines" src="./assets/app-18.d47a3669.js"></script>
     <!-- FULL-SCREEN DESKTOP FLUIDITY + CRISP HIGH-CONTRAST STOCK TABS & VISIBILITY -->
     <style id="vsmartFullscreenContrastFix">
         /* 1. FULL-SCREEN LAPTOP / WINDOWS PC OPTIMIZATION (Zero empty side gaps!) */
@@ -21412,15 +21440,15 @@ function appendLoginHelpBubble(sender, htmlMsg) {
  }
  function insert(){var _old=document.getElementById('vbkTglBilling');if(_old)_old.remove();
    var v=document.querySelector('#vbkFullBillingAiModal .vbk-fs-ai-studio-top');
-   var _vt=document.getElementById('vbkTglVoice');if(_vt)_vt.remove(); /* Manual Entry toggle removed: Switch sits in its place */
+   if(v&&!document.getElementById('vbkTglVoice')){var b=bar('vbkTglVoice',[['manual','✍️ Manual Entry']]);if(v.children[1])v.insertBefore(b,v.children[1]);else v.appendChild(b);}
    var bc=document.querySelector('#vbkBarcodeModal > div');
-   var _vbkTglBarcode=document.getElementById('vbkTglBarcode');if(_vbkTglBarcode)_vbkTglBarcode.remove(); /* toggle removed: one Switch only */
+   if(bc&&!document.getElementById('vbkTglBarcode')){var b2=bar('vbkTglBarcode',[['photo','📸 Photo AI']]);bc.appendChild(b2);}
    var ph=document.querySelector('#vbkPhotoBillingModal .modal-pop-in');
-   var _vbkTglPhoto=document.getElementById('vbkTglPhoto');if(_vbkTglPhoto)_vbkTglPhoto.remove(); /* toggle removed: one Switch only */
+   if(ph&&!document.getElementById('vbkTglPhoto')){var b3=bar('vbkTglPhoto',[['barcode','📷 Barcode']]);b3.style.padding='8px 16px 0';if(ph.children[1])ph.insertBefore(b3,ph.children[1]);else ph.appendChild(b3);}
    var pl=document.querySelector('#vbkFullPhotoLiveModalV73 > div');
-   var _vbkTglPhoto=document.getElementById('vbkTglPhoto');if(_vbkTglPhoto)_vbkTglPhoto.remove(); /* toggle removed: one Switch only */
+   if(pl&&!document.getElementById('vbkTglPhotoLive')){var b4=bar('vbkTglPhotoLive',[['barcode','📷 Barcode']]);pl.appendChild(b4);}
    var st=document.querySelector('#vbkAllStocksFsModal > div');
-   var _mt=document.getElementById('vbkTglManual');if(_mt)_mt.remove(); /* Stocks toggle buttons removed: one Switch only */
+   if(st&&!document.getElementById('vbkTglManual')){var b5=bar('vbkTglManual',[['voice','🎙️ Voice'],['barcode','📷 Barcode']]);b5.classList.add('vbk-mode-side');var lb=document.createElement('span');lb.className='vbk-mode-label';lb.textContent='⚡ MODE';b5.insertBefore(lb,b5.firstChild);st.appendChild(b5);}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',insert);else insert();
  setTimeout(insert,600);setTimeout(insert,1800);
@@ -23380,7 +23408,8 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-vbk-motion="fast"] .u3d-steam,
   html[data-vbk-motion="fast"] .u3d-signal,
   html[data-vbk-motion="fast"] .u3d-prism-wave,
-    html[data-vbk-motion="fast"] #u3dShutterOverlay { display: none !important; }
+  html[data-vbk-motion="fast"] .u3d-ripple,
+  html[data-vbk-motion="fast"] #u3dShutterOverlay { display: none !important; }
   html[data-vbk-motion="fast"] .u3d-foil::before,
   html[data-vbk-motion="fast"] .u3d-glass-spot::after { display: none !important; }
   html[data-vbk-motion="fast"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card { animation: none !important; }
@@ -23847,7 +23876,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     75% { transform: translate3d(-2px, 1px, 0); }
   }
   @media print {
-    .u3d-stamp, .u3d-shockwave, #u3dConfettiCanvas, #u3dShutterOverlay { display: none !important; }
+    .u3d-stamp, .u3d-ripple, .u3d-shockwave, #u3dConfettiCanvas, #u3dShutterOverlay { display: none !important; }
   }
 
   /* ---------- 10. CONFETTI, RIPPLE, MODAL DEPTH, SETTINGS CARD ---------- */
@@ -23858,6 +23887,18 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     height: 100vh;
     pointer-events: none;
     z-index: 999996;
+  }
+  .u3d-ripple {
+    position: fixed;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 999980;
+    background: radial-gradient(circle, rgba(254, 240, 138, 0.72) 0%, rgba(52, 211, 153, 0.36) 46%, transparent 74%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: u3dRippleOut 0.56s var(--u3d-ease) forwards;
+  }
+  @keyframes u3dRippleOut {
+    to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
   }
   html[data-vbk-motion="cinema"] .u3d-modal-enter {
     animation: u3dModalLift 0.38s var(--u3d-ease) both !important;
@@ -24080,6 +24121,8 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     lastPointer.y = e.clientY;
     if (currentMode === 'fast') return;
     /* Playing card click spin removed in v5 so native card flip/click stays smooth! */
+    var btn = e.target && e.target.closest ? e.target.closest('button, .vbk-play-card, .tool-tile, .vbk-car-low-btn, #vbkStocksBillingLaunch, [role="button"]') : null;
+    if (btn) spawnRipple(e.clientX, e.clientY, currentMode === 'cinema' ? 128 : 74);
   }, { passive: true, capture: true });
 
   // 5. Rate Mode Switch -> Prism Sweep Wave across Bill Cart!
@@ -24170,6 +24213,15 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     spot.style.setProperty('--u3d-gy', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
     spot.classList.add('u3d-spot-on');
   }, { passive: true });
+
+  function spawnRipple(x, y, size) {
+    var r = document.createElement('span');
+    r.className = 'u3d-ripple';
+    r.style.width = size + 'px'; r.style.height = size + 'px';
+    r.style.left = x + 'px'; r.style.top = y + 'px';
+    document.body.appendChild(r);
+    setTimeout(function () { r.remove(); }, 620);
+  }
 
   function spawnShockwave(x, y, size) {
     var s = document.createElement('span');
@@ -24760,9 +24812,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
 
   // 3. WEB APP MIC FIX — Preflight Permission Probe + Clear Retry Banner
-  function hideMicBanner(){ var b=document.getElementById('vbkMicFixBanner'); if(b) b.remove(); var lb=document.getElementById('vbkMicLiveBanner'); if(lb) lb.style.display='none'; }
   function setMicBanner(text, isErr, showRetry) {
-    if(!isErr){ hideMicBanner(); return; }
     var modal = document.getElementById('vbkFullBillingAiModal');
     if (!modal) return;
     var b = document.getElementById('vbkMicFixBanner');
@@ -24799,7 +24849,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
         var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         // Immediately release probe stream so SpeechRecognition gets exclusive mic access!
         stream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
-        hideMicBanner();
+        setMicBanner('🟢 Mic Live & Ready — say the item name & qty!', false, false);
       } catch (err) {
         var nm = err && err.name ? err.name : 'Blocked';
         if (nm === 'NotAllowedError' || nm === 'PermissionDeniedError') {
@@ -24812,7 +24862,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
         return false;
       }
     } else if (SR) {
-      hideMicBanner();
+      setMicBanner('🟢 Mic Live (SpeechRecognition) — speak now!', false, false);
     }
     if (forceRetry && typeof window._origOpenFullBillingAiV62 === 'function') {
       try { window._origOpenFullBillingAiV62(); } catch (_) {}
@@ -24897,6 +24947,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-fx-all="0"] .u3d-gyro,
   html[data-fx-all="0"] .u3d-tile-laser,
   html[data-fx-all="0"] .u3d-steam,
+  html[data-fx-all="0"] .u3d-ripple,
   html[data-fx-all="0"] .u3d-shockwave { display: none !important; }
   html[data-fx-cards="0"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card,
   html[data-fx-cards="0"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card::after { animation: none !important; }
@@ -25830,6 +25881,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-fx-hub="0"] .v3-hub-radar::after,
   html[data-fx-hub="0"] #profileDrawerPanel button,
   html[data-fx-hub="0"] #leftHubPanel button { animation: none !important; }
+  html[data-fx-ripples="0"] .u3d-ripple { display: none !important; }
   html[data-fx-scale="0"] #looseScaleCard,
   html[data-fx-scale="0"] #looseScaleLiveReadout { animation: none !important; }
   html[data-fx-conveyor="0"] #vbkBulkGridCard::before { display: none !important; }
@@ -25869,6 +25921,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
     ['confetti', '🪙 Gold Coin & Ribbon Fountain'],
     ['cards3d', '📊 History / Profit / B2B 3D Cards'],
     ['hub', '📡 Hub Sonar Radar & Drawer Slide'],
+    ['ripples', '✨ Button Touch Ripples'],
     ['scale', '⚖️ Loose Weight Scale LCD Glow'],
     ['conveyor', '📦 Bulk Stock Conveyor Glow']
   ];
@@ -26522,6 +26575,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-v7-anim="0"] #u3dConfettiCanvas,
   html[data-v7-anim="0"] .u3d-gyro,
   html[data-v7-anim="0"] .u3d-tile-laser,
+  html[data-v7-anim="0"] .u3d-ripple,
   html[data-v7-anim="0"] .u3d-shockwave,
   html[data-v7-anim="0"] .u3d-prism-wave,
   html[data-v7-anim="0"] .u3d-fly-comet,
@@ -26867,6 +26921,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   }
   html[data-v8-lvl="0"] #u3dConfettiCanvas,
   html[data-v8-lvl="0"] .u3d-fly-comet,
+  html[data-v8-lvl="0"] .u3d-ripple,
   html[data-v8-lvl="0"] .v3-hub-radar::after,
   html[data-v8-lvl="0"] .v4-road-dashes,
   html[data-v8-lvl="0"] .v4-car-wheel,
@@ -26874,6 +26929,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-v8-lvl="0"] .v4-rope-link { animation: none !important; }
   html[data-v8-lvl="0"] #u3dConfettiCanvas,
   html[data-v8-lvl="0"] .u3d-fly-comet,
+  html[data-v8-lvl="0"] .u3d-ripple,
   html[data-v8-lvl="0"] .v3-hub-radar::after { display: none !important; }
 
   /* --- LEVEL 1 (Clean): Classic subtle transitions ONLY (no continuous loops!) --- */
@@ -26885,12 +26941,14 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
   html[data-v8-lvl="1"] #vbkMiniDashboard .vbk-mini-card.vbk-play-card::after { animation: none !important; }
   html[data-v8-lvl="1"] #u3dConfettiCanvas,
   html[data-v8-lvl="1"] .u3d-fly-comet,
+  html[data-v8-lvl="1"] .u3d-ripple,
   html[data-v8-lvl="1"] .v3-hub-radar::after,
   html[data-v8-lvl="1"] .u3d-glass-spot::after { display: none !important; }
 
   /* --- LEVEL 2 (Balanced): Car Tow + Smooth Playing Cards + Classic PAID badge --- */
   html[data-v8-lvl="2"] #u3dConfettiCanvas,
   html[data-v8-lvl="2"] .u3d-fly-comet,
+  html[data-v8-lvl="2"] .u3d-ripple,
   html[data-v8-lvl="2"] .u3d-glass-spot::after,
   html[data-v8-lvl="2"] .v3-hub-radar::after { display: none !important; }
 
@@ -27014,7 +27072,7 @@ html body #splashScreen #vbkLoadHint{order:6!important;flex:0 0 auto!important}
       btn.title = 'Animations: ' + lbls[lvl];
     });
     if (lvl < 3) {
-      document.querySelectorAll('#u3dConfettiCanvas,.u3d-fly-comet').forEach(function (el) { el.remove(); });
+      document.querySelectorAll('#u3dConfettiCanvas,.u3d-fly-comet,.u3d-ripple').forEach(function (el) { el.remove(); });
     }
     var m = document.getElementById('v8LvlModal');
     if (m) {
@@ -35357,7 +35415,6 @@ new MutationObserver(sync).observe(s,{childList:true,characterData:true,subtree:
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="./assets/align-fix.199c5ea5.js"></script>
 </body>
 
 
@@ -35398,20 +35455,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/tamil.7f118121.js"></script>
 <script src="./assets/voice-modes.c8844229.js"></script>
 <script src="./assets/search-debounce.fa7698af.js"></script>
-<script src="./assets/mic-fix.0d346e55.js"></script>
+<script src="./assets/mic-fix.8888e58c.js"></script>
 <script src="./assets/deadstock-price.64c20a80.js"></script>
 <script src="./assets/fast-bill.a7dfdf2f.js"></script>
-<script src="./assets/barcode-ux.2c15cf00.js"></script>
-<script src="./assets/loose-smart.70d7ea3e.js"></script>
+<script src="./assets/barcode-ux.3555780c.js"></script>
+<script src="./assets/loose-smart.70c79cc2.js"></script>
 <script src="./assets/cart-loose.b7e367a5.js"></script>
-<script src="./assets/mode-switch.a570ff79.js"></script>
-<script src="./assets/devices.f033798b.js"></script>
-<script src="./assets/super-cart.72eb7582.js"></script>
-<script src="./assets/gun-guard.8223b121.js"></script>
-<script src="./assets/voice-align.03742725.js"></script>
-<script src="./assets/voice-open.e0aa1f22.js"></script>
-<script src="./assets/phone-bugs.22b2cdd7.js"></script>
-<script src="./assets/voice-simple.93ba4f08.js"></script>
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
 
@@ -36289,12 +36338,6 @@ setInterval(function(){if(!document.hidden&&navigator.onLine&&!window.__v156Clea
 </style>
 
 <script id="v119-io-js" src="./assets/app-22.0b5b351c.js"></script>
-<script src="./assets/phone-fix2.ab86a317.js"></script>
-<script src="./assets/phone-fix3.4f195890.js"></script>
-<script src="./assets/no-side-switch.1559ba79.js"></script>
-<script src="./assets/phone-fix4.92c9ef91.js"></script>
-<script src="./assets/phone-fix5.47217667.js"></script>
-<script src="./assets/phone-fix6.a73af32d.js"></script>
 
 <!-- V118 ONLY: Advance tabs hang/empty fix + Stocks animated smooth chunk render + Import odane Stocks page update. Vera thodala. -->
 <style id="v118-css">
@@ -38857,7 +38900,7 @@ window.__v144StayTest={restore:restore,capture:capture,state:function(){return{l
   }
   /* trainfix2: clear empty gap between one train's last car and the
      next train's loco head (inside segment, loop math stays exact) */
-  .vsmart-train-gap { flex: 0 0 clamp(240px,65vw,440px) !important; width: clamp(240px,65vw,440px) !important; } /* train3: one train fully passes, clear empty gap, then next train head */
+  .vsmart-train-gap { flex: 0 0 120px !important; width: 120px !important; }
   @media (prefers-reduced-motion: reduce) {
     .vsmart-train-car, .vsmart-train-loco { animation: none !important; }
   }
@@ -40139,6 +40182,9 @@ html body #authScreen #forgotPasswordBox button[onclick*="sendForgotOtp"]{backgr
 /* 8. Login error clearly an error, not grey */
 html body #authScreen #v2LoginErrorBanner{color:#b91c1c!important;-webkit-text-fill-color:#b91c1c!important;background:#fef2f2!important;border:1.5px solid #f87171!important}
 html body #authScreen #v2LoginErrorBanner::before{content:"⚠ "}
+/* 4. Install App button */
+html body #authScreen #btnInstallApp{background:#0a0a0a!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border:1.5px solid #0a0a0a!important;opacity:1!important;cursor:pointer!important}
+html body #authScreen #btnInstallApp[hidden]{display:none!important}
 /* 6. Help modal: subtitle wraps, chip row scrolls horizontally, input left-aligned */
 html body #loginHelpAiModal p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 html body #loginHelpAiModal .help-chip-row{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:6px!important}
@@ -40146,3 +40192,54 @@ html body #loginHelpAiModal .help-chip-row>button{flex:0 0 auto!important;white-
 html body #loginHelpAiModal #loginHelpCustomInp{text-align:left!important;min-width:0!important}
 html body #loginHelpAiModal #loginHelpCustomInp::placeholder{color:#a1a1aa!important;opacity:1!important;text-align:left!important}
 </style>
+<script id="vbk-install-app">
+(function () {
+  if (window.__vbkInstallInit) return;
+  window.__vbkInstallInit = true;
+  var deferred = null;
+  function isStandalone() {
+    return Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
+  }
+  function isIosSafari() {
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  }
+  function updateInstallBtn() {
+    var b = document.getElementById('btnInstallApp');
+    if (!b) return;
+    /* Deterministic: show only with a captured install prompt, or on iOS
+       Safari (manual Add to Home Screen). Hide when already installed. */
+    b.hidden = isStandalone() || !(deferred || isIosSafari());
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    updateInstallBtn();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    updateInstallBtn();
+  });
+  document.addEventListener('click', async function (e) {
+    var b = (e.target && e.target.closest) ? e.target.closest('#btnInstallApp') : null;
+    if (!b) return;
+    if (deferred) {
+      var promptEvent = deferred;
+      deferred = null;
+      try {
+        promptEvent.prompt();
+        var choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') { b.hidden = true; return; }
+      } catch (_) { }
+      updateInstallBtn();
+      return;
+    }
+    if (isIosSafari()) {
+      alert('Install App:\n1. Tap the Share button in Safari\n2. Tap "Add to Home Screen"\n3. Tap "Add"');
+    }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateInstallBtn);
+  else updateInstallBtn();
+  try { window.matchMedia('(display-mode: standalone)').addEventListener('change', updateInstallBtn); } catch (_) { }
+})();
+</script>
