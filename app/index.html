@@ -21442,15 +21442,15 @@ function appendLoginHelpBubble(sender, htmlMsg) {
  }
  function insert(){var _old=document.getElementById('vbkTglBilling');if(_old)_old.remove();
    var v=document.querySelector('#vbkFullBillingAiModal .vbk-fs-ai-studio-top');
-   if(v&&!document.getElementById('vbkTglVoice')){var b=bar('vbkTglVoice',[['manual','✍️ Manual Entry']]);if(v.children[1])v.insertBefore(b,v.children[1]);else v.appendChild(b);}
+   var _vt=document.getElementById('vbkTglVoice');if(_vt)_vt.remove(); /* Manual Entry toggle removed: Switch sits in its place */
    var bc=document.querySelector('#vbkBarcodeModal > div');
-   if(bc&&!document.getElementById('vbkTglBarcode')){var b2=bar('vbkTglBarcode',[['photo','📸 Photo AI']]);bc.appendChild(b2);}
+   var _vbkTglBarcode=document.getElementById('vbkTglBarcode');if(_vbkTglBarcode)_vbkTglBarcode.remove(); /* toggle removed: one Switch only */
    var ph=document.querySelector('#vbkPhotoBillingModal .modal-pop-in');
-   if(ph&&!document.getElementById('vbkTglPhoto')){var b3=bar('vbkTglPhoto',[['barcode','📷 Barcode']]);b3.style.padding='8px 16px 0';if(ph.children[1])ph.insertBefore(b3,ph.children[1]);else ph.appendChild(b3);}
+   var _vbkTglPhoto=document.getElementById('vbkTglPhoto');if(_vbkTglPhoto)_vbkTglPhoto.remove(); /* toggle removed: one Switch only */
    var pl=document.querySelector('#vbkFullPhotoLiveModalV73 > div');
-   if(pl&&!document.getElementById('vbkTglPhotoLive')){var b4=bar('vbkTglPhotoLive',[['barcode','📷 Barcode']]);pl.appendChild(b4);}
+   var _vbkTglPhoto=document.getElementById('vbkTglPhoto');if(_vbkTglPhoto)_vbkTglPhoto.remove(); /* toggle removed: one Switch only */
    var st=document.querySelector('#vbkAllStocksFsModal > div');
-   if(st&&!document.getElementById('vbkTglManual')){var b5=bar('vbkTglManual',[['voice','🎙️ Voice'],['barcode','📷 Barcode']]);b5.classList.add('vbk-mode-side');var lb=document.createElement('span');lb.className='vbk-mode-label';lb.textContent='⚡ MODE';b5.insertBefore(lb,b5.firstChild);st.appendChild(b5);}
+   var _mt=document.getElementById('vbkTglManual');if(_mt)_mt.remove(); /* Stocks toggle buttons removed: one Switch only */
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',insert);else insert();
  setTimeout(insert,600);setTimeout(insert,1800);
@@ -35464,11 +35464,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/barcode-ux.2c15cf00.js"></script>
 <script src="./assets/loose-smart.b8779083.js"></script>
 <script src="./assets/cart-loose.b7e367a5.js"></script>
-<script src="./assets/mode-switch.64d8f11d.js"></script>
+<script src="./assets/mode-switch.c603fc8c.js"></script>
 <script src="./assets/devices.f033798b.js"></script>
 <script src="./assets/super-cart.9ba6c1e5.js"></script>
 <script src="./assets/gun-guard.8223b121.js"></script>
-<script src="./assets/voice-align.cc36a9a8.js"></script>
+<script src="./assets/voice-align.03742725.js"></script>
 </html>
 <!-- V108 ONLY: new logo ella edamum main/sub/app. Vera thodala. -->
 
