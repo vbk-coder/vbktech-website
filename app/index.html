@@ -29361,7 +29361,7 @@ window.vbkCreateLiveMic = function (o) {
   }
   @media print { .v2-no-print { display: none !important; } }
 </style>
-<script id="vsmartV2SuiteJs" src="./assets/app-20.4a701e30.js"></script>
+<script id="vsmartV2SuiteJs" src="./assets/app-20.9b9bdb4d.js"></script>
 
 <style id="vbkDec29">
 #v2SoftUpdateBtn,#billingTopSalesTodayBar{display:none!important}
@@ -32791,7 +32791,7 @@ function computeTop(u,now){
 function cartQty(u,p){var c=arr(u&&u.cart).find(function(x){return str(x.productId||x.id)===str(p.id)});return c?num(c.qty):0}
 function tileHtml(u,a){
   var p=a.product,q=cartQty(u,p);
-  var sold=(Math.round(a.qty*100)/100)+' sold today';
+  var sold=(a.qty<1?Math.max(1,Math.round(a.qty)):(Math.round(a.qty*100)/100))+' sold today';
   return '<button type="button" class="vb-tile" data-add="'+esc(p.id)+'">'+
     (q?'<span class="v76-qty">'+esc(q)+'</span>':'')+esc(p.name)+
     '<b>₹'+esc(p.sell||p.price||0)+'</b><small>'+esc(sold)+'</small></button>';
@@ -32802,7 +32802,7 @@ function boardFaceHtml(u,now){
   while(tiles.length<8)tiles.push('<div class="vb-tile vb-empty">Empty slot</div>');
   var d=new Date(now==null?Date.now():now);
   var label=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
-  return '<h3>🔥 Top Sales Today · '+top.length+' / 8 · '+esc(label)+'</h3>'+
+  return '<h3>🔥 Top Sales Today — '+top.length+' of 8 — '+esc(label)+'</h3>'+
     '<div class="vb-grid">'+tiles.join('')+'</div>';
 }
 function renderTop(){
@@ -35410,7 +35410,7 @@ new MutationObserver(sync).observe(s,{childList:true,characterData:true,subtree:
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="assets/az-fix.20a9a7bb.js"></script>
+<script src="assets/az-fix.f4a08ee1.js"></script>
 </body>
 
 
