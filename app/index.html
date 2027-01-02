@@ -16256,7 +16256,7 @@ Return ONLY raw JSON with no markdown: {"items":[{"productId":123,"qty":1}]}`;
     </script>
 
     <!-- VBK V83: PHOTO OBJECT-COUNT + BILLING VOICE CONTINUITY / CONFIDENCE FIX -->
-    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.85a20270.js"></script>
+    <script id="vbkV83PhotoVoiceOnlyFix" src="./assets/app-14.87a20270.js"></script>
 
 
     <!-- VBK V86/V100: Verified Offline Photo Store + Hybrid Multi-Object Photo Billing AI -->
@@ -28534,7 +28534,7 @@ window.vbkCreateLiveMic = function (o) {
                 const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
                 if (my !== gen) return;
                 const c = m.serverContent || {};
-                const spoke = Date.now() - voiceAt < 20000;
+                const spoke = Date.now() - voiceAt < 6000; // Step87: pakkathula pesina 6s-kulla vandha transcript mattum; background noise transcript drop
                 if (c.interimInputTranscription || c.inputTranscription) pending = 0;
                 if (spoke && c.interimInputTranscription) o.onInterim && o.onInterim(c.interimInputTranscription.text || '');
                 if (spoke && c.inputTranscription && c.inputTranscription.text) o.onTranscript && o.onTranscript(c.inputTranscription.text.trim());
@@ -28556,7 +28556,7 @@ window.vbkCreateLiveMic = function (o) {
     }
     async function openMic() {
         lastAudio = Date.now();
-            stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+            stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 } }); // Step87: AGC off — background satham perusaagadhu, pakkathula pesuradhu mattum
             if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
             src = ctx.createMediaStreamSource(stream);
             node = ctx.createScriptProcessor(2048, 1, 1);
@@ -28568,11 +28568,11 @@ window.vbkCreateLiveMic = function (o) {
                 // Voice gate: only near, clear speech is sent; background becomes silence
                 let sq = 0; for (let i = 0; i < d.length; i++) sq += d[i] * d[i];
                 const rms = Math.sqrt(sq / d.length);
-                const gate = Math.max(0.004, floor * 2.2);
+                const gate = Math.max(0.007, floor * 2.8); // Step87: background level-a vida clear-a loud-a pesina dhaan open
                 if (rms <= gate) floor = floor * 0.97 + rms * 0.03; // background level learn
                 loud = rms > gate ? loud + 1 : 0;
-                if (loud >= 1) { voiceAt = Date.now(); if (!pending) pending = voiceAt; }
-                const open = Date.now() - voiceAt < 800;
+                if (loud >= 2) { voiceAt = Date.now(); if (!pending) pending = voiceAt; } // Step87: ore frame satham (plate/bell) open aagadhu, thodarndhu pesina dhaan
+                const open = Date.now() - voiceAt < 600;
                 for (let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, d[Math.floor(i * r)])) * 32767;
                 let chunks = [out];
                 if (!open) { pre.push(out.slice()); if (pre.length > 6) pre.shift(); chunks = [new Int16Array(out.length)]; }
@@ -40240,4 +40240,5 @@ html body #loginHelpAiModal #loginHelpCustomInp::placeholder{color:#a1a1aa!impor
 </style>
 <script src="assets/step56-p0.56a20270.js"></script>
 <script src="assets/step57-rpc.57a20270.js"></script>
-<script src="assets/step58-phone.64a20270.js"></script><script src="assets/step59-voiceold.63a20270.js"></script><script src="assets/step60-track.60a20270.js"></script><script src="assets/step61-mictrain.64a20270.js"></script><script src="assets/step62-boardtabs.62a20270.js"></script><script src="assets/step66-mic.66a20270.js"></script><script src="assets/step69-voicecontrols.70a20270.js"></script><script src="assets/step71-controls.73a20270.js"></script><script src="assets/step72-voiceneat.72a20270.js"></script><script src="assets/step74-miclabel.74a20270.js"></script><script src="assets/step77-voicego.77a20270.js"></script><script src="assets/step78-boardinstant.78a20270.js"></script><script src="assets/step79-loosemic.79a20270.js"></script><script src="assets/voice-modes.85a20270.js"></script><script src="assets/step82-micsection.82a20270.js"></script><script src="assets/step83-loosestock.83a20270.js"></script><script src="assets/step84-livewords.84a20270.js"></script><script src="assets/step86-voicestocktabs.86a20270.js"></script>
+<script src="assets/step58-phone.64a20270.js"></script><script src="assets/step59-voiceold.63a20270.js"></script><script src="assets/step60-track.60a20270.js"></script><script src="assets/step61-mictrain.64a20270.js"></script><script src="assets/step62-boardtabs.62a20270.js"></script><script src="assets/step66-mic.66a20270.js"></script><script src="assets/step69-voicecontrols.70a20270.js"></script><script src="assets/step71-controls.73a20270.js"></script><script src="assets/step72-voiceneat.72a20270.js"></script><script src="assets/step74-miclabel.74a20270.js"></script><script src="assets/step77-voicego.77a20270.js"></script><script src="assets/step78-boardinstant.78a20270.js"></script><script src="assets/step79-loosemic.79a20270.js"></script><script src="assets/voice-modes.87a20270.js"></script><script src="assets/step82-micsection.82a20270.js"></script><script src="assets/step83-loosestock.83a20270.js"></script><script src="assets/step84-livewords.84a20270.js"></script><script src="assets/step86-voicestocktabs.86a20270.js"></script>
+<script src="assets/step87-vm2sec.87a20270.js"></script>
